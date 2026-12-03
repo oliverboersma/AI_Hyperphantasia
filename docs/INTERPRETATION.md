@@ -577,6 +577,43 @@ wherever that resolution suffices, and guesses where it does not. That is the op
 hyperphantasia's claim, a detailed inner model built when asked. What gets built is just detailed
 enough for the questions training rewarded, and the inner letters were never worth separating.
 
+### Pre-registered: making the middle worth resolving
+
+Written before training finished. The 7-letter network builds a coarse line (ends, next-to-ends,
+"inside") and guesses on pairs of inner letters. If it builds only as much line as training
+rewards, rewarding the inner letters should buy more line.
+
+**Intervention.** The same training as the 7-letter network (plain transformer, seed 0, worlds of up
+to 7 letters, curriculum, 12,000 steps) with `middle_questions=0.5`. Half of the training questions
+are replaced, wherever the world allows, by composed questions about two middle letters: neither at
+an end, at least two places apart. In 7-letter worlds that raises their share from 29% to 64%.
+Evaluation uses the natural mix.
+
+**Predictions of the "rewarded resolution" account**, on fresh 7-letter worlds:
+
+1. **Behaviour.** Composed-middle accuracy rises from 0.74 to at least 0.90. Ranks 2 and 4 rise
+   from 0.48 to at least 0.80. End and stated-pair questions stay at 0.98 or above.
+2. **More levels.** On the learned one-dimensional coordinate at x's site (layer 2), the means for
+   ranks 2, 3 and 4 become ordered, with each step at least one within-rank standard deviation.
+   Placing x at ranks 2 to 4 with two directions succeeds at least 70% of the time (now 0.40 to
+   0.45).
+3. **Still on demand.** One question is asked per puzzle at test time, and the premises stay in
+   view, so the amortisation account still favours composing on demand. The detector should find
+   no standing scene: no decodable whole scene before the question that moves the answer when
+   transplanted.
+
+**How to read the outcomes.**
+
+| 1 | 2 | Reading |
+|---|---|---|
+| holds | holds | The line is the network's general solution, and its resolution is set by what training rewards. |
+| holds | fails | The middle is solved by something other than a finer line, such as a direct comparison of x and y. The line is a shortcut for the ends, not the core mechanism. |
+| fails | — | Composing long chains is beyond this network at this size, whatever the reward. |
+
+If 3 fails (a standing scene appears), the amortisation account is wrong for this case: dense
+rewards for the hardest questions would be enough to build a scene, even with one question per
+puzzle at test time.
+
 ## What could make this wrong
 
 * **Hyperparameters.** The learning rate, initialisation and batch size were tuned for the plain

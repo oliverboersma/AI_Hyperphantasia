@@ -68,6 +68,10 @@ class NetConfig:
     # Fraction of training questions that ask "is x at position k?" instead of "is x left of y?".
     # Position questions need x's place in the whole line. Adds 8 tokens (a marker, digits 0-6).
     position_questions: float = 0.0
+    # Fraction of training "is x left of y?" questions replaced, where the world allows it, by
+    # composed questions about two middle letters: neither at an end, at least two places apart, so
+    # no premise states the answer and no end shortcut gives it. Evaluation is unaffected.
+    middle_questions: float = 0.0
 
     @property
     def vocab(self) -> int:
@@ -388,6 +392,16 @@ def encode_train(cfg: NetConfig, problems, rng):
                             [r for r in range(p.n) if r != p.rank[x]]))
                         extra[i][j] = ("pos", x, k)
         qs = [[p.query] + e for p, e in zip(problems, extra)]
+        mid = getattr(cfg, "middle_questions", 0.0)
+        if mid > 0:
+            for i, p in enumerate(problems):
+                inner = [(a, b) for a in range(1, p.n - 1) for b in range(1, p.n - 1) if abs(a - b) >= 2]
+                if not inner:
+                    continue
+                for j, question in enumerate(qs[i]):
+                    if len(question) == 2 and rng.random() < mid:
+                        a, b = inner[rng.integers(len(inner))]
+                        qs[i][j] = (p.order[a], p.order[b])
         if cfg.kind == "plain":
             toks, offset = _slotted(problems, cfg, True, qs), 0
         else:
@@ -576,7 +590,8 @@ def load(path: Path):
         object.__setattr__(cfg, "max_train_n", 6)
     for name, default in (("train_queries", 1), ("max_train_n", 6), ("enc_bidirectional", False),
                           ("slot_layout", "free"), ("slot_iters", 3), ("slot_raw_values", False),
-                          ("slot_side_door", False), ("position_questions", 0.0)):
+                          ("slot_side_door", False), ("position_questions", 0.0),
+                          ("middle_questions", 0.0)):
         if name not in cfg.__dict__:
             object.__setattr__(cfg, name, default)
     return cfg, jax.tree_util.tree_map(jnp.asarray, blob["params"]), blob["log"]
