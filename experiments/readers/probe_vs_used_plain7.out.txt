@@ -1,0 +1,1 @@
+plain7_seed0_steps12000_curriculum.pkl, 7-letter worlds, x's site, layer 2
