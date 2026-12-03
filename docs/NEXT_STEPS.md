@@ -1,7 +1,7 @@
 # Next steps
 
 **Current direction (after review):** probes and self-reports as readers of internal state, and whether
-they track what the model uses. Plan: `docs/PROBES_AND_SELF_REPORT.md`; exercises: `docs/EXERCISES.md`.
+they track what the model uses. Plan: `docs/PROBES_AND_SELF_REPORT.md`; build and review plan: `docs/REVIEW_PLAN.md`.
 The items below are the detector's own follow-ups.
 
 What to do after the first round of imagination-detector experiments

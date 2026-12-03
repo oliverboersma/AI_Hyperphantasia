@@ -1,0 +1,156 @@
+# Build and review plan
+
+I build; you review. This file lists the steps of the plan in `docs/PROBES_AND_SELF_REPORT.md` in
+the order they depend on each other. For each step it gives the code, the numbers, and what to
+check. Steps 1 to 5 are already built. Step 6 is the first new measurement.
+
+## How to review a step
+
+For each step, read the script and its `.out.txt` file. Then look for:
+
+* **Leakage.** Training and test data must come from different random draws. The scripts fix
+  seeds so that runs repeat; check that the training seed and the test seed differ.
+* **The wrong subset.** An intervention can only be scored on pairs whose answer it could change.
+  Check what each number is averaged over.
+* **Missing controls.** Every causal number needs a random-subspace control of the same size, and
+  every decoding number needs a chance level and an untrained or surface baseline.
+* **Claims the numbers do not support.** Check each sentence in the docs against the output file
+  it cites.
+
+Rerunning a script is the strongest check. Each script prints its own command line at the top.
+Networks are in `.cache/detect/` (800 KB each, not committed; say if you want copies in the
+repository).
+
+## Built
+
+### 1. Behaviour by question type
+
+`experiments/detector_followups/rank_pairs.py`, output `rank_pairs_plain7.out.txt`.
+
+On 7-letter worlds, `plain7` answers stated pairs 0.998, composed pairs with a letter at an end
+1.000, and composed pairs with both letters in the middle 0.739. Ranks 2 and 4: 0.484 (chance).
+
+*Check:* the definitions of "stated" and "middle" in the code, and that the test puzzles are drawn
+fresh. *Why it matters:* most questions here can be answered without composing, so overall
+accuracy says little.
+
+### 2. A linear rank probe, and its controls
+
+`hyperphantasia/detect/battery.py`, `representation()`. Output in
+`results/plain7/imagination_report.md`.
+
+At x's site, layer 2, on 5-letter worlds: about 0.82, against 0.20 for an untrained copy and 0.59
+for surface counts.
+
+*Check:* `probes.fit` splits 60/20/20 and chooses the ridge strength on the middle 20% only.
+
+### 3. Activation patching, layer by layer
+
+`experiments/detector_followups/x_site_layers.py`.
+
+Moving only x, and transplanting x's whole site: layers 0 to 4 give 0.000, 0.033, 0.715, 0.000,
+0.000 for `plain7`. The middle-weighted network gives 0.899 at layer 2.
+
+*Check:* only pairs the network answers correctly in both worlds are kept. Layer 3 gives zero
+because by then the information has moved on to the answer position.
+
+### 4. Patching only what the probe reads
+
+`hyperphantasia/detect/battery.py`, `subspace()`.
+
+On 5-letter worlds: the probe's subspace moves the answer about 0.01 to 0.02 of the time, a random
+subspace of the same size 0.03 to 0.04, and the whole site 0.69 (`plain7`) or 0.96
+(middle-weighted).
+
+*Check:* the random subspace has the same number of dimensions as the probe's.
+
+### 5. Alignment search: what is used
+
+`experiments/detector_followups/das_plain.py`, outputs `das_plain7.out.txt` and
+`das_plain7mid.out.txt`.
+
+A learned single direction `u` at x's site, layer 2, carries 0.65 (`plain7`) and 0.82
+(middle-weighted) of the answer. A random direction carries 0.11 to 0.16. Two directions carry 0.71
+and 0.86.
+
+*Check:* training pairs come from seed 0 and test pairs from seed 99. A learned direction can move
+the answer through a route the model never uses on its own (Makelov et al., 2023). The partial
+checks are in `das_plain_coordinate.py`.
+
+## New
+
+### 6. How much of the used direction can the probe see?
+
+`experiments/readers/probe_vs_used.py`. Outputs `probe_vs_used_plain7.out.txt` and
+`probe_vs_used_plain7mid.out.txt`.
+
+It works on 7-letter worlds, at x's site, layer 2. It fits the rank probe and relearns `u` exactly
+as in step 5, then measures four things.
+
+* **Geometry.** What share of `u` lies in the probe's weight subspace. One caveat: a linear
+  probe's weights are not where its signal lives (Haufe et al., 2014). So the script also measures
+  the share of `u` in the probe's *pattern* subspace (covariance × weights), which is the direction
+  the activations actually vary in.
+* **Dependence.** How accurate the probe is from `u` alone, and with `u` removed. Removal is done
+  two ways: the same probe on test data with `u` projected out, and a new probe retrained without
+  `u`. If a retrained probe stays accurate without `u`, rank is readable from somewhere the answer
+  does not use.
+* **Coupling and leakage, on held-out move-x pairs.** For each intervention it reports how often
+  the answer follows the source, and how often the probe's reading follows the source. The
+  interventions are: patch `u`, patch the probe's subspace, random controls, and the whole site.
+* **Report–behaviour agreement.** How often the rank the probe reports implies the answer the
+  network actually gives. A monitor you can trust keeps this high under every intervention.
+
+*Expectations, written before the first run.* These are predictions, not results.
+
+* The share of `u` in the probe's weight subspace is within twice the random level (6/64 ≈ 0.09).
+* The share in the pattern subspace is higher than in the weight subspace.
+* Patching `u` moves the probe's reading to the source's on under 0.30 of pairs, while the answer
+  follows on 0.65 or 0.82.
+* Patching the probe's subspace moves the probe's reading on nearly all pairs. This is true by
+  construction: the reading depends only on that subspace. The answer moves on under 0.05.
+* A retrained probe without `u` stays above 0.80 of its full accuracy.
+* Report–behaviour agreement is high without intervention and drops under both kinds of patch.
+
+*Disclosure:* before this commit, one smoke test ran with the alignment search cut to 5 steps, to
+check that the script runs. The expectations above were written before it and were not changed.
+The smoke test led to one fix: interventions are now scored only on pairs the network answers
+correctly in both worlds.
+
+*Check:* that the expectations above were committed before the output files (`git log`); that the
+probe's training puzzles are separate from the intervention pairs; that agreement counts a tie
+(probe reports x at y's rank) as disagreement.
+
+### 7. Reader B: a self-report trained together with the task
+
+`experiments/detector_followups/das_plain_pos.py` exists for 5-letter worlds. The directions used
+for left-of questions and for position questions overlap 0.89 to 0.93. Setting the left-of
+direction makes the network report position 0 at 0.98 (one direction) and 1.00 (two).
+
+*To build:* score it with step 6's metrics so that readers A and B are compared on the same
+numbers. Then decide whether it needs retraining on 7-letter worlds.
+
+### 8. Reader C: a self-report trained in afterwards
+
+*To build:* fine-tune `plain7` (left-of questions only) to also answer "is x at position k?", in
+three variants:
+
+* **C1.** All weights trainable.
+* **C2.** Only the last layers trainable.
+* **C3.** The report question placed so that it cannot attend to x's site.
+
+The vocabulary grows by 8 tokens (a marker and the digits), so the embedding table needs new rows.
+The predictions and the exact design go into this file, committed, before anything is trained.
+
+### 9. Fix the detector
+
+*To build:*
+
+* A third calibration subject with a small used code next to a large readable copy. The detector
+  must call it "used", not "epiphenomenal".
+* A use test based on alignment search, alongside the probe-subspace transplant.
+* Verdicts computed on 7-letter worlds and split by question type.
+
+## What to send back
+
+For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

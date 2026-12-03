@@ -135,8 +135,6 @@ This list is from memory and should be checked before citing.
 
 ## Working mode
 
-You build, I review. `docs/EXERCISES.md` sets up the pieces in order: behaviour, probes,
+I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, probes,
 patching, alignment search, then the first new measurement (how much of the used direction the
-probe can see), then readers B and C. Each exercise has an answer key from results already in the
-repository. The scripts in `experiments/detector_followups/` are worked solutions, so attempt each
-exercise before opening them.
+probe can see), then readers B and C, then the detector fix. For each step it says what to check.
