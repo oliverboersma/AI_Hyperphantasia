@@ -510,6 +510,73 @@ consequences follow:
   combines them. That is a small mechanical version of the reasoning path's idea of several
   channels that are bound together.
 
+### Longer worlds: a number line with a flat middle
+
+In 7-letter worlds (the most the encoding allows), 29% of questions are composed questions about two
+middle letters, against 10% in 5-letter worlds. Gaps of up to four letters occur. Scored by question
+type (`middle_source.py` with `N_LETTERS=7`):
+
+| | seed 0 | seed 1 | seed 2 | trained on up to 7 letters |
+|---|---|---|---|---|
+| Stated pair | 0.940 | 0.805 | 0.747 | 0.998 |
+| Composed, a letter at an end | 0.995 | 1.000 | 0.958 | 1.000 |
+| Composed, both letters in the middle | **0.642** | **0.588** | **0.549** | **0.739** |
+| ... 2 apart | 0.601 | 0.554 | 0.541 | 0.674 |
+| ... 3 apart | 0.648 | 0.584 | 0.542 | 0.755 |
+| ... 4 apart | 0.751 | 0.696 | 0.586 | 0.898 |
+
+The first three columns are the 5-letter-trained seeds, on worlds they never saw. The last is a new
+plain transformer trained with the same curriculum on worlds of up to 7 letters (12,000 steps,
+validation accuracy 0.973). Its 5-letter composed-middle accuracy is 0.956, better than any
+5-letter-trained seed.
+
+* **The shortcuts transfer and composition does not.** Questions with a letter at an end stay at
+  0.96 to 1.00. Composed-middle questions fall toward chance.
+* **Training on 7 letters helps, but does not close the gap.** The shortcuts become perfect, while
+  composed-middle questions reach only 0.74.
+* **The same two routes.** In the 7-letter network at layer 2, x's site carries the ends (0.91,
+  0.92) but not the middle (0.39, 0.41). y's site carries stated pairs (0.72, 0.68) but not
+  composed ones (0.18, 0.15). Both together carry everything (0.99 to 1.00), and after layer 2 the
+  premises no longer matter.
+
+**The coordinate, read by alignment search** (`das_plain.py`, `das_plain_coordinate.py`, 7-letter
+network). One learned direction reaches 0.648 interchange accuracy, and two reach 0.710, which is
+everything the whole site carries (0.715; random directions 0.11). It is a coordinate, not a
+relation list (0.64 against 0.41 for k=8). Its mean value by x's rank:
+
+| Rank | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Mean | 14.2 | 3.9 | 1.2 | 1.3 | 1.2 | −1.5 | −12.4 |
+
+* **Five levels, not seven.** The ends are far out, the letters next to them are one step in, and
+  ranks 2, 3 and 4 share one level (spread about 2). The correlation with rank beyond surface
+  counts is −0.40.
+* **Placement fails in the middle.** Setting the coordinate to rank r's mean moves the answer as it
+  should 0.80 of the time for the ends, 0.58 for ranks 1 and 5, and 0.16 to 0.33 for ranks 2 to 4.
+  Two or four directions do not fix it (0.40 to 0.45 for ranks 2 to 4).
+
+**The distance effect is a resolution effect** (`rank_pairs.py`). Composed-middle accuracy by the
+pair of ranks, 7-letter worlds:
+
+| Ranks | 1, 3 | 1, 4 | 1, 5 | 2, 4 | 2, 5 | 3, 5 |
+|---|---|---|---|---|---|---|
+| Trained on 7 letters | 0.776 | 0.741 | **0.894** | **0.484** | 0.756 | 0.750 |
+| 5-letter seed 0 | 0.674 | 0.648 | 0.780 | 0.496 | 0.648 | 0.656 |
+| 5-letter seed 1 | 0.595 | 0.602 | 0.707 | 0.520 | 0.562 | 0.583 |
+| 5-letter seed 2 | 0.572 | 0.548 | 0.587 | 0.519 | 0.518 | 0.530 |
+
+Ranks 2 and 4 are as far apart as ranks 1 and 3, yet they are at chance in every network. Both
+letters then sit on the flat part of the coordinate. Any pair with a letter at rank 1 or 5, a level
+the coordinate resolves, is well above chance, and ranks 1 and 5, both resolved, are the best.
+Accuracy follows which levels exist, not the symbolic distance. The gap pattern in the first table
+is this in disguise: wider gaps are more likely to include a resolved letter.
+
+**Reading.** Even trained on 7-letter worlds, the plain transformer does not build a full number
+line on demand. It builds a coarse one: ends, next-to-ends, and "somewhere inside". It answers well
+wherever that resolution suffices, and guesses where it does not. That is the opposite of
+hyperphantasia's claim, a detailed inner model built when asked. What gets built is just detailed
+enough for the questions training rewarded, and the inner letters were never worth separating.
+
 ## What could make this wrong
 
 * **Hyperparameters.** The learning rate, initialisation and batch size were tuned for the plain

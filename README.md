@@ -192,6 +192,11 @@ This writes `results/imagination_report.md`. Results from our run (one seed, CPU
 
     Those two answer 90% of the questions without composing anything. The rest, composed questions
     about two middle letters, are where every run is weakest (90%, 75%, 69%).
+  * **In longer worlds the gap opens.** In 7-letter worlds the shortcuts still work (96–100%), but
+    composed questions about two middle letters fall to 55–64%. A run trained on 7-letter worlds
+    reaches 74%. Its number line has five levels for seven positions, with the inner three merged.
+    Two letters both in that merged middle are answered at chance by every run. The network
+    builds only as much line as training made worth building.
 * **Across three training runs**, no network builds a standing scene, and a single rotation lets
   one run's on-demand code stand in for another's (91% transfer between seeds 0 and 1, against
   88% for the recipient's own state), in the spirit of Hazy Research's "Plato's Key". How well

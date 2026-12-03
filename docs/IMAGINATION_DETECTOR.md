@@ -224,6 +224,13 @@ reshuffling 98% of the time. Inside:
         (90%, 75%, 69%).
       * **Seeds 1 and 2 lack the lookup.** They are worse on stated pairs (87%, 86%) than on
         composed questions with an end letter.
+    * **Longer worlds** (7 letters; docs/INTERPRETATION.md, "Longer worlds"):
+      * The shortcuts transfer (96–100%), composition does not (55–64% on composed-middle
+        questions).
+      * A plain transformer trained on up to 7 letters reaches 74% on composed-middle questions.
+        Its coordinate has five levels for seven ranks: ranks 2, 3 and 4 share one.
+      * Ranks 2 and 4 are at chance in every network. Accuracy follows the coordinate's
+        resolution, not the gap between the letters.
 
 **Three seeds.** Two more plain transformers were trained from different random starts (seeds 1
 and 2; reports in `results/seed1/` and `results/seed2/`). They reach 96% on held-out worlds, but

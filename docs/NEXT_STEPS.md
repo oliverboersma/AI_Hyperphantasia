@@ -92,10 +92,14 @@ runs" hold beyond one run per design.
   letters in the middle) are where every network is weakest: 90%, 75% and 69%.
 
   Next:
-  * **Score by question type in longer worlds** (item 5). In 5-letter worlds only a tenth of the
-    questions need real composition, so the test bed rewards shortcuts. 7- to 9-letter worlds, with
-    accuracy and the detector split into end, stated and composed-middle questions, would test
-    imagination much harder.
+  * **Score by question type in longer worlds: done.** In 7-letter worlds, end and stated-pair
+    questions stay at 0.96 to 1.00 and composed-middle questions fall to 0.55 to 0.64. A plain
+    transformer trained on up to 7 letters reaches 0.74. Its coordinate has five levels for seven
+    ranks: ranks 2 to 4 share one, and ranks 2 and 4 are at chance in every network
+    (`rank_pairs.py`).
+  * **Make the middle worth resolving.** Train with extra weight on composed-middle questions, or
+    on worlds where they dominate, and see whether the coordinate gains levels or a different
+    mechanism appears.
   * **Seeds for the position network.** Only one was trained.
 * **Candidate variables.** Test "rank of x", "letters left of x", and "distance to the nearest end".
 

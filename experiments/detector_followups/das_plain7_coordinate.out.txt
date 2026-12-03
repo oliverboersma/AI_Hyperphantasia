@@ -1,0 +1,25 @@
+1. Reorder pairs where the hypotheses disagree (743):
+   base answer agrees with 'coordinate'      0.852
+   unpatched network agrees with 'coordinate' 0.794
+   whole-site transplant agrees              0.782
+
+2. The learned direction, by x's rank (7-letter worlds):
+   rank        0       1       2       3       4       5       6
+   mean    14.23    3.86    1.21    1.29    1.20   -1.54  -12.35
+   sd       4.09    2.43    2.07    2.10    1.93    2.67    3.85
+   rank correlation with x's rank: -0.819
+   surface counts' best linear guess of the rank: rank correlation 0.629
+   correlation with x's rank once surface counts are partialled out: -0.404
+
+3. Put x at rank r by setting the one number, on cases where that must change the answer:
+   r                                0       1       2       3       4       5       6
+   cases                         2135    1444    1140    1132    1192    1496    2210
+   answer changes as it should  0.800   0.591   0.328   0.220   0.159   0.575   0.806
+   same, random direction       0.017   0.006   0.005   0.004   0.003   0.003   0.006
+   overall 0.560   (random direction 0.007)
+
+4. The same placement with learned subspaces of more directions (mean code for rank r):
+   k     r=0     r=1     r=2     r=3     r=4     r=5     r=6     overall
+   1      0.800   0.591   0.328   0.220   0.159   0.575   0.806  0.560
+   2      0.937   0.509   0.445   0.401   0.404   0.529   0.916  0.651
+   4      0.933   0.528   0.450   0.408   0.400   0.537   0.921  0.655
