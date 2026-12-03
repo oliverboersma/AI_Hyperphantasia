@@ -87,7 +87,7 @@ if __name__ == "__main__":
              ("premises and x", PREM + [X]), ("everything", list(range(tb.shape[1])))]
     print("\nShare of answers that follow the source world after the transplant:")
     print(f"  {'layer':<6} {'transplant':<16}" + "".join(f"{c:>18}" for c in names))
-    for layer in (1, 2, 3):
+    for layer in range(1, cfg.layers):  # 1, 2, 3 for the 4-layer networks
         for name, pos in sites:
             vals = rs[layer][:, jnp.asarray(pos)]
             lg, _ = nets.forward(params, tb, cfg, layer, jnp.asarray(pos), vals, EYE)

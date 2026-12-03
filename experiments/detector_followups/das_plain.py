@@ -24,7 +24,7 @@ C. What the learned subspace holds: linear readouts of x's rank and of "is L lef
 
     python experiments/detector_followups/das_plain.py [checkpoint]
 
-Set N_LETTERS (default 5) to use worlds of another size.
+Set N_LETTERS (default 5) to use worlds of another size, and DAS_LAYER (default 2) to use another layer.
 """
 
 import os
@@ -41,7 +41,8 @@ from hyperphantasia.detect import nets, probes, world as W  # noqa: E402
 
 PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / ".cache/detect/plain_seed0_steps8000_curriculum.pkl"
 N = int(os.environ.get("N_LETTERS", 5))  # letters per world
-LAYER = 2  # the best x-site layer in seeds 0, 1 and 2 (results/seed*/imagination_report.md)
+# the best x-site layer in seeds 0, 1 and 2 (results/seed*/imagination_report.md); DAS_LAYER overrides
+LAYER = int(os.environ.get("DAS_LAYER", 2))
 cfg, params, _ = nets.load(PATH)
 POS = nets.roles(cfg)["X"][0]
 D = cfg.d
