@@ -97,8 +97,12 @@ runs" hold beyond one run per design.
     transformer trained on up to 7 letters reaches 0.74. Its coordinate has five levels for seven
     ranks: ranks 2 to 4 share one, and ranks 2 and 4 are at chance in every network
     (`rank_pairs.py`).
-  * **Make the middle worth resolving: running.** Pre-registered in docs/INTERPRETATION.md
-    (`middle_questions=0.5`: composed-middle questions are 64% of training questions in 7-letter worlds).
+  * **Make the middle worth resolving: done.** Rewarding composed-middle questions (64% of
+    training questions in 7-letter worlds) sharpened the existing levels but added none. Ranks 2
+    and 4 stay at chance, and the stated-pair lookup disappears. The line encodes distance from the
+    nearest end, up to one step: a full line for 5 letters, too coarse for 7.
+  * **Depth: running.** Pre-registered in docs/INTERPRETATION.md: 6- and 8-layer versions of the
+    middle-weighted network, to test whether each extra hop before the comparison buys a level.
   * **Seeds for the position network.** Only one was trained.
 * **Candidate variables.** Test "rank of x", "letters left of x", and "distance to the nearest end".
 

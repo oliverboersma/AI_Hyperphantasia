@@ -614,6 +614,90 @@ If 3 fails (a standing scene appears), the amortisation account is wrong for thi
 rewards for the hardest questions would be enough to build a scene, even with one question per
 puzzle at test time.
 
+### Result: the reward sharpens the line but adds no levels
+
+The middle-weighted network (`*_plain7mid*` outputs in `experiments/detector_followups/`, detector
+report in `results/plain7mid/`), on fresh 7-letter worlds:
+
+| | baseline | middle-weighted | predicted |
+|---|---|---|---|
+| Composed, both letters in the middle | 0.739 | 0.796 | ≥ 0.90 |
+| Ranks 2 and 4 | 0.484 | **0.518** | ≥ 0.80 |
+| Stated pairs | 0.998 | **0.849** | ≥ 0.98 |
+| Composed, a letter at an end | 1.000 | 1.000 | ≥ 0.98 |
+
+| Coordinate at x, by rank | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Mean, baseline | 14.2 | 3.9 | 1.2 | 1.3 | 1.2 | −1.5 | −12.4 |
+| Mean, middle-weighted | 16.1 | 4.1 | −0.3 | −0.3 | −0.2 | −4.4 | −15.7 |
+| Placement works, baseline (2 directions) | 0.94 | 0.51 | 0.45 | 0.40 | 0.40 | 0.53 | 0.92 |
+| Placement works, middle-weighted (2 directions) | 1.00 | 0.94 | 0.45 | 0.44 | 0.48 | 0.93 | 1.00 |
+
+* **Prediction 1 fails.** Every middle pair with a letter at rank 1 or 5 improved by 5 to 8 points,
+  but ranks 2 and 4 stayed at chance.
+* **Prediction 2 fails.** Ranks 2, 3 and 4 still share one level (means within 0.08 of each other,
+  spread about 2.7). The reward sharpened the levels that already existed: the letters next to
+  the ends became symmetric and placeable (0.94 and 0.93, up from 0.51 and 0.53).
+* **Prediction 3 holds.** There is no standing scene. The scene site before the question decodes
+  rank only at the untrained copy's level (0.33 to 0.36 against 0.32). The verdict is
+  "epiphenomenal", as for the baseline: rank is readable at x's site (0.81), but transplanting the
+  probe's rank subspace moves the answer only 2% of the time.
+* **One route instead of two.** x's site now carries almost everything. On 5-letter worlds,
+  transplanting it moves the answer 96% of the time (baseline 69%), and one learned direction
+  carries 0.82 of the move-x answers (baseline 0.65). The stated-pair lookup at y's site has
+  gone (0.15 to 0.21, baseline 0.68 to 0.72), and with it the stated pairs the coordinate cannot
+  resolve:
+
+  | Stated pair, ranks | 0–1 | 1–2 | 2–3 | 3–4 | 4–5 | 5–6 |
+  |---|---|---|---|---|---|---|
+  | Baseline | 1.000 | 0.999 | 0.998 | 0.995 | 0.999 | 1.000 |
+  | Middle-weighted | 0.998 | 0.901 | **0.639** | **0.654** | 0.897 | 0.994 |
+
+  Rewarding hard middle questions cost the network the easy ones it had answered by reading the
+  premise.
+
+**Reading.** The network's line encodes the distance from the nearest end, up to one step: end,
+next to an end, or inside. For 5-letter worlds that is a complete line (ranks 0 to 4), which is
+why it was enough there. Extra reward made those levels cleaner but did not add a third.
+
+This points to a limit of depth rather than reward. The coordinate is complete by layer 2: the
+probe reads nothing at layer 1 (0.35) and the full code at layer 2 (0.81). Two layers allow two
+things:
+
+* **"I am an end."** This can be read from the premises directly: the first letter is never stated
+  to be right of anything.
+* **"My neighbour is an end."** One hop: x attends to its own premises and picks up what its
+  neighbour has computed.
+
+Rank 2 needs "my neighbour's neighbour is an end", which is one hop more. In the pre-registered
+table this is the third row: composing longer chains is beyond this network, whatever the reward.
+It now has a specific suspect, the number of layers before the comparison.
+
+### Pre-registered: does depth buy levels?
+
+Written before training. If the coordinate's resolution is set by how many hops fit before the
+comparison, depth should add levels. If it is set by something else (width, training length, or
+how hard multi-hop composition is to find by gradient descent), depth should not help.
+
+**Intervention.** The middle-weighted 7-letter network (`middle_questions=0.5`, seed 0,
+curriculum, 12,000 steps) trained with 6 and with 8 layers instead of 4. Nothing else changes.
+
+**Predictions of the hop account**, on fresh 7-letter worlds, for the 8-layer network (the
+6-layer network should lie between it and the 4-layer one):
+
+1. **More levels.** On the learned one-dimensional coordinate at x's site, at the layer where the
+   whole-site move-x transplant works best, ranks 2 and 4 each sit at least one within-rank
+   standard deviation from rank 3. Placing x at ranks 2 to 4 with two directions succeeds at least
+   70% of the time (4 layers: 0.44 to 0.48).
+2. **Behaviour.** Ranks 2 and 4 are answered at 0.80 or better (4 layers: 0.52), and composed-middle
+   questions at 0.90 or better (4 layers: 0.80).
+3. **Later assembly.** The coordinate is completed later: the best layer for the x-site transplant
+   is layer 3 or later (4 layers: layer 2).
+4. **Still on demand.** No standing scene: the detector's verdict is not "standing scene".
+
+If 1 and 2 fail while the deeper networks train to the same validation accuracy, depth is not the
+limit, and the coarse line is what gradient descent finds for this task at this scale.
+
 ## What could make this wrong
 
 * **Hyperparameters.** The learning rate, initialisation and batch size were tuned for the plain
