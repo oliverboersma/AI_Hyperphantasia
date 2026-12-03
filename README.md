@@ -218,6 +218,15 @@ This writes `results/imagination_report.md`. Results from our run (one seed, CPU
     dimensions (83% transfer, against 86% for all of them). The readable scene sits in the other
     376, and swapping those alone barely moves the answer (19%). The store holds the order twice: a
     small code that is used and a large, readable copy that is not.
+* **Claude's introspection, tested by someone else.** Sauers (2025) reported that Claude can
+  sometimes recall a string it chose in hidden thinking on an earlier turn, including "one in a
+  million" successes. A re-analysis of the public data (`experiments/introspection_reanalysis/`)
+  finds no reliable recall:
+  * the rare successes occur as often as chance predicts (2 against 2.1);
+  * the significant averages depended on the code dropping the worst guesses (corrected p = 0.30
+    and 0.22).
+
+  Claude's own report, that it had no memory of the string, was accurate.
 
 ## Layout
 

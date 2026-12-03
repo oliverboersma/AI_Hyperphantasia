@@ -490,6 +490,19 @@ direction, much as a probe without an intervention is. The question can only be 
 this detector settles it for the small networks: probes and transplants on Claude's own
 activations. That requires interpretability access that a chat session does not have.
 
+**A behavioural test of introspection, re-analysed.** Sauers (2025) tested whether Claude can
+recall a string it chose in hidden thinking on an earlier turn. It reported rare "one in a million"
+successes and better-than-chance recall on average. Its public data, re-analysed in
+`experiments/introspection_reanalysis/`, do not support either claim:
+
+* the "one in a million" runs occur about as often as chance predicts (2 against 2.1);
+* the p-values reached significance only because the code dropped the worst guesses
+  (`norm.isf(1) = -inf`). Kept in, they are 0.30 and 0.22.
+
+The lesson for this project is the one section 4 draws for the small networks: a striking
+result needs a null that matches how it was measured. The page's qualitative point stands, and
+cuts the other way: Claude said it had no memory of the string, and that report was accurate.
+
 ## References
 
 * Belinkov, Y. (2022). Probing classifiers: Promises, shortcomings, and advances. *Computational Linguistics*, 48(1).
