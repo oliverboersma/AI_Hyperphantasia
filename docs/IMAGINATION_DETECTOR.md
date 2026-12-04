@@ -53,6 +53,16 @@ The verdicts, from strongest to weakest:
 
 Thresholds are fixed in `detect/verdict.py`, chosen before any trained network was examined.
 
+**Version 2.** The thresholds are unchanged, but one test changed after the results came in.
+Version 1 asked whether decoded rank is used by transplanting the span of the rank probe's
+*weights*. That span also cancels noise and correlated features, so in trained networks it
+pointed away from the direction the answer uses, and version 1 called those networks
+"epiphenomenal". Version 2 transplants the probe's *pattern* subspace instead: covariance times
+weights, where the activations actually vary with rank (Haufe et al., 2014). Two calibration
+subjects were added to test exactly this step (section 4). Reports show both transplants, and
+note where version 1 would have given another verdict. Evidence:
+`experiments/readers/probe_vs_used*.out.txt` and `results/detector_v2/`.
+
 ## 2. The test bed: hidden-order worlds
 
 Each problem has a secret left-to-right order of letters. The subject sees only the neighbouring
@@ -113,12 +123,24 @@ The detector may overwrite (part of) a site and let the computation continue.
 ## 4. Calibrating the instrument
 
 A detector is only trustworthy if it gets the right answer on cases where the truth is known.
-The command refuses to examine any network until both hand-built subjects pass:
+The command refuses to examine any network until every hand-built subject passes:
 
 | Subject | Internals (known by construction) | Verdict |
 |---|---|---|
 | **Scene engine** | Builds every letter's rank first, then reads the answer off it | **standing scene** ✓ |
 | **Surface heuristic** | Looks up stated pairs; otherwise compares how often each letter is on the "smaller" side; ties go to mention order | **no imagination** ✓ |
+| **Decoy coordinate** (version 2) | Keeps only the premises until asked. Then it builds x's and y's ranks as one noisy coordinate each and compares them. Beside each coordinate sits a clean one-hot copy of the rank that nothing reads | **on-demand scene** ✓ (version 1: epiphenomenal ✗) |
+| **Idle copy** (version 2) | The same activations at x and y, but the answer comes from the premises directly and never reads them | **epiphenomenal** ✓ |
+
+The decoy coordinate is the trap for the use test. The clean copy draws the probe's weights onto
+itself. Transplanting the weight subspace moves the answer 0% of the time; transplanting the
+pattern subspace moves it 100%. Version 1 had no subject like this, so its error on the trained
+networks went uncaught. The idle copy checks the opposite error: the pattern transplant must not
+make an unused copy look used. It moves the answer 0% of the time.
+
+One caveat. These subjects have only 12 dimensions at x's site, so a random 4-dimensional
+subspace is a third of the site and moves the decoy coordinate's answer 48% of the time. The rule
+still passes, because its margin (0.40) is relative to that random subspace.
 
 The surface heuristic is a useful trap. Its scene site is a lossless copy of the premises, so
 transplanting that site *does* move its answers (95%). A detector that relied on transplants

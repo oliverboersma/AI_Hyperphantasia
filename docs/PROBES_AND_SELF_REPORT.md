@@ -62,13 +62,16 @@ position answers), and an untested verbal one. That is the start of a controlled
    weights) contains the used direction almost exactly (share 0.99). Transplanting it moves the
    answer as often as transplanting the whole site: 0.745 against 0.743, and 0.919 against 0.921
    in the middle-weighted network. So the networks do use an on-demand coordinate, and the
-   verdict describes the probe's weights, not the network. The fix is to transplant the pattern
-   subspace. The weight subspace still has a use: it measures how easily the probe's reading can
-   be moved without moving the network.
-2. **Its calibration does not cover this case.** The two calibration subjects are a scene engine
-   and a surface heuristic. Neither has a small used code next to a large readable copy, which is
-   what two of the trained networks turned out to have. A third calibration subject should be
-   built that way, and the detector should have to call it "used", not "epiphenomenal".
+   verdict describes the probe's weights, not the network. **Fixed in version 2**, which
+   transplants the pattern subspace. Both networks are now "on-demand scene"
+   (`results/detector_v2/`). The weight subspace still has a use: it measures how easily the
+   probe's reading can be moved without moving the network.
+2. **Its calibration did not cover this case.** The two calibration subjects were a scene engine
+   and a surface heuristic. Neither has a used code next to a cleaner readable copy, which is what
+   the trained networks turned out to have. **Fixed in version 2.** A hand-built "decoy
+   coordinate" subject has exactly that, and version 1 fails it (weight transplant 0.00, pattern
+   transplant 1.00). An "idle copy" subject checks that the new test does not call unused copies
+   used.
 3. **Its test bed hides the coarse line.** In 5-letter worlds, 90% of questions can be answered
    without composing, and a line with five levels (end, next to an end, inside) is a complete line
    there. The 7-letter tests showed the same networks guessing on inner pairs. The verdict should

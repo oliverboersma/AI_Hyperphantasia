@@ -245,10 +245,28 @@ Moved ahead of steps 7 and 8, because step 6 found the cause of the wrong verdic
   instrument error. That would be a limit of the threshold rule to report, not to fix after the
   fact.
 
+**Results** (`results/detector_v2/`). All four expectations held, with one note on D4.
+
+| Expectation | Result |
+|---|---|
+| D1. All four calibration subjects get the verdict their construction implies | held |
+| D2. Version 1 calls DecoyCoordinate "epiphenomenal" | held: weight transplant 0.00, pattern transplant 1.00 |
+| D3. Middle-weighted network: "on-demand scene" | held: pattern transplant 0.96 (whole site 0.96, weights 0.02) |
+| D4. `plain7`: pattern transplant within 0.05 of the whole site | held: 0.71 against 0.69 (weights 0.01) |
+
+D4's note: at 0.71, `plain7` clears the 0.70 threshold and becomes "on-demand scene". That is one
+point over, and the standard error on 800 pairs is about 0.016, so the label is fragile. The
+substance is not: the pattern subspace carries everything x's site carries. The rest of the answer
+goes through y's site, and the threshold rule has no way to say "used, alongside a second route".
+
+*Check:* `subjects.py` (are the new subjects' internals what the table says?); the two subspace
+transplants in `battery.py`; that `verdict.py` changed only which transplant the rule reads.
+
 **Still to build:**
 
 * A use test based on alignment search, for networks in which rank is not linearly decodable at
   0.80 (the 5-letter plain network's "something else").
+* A way to report "used, alongside a second route" instead of forcing a single label.
 * Verdicts computed on 7-letter worlds and split by question type.
 
 ## What to send back
