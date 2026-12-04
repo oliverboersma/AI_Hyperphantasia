@@ -361,6 +361,31 @@ left-of subspace and of its complement at the same site; layer 2 there is identi
   coordinate or the copy.
 * **R9 (both).** Position accuracy at least 0.85.
 
+**Results so far.** Two further readers:
+
+| Reader | Position accuracy | Overlap U_L / U_P | Overlap U_P / `plain7`'s coordinate | Report follows under `plain7`'s coordinate / its complement |
+|---|---|---|---|---|
+| B7 (`plain7pos`) | 0.937 | 0.90 | – | (own U_L: 0.73 / complement 0.11) |
+| C-fresh | 0.914 | (no left-of training) | 0.70 | **0.93 / 0.08** |
+
+* **R1 (B7) held.** Overlap 0.90; patching U_L moves the report 0.73 of the time; patching its
+  complement moves the answer 0.09 and the report 0.11.
+* **R6 failed.** With no circuit to reuse, the fresh report still reads `plain7`'s coordinate:
+  patching it moves the report 93% of the time, and patching everything else 8%. Its subspace
+  overlaps the coordinate less closely (0.70) than C-head's did (0.93), but causally it is
+  dominated by the same coordinate. So reuse is not why the added reports are faithful.
+* **R9 held** for C-fresh (0.914). C-fresh-mixed is still training.
+
+Side observation, not predicted: B7 answers 7-letter left-of questions at 0.944, against 0.894
+for `plain7`. Learning the position report alongside the task may have improved the behaviour.
+Worth checking with `rank_pairs.py`.
+
+**What the readers say so far.** Every reader the network builds for itself reads the used
+coordinate: B5, B7, C-head, C-full and C-fresh. Only the external linear probe reads the "copy",
+and only when lightly regularised. So the question becomes: what is the copy? Section 8c tests
+whether it is surface statistics, such as how many premises mention x. A linear probe can exploit
+those, and a network answering exact-position questions has no reason to.
+
 ### 9. Fix the detector
 
 Moved ahead of steps 7 and 8, because step 6 found the cause of the wrong verdicts.
