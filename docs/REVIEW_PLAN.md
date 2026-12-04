@@ -191,6 +191,49 @@ untrained network.
 * **P6.** The most accurate reader is not the one that agrees with the network most often under
   the U2 patch.
 
+**Results** (`plain7` / middle-weighted). Four held, two failed, and P6 held only on a
+technicality.
+
+| Expectation | Result | |
+|---|---|---|
+| P0. Complement moves the answer ≤ 0.20 | 0.079 / 0.004 | held |
+| P1. Class means hold ≥ 0.80 of `u` | 0.989 / 0.991 | held |
+| P2. Ridge share of `u` rises with regularisation, ≤ 0.20 to ≥ 0.50 | 0.03 → 0.99 / 0.07 → 0.99 | held |
+| P3. Rank correlation of share and "follows under U2" > 0.5 | 0.92 / 0.88 | held |
+| P4. Lightest ridge follows under the complement ≥ 0.70 | 0.19 / 0.12 | **failed** |
+| P5. Used coordinate agrees most under U2; complement least | ridge λ=1 agrees slightly more (0.731 vs 0.709; 0.899 vs 0.893); complement least (0.29 / 0.15) | **failed** (first half) |
+| P6. Most accurate reader is not the best-agreeing one | holds, but see below | technicality |
+
+The readers, in brief:
+
+| Reader | Accuracy | Follows under U2 (coupling) | Follows under complement (leakage) |
+|---|---|---|---|
+| ridge, light (what validation picks) | 0.58 / 0.52 | 0.26 / 0.68 | 0.19 / 0.12 |
+| ridge, heavy | 0.40 / 0.39 | 0.92 / 0.99 | 0.05 / 0.00 |
+| class means | 0.53 / 0.47 | 0.80 / 0.96 | 0.03 / 0.01 |
+| used coordinate | 0.54 / 0.54 | 0.95 / 0.98 | 0.00 / 0.00 |
+| complement of U2 | 0.57 / 0.52 | 0.00 / 0.00 | 1.00 / 1.00 |
+
+What this shows:
+
+1. **Accuracy says nothing about coupling.** Readers whose accuracies differ by at most 0.06
+   range from following none of the interventions on the used variable to following almost all
+   of them. The reader of the unused copy is as accurate as the best. It agrees with the network
+   on ordinary inputs as often as the others (0.87 / 0.92). Under intervention its agreement drops
+   to 0.29 / 0.15.
+2. **How the probe is made decides what it reads.** Its weights' share of `u` predicts its
+   coupling (rank correlation 0.92 / 0.88). Heavier regularisation and difference-of-means push
+   the weights onto `u`. Light regularisation lets them spread into the copy.
+3. **No clean accuracy–faithfulness trade-off.** In `plain7` the most accurate reader (light
+   ridge) is among the least coupled. In the middle-weighted network the used coordinate alone is
+   the most accurate reader (0.537 against 0.516). One caveat on the accuracies: ridge onto
+   one-hot targets is a weak classifier for ordered classes, because the middle classes get
+   masked. A logistic or nonlinear probe might change the accuracy column. It would not change
+   point 1, which compares readers of the same kind.
+4. **P4 failed for an instructive reason.** Even the light probe mostly does not follow a
+   transplant of the complement, because its reading mixes the base world's used coordinate with
+   the source world's copy. Leakage, measured this way, is lower than its weights alone suggest.
+
 ### 7 and 8. Readers B and C: does a network's own report track what its answer uses?
 
 **The question.** Step 6 found two copies of x's rank at x's site. One is the coordinate the
