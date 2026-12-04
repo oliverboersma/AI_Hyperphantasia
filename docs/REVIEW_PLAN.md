@@ -409,6 +409,31 @@ the surface features regressed out of the activations.
 * **Q3.** With surface features regressed out, the complement still reads rank at more than
   0.40. The copy is not just surface statistics.
 
+**Results** (`plain7` / middle-weighted).
+
+| Reader | Rank accuracy | 2 vs 4 | 3 vs 2, 4 | Rank accuracy, surface removed |
+|---|---|---|---|---|
+| whole site | 0.57 / 0.50 | 0.50 / 0.48 | 0.50 / 0.53 | 0.29 / 0.30 |
+| complement of U2 (the copy) | 0.57 / 0.51 | 0.50 / 0.48 | 0.51 / 0.51 | 0.29 / 0.30 |
+| used coordinate (U2) | 0.40 / 0.38 | 0.51 / 0.52 | 0.49 / 0.48 | 0.28 / 0.28 |
+| surface features | 0.44 | 0.51 | 0.52 | – |
+
+* **Q2 held.** Neither the copy nor the coordinate separates rank 2 from rank 4 (all at chance).
+  The network holds no unused information that would fix its errors in the middle.
+* **Q3 failed** (0.29 / 0.30). Regressing out the surface features removes rank information from
+  every reader, the coordinate included. What is left is the same in both: the letters next to
+  the ends (0.7–0.8), and nothing in the middle.
+* **A ridge artefact, again.** On the 2-dimensional coordinate, ridge onto one-hot labels scores
+  ranks 1 and 5 at 0.00. Those middle classes are masked by their neighbours. The same
+  coordinate read by nearest class mean scores 0.54 (step 6b). Ridge accuracies here compare
+  feature sets fairly only at equal dimension.
+
+**What the copy is.** It is not a second variable. It is a redundant, higher-dimensional encoding
+of the same coarse line: the ends (largely the surface end-marking that x's site picks up from
+the premises mentioning x) and their neighbours. It holds nothing the used coordinate lacks.
+An external linear probe spreads its weights across this redundancy, because doing so cancels
+noise. The network's own readers do not: every report it builds reads the coordinate.
+
 ### 9. Fix the detector
 
 Moved ahead of steps 7 and 8, because step 6 found the cause of the wrong verdicts.
