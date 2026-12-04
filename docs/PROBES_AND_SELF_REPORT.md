@@ -31,7 +31,7 @@ fail in the same way when what can be read is not what is used.
 
 | Reader | Variable it reads | Coupled to what is used? | Source |
 |---|---|---|---|
-| Linear rank probe, plain 7-letter network, x's site | rank, 0.81–0.82 accuracy (5-letter worlds) | **No.** Transplanting the probe's subspace moves the answer 1–2% of the time. Alignment search finds a 1-dimensional coordinate that carries 65% (82% in the middle-weighted network). | `results/plain7*/`, `das_plain7*.out.txt` |
+| Linear rank probe, plain 7-letter network, x's site | rank, 0.58 accuracy on 7-letter worlds (0.81–0.82 on 5-letter) | **Right variable, wrong directions.** The used direction `u` lies almost entirely in the probe's pattern subspace (0.99), but hardly at all in its weights (0.03, below random). Patching the weight directions flips the probe's reading 99% of the time and the answer 1%. Patching `u` moves the answer 66% and the reading 43%. | `experiments/readers/probe_vs_used*.out.txt` |
 | Linear probe, Phantasm Slots network | positions, non-linearly 0.83 | **No.** The answer reads 8 of 384 dimensions. The readable copy sits in the other 376, and swapping it alone moves the answer 19% of the time. | docs/INTERPRETATION.md, alignment search on the slots |
 | Network's own answer to "is x at position k?" (a jointly trained self-report) | x's coordinate | **Yes.** The directions used for left-of and for position questions overlap 0.89 to 0.93. Setting the left-of coordinate makes the network report position 0. | `das_plain_pos.out.txt` |
 | Claude's verbal report in the self-test | "a line of symbols, no picture" | **Unknown.** Nothing checks it against the mechanism. | docs/IMAGINATION_DETECTOR.md, section 10 |
@@ -54,13 +54,17 @@ position answers), and an untested verbal one. That is the start of a controlled
 **What is wrong with it.** Its most important flaw is the subject of this plan.
 
 1. **The detector is itself a probe-based monitor, and it misreads the network.** To ask whether
-   rank is used, it transplants the subspace found by its linear rank probe. In the 7-letter
-   networks that subspace moves the answer 1–2% of the time, so the verdict is "epiphenomenal:
-   decodable but idle". But alignment search finds a one-dimensional coordinate that carries most
-   of the answer. Setting it places x at the ends 80–94% of the time (95–100% in the
-   middle-weighted network). The network does use an
-   on-demand coordinate. The verdict describes the probe, not the network. That is the
-   "reading the wrong thing" failure, inside our own instrument.
+   rank is used, it transplants the subspace spanned by its linear probe's *weights*. In the
+   7-letter networks that subspace moves the answer 1–3% of the time, so the verdict is
+   "epiphenomenal: decodable but idle". Step 6 (`docs/REVIEW_PLAN.md`) found the cause. A linear
+   decoder's weights are not where its signal lives: they also cancel noise and correlated
+   features (Haufe et al., 2014). The probe's *pattern* subspace (the covariance times the
+   weights) contains the used direction almost exactly (share 0.99). Transplanting it moves the
+   answer as often as transplanting the whole site: 0.745 against 0.743, and 0.919 against 0.921
+   in the middle-weighted network. So the networks do use an on-demand coordinate, and the
+   verdict describes the probe's weights, not the network. The fix is to transplant the pattern
+   subspace. The weight subspace still has a use: it measures how easily the probe's reading can
+   be moved without moving the network.
 2. **Its calibration does not cover this case.** The two calibration subjects are a scene engine
    and a surface heuristic. Neither has a small used code next to a large readable copy, which is
    what two of the trained networks turned out to have. A third calibration subject should be
@@ -83,8 +87,16 @@ position answers), and an untested verbal one. That is the start of a controlled
 much of the line as they need: the ends, then their neighbours, then nothing finer at this depth.
 That is a clean result in a crowded area: the transitive-inference paper the reviewer cited
 (Geerts et al., 2025) and the world-model probing work overlap with it. The detector's most
-useful output turned out to be its own failure: an accurate probe that is decoupled from the
-variable in use. That failure is the bridge to the new direction.
+useful output turned out to be its own failure. That failure is the bridge to the new direction.
+
+**What the failure is, precisely** (step 6). The probe does not read the wrong variable. Rank,
+as the probe decodes it, varies mainly along the direction the answer uses. What differs is the
+probe's *sensitivity*. Its reading responds to directions the network ignores, and responds only
+partly to the direction the network uses. On ordinary inputs the two cannot be told apart: the
+probe and the network agree 91–93% of the time. Under interventions they come apart. There is
+also a second copy of rank at the same site that the answer does not use. A probe trained on that
+copy alone is just as accurate. So probe accuracy cannot tell which copy a probe reads, and a
+monitor built on the probe can be moved without moving the model.
 
 ## The research question
 

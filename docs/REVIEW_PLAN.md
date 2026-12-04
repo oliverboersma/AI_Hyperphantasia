@@ -121,6 +121,37 @@ correctly in both worlds.
 probe's training puzzles are separate from the intervention pairs; that agreement counts a tie
 (probe reports x at y's rank) as disagreement.
 
+**Results** (`plain7` / middle-weighted). Four of the six expectations held and one failed. The
+size of the second one was not expected.
+
+| Expectation | Result | |
+|---|---|---|
+| Share of `u` in the weight subspace within twice random (≤ 0.19) | 0.032 / 0.071; random 0.093 | held: below random |
+| Pattern-subspace share higher than weight-subspace share | **0.989 / 0.991** (cosine 0.995) | held, far beyond expectation |
+| Patching `u` moves the probe's reading on under 0.30 | 0.43 / 0.60 (answer: 0.66 / 0.88) | **failed** |
+| Patching the probe's subspace: reading moves on nearly all pairs, answer under 0.05 | reading 1.00 / 1.00; answer 0.011 / 0.033 | held |
+| Retrained probe without `u` keeps 0.80 of its accuracy | 0.571 of 0.578 / 0.517 of 0.516 | held: it loses nothing |
+| Agreement high unpatched, lower under both patches | 0.91 / 0.93 unpatched; 0.70 / 0.79 (`u`); 0.10 / 0.09 (weights) | held |
+
+What this shows:
+
+1. **The probe decodes the right variable through the wrong directions.** `u` is almost exactly the
+   main direction along which rank varies in the activations: the probe's pattern. The probe's
+   *weights*, though, point mostly elsewhere, at directions that cancel noise and correlated
+   features. As a result, a change the network ignores flips the probe's reading on 97–99% of
+   pairs, while a change to `u` that the network acts on moves the reading on only 43–60%.
+2. **Rank is readable just as well without the used directions.** A probe retrained with the two
+   alignment-search directions removed is as accurate as the original. In the middle-weighted
+   network those two directions carry the whole site's effect (0.925 against 0.921). So the site
+   holds a second, readable copy of rank that the answer does not use, and probe accuracy cannot
+   tell the two copies apart.
+3. **The detector's "epiphenomenal" verdicts were an instrument error.** Transplanting the probe's
+   pattern subspace moves the answer as often as transplanting the whole site (0.745 against 0.743;
+   0.919 against 0.921). The detector transplanted the weight subspace (0.011 / 0.033). Decoder
+   weights are not encoding directions (Haufe et al., 2014). Marks and Tegmark (2023) report a
+   related finding in language models: difference-of-means directions are more causal than
+   logistic-regression directions. Both references are from memory and need checking.
+
 ### 7. Reader B: a self-report trained together with the task
 
 `experiments/detector_followups/das_plain_pos.py` exists for 5-letter worlds. The directions used

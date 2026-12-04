@@ -642,6 +642,10 @@ report in `results/plain7mid/`), on fresh 7-letter worlds:
   rank only at the untrained copy's level (0.33 to 0.36 against 0.32). The verdict is
   "epiphenomenal", as for the baseline: rank is readable at x's site (0.81), but transplanting the
   probe's rank subspace moves the answer only 2% of the time.
+  *Correction (later):* that verdict is an instrument error. The detector transplants the span of
+  the probe's weights. The span of its pattern (covariance times weights) contains the used
+  direction almost exactly, and transplanting it moves the answer as often as the whole site does
+  (`experiments/readers/probe_vs_used*.out.txt`; `docs/REVIEW_PLAN.md`, step 6).
 * **One route instead of two.** x's site now carries almost everything. On 5-letter worlds,
   transplanting it moves the answer 96% of the time (baseline 69%), and one learned direction
   carries 0.82 of the move-x answers (baseline 0.65). The stated-pair lookup at y's site has
