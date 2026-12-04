@@ -293,7 +293,15 @@ The probe numbers from step 6b are the comparison for reader A.
 | Reader | Position accuracy | Overlap U_L / U_P | Report follows under U_L | Under the complement: left-of / report | Report only |
 |---|---|---|---|---|---|
 | B5 (`plain-pos`) | 0.964 | 0.92 | 0.88 | 0.04 / 0.03 | 0.02 |
-| C-head | 0.897 | 0.77 (with `plain7`'s own left-of subspace: **0.93**) | 0.91 | 0.05 / 0.12 | 0.10 |
+| C-head | 0.897 | 0.77 | 0.91 | 0.05 / 0.12 | 0.10 |
+| C-full | 0.915 | 0.73 | 0.88 | 0.09 / 0.19 | 0.12 |
+
+Against `plain7`'s own left-of subspace at the same site (`REF=plain7`):
+
+| Reader | Overlap with U_L / with U_P | Report follows under `plain7`'s subspace / under its complement |
+|---|---|---|
+| C-head | 0.74 / **0.93** | 0.96 / 0.02 |
+| C-full | 0.63 / **0.89** | 0.91 / 0.05 |
 
 * **R1 (B5) held** on every count. The jointly trained report reads the code the answer uses.
 * **R2 (C-head) failed on every count.** The added report reads the used coordinate, not the
@@ -302,7 +310,14 @@ The probe numbers from step 6b are the comparison for reader A.
   which holds a copy that a linear probe reads as accurately, moves the report only 12% of the
   time.
 * **R3 held, barely.** The overlap of U_L with `plain7`'s left-of subspace is 0.74.
-* **R5 held** for both.
+* **R4 failed, narrowly.** C-full's overlap of U_L and U_P (0.73) is a little below C-head's
+  (0.77), not above it. Fine-tuning every weight moved the *left-of* mechanism further from
+  `plain7`'s original coordinate (0.63, against 0.74 for C-head). The report stayed on it (0.89).
+* **R5 held** for all three.
+
+The added reports read `plain7`'s original coordinate even more closely than the fine-tuned
+left-of answers do. Patching that coordinate moves the report 91–96% of the time, and patching
+everything else at the site moves it 2–5%.
 
 So the self-report built from fixed features is faithful, and the external linear probe on the
 very same features is not. My reasoning for R2 treated the report like a probe: it would read
