@@ -152,6 +152,44 @@ What this shows:
    related finding in language models: difference-of-means directions are more causal than
    logistic-regression directions. Both references are from memory and need checking.
 
+### 6b. A family of readers: which ones track the used direction?
+
+`experiments/readers/reader_family.py`. Outputs `reader_family_plain7.out.txt` and
+`reader_family_plain7mid.out.txt`.
+
+The script fits the same rank labels on the same activations with readers made in different ways:
+
+* ridge from almost no regularisation to heavy (heavy ridge tends to difference-of-means);
+* nearest class mean;
+* the used coordinate alone;
+* a reader of the complement of the two used directions.
+
+For each it reports held-out accuracy, the share of `u` in its weight span, and two numbers under
+each patch: whether its reading follows the source, and whether its report agrees with the
+network's answer. The patches are the used 2-dim subspace, its 62-dim complement, a random 2-dim
+subspace, and the whole site.
+
+*Disclosure:* a smoke test ran before this commit, with the alignment search cut to 5 steps and a
+throwaway cache. That showed the readers' accuracies, which do not depend on `u`: ridge 0.58
+falling to 0.40 as regularisation grows, and class means 0.53 on `plain7`. So the predictions
+below cover only quantities that depend on the real `u`. From now on, smoke tests run on an
+untrained network.
+
+*Expectations, written before the real run (both networks):*
+
+* **P0.** Patching the complement moves the answer on at most 0.20 of pairs.
+* **P1.** The class-means reader's span holds at least 0.80 of `u`.
+* **P2.** For ridge, the share of `u` rises with regularisation: at most 0.20 at the lightest,
+  at least 0.50 at the heaviest.
+* **P3.** Across the eight readers, the share of `u` and "follows under the U2 patch" have a rank
+  correlation above 0.5.
+* **P4.** Under the complement patch, the lightest ridge reader follows the source on at least
+  0.70 of pairs, and the class-means reader on fewer than that.
+* **P5.** Under the U2 patch, the used-coordinate reader agrees with the network most often, and
+  the complement reader least often.
+* **P6.** The most accurate reader is not the one that agrees with the network most often under
+  the U2 patch.
+
 ### 7. Reader B: a self-report trained together with the task
 
 `experiments/detector_followups/das_plain_pos.py` exists for 5-letter worlds. The directions used
