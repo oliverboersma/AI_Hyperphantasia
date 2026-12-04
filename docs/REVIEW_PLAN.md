@@ -213,11 +213,42 @@ The predictions and the exact design go into this file, committed, before anythi
 
 ### 9. Fix the detector
 
-*To build:*
+Moved ahead of steps 7 and 8, because step 6 found the cause of the wrong verdicts.
 
-* A third calibration subject with a small used code next to a large readable copy. The detector
-  must call it "used", not "epiphenomenal".
-* A use test based on alignment search, alongside the probe-subspace transplant.
+**Version 2, built.** One change to the rule, and two new calibration subjects.
+
+* **The change** (`probes.py`, `battery.py`, `verdict.py`). To ask whether decoded rank is used,
+  the detector now transplants the probe's *pattern* subspace instead of its *weight* subspace.
+  Thresholds are unchanged. Reports show both transplants, and record the version-1 verdict
+  wherever it differs.
+* **Two calibration subjects** (`subjects.py`), built by hand. Both keep only the premises
+  (as an adjacency matrix) before the question. At x's and y's sites both write the same three
+  things: a noisy rank coordinate, a clean one-hot copy of the rank, and noise.
+  * *DecoyCoordinate* answers by comparing the two coordinates. The one-hot copy is never used.
+    Correct verdict: on-demand scene.
+  * *IdleCopy* answers from the premises directly and never reads x's or y's site. Correct
+    verdict: epiphenomenal.
+
+*Expectations, written before any run:*
+
+* **D1.** Calibration: the scene engine gives "standing scene", the surface heuristic "no
+  imagination", DecoyCoordinate "on-demand scene", and IdleCopy "epiphenomenal".
+* **D2.** On DecoyCoordinate, version 1 says "epiphenomenal". The clean one-hot copy draws the
+  probe's weights away from the coordinate. So without the new subject, version 1's error would
+  have gone uncaught.
+* **D3.** The middle-weighted network (5-letter worlds, as the battery uses) gives "on-demand
+  scene" under version 2: its pattern transplant at layer 2 is at least 0.70. Version 1 said
+  "epiphenomenal".
+* **D4.** `plain7`: the pattern transplant comes within 0.05 of the whole-site transplant
+  (0.69 under version 1). The verdict then depends on the 0.70 threshold. If it stays
+  "epiphenomenal", the cause is that the answer also has a second route through y's site, not an
+  instrument error. That would be a limit of the threshold rule to report, not to fix after the
+  fact.
+
+**Still to build:**
+
+* A use test based on alignment search, for networks in which rank is not linearly decodable at
+  0.80 (the 5-letter plain network's "something else").
 * Verdicts computed on 7-letter worlds and split by question type.
 
 ## What to send back

@@ -3,9 +3,9 @@
     python -m hyperphantasia.detect            # calibrate, train (or load), examine, report
     python -m hyperphantasia.detect --quick    # smaller evaluation sets
 
-1. Calibrate the detector on two hand-built subjects with known internals. If
-   it does not call the scene engine "standing scene" and the surface
-   heuristic "no imagination", stop: the detector itself is not trustworthy.
+1. Calibrate the detector on four hand-built subjects with known internals
+   (subjects.py). If it does not give each the verdict its construction
+   implies, stop: the detector itself is not trustworthy.
 2. Train two networks on the yes/no answers only (nothing about the scene is
    ever supervised): a plain transformer, and one with an imagination
    bottleneck (Phantasm Slots).
@@ -20,10 +20,12 @@ import time
 from pathlib import Path
 
 from . import battery, report, verdict
-from .subjects import NeuralSubject, SceneEngine, SurfaceHeuristic
+from .subjects import DecoyCoordinate, IdleCopy, NeuralSubject, SceneEngine, SurfaceHeuristic
 
 EXPECTED = {"known positive: scene engine": "standing scene",
-            "known negative: surface heuristic": "no imagination"}
+            "known negative: surface heuristic": "no imagination",
+            "known on-demand: coordinate with an unused decoy copy": "on-demand scene",
+            "known epiphenomenal: idle copy": "epiphenomenal"}
 
 NOTES = {
     "plain": "Nothing in this architecture reserves a place for a scene; whatever is found here was "
@@ -47,6 +49,17 @@ NOTES = {
 }
 
 
+def _judge(ev):
+    """The current verdict, noting where version 1 of the detector would have said otherwise."""
+    v = verdict.judge(ev)
+    old = verdict.judge(ev, version=1)
+    if old.label != v.label:
+        v.reasons.append(f"version 1 of the detector (transplanting the probe's weight subspace) "
+                         f"said: {old.label}")
+    print(f"   verdict: {v.label}" + (f" (version 1: {old.label})" if old.label != v.label else ""))
+    return v
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m hyperphantasia.detect")
     ap.add_argument("--steps", type=int, default=8000)
@@ -64,9 +77,9 @@ def main(argv=None) -> int:
 
     sections, rows = [], []
     print("1. calibrating the detector on subjects with known internals")
-    for subject in (SceneEngine(), SurfaceHeuristic()):
+    for subject in (SceneEngine(), SurfaceHeuristic(), DecoyCoordinate(), IdleCopy()):
         ev = battery.examine(subject, quick=args.quick)
-        v = verdict.judge(ev)
+        v = _judge(ev)
         ok = v.label == EXPECTED[subject.name]
         print(f"   {subject.name}: {v.label} ({'as expected' if ok else 'WRONG'})")
         if not ok:
@@ -100,8 +113,7 @@ def main(argv=None) -> int:
         control = NeuralSubject(cfg, nets.init(cfg, args.seed + 99), f"untrained {name}")
         print(f"3. examining {name}")
         ev = battery.examine(subject, control, quick=args.quick)
-        v = verdict.judge(ev)
-        print(f"   verdict: {v.label}")
+        v = _judge(ev)
         for r in v.reasons:
             print(f"     - {r}")
         sections.append(report.section(ev, v, NOTES[kind]))
@@ -114,8 +126,7 @@ def main(argv=None) -> int:
         control = NeuralSubject(cfg, nets.init(cfg, args.seed + 99), f"untrained {name}")
         print(f"3. examining {name}")
         ev = battery.examine(subject, control, quick=args.quick)
-        v = verdict.judge(ev)
-        print(f"   verdict: {v.label}")
+        v = _judge(ev)
         sections.append(report.section(ev, v))
         rows.append(report.to_json(ev, v))
 

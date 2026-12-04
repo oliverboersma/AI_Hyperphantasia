@@ -1,4 +1,11 @@
-"""Turn evidence into a verdict, with thresholds fixed before looking at results."""
+"""Turn evidence into a verdict, with thresholds fixed before looking at results.
+
+Version 2 changes one thing. To decide whether decoded rank is *used*, version 1 transplanted the
+span of the rank probe's weights. Those weights also cancel noise and correlated features, so in
+trained networks they pointed away from the direction the answer uses, and version 1 called them
+"epiphenomenal" (experiments/readers/probe_vs_used.py). Version 2 transplants the probe's pattern
+subspace instead: where the activations vary with rank. Thresholds are unchanged.
+"""
 
 from __future__ import annotations
 
@@ -40,7 +47,17 @@ def _decodable(p) -> bool:
     return p["acc"] >= DECODE_ABS and p["acc"] - max(controls, default=p["chance"]) >= DECODE_MARGIN
 
 
-def judge(ev: Evidence) -> Verdict:
+VERSION = 2
+
+
+def _used(s: dict, version: int) -> tuple[float, float, int, str]:
+    """(transplant score, random-subspace score, dims, what was transplanted)."""
+    if version == 1 or "pattern" not in s:
+        return s["rank"], s["random"], s["dims"], "probe-weight"
+    return s["pattern"], s["pattern_random"], s["pattern_dims"], "probe-pattern"
+
+
+def judge(ev: Evidence, version: int = VERSION) -> Verdict:
     b = ev.behaviour
     reasons = [f"composition accuracy {b['composition']:.2f} (threshold {COMPOSE_OK})"]
     if b["composition"] < COMPOSE_OK:
@@ -58,16 +75,17 @@ def judge(ev: Evidence) -> Verdict:
                        f"{ev.tracing[k]:.0%} of the time (layer {k[0]})")
         return Verdict("standing scene", VERDICTS["standing scene"], reasons)
 
-    causal_x = [layer for layer, s in ev.subspace.items()
-                if s["rank"] >= SUBSPACE_OK and s["rank"] - s["random"] >= SUBSPACE_MARGIN
+    used = {layer: _used(s, version) for layer, s in ev.subspace.items()}
+    causal_x = [layer for layer, (score, rand, _, _) in used.items()
+                if score >= SUBSPACE_OK and score - rand >= SUBSPACE_MARGIN
                 and _decodable(ev.probes[(layer, "X")])]
     if causal_x:
-        layer = max(causal_x, key=lambda l: ev.subspace[l]["rank"])
-        s = ev.subspace[layer]
+        layer = max(causal_x, key=lambda l: used[l][0])
+        score, rand, dims, what = used[layer]
         reasons.append(f"rank of the asked-about letter is decodable at layer {layer} "
                        f"(probe {ev.probes[(layer, 'X')]['acc']:.2f})")
-        reasons.append(f"transplanting only that {s['dims']}-dimensional rank subspace moves the answer "
-                       f"{s['rank']:.0%} of the time, versus {s['random']:.0%} for a random subspace")
+        reasons.append(f"transplanting only the {dims}-dimensional {what} subspace moves the answer "
+                       f"{score:.0%} of the time, versus {rand:.0%} for a random subspace")
         if scene_sites:
             reasons.append("the scene site holds the information but the answer is not read from it")
         return Verdict("on-demand scene", VERDICTS["on-demand scene"], reasons)
