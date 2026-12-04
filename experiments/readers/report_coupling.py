@@ -160,13 +160,18 @@ if __name__ == "__main__":
         UR = das("left", 2, net=(rc, rp), stem=ref_path.stem)
         print(f"  reference {ref_path.name}: its own left-of subspace at this site, overlap with")
         print(f"    U_L {overlap(UR, UL):.3f}   U_P {overlap(UR, UP):.3f}")
+    else:
+        UR = None
 
     print("\nC. Follows the source, under each patch at x's site")
     both = right["left"] & right["pos"]
     print(f"  {'patch':<26}{'dims':>5}{'left-of':>9}{'report':>8}{'report only':>13}{'left-of only':>14}")
-    for name, U in [("U_L (used by left-of)", UL), ("complement of U_L", complement(UL)),
-                    ("U_P (used by report)", UP), ("complement of U_P", complement(UP)),
-                    ("random", R), ("whole site", EYE)]:
+    rows = [("U_L (used by left-of)", UL), ("complement of U_L", complement(UL)),
+            ("U_P (used by report)", UP), ("complement of U_P", complement(UP)),
+            ("random", R), ("whole site", EYE)]
+    if UR is not None:
+        rows[2:2] = [("reference's left-of", UR), ("complement of reference's", complement(UR))]
+    for name, U in rows:
         f = {}
         for kind in ("left", "pos"):
             toks, hb, hs, _, _ = sites[kind]

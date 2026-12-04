@@ -12,6 +12,14 @@ Variants:
         must be built from the features the left-of answer already uses.
   full  Everything trains.
 
+Step 8b: is the added report faithful because it reuses the circuit that already carries x's
+coordinate to the answer? These variants hold the same part fixed as "head", but re-initialise
+blocks 2 and 3, so there is no circuit to reuse. They train at the from-scratch learning rate.
+  fresh        Trained on position questions only (left-of questions stay as context, unscored;
+               every extra question is a position question).
+  fresh-mixed  Trained on both kinds of question, so a new left-of answer and a new report grow
+               together on the fixed features.
+
     python experiments/readers/train_report.py VARIANT [STEPS]
 """
 
@@ -31,8 +39,8 @@ SOURCE = ROOT / ".cache/detect/plain7_seed0_steps12000_curriculum.pkl"
 FROZEN_BLOCKS = 2  # resid[2], "layer 2", is the output of blocks 0 and 1
 
 
-def extended(cfg0, p0):
-    cfg = dataclasses.replace(cfg0, position_questions=0.5)
+def extended(cfg0, p0, **changes):
+    cfg = dataclasses.replace(cfg0, **{"position_questions": 0.5, **changes})
     marker, digit0 = cfg.position_tokens()
     assert marker == cfg0.vocab and cfg.vocab == cfg0.vocab + 8
     tok = np.asarray(p0["tok"])
@@ -62,11 +70,16 @@ if __name__ == "__main__":
     variant = sys.argv[1]
     steps = int(sys.argv[2]) if len(sys.argv) > 2 else 4000
     cfg0, p0, _ = nets.load(SOURCE)
-    cfg, params = extended(cfg0, p0)
-    hold = holder(params, cfg0.vocab + 1) if variant == "head" else None
+    changes = {"fresh": {"position_questions": 1.0, "report_only": True}}.get(variant, {})
+    cfg, params = extended(cfg0, p0, **changes)
+    lr = 1e-3
+    if variant.startswith("fresh"):
+        params["blocks"] = list(params["blocks"][:FROZEN_BLOCKS]) + list(nets.init(cfg, 21)["blocks"][FROZEN_BLOCKS:])
+        lr = 2e-3
+    hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed") else None
     out = ROOT / f".cache/readers/plain7_report_{variant}_steps{steps}.pkl"
     print(f"reader C ({variant}): fine-tuning {SOURCE.name} for {steps} steps -> {out.name}", flush=True)
-    params, log = nets.train(cfg, steps=steps, lr=1e-3, seed=11, curriculum=False, log_every=500,
+    params, log = nets.train(cfg, steps=steps, lr=lr, seed=11, curriculum=False, log_every=500,
                              init_params=params, checkpoint=out.with_suffix(".ckpt"), after_step=hold,
                              target=1.01)
     if hold is not None:  # check that the fixed part really stayed fixed

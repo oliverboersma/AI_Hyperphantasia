@@ -72,6 +72,9 @@ class NetConfig:
     # composed questions about two middle letters: neither at an end, at least two places apart, so
     # no premise states the answer and no end shortcut gives it. Evaluation is unaffected.
     middle_questions: float = 0.0
+    # Train only on the answers to position questions; left-of questions stay in the sequence as
+    # context but carry no loss (reader C, step 8b in docs/REVIEW_PLAN.md).
+    report_only: bool = False
 
     @property
     def vocab(self) -> int:
@@ -418,7 +421,8 @@ def encode_train(cfg: NetConfig, problems, rng):
             r = p.rank
             for j, q in enumerate(qs[i]):
                 ans = int(r[q[1]] == q[2]) if len(q) == 3 else int(r[q[0]] < r[q[1]])
-                y[i, start + 4 * j + 3], mask[i, start + 4 * j + 3] = ans, 1.0
+                scored = len(q) == 3 or not getattr(cfg, "report_only", False)
+                y[i, start + 4 * j + 3], mask[i, start + 4 * j + 3] = ans, float(scored)
         return toks, y, mask
     if cfg.kind == "plain":  # no positions are used, so the shortest padding will do
         toks = _ids(problems, 1 + 3 * (cfg.max_train_n - 1) + 4 * q, True, True, extra)
@@ -531,7 +535,7 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
     if checkpoint and Path(checkpoint).exists():
         with open(checkpoint, "rb") as f:
             ck = pickle.load(f)
-        if ck.get("cfg") != cfg or ck.get("curriculum") != curriculum:
+        if _fill_defaults(ck["cfg"]) != cfg or ck.get("curriculum") != curriculum:
             raise ValueError(f"{checkpoint} was saved for a different network; delete it to start over")
         params = jax.tree_util.tree_map(jnp.asarray, ck["params"])
         opt = (ck["opt"][0], *(jax.tree_util.tree_map(jnp.asarray, x) for x in ck["opt"][1:]))
@@ -585,10 +589,8 @@ def save(path: Path, cfg: NetConfig, params, log: TrainLog) -> None:
         pickle.dump({"cfg": cfg, "params": jax.tree_util.tree_map(np.asarray, params), "log": log}, f)
 
 
-def load(path: Path):
-    with open(path, "rb") as f:
-        blob = pickle.load(f)
-    cfg = blob["cfg"]
+def _fill_defaults(cfg: NetConfig) -> NetConfig:
+    """Give a config saved before some options existed their default values."""
     if "encoding" not in cfg.__dict__:  # saved before these options existed
         object.__setattr__(cfg, "encoding", "absolute")
         object.__setattr__(cfg, "train_queries", 1)
@@ -596,7 +598,14 @@ def load(path: Path):
     for name, default in (("train_queries", 1), ("max_train_n", 6), ("enc_bidirectional", False),
                           ("slot_layout", "free"), ("slot_iters", 3), ("slot_raw_values", False),
                           ("slot_side_door", False), ("position_questions", 0.0),
-                          ("middle_questions", 0.0)):
+                          ("middle_questions", 0.0), ("report_only", False)):
         if name not in cfg.__dict__:
             object.__setattr__(cfg, name, default)
+    return cfg
+
+
+def load(path: Path):
+    with open(path, "rb") as f:
+        blob = pickle.load(f)
+    cfg = _fill_defaults(blob["cfg"])
     return cfg, jax.tree_util.tree_map(jnp.asarray, blob["params"]), blob["log"]

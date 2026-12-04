@@ -311,6 +311,41 @@ circuit that carries x's coordinate to the answer, and the cheapest way to build
 reuse it. A probe fitted directly to x's site has no such circuit to reuse. Step 8b below tests
 this.
 
+### 8b. Why is the added report faithful?
+
+Two explanations fit C-head's result:
+
+* **Reuse.** Blocks 2 and 3 already carry x's coordinate to the answer, and the report is built
+  on that circuit.
+* **The copy is worse for a nonlinear reader.** The readable copy only looks as good as the
+  coordinate to a linear probe. A reader with attention and MLP layers finds the coordinate more
+  useful.
+
+The test keeps C-head's fixed part (blocks 0 and 1, embeddings, marker) but re-initialises blocks
+2 and 3. No circuit is left to reuse. Training is at the from-scratch learning rate (2e-3) for
+6,000 steps (`train_report.py`):
+
+* **C-fresh.** Trained on position questions only. Left-of questions stay in the sequence as
+  context but are not scored.
+* **C-fresh-mixed.** Trained on both kinds of question, so a new left-of answer and a new report
+  grow together on the fixed features.
+
+Both are measured with `report_coupling.py` and `REF=plain7`. That adds patches of `plain7`'s own
+left-of subspace and of its complement at the same site; layer 2 there is identical to `plain7`'s.
+
+*Expectations, written before either is trained:*
+
+* **R6 (C-fresh).** If reuse is the explanation, the fresh report reads the copy more than
+  C-head's did. Its U_P overlaps `plain7`'s left-of subspace at most 0.6 (C-head: 0.93).
+  Patching the complement of `plain7`'s left-of subspace moves the report on at least 0.3 of
+  pairs (C-head: 0.12). If the copy is simply worse for a nonlinear reader, both numbers stay
+  near C-head's.
+* **R7 (C-fresh-mixed).** The new left-of answer and the new report share a subspace: overlap at
+  least 0.6, as in joint training (B5: 0.92).
+* **R8 (C-fresh-mixed).** No prediction on whether the new left-of answer reads `plain7`'s
+  coordinate or the copy.
+* **R9 (both).** Position accuracy at least 0.85.
+
 ### 9. Fix the detector
 
 Moved ahead of steps 7 and 8, because step 6 found the cause of the wrong verdicts.
