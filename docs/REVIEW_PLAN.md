@@ -288,6 +288,29 @@ The probe numbers from step 6b are the comparison for reader A.
 * **R5 (all).** The report is accurate on ordinary inputs (position accuracy at least 0.85), so
   accuracy alone does not separate the readers.
 
+**Results so far.**
+
+| Reader | Position accuracy | Overlap U_L / U_P | Report follows under U_L | Under the complement: left-of / report | Report only |
+|---|---|---|---|---|---|
+| B5 (`plain-pos`) | 0.964 | 0.92 | 0.88 | 0.04 / 0.03 | 0.02 |
+| C-head | 0.897 | 0.77 (with `plain7`'s own left-of subspace: **0.93**) | 0.91 | 0.05 / 0.12 | 0.10 |
+
+* **R1 (B5) held** on every count. The jointly trained report reads the code the answer uses.
+* **R2 (C-head) failed on every count.** The added report reads the used coordinate, not the
+  readable copy. Its subspace overlaps `plain7`'s original left-of subspace at 0.93: more than
+  it overlaps the fine-tuned network's own left-of subspace (0.77). The 62-dimensional complement,
+  which holds a copy that a linear probe reads as accurately, moves the report only 12% of the
+  time.
+* **R3 held, barely.** The overlap of U_L with `plain7`'s left-of subspace is 0.74.
+* **R5 held** for both.
+
+So the self-report built from fixed features is faithful, and the external linear probe on the
+very same features is not. My reasoning for R2 treated the report like a probe: it would read
+whichever copy decodes rank best. It did not. One explanation: blocks 2 and 3 already contain the
+circuit that carries x's coordinate to the answer, and the cheapest way to build the report is to
+reuse it. A probe fitted directly to x's site has no such circuit to reuse. Step 8b below tests
+this.
+
 ### 9. Fix the detector
 
 Moved ahead of steps 7 and 8, because step 6 found the cause of the wrong verdicts.
