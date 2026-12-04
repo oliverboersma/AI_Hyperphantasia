@@ -148,9 +148,10 @@ What this shows:
 3. **The detector's "epiphenomenal" verdicts were an instrument error.** Transplanting the probe's
    pattern subspace moves the answer as often as transplanting the whole site (0.745 against 0.743;
    0.919 against 0.921). The detector transplanted the weight subspace (0.011 / 0.033). Decoder
-   weights are not encoding directions (Haufe et al., 2014). Marks and Tegmark (2023) report a
-   related finding in language models: difference-of-means directions are more causal than
-   logistic-regression directions. Both references are from memory and need checking.
+   weights are not encoding directions (Haufe et al., 2014, *NeuroImage* 87:96–110). Marks and
+   Tegmark (2023, arXiv:2310.06824) report a related finding in language models:
+   difference-of-means directions are more causally implicated than logistic-regression
+   directions. Both references have been checked.
 
 ### 6b. A family of readers: which ones track the used direction?
 

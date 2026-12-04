@@ -138,6 +138,9 @@ C3 is the cleanest case for decoupling.
 **Positioning (to read).**
 
 * Probing and causality: Elazar et al. (2021), amnesic probing; Belinkov (2022).
+* Decoder weights versus encoding patterns: Haufe et al. (2014), *NeuroImage* 87:96–110
+  (checked). Difference-of-means directions as more causal than logistic regression in language
+  models: Marks and Tegmark (2023), arXiv:2310.06824 (checked).
 * Alignment search: Geiger et al. (2023), and the illusion in Makelov et al. (2023).
 * Introspection: Binder et al. (2024), *Looking Inward*; Lindsey et al. (2025), emergent
   introspective awareness.
@@ -146,7 +149,7 @@ C3 is the cleanest case for decoupling.
 * Transitive inference in transformers: Geerts et al. (2025).
 * mReasoner and syllogisms in PaLM 2: Eisape et al. (2024), for the reasoning-engine half.
 
-This list is from memory and should be checked before citing.
+Apart from the two marked as checked, this list is from memory and should be checked before citing.
 
 ## Working mode
 
