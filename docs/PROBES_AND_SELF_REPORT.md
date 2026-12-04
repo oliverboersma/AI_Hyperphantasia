@@ -33,12 +33,14 @@ fail in the same way when what can be read is not what is used.
 |---|---|---|---|
 | Linear rank probe, plain 7-letter network, x's site | rank, 0.58 accuracy on 7-letter worlds (0.81–0.82 on 5-letter) | **Right variable, wrong directions.** The used direction `u` lies almost entirely in the probe's pattern subspace (0.99), but hardly at all in its weights (0.03, below random). Patching the weight directions flips the probe's reading 99% of the time and the answer 1%. Patching `u` moves the answer 66% and the reading 43%. | `experiments/readers/probe_vs_used*.out.txt` |
 | Linear probe, Phantasm Slots network | positions, non-linearly 0.83 | **No.** The answer reads 8 of 384 dimensions. The readable copy sits in the other 376, and swapping it alone moves the answer 19% of the time. | docs/INTERPRETATION.md, alignment search on the slots |
-| Network's own answer to "is x at position k?" (a jointly trained self-report) | x's coordinate | **Yes.** The directions used for left-of and for position questions overlap 0.89 to 0.93. Setting the left-of coordinate makes the network report position 0. | `das_plain_pos.out.txt` |
+| Network's own answer to "is x at position k?", trained together with the task (reader B) | x's coordinate | **Yes.** The subspaces used for left-of and for position questions overlap 0.92 (5-letter) and 0.90 (7-letter). Patching the complement of the left-of subspace moves the report 3–11% of the time. | `experiments/readers/report_coupling_plain*.out.txt` |
+| The same report, trained into `plain7` afterwards (reader C, three ways) | x's coordinate | **Yes.** The report overlaps `plain7`'s original coordinate at 0.70–0.93. Patching that coordinate moves the report 91–96% of the time; patching everything else moves it 2–8%. This holds even with the upper blocks re-initialised, so it is not reuse of an existing circuit. | `experiments/readers/report_coupling_report_*.out.txt` |
 | Claude's verbal report in the self-test | "a line of symbols, no picture" | **Unknown.** Nothing checks it against the mechanism. | docs/IMAGINATION_DETECTOR.md, section 10 |
 | Claude's report in Sauers (2025) | "no memory of the string" | **The report was accurate.** The claimed hidden access did not survive re-analysis. | `experiments/introspection_reanalysis/` |
 
-So the project already has a decoupled external reader (the probe), a coupled internal reader (the
-position answers), and an untested verbal one. That is the start of a controlled comparison.
+So on the same networks, the external linear probe is the only reader that is not coupled to
+what the answer uses. Every report the network builds for itself is coupled, whether it is learned
+with the task or added afterwards. The verbal report is untested.
 
 ## Reasoning about the imagination detector
 
@@ -96,10 +98,11 @@ useful output turned out to be its own failure. That failure is the bridge to th
 as the probe decodes it, varies mainly along the direction the answer uses. What differs is the
 probe's *sensitivity*. Its reading responds to directions the network ignores, and responds only
 partly to the direction the network uses. On ordinary inputs the two cannot be told apart: the
-probe and the network agree 91–93% of the time. Under interventions they come apart. There is
-also a second copy of rank at the same site that the answer does not use. A probe trained on that
-copy alone is just as accurate. So probe accuracy cannot tell which copy a probe reads, and a
-monitor built on the probe can be moved without moving the model.
+probe and the network agree 91–93% of the time. Under interventions they come apart. Outside
+the two used directions, the site holds a redundant encoding of the same coarse line: the ends
+and their neighbours, and nothing finer (step 8c). A probe trained on that redundant part alone
+is just as accurate. So probe accuracy cannot tell which part a probe reads, and a monitor built
+on the probe can be moved without moving the model.
 
 ## The research question
 
@@ -107,33 +110,47 @@ monitor built on the probe can be moved without moving the model.
 And does that depend on how the reader was made: trained from outside, trained jointly with the
 task, or trained into the model after the fact?
 
-Three readers, all on the same networks and all scored by the same interventions:
+Three readers, all on the same networks and all scored by the same interventions
+(`docs/REVIEW_PLAN.md`, steps 6 to 8c, each with expectations committed before it ran):
 
-| Reader | How it is made | Expected | Why it is interesting |
+| Reader | How it is made | Expected | Found |
 |---|---|---|---|
-| A. External probe | A linear map fitted to frozen activations | Decoupled when a readable copy is more decodable than the used code (already seen) | The standard monitoring tool |
-| B. Joint self-report | The network answers report questions ("is x at position k?") during training | Coupled (already seen: overlap 0.89–0.93) | Reports that grow with the skill |
-| C. Trained-in self-report | Fine-tune a network that learned only the task to also answer report questions | **Unknown** | Like training a model to introspect: does it learn to read the variable it uses, or build a new readable copy that is accurate but decoupled? |
+| A. External probe | A linear map fitted to frozen activations | Decoupled | **Depends on how it is fitted.** Light ridge regularisation, which validation accuracy selects, follows patches of the used subspace 26% (`plain7`) and 68% (middle-weighted) of the time. Heavy ridge, class means, or the used coordinate alone follow them 80–99% of the time, at similar accuracy. |
+| B. Joint self-report | Report questions answered during training | Coupled | **Coupled**, as expected (overlap 0.90–0.92). |
+| C. Trained-in self-report | A network that learned only the task is fine-tuned to report | Decoupled (my prediction) | **Coupled.** It reads the original coordinate (follows 91–96%), with the upper blocks fine-tuned, fully fine-tuned, or re-initialised. My prediction failed. |
 
 **Metrics.**
 
 * **Accuracy.** Report accuracy on ordinary inputs.
-* **Coupling.** The share of interventions on U (the alignment-search coordinate) that change the
-  report as U predicts.
-* **Leakage.** The share of interventions on the readable-but-unused part that change the report
-  while the answer stays the same. A faithful reader scores zero.
+* **Coupling.** The share of interventions on U (the alignment-search coordinate) that move the
+  reader's report to the source's.
+* **Leakage.** The share of interventions on the readable-but-unused part that move the report.
+  A faithful reader scores zero.
 
-The crux is to show a reader that is **accurate but decoupled**, and to find what training choices
-produce one. Reader C is where the outcome is open, and it is the one most like current practice
-(training models to explain or report on themselves).
+**What this adds up to, so far.**
 
-**Variants.**
+1. **Accuracy does not certify a reader.** Readers within 0.06 of each other in accuracy range
+   from coupling 0.00 to 0.98. The standard recipe, a lightly regularised linear probe chosen by
+   validation accuracy, produces one of the least coupled.
+2. **The failure is in where the probe looks, not in what it decodes.** The probe and the used
+   coordinate carry the same information. The probe's weights spread across a redundant encoding
+   of it, because that cancels noise. Difference-of-means directions and heavy regularisation
+   avoid this, consistent with Marks and Tegmark (2023).
+3. **Self-reports the network builds read the variable in use.** This held in every variant
+   tried, including the one meant to make decoupling easiest. Here, a trained-in report was a
+   more faithful monitor than an external linear probe.
 
-* **C1.** Fine-tune everything.
-* **C2.** Fine-tune only the last layers.
-* **C3.** Fine-tune with the report questions placed so that they can see only the readable copy.
+**Limits.** These are small networks on a synthetic task: one seed per network, one site, one
+layer. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
+placement tests support it. The reports were trained on ground truth that the network's own
+variable approximates. Nothing pushed them to diverge. In a language model, a self-report is
+trained on targets that may reward a plausible story over an accurate one. Point 3 says that
+nothing here *forces* confabulation. It does not say that self-reports in general are faithful.
 
-C3 is the cleanest case for decoupling.
+**Next.** The open case is a report trained on targets that differ from what the behaviour uses.
+One example: train the report on exact rank, while the behaviour uses a coordinate that merges
+the middle. Does the report say what the behaviour uses, or what it was trained to say? That is
+the controlled version of confabulation, and the step that would make this a safety result.
 
 **Positioning (to read).**
 
@@ -154,5 +171,6 @@ Apart from the two marked as checked, this list is from memory and should be che
 ## Working mode
 
 I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, probes,
-patching, alignment search, then the first new measurement (how much of the used direction the
-probe can see), then readers B and C, then the detector fix. For each step it says what to check.
+patching, alignment search, the probe against the used direction (6), a family of probes (6b),
+the detector fix (9), readers B and C (7, 8, 8b) and what the copy is (8c). For each step it
+gives the expectations, the results and what to check.
