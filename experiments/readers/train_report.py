@@ -1,0 +1,77 @@
+"""Reader C: train a self-report into plain7 after the fact (docs/REVIEW_PLAN.md, step 8).
+
+plain7 learned only "is x left of y?". This fine-tunes it to also answer "is x at position k?",
+with left-of questions kept in the mix (position_questions=0.5, as for reader B). The vocabulary
+grows by 8 tokens: a marker, then the digits 0-6. The marker starts as a copy of the question
+mark's embedding, and the digits start random.
+
+Variants:
+  head  Held fixed: blocks 0 and 1, the position table, every old token's embedding, and the marker.
+        So x's site up to layer 2 is exactly what it was in plain7, in both kinds of question (the
+        digit comes after x and cannot reach it). Blocks 2 and 3 and the readout train: the report
+        must be built from the features the left-of answer already uses.
+  full  Everything trains.
+
+    python experiments/readers/train_report.py VARIANT [STEPS]
+"""
+
+import dataclasses
+import sys
+from pathlib import Path
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from hyperphantasia.detect import nets, world as W  # noqa: E402
+
+SOURCE = ROOT / ".cache/detect/plain7_seed0_steps12000_curriculum.pkl"
+FROZEN_BLOCKS = 2  # resid[2], "layer 2", is the output of blocks 0 and 1
+
+
+def extended(cfg0, p0):
+    cfg = dataclasses.replace(cfg0, position_questions=0.5)
+    marker, digit0 = cfg.position_tokens()
+    assert marker == cfg0.vocab and cfg.vocab == cfg0.vocab + 8
+    tok = np.asarray(p0["tok"])
+    new = np.random.default_rng(0).normal(size=(8, cfg.d)).astype(tok.dtype) * 0.5
+    new[0] = tok[W.QMARK]
+    params = jax.tree_util.tree_map(jnp.asarray, dict(p0))
+    params["tok"] = jnp.asarray(np.concatenate([tok, new]))
+    return cfg, params
+
+
+def holder(params, n_fixed_tokens):
+    fixed_tok = params["tok"][:n_fixed_tokens]
+    fixed_blocks = list(params["blocks"][:FROZEN_BLOCKS])
+    fixed_pos = params["pos"]
+
+    def hold(p):
+        p = dict(p)
+        p["tok"] = p["tok"].at[:n_fixed_tokens].set(fixed_tok)
+        p["blocks"] = fixed_blocks + list(p["blocks"][FROZEN_BLOCKS:])
+        p["pos"] = fixed_pos
+        return p
+
+    return hold
+
+
+if __name__ == "__main__":
+    variant = sys.argv[1]
+    steps = int(sys.argv[2]) if len(sys.argv) > 2 else 4000
+    cfg0, p0, _ = nets.load(SOURCE)
+    cfg, params = extended(cfg0, p0)
+    hold = holder(params, cfg0.vocab + 1) if variant == "head" else None
+    out = ROOT / f".cache/readers/plain7_report_{variant}_steps{steps}.pkl"
+    print(f"reader C ({variant}): fine-tuning {SOURCE.name} for {steps} steps -> {out.name}", flush=True)
+    params, log = nets.train(cfg, steps=steps, lr=1e-3, seed=11, curriculum=False, log_every=500,
+                             init_params=params, checkpoint=out.with_suffix(".ckpt"), after_step=hold,
+                             target=1.01)
+    if hold is not None:  # check that the fixed part really stayed fixed
+        assert all(np.allclose(np.asarray(a), np.asarray(b)) for a, b in zip(
+            jax.tree_util.tree_leaves(params["blocks"][:FROZEN_BLOCKS]),
+            jax.tree_util.tree_leaves(p0["blocks"][:FROZEN_BLOCKS])))
+    nets.save(out, cfg, params, log)
+    print(f"saved {out}", flush=True)

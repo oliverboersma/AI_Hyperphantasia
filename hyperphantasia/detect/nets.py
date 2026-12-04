@@ -510,8 +510,11 @@ def _door(s: int, steps: int) -> float:
 def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3, seed: int = 0,
           log_every: int = 500, target: float = 0.995, verbose: bool = True,
           checkpoint: Path | None = None, curriculum: bool = False, init_params=None,
-          force_side: float | None = None):
+          force_side: float | None = None, after_step=None):
     """Train on answers only. With ``checkpoint``, progress is saved and resumed.
+
+    ``after_step(params) -> params`` runs after every update, e.g. to hold some weights fixed
+    while fine-tuning the rest.
 
     By default every batch mixes worlds of 2 to ``max_train_n`` letters.
     ``curriculum=True`` starts with tiny worlds and grows them. With premises
@@ -553,6 +556,8 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
             side = force_side
         params, opt, loss = _step(params, opt, jnp.asarray(toks), jnp.asarray(y), jnp.asarray(mask),
                                   cur_lr, cfg, side)
+        if after_step is not None:
+            params = after_step(params)
         if s % log_every == 0 or s == steps:
             acc = accuracy(params, cfg, val)
             log.steps.append(s); log.loss.append(float(loss)); log.acc.append(acc)

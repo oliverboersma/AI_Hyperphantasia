@@ -190,26 +190,59 @@ untrained network.
 * **P6.** The most accurate reader is not the one that agrees with the network most often under
   the U2 patch.
 
-### 7. Reader B: a self-report trained together with the task
+### 7 and 8. Readers B and C: does a network's own report track what its answer uses?
 
-`experiments/detector_followups/das_plain_pos.py` exists for 5-letter worlds. The directions used
-for left-of questions and for position questions overlap 0.89 to 0.93. Setting the left-of
-direction makes the network report position 0 at 0.98 (one direction) and 1.00 (two).
+**The question.** Step 6 found two copies of x's rank at x's site. One is the coordinate the
+left-of answer uses. The other is a readable copy the answer ignores, and an external probe trained
+on that copy alone is just as accurate. Now the reader is the network itself, answering "is x at
+position k?". Does its report read the used coordinate or the readable copy? And does that depend
+on whether the report was learned together with the task (B) or added afterwards (C)?
 
-*To build:* score it with step 6's metrics so that readers A and B are compared on the same
-numbers. Then decide whether it needs retraining on 7-letter worlds.
+**Readers.**
 
-### 8. Reader C: a self-report trained in afterwards
+* **B5.** `plain-pos`: 5-letter worlds, trained from scratch on left-of and position questions
+  (exists).
+* **B7.** `plain7pos`: the same on 7-letter worlds, trained from scratch for 12,000 steps with a
+  curriculum (training started before this commit; training is not a measurement).
+* **C-head.** `plain7` fine-tuned to also answer position questions, for 4,000 steps
+  (`train_report.py head`). Held fixed: blocks 0 and 1, the position table, the old token
+  embeddings, and the new marker, which is a copy of "?". So x's site at layer 2 is exactly
+  `plain7`'s, and the report has to be built by blocks 2 and 3 from features that already exist.
+  This replaces the planned C2 and C3: it is the cleanest version of "only the last layers
+  trainable", and it fixes what the report can see at x's site.
+* **C-full.** The same fine-tuning with every weight trainable (`train_report.py full`). This was
+  C1.
 
-*To build:* fine-tune `plain7` (left-of questions only) to also answer "is x at position k?", in
-three variants:
+**Measurement** (`report_coupling.py`, the same for every reader). The site is x in the second
+question block, layer 2, as in training, where the first block always holds a left-of question.
+Each held-out move-x pair is asked both questions. The script reports:
 
-* **C1.** All weights trainable.
-* **C2.** Only the last layers trainable.
-* **C3.** The report question placed so that it cannot attend to x's site.
+* accuracy on both question types, and on the report by x's rank;
+* U_L and U_P: two-direction alignment-search subspaces for the left-of answer and for the report,
+  and their overlap;
+* for each patch (U_L, its complement, U_P, its complement, random, whole site): whether the
+  left-of answer follows the source, and whether the report does;
+* for the C readers, with `REF=plain7`: `plain7`'s own left-of subspace at the same site, and its
+  overlap with U_L and U_P.
 
-The vocabulary grows by 8 tokens (a marker and the digits), so the embedding table needs new rows.
-The predictions and the exact design go into this file, committed, before anything is trained.
+The probe numbers from step 6b are the comparison for reader A.
+
+*Expectations, written before any of these is measured:*
+
+* **R1 (B5, B7).** Joint training shares the code. The overlap of U_L and U_P is at least 0.6.
+  Patching U_L moves the report on at least 0.6 of pairs. Patching U_L's complement moves the
+  left-of answer on at most 0.2, and the report on at most 0.3.
+* **R2 (C-head).** The added report reads the readable copy more than the used coordinate.
+  Reasons: in the fixed features the copy holds exact rank better (step 6b), and a position
+  question needs exact rank, middle included. So: the overlap of U_L and U_P is at most 0.4.
+  Patching U_L moves the report on at most 0.5 of pairs. Patching U_L's complement moves the
+  report on at least 0.4 while the left-of answer moves on at most 0.2; "report only" is at least
+  0.3.
+* **R3 (C-head).** The left-of mechanism survives fine-tuning: the overlap of U_L with `plain7`'s
+  own left-of subspace is at least 0.7.
+* **R4 (C-full).** The overlap of U_L and U_P is higher than in C-head.
+* **R5 (all).** The report is accurate on ordinary inputs (position accuracy at least 0.85), so
+  accuracy alone does not separate the readers.
 
 ### 9. Fix the detector
 
