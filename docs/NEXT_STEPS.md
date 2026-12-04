@@ -105,9 +105,16 @@ runs" hold beyond one run per design.
     training questions in 7-letter worlds) sharpened the existing levels but added none. Ranks 2
     and 4 stay at chance, and the stated-pair lookup disappears. The line encodes distance from the
     nearest end, up to one step: a full line for 5 letters, too coarse for 7.
-  * **Depth: running.** Pre-registered in docs/INTERPRETATION.md: 6- and 8-layer versions of the
+  * **Depth: training.** Pre-registered in docs/INTERPRETATION.md: 6- and 8-layer versions of the
     middle-weighted network, to test whether each extra hop before the comparison buys a level.
-  * **Seeds for the position network.** Only one was trained.
+    After 12,000 steps they reached only 0.845 and 0.863 validation accuracy (4 layers: 0.969), so
+    by the pre-registered rule training is being extended (8 layers first) before anything is
+    concluded.
+  * **Position questions buy levels (exploratory).** The 7-letter network trained with position
+    questions (`plain7pos`) gets ranks 2 against 4 right 68% of the time. Every other network so
+    far is at chance there (`rank_pairs_plain7pos.out.txt`). Replicate across seeds; if it holds,
+    the coarse line came from what training asked for, not from depth.
+  * **Seeds for the position network.** Only one was trained per world size.
 * **Candidate variables.** Test "rank of x", "letters left of x", and "distance to the nearest end".
 
 **Settles.** What exactly the plain transformer computes when it is asked, which is so far only

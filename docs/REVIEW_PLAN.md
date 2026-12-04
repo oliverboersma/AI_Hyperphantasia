@@ -376,9 +376,14 @@ left-of subspace and of its complement at the same site; layer 2 there is identi
   dominated by the same coordinate. So reuse is not why the added reports are faithful.
 * **R9 held** for C-fresh (0.914). C-fresh-mixed is still training.
 
-Side observation, not predicted: B7 answers 7-letter left-of questions at 0.944, against 0.894
-for `plain7`. Learning the position report alongside the task may have improved the behaviour.
-Worth checking with `rank_pairs.py`.
+Side observation, not predicted (exploratory, one seed): B7 answers 7-letter left-of questions
+at 0.944, against 0.894 for `plain7`. `rank_pairs.py` shows where the gain is
+(`experiments/detector_followups/rank_pairs_plain7pos.out.txt`). Every middle pair improves by
+5–20 points. Ranks 2 against 4, at chance in every other network so far (`plain7` 0.484; the
+middle-weighted network also at chance), reach **0.684**. Being trained to report exact positions
+gave the network a finer line, which rewarding middle questions did not. If this replicates
+across seeds, it bears on the depth question (`docs/INTERPRETATION.md`): what limited the line
+may have been what training asked for, not depth.
 
 **What the readers say so far.** Every reader the network builds for itself reads the used
 coordinate: B5, B7, C-head, C-full and C-fresh. Only the external linear probe reads the "copy",
