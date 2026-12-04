@@ -386,6 +386,29 @@ and only when lightly regularised. So the question becomes: what is the copy? Se
 whether it is surface statistics, such as how many premises mention x. A linear probe can exploit
 those, and a network answering exact-position questions has no reason to.
 
+### 8c. What is the copy?
+
+`experiments/readers/what_is_the_copy.py`, on `plain7` and the middle-weighted network. The
+surface features (how often x is on the "smaller" and the "bigger" side of a premise, and where it
+is first mentioned) mark only the ends. They can reach at most about 3/7 rank accuracy, and the
+complement reader reaches 0.57, so the copy must be more than surface statistics. The sharper
+question is whether the copy resolves the middle of the line, which the used coordinate merges.
+
+The script compares four readers (whole site, complement of U2, the used coordinate U2, surface
+features). It reports rank accuracy by x's rank, and two balanced binary tests the coordinate
+cannot pass: rank 2 against rank 4, and rank 3 against ranks 2 and 4. It then repeats this with
+the surface features regressed out of the activations.
+
+*Expectations, written before any run:*
+
+* **Q1.** Surface features alone read rank at no more than 0.45. *Not a test:* the smoke test,
+  run on an untrained network after this was written, showed 0.444. Surface features do not
+  depend on the network, so that number is the real result.
+* **Q2.** The complement resolves the middle no better than the coordinate: on rank 2 against
+  rank 4, both are at most 0.65.
+* **Q3.** With surface features regressed out, the complement still reads rank at more than
+  0.40. The copy is not just surface statistics.
+
 ### 9. Fix the detector
 
 Moved ahead of steps 7 and 8, because step 6 found the cause of the wrong verdicts.
