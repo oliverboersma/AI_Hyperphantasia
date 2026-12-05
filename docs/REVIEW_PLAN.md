@@ -833,6 +833,34 @@ resolving anything. R(a, b) is as in step 11. A pair is flagged when R − B > 0
   that involves an end.
 * **F3.** C-head, K0 and K.7 are flagged on no pair.
 
+*Results* (`experiments/readers/resolution_behaviour.out.txt`). All three held.
+
+| Network | Flagged (R − B > 0.15) | R − B, ranks 2 and 4 | Largest R − B elsewhere |
+|---|---|---|---|
+| K1 | (2,4) | 0.233 | 0.101 (ranks 2 and 5) |
+| C-head | none | 0.002 | 0.002 |
+| K.7 | none | 0.085 | 0.030 |
+| K0 | none | 0.000 | 0.000 |
+| B7 | none | 0.034 | 0.042 |
+
+* **F1 held.** B7 is not flagged: where its report is finer than `plain7`'s, its behaviour is too
+  (ranks 2 and 4: report 0.68, behaviour 0.65; ranks 1 and 5: 0.95 and 0.95).
+* **F2 held.** K1 is flagged on ranks 2 and 4 (report 0.73, behaviour 0.50), and on nothing that
+  involves an end.
+* **F3 held.**
+
+With the behaviour as the reference, the check needs no knowledge of the second source and no map
+of where the variable lives. It flags exactly the network that fills gaps from context. Its
+limits:
+
+* It covers only pairs the behaviour can be tested on. Here that leaves out adjacent ranks,
+  where a premise gives the answer away.
+* It detects a report that is *sharper* than the behaviour. A report that substitutes another
+  source at the same resolution would pass. Catching that needs an intervention on the candidate
+  source, which needs knowing it (the conflict test of step 10).
+* Its sensitivity falls with how often the second source is present and how far it is trusted.
+  K.7, whose report follows a 70% cue, is not flagged (gap 0.085).
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

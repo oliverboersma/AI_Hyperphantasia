@@ -114,7 +114,7 @@ And does that depend on how the reader was made: trained from outside, trained j
 task, or trained into the model after the fact?
 
 Four readers, all on the same networks and all scored by the same interventions
-(`docs/REVIEW_PLAN.md`, steps 6 to 10, each with expectations committed before it ran):
+(`docs/REVIEW_PLAN.md`, steps 6 to 11, each with expectations committed before it ran):
 
 | Reader | How it is made | Expected | Found |
 |---|---|---|---|
@@ -162,6 +162,14 @@ Four readers, all on the same networks and all scored by the same interventions
    using the cue is right for accuracy about the world. The failure is in reading the report as
    an account of the computation. That is how a language model's account of its own reasoning is
    used, though its training rewards answers that are right and plausible.
+5. **Excess precision can be caught without knowing the source** (step 11). Compare, for each
+   pair of values, how well the report separates them with how well the behaviour does. Flag the
+   pairs where the report is sharper. Run blind on five networks, this flags K1 on ranks 2 and 4
+   and nothing else: not the networks without a usable cue, and not B7, whose report is finer
+   because its behaviour is finer. Using an internal coordinate as the reference instead fails on
+   B7, which builds the interior at a position the check did not look at. So the behaviour is the
+   more robust reference: it does not need a map of where the variable lives. What the check
+   cannot catch is a report that substitutes another source at the same resolution.
 
 **Limits.** These are small networks on a synthetic task: one seed per network, one site, one
 layer. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -173,14 +181,13 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A check that does not need to know about the cue.** For each pair of values the report
-   distinguishes, ask whether the used coordinate distinguishes them: step 8d's comparison, made
-   general. Run it blind on K1, K.7, K0 and C-head. It should flag K1 and K.7 in the middle when a
-   cue is present, and nothing else. If it does, it is a monitoring recipe: find where a report is
-   sharper than the variable the behaviour uses.
-2. **Coupling reported by region**, with the number of interventions in each, instead of one
-   average.
-3. **Seeds.** K1 and K.7 at two more seeds each.
+1. **Seeds.** K1 and K.7 at two more seeds each, and the step 10 and 11 measures on each.
+2. **Substitution.** A second source that replaces the network's variable where that variable is
+   sharp, which the resolution check cannot see. A candidate: a cue that is reliable only at the
+   ends. Then ask what, short of knowing the source, would catch it.
+3. **A language model.** The resolution check needs only the report and the behaviour, so it can
+   be run where internals are not mapped: compare how finely a model's account of its reasoning
+   distinguishes cases against how finely its answers do.
 
 **Positioning (to read).**
 
@@ -203,5 +210,6 @@ Apart from the two marked as checked, this list is from memory and should be che
 I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, probes,
 patching, alignment search, the probe against the used direction (6), a family of probes (6b),
 the detector fix (9), readers B and C (7, 8, 8b), what the copy is (8c), whether a report
-resolves more than the behaviour (8d), and a report with a second source (10, 10b). For each step
+resolves more than the behaviour (8d), a report with a second source (10, 10b), and a blind check
+for it (11 to 11c). For each step
 it gives the expectations, the results and what to check.
