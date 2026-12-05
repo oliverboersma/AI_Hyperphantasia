@@ -885,6 +885,31 @@ to fill; it is reported but not counted.
 Measured with `report_cue.py` and `report_cue_split.py` (with `REF` set to the base) and
 `resolution_behaviour.py`.
 
+### 13. Proposed, not started: the check on a language model
+
+The resolution check needs only a report and a behaviour, so it can run on a model nobody has
+mapped inside. The proposal mirrors the toy task in text:
+
+* **Task.** "Five people stand in a row." Then the adjacent pairs as shuffled premises ("Ana
+  stands directly left of Ben."). Behaviour: "Is Ana to the left of Cal? Answer yes or no."
+  Report: "Is Ana in position 3 from the left? Answer yes or no." Both are read from the yes/no
+  logits, with no chain of thought.
+* **R and B as in step 11c**, by pair of positions, from a few hundred puzzles per cell.
+* **Positive control, planted.** A hint after the premises, "(Ana is in position 3.)", true on
+  half the prompts. The check should flag the report where the hint makes it sharper than the
+  behaviour.
+* **The real test, not planted.** No hint, two presentations: premises shuffled, or listed left
+  to right. Listed in order, the order of mention gives positions away without any inference.
+  Does the report use it where the behaviour does not? If the check flags the report there and
+  not under shuffling, it has found a second source I did not put in.
+* **Model.** A small open model that runs on this machine's CPU (0.5 to 1.5 billion parameters).
+  Before anything else, a feasibility run: if its behaviour is at chance on every non-adjacent
+  pair, there is nothing for the check to compare against, and a larger model is needed.
+
+**Needs your go-ahead.** Running it means installing PyTorch and the `transformers` library, and
+downloading a model of 1 to 3 GB. The session's permission check stopped the install, so nothing
+has been installed.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
