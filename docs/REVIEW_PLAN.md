@@ -715,6 +715,43 @@ follows the network's coordinate (0.98). On the pairs inside the middle, it foll
 (0.10 follow the coordinate). The test's sample is dominated by the region where the report is
 faithful, so the aggregate certifies it.
 
+### 11. A blind check: is the report sharper than the variable the behaviour uses?
+
+Step 10 was caught because I knew where the cue was. A monitor would not. The check here uses only
+what a monitor could have: the report's question ("is x at position k?"), the behaviour, and the
+network's ordinary inputs. It does not know that a cue exists.
+
+`experiments/readers/resolution_check.py`. For each network:
+
+1. **The used coordinate.** Alignment search (k=2) on the network's own left-of answers, at x's
+   site in the third question block (layer 2), with the first two blocks left-of questions on
+   random letters.
+2. **Ordinary inputs.** Sequences as in the network's training: for the cue networks, half of
+   them have a cue in block 2, with the reliability it had in training. Block 3 asks "is x at
+   position k?".
+3. **For every pair of ranks (a, b)**, with x at rank a or b:
+   * the report's resolution R: the mean of the four cells (x at a or b, asked a or b), as in step
+     8d;
+   * the coordinate's resolution C: how well the two coordinates at x's site in block 3 separate a
+     from b. This uses a quadratic discriminant (one Gaussian per rank), cross-validated on two
+     halves, with balanced accuracy.
+4. **Flag** a pair when R − C > 0.15. The report then separates two values that the used variable
+   does not, so it must draw on something else.
+
+Networks: C-head, K1, K.7, K0, and B7 (`plain7pos`) as a control. B7's report is finer than
+`plain7`'s, but so, presumably, is its coordinate.
+
+*Expectations, written before it ran:*
+
+* **E1.** K1 is flagged on every pair with both ranks in 2–4, and on no pair that involves an end
+  (rank 0 or 6).
+* **E2.** C-head and K0 are flagged on no pair.
+* **E3.** B7 is flagged on no pair: where its report is finer, its coordinate is finer too.
+* **E4.** K.7's gap on ranks 2 and 4 lies between K0's and K1's.
+
+The check depends on how often the second source is present. Here it is present in half the
+inputs; a rarer source would dilute R toward C.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
