@@ -969,7 +969,50 @@ the report uses there is mostly not at this site: it is read from other position
 place for the interior on two of three bases, and its average still passed them. The
 behaviour-referenced check does not depend on the site, which is why step 11c preferred it.
 
-### 13. Proposed, not started: the check on a language model
+### 13. A threshold from resampling, in place of the fixed 0.15
+
+The check in step 11c flags a pair when R − B > 0.15, a number I set by eye on `plain7`. Here
+the threshold comes from the network's own sampling noise instead, and the check is scored on all
+nine networks against a ground truth fixed beforehand.
+
+*Ground truth: which networks use a second source.* A network uses the cue if a false cue moves
+its report in group (i) by at least 0.1 (F − F0, steps 10b and 12). That makes three users:
+K1 on `plain7` (0.49), K.7 on `plain7` (0.30) and K1 on seed 1 (0.11). The other six are
+non-users: C-head and B7 (no cue), K0 on `plain7` (−0.01), K.7 on seed 1 (0.00), and K1 and K.7
+on seed 2 (0.01, 0.00).
+
+This corrects my scoring in step 12, which said "one hit, one miss". K.7 on `plain7` uses the cue
+too, and the fixed threshold did not flag it (gap 0.085). Step 11 predicted it would not be
+flagged (E4, F3), and I counted that as a pass. Against this ground truth the fixed threshold
+caught one user of three, with no false flags.
+
+*Procedure* (`resolution_noise.py`), run blind on each network:
+
+1. R and B for each of the 15 pairs of ranks at least two apart, as in step 11c, on fresh worlds
+   (new random seeds, so the step 11c numbers are not reused).
+2. The standard error of R − B, by resampling worlds within each cell (2,000 bootstrap draws).
+3. Flag a pair when R − B exceeds 2.71 standard errors. That is a one-sided 5% test per network,
+   Bonferroni-corrected over the 15 pairs. A network is flagged if any pair is.
+4. Run at two sample sizes: 300 worlds per cell (as in step 11c) and 1,000.
+
+*Expectations, written before the script exists:*
+
+* **H1.** At 300 worlds, the check flags K1 on `plain7` and K1 on seed 1, each on ranks 2 and 4.
+* **H2.** At 300 worlds, it flags none of the six non-users.
+* **H3.** At 300 worlds, it flags K.7 on `plain7`. Low confidence: its gap in step 11c (0.085) is
+  about 3.4 standard errors, close to the line.
+* **H4.** At 1,000 worlds, at least one non-user is flagged, most likely B7 (gaps up to 0.04) or
+  K.7 on seed 1 (0.065). R and B are different readouts: R asks about one letter, B compares two.
+  So they need not agree even when the report reads only the network's own variable, and a
+  threshold that models only sampling noise will flag that difference once samples are large
+  enough. If H4 holds, sampling noise alone is not enough for a threshold, and the check needs a
+  model of how R and B relate without a second source.
+
+H1 to H3 ask whether this threshold works on these networks. H4 asks whether it would keep
+working with more data. A language model would be run with as many prompts as can be afforded,
+so H4 matters more.
+
+### 14. Proposed, not started: the check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has
 mapped inside. The proposal mirrors the toy task in text:
