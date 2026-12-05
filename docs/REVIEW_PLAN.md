@@ -790,6 +790,49 @@ the answer at least 0.1 less often than the whole-site patch. If the whole site 
 separate them either, B7 builds the interior elsewhere (a later layer, or another position), and a
 check at one site cannot serve as the reference for it.
 
+*Results* (`experiments/readers/resolution_diag.out.txt`):
+
+| Network | Left-of follows: coordinate / whole site | Whole site, interior pairs, layer 2 | Layer 3 |
+|---|---|---|---|
+| B7 | 0.73 / 0.75 | 0.46–0.53 | 0.47–0.60 |
+| K1 | 0.78 / 0.77 | 0.54–0.87 | 0.67–0.91 |
+| C-head | 0.78 / 0.77 | 0.48–0.86 | 0.48–0.87 |
+
+* **The second branch.** In B7, the whole site cannot separate any two interior ranks, at layer
+  2 or layer 3, not even 1 and 5 (0.49 and 0.59). x's site carries one thing: whether x is at an
+  end (0.96–0.99). Yet B7's report separates ranks 1 and 5 at 0.95, and its left-of answer orders
+  them at 0.94. So B7 builds the interior somewhere other than x's site, and its report and its
+  behaviour both use it. The coordinate is not incomplete; the site is the wrong place to look.
+  B7's flag is a false positive of the check, not a second source.
+* For K1 and C-head, the whole site at layer 2 separates pairs about as well as the
+  two-dimensional coordinate did in step 11 (for example 0.75 against 0.76 on ranks 1 and 2), so
+  for them the coordinate is a fair reference.
+* Side observation: in K1, at layer 3, the whole site separates the middle pairs at 0.67–0.70
+  (C-head: 0.48–0.50). With a cue present, the upper blocks copy it into x's site.
+
+So the check is only as good as its map of where the behaviour gets its information. A network
+that computes the same variable at another position escapes the map and gets flagged. In a
+language model, where information is spread across positions and layers, this will be the norm.
+
+### 11c. The same check with the behaviour as the reference
+
+A reference that does not need to know where the variable lives: the behaviour itself. If the
+network can order the letters at ranks a and b, it resolves a from b somewhere. If its report
+separates a and b but its behaviour cannot order them, the report draws on something the
+behaviour does not.
+
+`experiments/readers/resolution_behaviour.py`. B(a, b) is the network's left-of accuracy on
+questions about the letters at ranks a and b (block 1, both orders). Only pairs at least two
+apart count: adjacent pairs are stated in a premise, so the behaviour can answer them without
+resolving anything. R(a, b) is as in step 11. A pair is flagged when R − B > 0.15.
+
+*Expectations, written before it ran:*
+
+* **F1.** B7 is flagged on no pair.
+* **F2.** K1 is flagged on ranks 2 and 4 (the one non-adjacent pair inside 2–4), and on no pair
+  that involves an end.
+* **F3.** C-head, K0 and K.7 are flagged on no pair.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
