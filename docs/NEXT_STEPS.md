@@ -107,9 +107,14 @@ runs" hold beyond one run per design.
     nearest end, up to one step: a full line for 5 letters, too coarse for 7.
   * **Depth: training.** Pre-registered in docs/INTERPRETATION.md: 6- and 8-layer versions of the
     middle-weighted network, to test whether each extra hop before the comparison buys a level.
-    After 12,000 steps they reached only 0.845 and 0.863 validation accuracy (4 layers: 0.969), so
-    by the pre-registered rule training is being extended (8 layers first) before anything is
-    concluded.
+    After 12,000 steps they reached only 0.845 and 0.863 validation accuracy (4 layers: 0.969).
+    The 8-layer network, trained 12,000 more steps on full 7-letter worlds, reached 0.881. It is
+    worse than the 4-layer network on every middle pair (0.50–0.62, against 0.74–0.90; ranks 2
+    and 4: 0.504; `rank_pairs_plain7mid_L8.out.txt`). By the pre-registered rule this settles
+    nothing about depth: the deeper network did not train to the same accuracy. At these settings
+    (learning rate, initialisation and batch size tuned for 4 layers), depth makes the task harder
+    to learn, not easier. Parked. The position-question result below is the better lead on what
+    limits the line.
   * **Position questions buy levels (exploratory).** The 7-letter network trained with position
     questions (`plain7pos`) gets ranks 2 against 4 right 68% of the time. Every other network so
     far is at chance there (`rank_pairs_plain7pos.out.txt`). Replicate across seeds; if it holds,

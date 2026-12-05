@@ -702,6 +702,14 @@ curriculum, 12,000 steps) trained with 6 and with 8 layers instead of 4. Nothing
 If 1 and 2 fail while the deeper networks train to the same validation accuracy, depth is not the
 limit, and the coarse line is what gradient descent finds for this task at this scale.
 
+**Outcome: inconclusive.** Neither deeper network trained to the 4-layer accuracy (6 layers 0.845,
+8 layers 0.863 after 12,000 steps; 0.881 after 12,000 more for 8 layers; 4 layers 0.969). The
+8-layer network is worse on every middle pair, and at chance on ranks 2 and 4 (0.504). The
+condition for reading predictions 1 and 2 was not met, so this says nothing about depth, only
+that these settings do not train deeper networks well. Separately, a 4-layer network trained with
+position questions does separate ranks 2 and 4 (0.68, one seed; `docs/REVIEW_PLAN.md`, step 8b).
+That points at what training asks for rather than at depth.
+
 ## What could make this wrong
 
 * **Hyperparameters.** The learning rate, initialisation and batch size were tuned for the plain
