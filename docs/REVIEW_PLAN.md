@@ -367,6 +367,7 @@ left-of subspace and of its complement at the same site; layer 2 there is identi
 |---|---|---|---|---|
 | B7 (`plain7pos`) | 0.937 | 0.90 | – | (own U_L: 0.73 / complement 0.11) |
 | C-fresh | 0.914 | (no left-of training) | 0.70 | **0.93 / 0.08** |
+| C-fresh-mixed | 0.915 | 0.70 | 0.74 | **0.93 / 0.07** |
 
 * **R1 (B7) held.** Overlap 0.90; patching U_L moves the report 0.73 of the time; patching its
   complement moves the answer 0.09 and the report 0.11.
@@ -374,7 +375,20 @@ left-of subspace and of its complement at the same site; layer 2 there is identi
   patching it moves the report 93% of the time, and patching everything else 8%. Its subspace
   overlaps the coordinate less closely (0.70) than C-head's did (0.93), but causally it is
   dominated by the same coordinate. So reuse is not why the added reports are faithful.
-* **R9 held** for C-fresh (0.914). C-fresh-mixed is still training.
+* **R7 held.** In C-fresh-mixed, the new left-of answer and the new report share a subspace
+  (overlap 0.70, random 0.04), less closely than under joint training from scratch (B5 0.92,
+  B7 0.90).
+* **R8 (no prediction): the new left-of answer also reads `plain7`'s coordinate.** Its U_L
+  overlaps it 0.79. Patching `plain7`'s coordinate moves the new answer 0.73 of the time, and
+  patching everything else 0.01. Re-initialised upper blocks, trained on the task again, rebuild
+  the same reading of the fixed features.
+* **R9 held** for both (C-fresh 0.914, C-fresh-mixed 0.915). C-fresh-mixed answers left-of
+  questions at 0.901 (`plain7`: 0.894).
+* Output: `experiments/readers/report_coupling_report_fresh-mixed.out.txt`.
+
+So with the features at layer 2 fixed, every upper network trained on them, for the report, the
+task or both, reads the same two directions. Patching the other 62 moves the report 5–9% of the
+time.
 
 Side observation, not predicted (exploratory, one seed): B7 answers 7-letter left-of questions
 at 0.944, against 0.894 for `plain7`. `rank_pairs.py` shows where the gain is
@@ -385,8 +399,15 @@ gave the network a finer line, which rewarding middle questions did not. If this
 across seeds, it bears on the depth question (`docs/INTERPRETATION.md`): what limited the line
 may have been what training asked for, not depth.
 
+*Follow-up, expectation written before it ran.* Where does B7's gain on ranks 2 against 4 come
+from? B7 was trained from scratch, so position questions shaped its lower blocks too.
+C-fresh-mixed has the same mix of questions but `plain7`'s blocks 0 and 1, fixed. If the gain
+needs finer features at layer 2, C-fresh-mixed stays near chance on ranks 2 against 4 (below
+0.60). If the upper blocks can build it from `plain7`'s features, it rises toward B7's 0.68.
+`rank_pairs.py` on the C-fresh-mixed checkpoint.
+
 **What the readers say so far.** Every reader the network builds for itself reads the used
-coordinate: B5, B7, C-head, C-full and C-fresh. Only the external linear probe reads the "copy",
+coordinate: B5, B7, C-head, C-full, C-fresh and C-fresh-mixed. Only the external linear probe reads the "copy",
 and only when lightly regularised. So the question becomes: what is the copy? Section 8c tests
 whether it is surface statistics, such as how many premises mention x. A linear probe can exploit
 those, and a network answering exact-position questions has no reason to.
