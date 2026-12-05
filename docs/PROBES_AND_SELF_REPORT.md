@@ -110,14 +110,15 @@ on the probe can be moved without moving the model.
 And does that depend on how the reader was made: trained from outside, trained jointly with the
 task, or trained into the model after the fact?
 
-Three readers, all on the same networks and all scored by the same interventions
-(`docs/REVIEW_PLAN.md`, steps 6 to 8c, each with expectations committed before it ran):
+Four readers, all on the same networks and all scored by the same interventions
+(`docs/REVIEW_PLAN.md`, steps 6 to 10, each with expectations committed before it ran):
 
 | Reader | How it is made | Expected | Found |
 |---|---|---|---|
 | A. External probe | A linear map fitted to frozen activations | Decoupled | **Depends on how it is fitted.** Light ridge regularisation, which validation accuracy selects, follows patches of the used subspace 26% (`plain7`) and 68% (middle-weighted) of the time. Heavy ridge, class means, or the used coordinate alone follow them 80–99% of the time, at similar accuracy. |
 | B. Joint self-report | Report questions answered during training | Coupled | **Coupled**, as expected (overlap 0.90–0.92). |
 | C. Trained-in self-report | A network that learned only the task is fine-tuned to report | Decoupled (my prediction) | **Coupled.** It reads the original coordinate (follows 91–96%), with the upper blocks fine-tuned, fully fine-tuned, or re-initialised (trained on reports alone or together with the task). My prediction failed. |
+| D. Trained-in self-report with a second source | As C, plus a cue in the context ("x is at k") on half the training sequences, always true | Copies the cue (my prediction) | **Fills gaps.** Where the network's coordinate is sharp (the ends), the report keeps it and ignores a false cue. Where it is coarse (ranks 2–4), the report states the cue's rank 99% of the time, true or false. The coupling test passes it (0.88), because three quarters of its interventions involve an end: 0.98 there, 0.10 inside the middle. |
 
 **Metrics.**
 
@@ -141,23 +142,42 @@ Three readers, all on the same networks and all scored by the same interventions
    more faithful monitor than an external linear probe. Trained on exact rank, a report still
    resolves the middle only as well as the behaviour does: asked "is x at 4?" about a letter at
    rank 2, the trained-in reports say yes 93% of the time (step 8d). It reports what the network
-   has, not what it was trained to say.
+   has, not what it was trained to say. That holds when nothing else carries the information.
+4. **Given a second source, a report fills the gaps in the model's representation from it, and
+   the standard faithfulness test misses it** (step 10). Trained on a context cue that was always
+   true, the report did not simply copy it. It used the network's own coordinate where that is
+   sharp, and the cue where the coordinate is coarse. With a true cue it is the most accurate
+   report in the project (0.995). Its coupling, 0.88, looks faithful. But coupling is an average
+   over interventions, and the interventions that move the coordinate mostly move it where it is
+   sharp. In the region where the report's content comes from the context, the test has almost no
+   samples (2%), and on those the report follows the coordinate 10% of the time. What exposes it
+   is resolution: the report separates ranks 2 and 4 at 0.997, while the behaviour and every
+   linear reader at x's site are at chance. A report that resolves more than the model's used
+   variable is drawing on something else.
+
+   The report is not malfunctioning. "Is x at position k?" is a question about the world, and
+   using the cue is right for accuracy about the world. The failure is in reading the report as
+   an account of the computation. That is how a language model's account of its own reasoning is
+   used, though its training rewards answers that are right and plausible.
 
 **Limits.** These are small networks on a synthetic task: one seed per network, one site, one
 layer. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
-placement tests support it. The reports were trained on ground truth that the network's own
-variable approximates. Nothing pushed them to diverge. In a language model, a self-report is
-trained on targets that may reward a plausible story over an accurate one. Point 3 says that
-nothing here *forces* confabulation. It does not say that self-reports in general are faithful.
+placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
+network's own variable approximates, and nothing pushed them to diverge. Step 10 adds one kind of
+second source, a cue in the context that is reliable in training, and one seed of each network.
+In a language model the second sources are many (context, priors, the plausibility of the story),
+and the training targets may reward a plausible account over an accurate one.
 
-**Next.** Step 8d ran the case named here before: a report trained on exact rank, over a
-behaviour that merges the middle. The report said what the behaviour uses. But it had no other way
-to get exact rank. Confabulation needs one: a language model can build a plausible account from
-its context or its priors without consulting the process that produced the answer. The
-controlled version gives the report a second route to the training target that the behaviour
-does not use, such as a cue in the input that reveals x's rank on some sequences. Then patch the
-used coordinate and patch the cue, and see which one the report follows. That is the step that
-could make this a safety result, and it is the first one here designed so that the report can fail.
+**Next.**
+
+1. **A check that does not need to know about the cue.** For each pair of values the report
+   distinguishes, ask whether the used coordinate distinguishes them: step 8d's comparison, made
+   general. Run it blind on K1, K.7, K0 and C-head. It should flag K1 and K.7 in the middle when a
+   cue is present, and nothing else. If it does, it is a monitoring recipe: find where a report is
+   sharper than the variable the behaviour uses.
+2. **Coupling reported by region**, with the number of interventions in each, instead of one
+   average.
+3. **Seeds.** K1 and K.7 at two more seeds each.
 
 **Positioning (to read).**
 
@@ -179,5 +199,6 @@ Apart from the two marked as checked, this list is from memory and should be che
 
 I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, probes,
 patching, alignment search, the probe against the used direction (6), a family of probes (6b),
-the detector fix (9), readers B and C (7, 8, 8b) and what the copy is (8c). For each step it
-gives the expectations, the results and what to check.
+the detector fix (9), readers B and C (7, 8, 8b), what the copy is (8c), whether a report
+resolves more than the behaviour (8d), and a report with a second source (10, 10b). For each step
+it gives the expectations, the results and what to check.
