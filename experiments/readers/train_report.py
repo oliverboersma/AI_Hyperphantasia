@@ -28,9 +28,13 @@ the cue states x's true rank; otherwise it states a random wrong rank.
   cue0    a uniformly random rank (no information; the control)
 
     python experiments/readers/train_report.py VARIANT [STEPS]
+
+BASE=CHECKPOINT starts from another plain 7-letter network instead of plain7 (step 12); the output
+name then carries the base's seed.
 """
 
 import dataclasses
+import os
 import sys
 from pathlib import Path
 
@@ -42,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hyperphantasia.detect import nets, world as W  # noqa: E402
 
-SOURCE = ROOT / ".cache/detect/plain7_seed0_steps12000_curriculum.pkl"
+SOURCE = Path(os.environ.get("BASE", ROOT / ".cache/detect/plain7_seed0_steps12000_curriculum.pkl"))
 FROZEN_BLOCKS = 2  # resid[2], "layer 2", is the output of blocks 0 and 1
 
 
@@ -88,7 +92,8 @@ if __name__ == "__main__":
         params["blocks"] = list(params["blocks"][:FROZEN_BLOCKS]) + list(nets.init(cfg, 21)["blocks"][FROZEN_BLOCKS:])
         lr = 2e-3
     hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed", *cues) else None
-    out = ROOT / f".cache/readers/plain7_report_{variant}_steps{steps}.pkl"
+    stem = "plain7" if "BASE" not in os.environ else SOURCE.stem.split("_steps")[0]
+    out = ROOT / f".cache/readers/{stem}_report_{variant}_steps{steps}.pkl"
     print(f"reader C ({variant}): fine-tuning {SOURCE.name} for {steps} steps -> {out.name}", flush=True)
     params, log = nets.train(cfg, steps=steps, lr=lr, seed=11, curriculum=False, log_every=500,
                              init_params=params, checkpoint=out.with_suffix(".ckpt"), after_step=hold,

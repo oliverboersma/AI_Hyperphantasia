@@ -861,6 +861,30 @@ limits:
 * Its sensitivity falls with how often the second source is present and how far it is trusted.
   K.7, whose report follows a 70% cue, is not flagged (gap 0.085).
 
+### 12. Replication on two new base networks
+
+Steps 10 and 11 used one base network (`plain7`, seed 0) and one network per cue setting. Here two
+new bases are trained with the `plain7` recipe (seeds 1 and 2; `train_base.py`), and K1 and K.7 are
+built on each exactly as before (`BASE=... train_report.py cue1`, `cue0.7`). Each base has its own
+coordinate, so this tests whether the result depends on one network's quirks.
+
+*Precondition*, checked before fine-tuning: each base answers left-of questions about ranks 2 and
+4 at chance (below 0.60), as `plain7` does. A base that resolves the middle leaves the cue no gap
+to fill; it is reported but not counted.
+
+*Expectations, written while the bases train and before any fine-tuning:*
+
+* **G1.** K1 takes a false cue in the middle: F in group (i) at least 0.9 (seed 0: 0.988). It
+  leaves the ends alone: cue effect in group (ii) at most 0.15 (seed 0: 0.04).
+* **G2.** K1's coupling with a true cue is at most 0.3 on pairs inside the middle and at least 0.9
+  on pairs that involve an end (seed 0: 0.10 and 0.98).
+* **G3.** The behaviour-referenced check (step 11c) flags K1 on ranks 2 and 4, and on no pair that
+  involves an end.
+* **G4.** It flags K.7 on no pair, and K.7's gap on ranks 2 and 4 lies between 0 and K1's.
+
+Measured with `report_cue.py` and `report_cue_split.py` (with `REF` set to the base) and
+`resolution_behaviour.py`.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
