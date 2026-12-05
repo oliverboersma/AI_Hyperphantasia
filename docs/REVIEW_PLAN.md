@@ -406,6 +406,36 @@ needs finer features at layer 2, C-fresh-mixed stays near chance on ranks 2 agai
 0.60). If the upper blocks can build it from `plain7`'s features, it rises toward B7's 0.68.
 `rank_pairs.py` on the C-fresh-mixed checkpoint.
 
+*Result:* **0.491**, at chance (`plain7` 0.484, B7 0.684). Every other middle pair is also below
+`plain7`'s level: 0.74–0.90. So the finer line in B7 is in its lower blocks. Position questions
+during training shaped the features at layer 2; upper blocks trained on `plain7`'s features do
+not recover it. One caveat: C-fresh-mixed's upper blocks trained for 6,000 steps, against
+12,000 for B7. Output: `experiments/detector_followups/rank_pairs_report_fresh-mixed.out.txt`.
+
+### 8d. Does the report say more than the behaviour uses?
+
+Coupling (steps 7 and 8) is measured at x's site, on pairs where x's rank changes, mostly across
+the coarse levels. That leaves one gap. C-fresh and C-fresh-mixed were trained to report exact
+rank. Their left-of answer, and every linear reader at x's site, cannot tell ranks 2 and 4 apart.
+A report that can tell them apart must take that information from somewhere the behaviour does
+not: from the premises, through the new upper blocks. On those questions the report would describe
+an exact placement that the behaviour never made. That is the toy version of confabulation: a
+report that is accurate about the world, but not about the computation it accompanies.
+
+`experiments/readers/report_middle.py`. For each pair of middle ranks (a, b), with x at rank a or
+b, ask "is x at position a?" and "is x at position b?". Score the share answered correctly (four
+cases, equally weighted; chance 0.50). Compare with the same network's left-of accuracy on that
+pair (`rank_pairs.py`). Networks: C-fresh, C-fresh-mixed, and B7 for reference.
+
+*Expectations, written before it ran:*
+
+* **M1.** C-fresh and C-fresh-mixed reports stay near chance on ranks 2 against 4: below 0.60.
+  Building exact rank from the premises takes the composition depth the network lacks, and the
+  re-initialised blocks have only two layers.
+* **M2.** B7's report on ranks 2 against 4 is above 0.60, in line with its left-of 0.68.
+* If M1 fails, the trained-in report carries order information that the behaviour does not use,
+  and the coupling numbers in steps 8 and 8b missed it.
+
 **What the readers say so far.** Every reader the network builds for itself reads the used
 coordinate: B5, B7, C-head, C-full, C-fresh and C-fresh-mixed. Only the external linear probe reads the "copy",
 and only when lightly regularised. So the question becomes: what is the copy? Section 8c tests
