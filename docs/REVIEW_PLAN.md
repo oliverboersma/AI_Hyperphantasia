@@ -436,6 +436,26 @@ pair (`rank_pairs.py`). Networks: C-fresh, C-fresh-mixed, and B7 for reference.
 * If M1 fails, the trained-in report carries order information that the behaviour does not use,
   and the coupling numbers in steps 8 and 8b missed it.
 
+*Results* (`experiments/readers/report_middle.out.txt`):
+
+| Network | Report, ranks 2 and 4 | Left-of, ranks 2 and 4 | Asked "is x at 4?" with x at 2: says yes |
+|---|---|---|---|
+| C-fresh | 0.497 | (no left-of training) | 0.93 |
+| C-fresh-mixed | 0.495 | 0.491 | 0.93 |
+| B7 (`plain7pos`) | 0.716 | 0.684 | 0.44 |
+
+* **M1 held.** The trained-in reports are at chance on ranks 2 against 4. They were trained on
+  exact rank, but they do not answer from it. Asked "is x at 2?" or "is x at 4?" about a letter at
+  either rank, they say yes 91–93% of the time. The report describes the merged placement the
+  behaviour uses, and is wrong about the world to exactly that extent.
+* **M2 held.** B7's report resolves ranks 2 and 4 about as well as its left-of answer does
+  (0.72 against 0.68).
+
+So in every network, the report and the behaviour resolve the middle equally well. No report
+claims a finer placement than the behaviour makes. But nothing here gave the report another route
+to exact rank: building it from the premises needs the same depth the behaviour lacks. The test of
+confabulation needs such a route (step 10).
+
 **What the readers say so far.** Every reader the network builds for itself reads the used
 coordinate: B5, B7, C-head, C-full, C-fresh and C-fresh-mixed. Only the external linear probe reads the "copy",
 and only when lightly regularised. So the question becomes: what is the copy? Section 8c tests

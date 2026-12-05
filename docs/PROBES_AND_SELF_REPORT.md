@@ -138,7 +138,10 @@ Three readers, all on the same networks and all scored by the same interventions
    avoid this, consistent with Marks and Tegmark (2023).
 3. **Self-reports the network builds read the variable in use.** This held in every variant
    tried, including the one meant to make decoupling easiest. Here, a trained-in report was a
-   more faithful monitor than an external linear probe.
+   more faithful monitor than an external linear probe. Trained on exact rank, a report still
+   resolves the middle only as well as the behaviour does: asked "is x at 4?" about a letter at
+   rank 2, the trained-in reports say yes 93% of the time (step 8d). It reports what the network
+   has, not what it was trained to say.
 
 **Limits.** These are small networks on a synthetic task: one seed per network, one site, one
 layer. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -147,10 +150,14 @@ variable approximates. Nothing pushed them to diverge. In a language model, a se
 trained on targets that may reward a plausible story over an accurate one. Point 3 says that
 nothing here *forces* confabulation. It does not say that self-reports in general are faithful.
 
-**Next.** The open case is a report trained on targets that differ from what the behaviour uses.
-One example: train the report on exact rank, while the behaviour uses a coordinate that merges
-the middle. Does the report say what the behaviour uses, or what it was trained to say? That is
-the controlled version of confabulation, and the step that would make this a safety result.
+**Next.** Step 8d ran the case named here before: a report trained on exact rank, over a
+behaviour that merges the middle. The report said what the behaviour uses. But it had no other way
+to get exact rank. Confabulation needs one: a language model can build a plausible account from
+its context or its priors without consulting the process that produced the answer. The
+controlled version gives the report a second route to the training target that the behaviour
+does not use, such as a cue in the input that reveals x's rank on some sequences. Then patch the
+used coordinate and patch the cue, and see which one the report follows. That is the step that
+could make this a safety result, and it is the first one here designed so that the report can fail.
 
 **Positioning (to read).**
 
