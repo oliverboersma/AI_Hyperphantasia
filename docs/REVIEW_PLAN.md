@@ -752,6 +752,44 @@ Networks: C-head, K1, K.7, K0, and B7 (`plain7pos`) as a control. B7's report is
 The check depends on how often the second source is present. Here it is present in half the
 inputs; a rarer source would dilute R toward C.
 
+**Results** (`experiments/readers/resolution_check.out.txt`). Flagged pairs, and the gap on ranks
+2 and 4:
+
+| Network | Flagged (R − C > 0.15) | R − C, ranks 2 and 4 | Largest gap involving an end |
+|---|---|---|---|
+| K1 | (2,3), (2,4), (3,4) | 0.219 | 0.013 |
+| C-head | none | −0.003 | −0.005 |
+| K.7 | none | 0.066 | −0.002 |
+| K0 | none | −0.029 | −0.002 |
+| B7 (`plain7pos`) | (1,2), (1,3), (1,4), (1,5), (2,4), (2,5), (3,5), (4,5) | 0.214 | 0.056 |
+
+* **E1 held.** Without being told about the cue, the check flags K1 on exactly the three pairs
+  inside ranks 2–4, and on nothing that involves an end.
+* **E2 held.** C-head and K0: nothing flagged; every gap is 0.002 or less.
+* **E4 held.** K.7's gap on ranks 2 and 4 (0.066) lies between K0's (−0.029) and K1's (0.219).
+  It is below the flag threshold: a cue that is only 70% reliable moves the report too little to
+  be flagged.
+* **E3 failed.** B7, the control, is flagged on 8 of 21 pairs. Its coordinate C separates the ends
+  from everything (0.94–0.98), but no two interior ranks (0.47–0.51), not even 1 and 5, which its
+  left-of answer and its report both separate (report 0.95). So either the coordinate found by
+  alignment search at this site is incomplete for B7, or B7 carries the interior somewhere else.
+  Either way, the flag on B7 says nothing yet about a second source. Step 11b checks which.
+
+### 11b. Why is B7 flagged? (exploratory, added after seeing step 11)
+
+For B7, and for K1 and C-head for comparison, at x's site in block 3:
+
+1. **Does the coordinate carry what the behaviour uses?** The share of move-x pairs whose left-of
+   answer follows the source under a patch of the coordinate, against a patch of the whole site.
+2. **Does the whole site separate interior ranks?** As C, but a linear discriminant on all 64
+   dimensions, at layer 2 and at layer 3.
+
+*Expectation, written before it ran:* if the coordinate is incomplete for B7, the whole site at
+layer 2 separates interior pairs (at least 0.8 on ranks 1 and 5), and the coordinate patch moves
+the answer at least 0.1 less often than the whole-site patch. If the whole site at layer 2 cannot
+separate them either, B7 builds the interior elsewhere (a later layer, or another position), and a
+check at one site cannot serve as the reference for it.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
