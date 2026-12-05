@@ -673,7 +673,8 @@ context where the coordinate is coarse (ranks 2–4, and partly 1 and 5). That i
 only for K.7. The consequence for monitoring is the important part. The coupling test says K1's
 report is faithful (0.88). But in the middle, the coordinate does not separate the ranks, so
 patching it there should change nothing the report could follow. If so, in the region where the
-report's answer comes from the context, the coupling test has no handle on it (checked in 10b). What does detect it is
+report's answer comes from the context, the coupling test has no handle on it. Step 10b
+confirms this. What does detect it is
 the step 8d comparison: with a true cue, the report separates ranks 2 and 4 at 0.997, while the
 behaviour's composed answers on that pair are at chance (0.49), and so are linear readers at x's
 site (step 8c). A report that resolves more than the behaviour does is drawing on something else.
@@ -687,6 +688,32 @@ site (step 8c). A report that resolves more than the behaviour does is drawing o
    K1 with a true cue, at most 0.3 when both are in the middle, and at least 0.9 when one is at
    an end. That would show that the aggregate 0.88 is a mixture: faithful where the coordinate
    varies, reading the context where it does not.
+
+*Results* (`experiments/readers/report_cue_split.out.txt`). The split uses 20,000 move-x pairs,
+because only about 2% have x in the middle in both worlds; the smoke test on the untrained network
+showed that.
+
+1. **The ceiling was the limit.** In the middle, K1 says yes to "is x at c?" and no to "is x at
+   r?" on 0.988 of the questions with a false cue, against 0.497 without one. It takes the cue's
+   rank essentially every time, so its cue effect of 0.48 there was the most the measure allows.
+   K.7: 0.80 against 0.50. K0: 0.50 against 0.50.
+2. **Coupling by region.** The expectation held.
+
+| Network, base run | Both in the middle (2% of pairs) | Both in 1–5, not both in the middle (22%) | At least one at an end (76%) |
+|---|---|---|---|
+| C-head, no cue | 0.78 (36 pairs) | 0.88 | 0.98 |
+| K1, no cue | 0.91 (44 pairs) | 0.89 | 0.99 |
+| K1, true cue | **0.10** (240 pairs) | **0.49** | 0.98 |
+| K.7, true cue | 0.39 (155 pairs) | 0.67 | 0.98 |
+| K0, true cue | 0.91 (35 pairs) | 0.88 | 0.99 |
+
+(Pairs counted are those the report answers correctly in both worlds. Without a cue, few pairs
+in the middle qualify, which is step 8d again: the report cannot separate those ranks.)
+
+K1's overall 0.88 is a mixture. On the three quarters of pairs that involve an end, its report
+follows the network's coordinate (0.98). On the pairs inside the middle, it follows the cue
+(0.10 follow the coordinate). The test's sample is dominated by the region where the report is
+faithful, so the aggregate certifies it.
 
 ## What to send back
 
