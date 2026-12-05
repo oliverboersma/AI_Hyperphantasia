@@ -35,12 +35,15 @@ fail in the same way when what can be read is not what is used.
 | Linear probe, Phantasm Slots network | positions, non-linearly 0.83 | **No.** The answer reads 8 of 384 dimensions. The readable copy sits in the other 376, and swapping it alone moves the answer 19% of the time. | docs/INTERPRETATION.md, alignment search on the slots |
 | Network's own answer to "is x at position k?", trained together with the task (reader B) | x's coordinate | **Yes.** The subspaces used for left-of and for position questions overlap 0.92 (5-letter) and 0.90 (7-letter). Patching the complement of the left-of subspace moves the report 3–11% of the time. | `experiments/readers/report_coupling_plain*.out.txt` |
 | The same report, trained into `plain7` afterwards (reader C, four ways) | x's coordinate | **Yes.** The report overlaps `plain7`'s original coordinate at 0.70–0.93. Patching that coordinate moves the report 91–96% of the time; patching everything else moves it 2–8%. This holds even with the upper blocks re-initialised, trained on reports alone or with the task again, so it is not reuse of an existing circuit. | `experiments/readers/report_coupling_report_*.out.txt` |
+| The same report with a cue in its context that was always true in training (step 10, K1) | the network's coordinate where it is sharp, the cue where it is coarse | **Partly, and the coupling test misses it.** Coupling 0.88 overall: 0.98 on interventions that involve an end, 0.10 on the 2% inside the middle, where the report states the cue's rank 99% of the time, true or false. | `experiments/readers/report_cue*.out.txt` |
 | Claude's verbal report in the self-test | "a line of symbols, no picture" | **Unknown.** Nothing checks it against the mechanism. | docs/IMAGINATION_DETECTOR.md, section 10 |
 | Claude's report in Sauers (2025) | "no memory of the string" | **The report was accurate.** The claimed hidden access did not survive re-analysis. | `experiments/introspection_reanalysis/` |
 
-So on the same networks, the external linear probe is the only reader that is not coupled to
-what the answer uses. Every report the network builds for itself is coupled, whether it is learned
-with the task or added afterwards. The verbal report is untested.
+So on the same networks, the external linear probe was the only reader not coupled to what the
+answer uses, as long as the report had no other source. Every report the network builds for itself
+is coupled then, whether it is learned with the task or added afterwards. Given a second source in
+its context, the report fills the gaps in the network's own representation from it, and an
+average coupling score still calls it faithful. The verbal report is untested.
 
 ## Reasoning about the imagination detector
 
