@@ -184,8 +184,9 @@ Four readers, all on the same networks and all scored by the same interventions
    On the four networks of step 12 it flagged nothing, which was right for three of them. It
    missed the seed 1 report that uses the cue in part: that use is spread over several pairs,
    none above the 0.15 threshold (largest 0.13, against 0.07 for a report on the same base that
-   ignores the cue). Over nine networks: no false flag, one hit, one miss. The threshold was set
-   by eye and needs a noise model.
+   ignores the cue). Over nine networks there are three that use the cue (K.7 on `plain7` uses it
+   too, which I first scored as a correct non-flag). The fixed threshold caught one of the three,
+   with no false flag. The threshold was set by eye and needs a noise model (step 13).
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though

@@ -943,7 +943,8 @@ Both bases meet the precondition: left-of on ranks 2 and 4 at 0.52 (seed 1) and 
    narrower: where a report took up the cue, it did so only where the base's own variable is
    coarse, and never at the ends.
 2. The check made no false flag on the four new networks (60 pairs), and over all nine networks
-   it has flagged only K1 on `plain7`. It caught full use and missed partial use. It needs a
+   it has flagged only K1 on `plain7`. It caught full use and missed partial use (and K.7 on
+   `plain7`, which also uses the cue; see step 13). It needs a
    calibrated threshold: a per-network noise estimate, or a reference network known not to use a
    second source.
 3. Interventional coupling at one site, averaged over pairs, is a weak faithfulness test here. It
