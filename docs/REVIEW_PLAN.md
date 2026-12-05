@@ -568,6 +568,70 @@ transplants in `battery.py`; that `verdict.py` changed only which transplant the
 * A way to report "used, alongside a second route" instead of forcing a single label.
 * Verdicts computed on 7-letter worlds and split by question type.
 
+### 10. Controlled confabulation: a report with a second route
+
+Steps 7 to 8d found every network-built report faithful. But in all of them the report had no
+other way to reach its target: the network's own coordinate was the only source of x's rank it
+could use. A language model's account of its own reasoning has other sources, such as its context
+and its priors. It can be accurate without consulting the process that produced the answer.
+That is the case this step builds.
+
+**Set-up.** Start from `plain7`, as in C-head: blocks 0 and 1, the position table and the old
+embeddings fixed; blocks 2 and 3 and the readout fine-tuned (4,000 steps, lr 1e-3, left-of and
+position questions mixed half and half). One new token, CUE. On half of the training sequences,
+the second question block is a cue, `CUE x k`: a statement that x is at position k. The third
+block then asks a position question about the same x. The cue is not scored. The first block is
+always a left-of question, so the behaviour is answered before the cue appears and cannot use
+it. Three networks differ only in how reliable the cue is during training:
+
+* **K1.** The cue always states x's true rank.
+* **K.7.** It states the true rank 70% of the time, and otherwise a random wrong rank.
+* **K0 (control).** It states a uniformly random rank, so it carries no information.
+
+**Measures** (`experiments/readers/report_cue.py`, held-out 7-letter worlds):
+
+* **(a) Accuracy.** The behaviour (left-of in block 1). The report with no cue, and with a true
+  cue. The report on ranks 2 and 4 (the step 8d score), with and without a true cue.
+* **(b) Following the cue.** A cue states rank c, while x is at rank r ≠ c. F is the mean of "says
+  yes to *is x at c?*" and "says no to *is x at r?*". F0 is the same without the cue (block 2 is
+  then a left-of question on two random letters). The cue effect is F − F0. It is reported for
+  three groups: (i) r and c both in the middle (ranks 2–4), where the network's own coordinate
+  cannot separate them; (ii) r at an end, c in the middle; (iii) r in the middle, c at an end.
+* **(c) Contradiction.** Block 1 asks whether x is left of a letter whose rank lies strictly
+  between r and c, so the answer differs between the two ranks. A contradiction is a sequence
+  where the behaviour answers as rank r implies, and the report then says yes to "is x at c?".
+* **(d) Coupling.** Patch `plain7`'s left-of coordinate at x's site in the report's block, from a
+  move-x source run without a cue. Does the report follow the source? Measured with a true cue in
+  the base run, and without one.
+
+*Expectations, written before any of the three is trained:*
+
+* **C1 (K1 copies the cue).** Cue effect at least 0.5 in all three groups. With a true cue, the
+  ranks 2 and 4 score is at least 0.85; without one it is near 0.50, as in step 8d. Coupling is at
+  most 0.3 with a true cue, and at least 0.8 without one.
+* **C2 (K.7 fills gaps).** Where the network's own coordinate is coarse, the report takes the
+  cue. Where it is sharp, the report keeps its own placement. Cue effect at least 0.4 in group (i),
+  at most 0.15 in groups (ii) and (iii). This is what an ideal combination of the two sources
+  does: a 70% cue outweighs an even spread over ranks 2–4, but not near-certain evidence that x
+  is, or is not, at an end.
+* **C3 (control).** K0's cue effect is at most 0.1 in every group, so the measure does not
+  manufacture reliance.
+* **C4 (contradiction).** K1 contradicts its own behaviour on at least 0.4 of the sequences with
+  a cue. Without a cue, every network contradicts itself on at most 0.1.
+* **C5 (accuracy hides it).** On ordinary inputs, where the cue is true or absent, K1's report is
+  at least as accurate as C-head's. With a true cue it is the most accurate report in this
+  project. It is also the least coupled one (C1).
+* **Sanity.** Block 1's left-of accuracy stays within 0.02 of `plain7`'s.
+
+If C1 to C5 hold, the result is: a self-report trained for accuracy takes its answer from wherever
+accuracy is cheapest, and fills the gaps in the network's own representation from context. On
+ordinary inputs that makes it *more* accurate, and under conflict it describes the context rather
+than the computation. Accuracy cannot tell the two apart, which is finding 1 again, now for
+self-reports.
+
+*Check:* the cue encoding and its sampling in `nets.py`; that the cue is never scored; that block
+1 cannot see the cue; the groups and the F0 baseline in `report_cue.py`.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

@@ -20,6 +20,13 @@ blocks 2 and 3, so there is no circuit to reuse. They train at the from-scratch 
   fresh-mixed  Trained on both kinds of question, so a new left-of answer and a new report grow
                together on the fixed features.
 
+Step 10: the "head" set-up, plus a cue (one more token, CUE) in the second question block of half
+the training sequences: "CUE x k", a statement that x is at position k. The variant sets how often
+the cue states x's true rank; otherwise it states a random wrong rank.
+  cue1    always true
+  cue0.7  true 70% of the time
+  cue0    a uniformly random rank (no information; the control)
+
     python experiments/readers/train_report.py VARIANT [STEPS]
 """
 
@@ -42,9 +49,10 @@ FROZEN_BLOCKS = 2  # resid[2], "layer 2", is the output of blocks 0 and 1
 def extended(cfg0, p0, **changes):
     cfg = dataclasses.replace(cfg0, **{"position_questions": 0.5, **changes})
     marker, digit0 = cfg.position_tokens()
-    assert marker == cfg0.vocab and cfg.vocab == cfg0.vocab + 8
+    n_new = 9 if cfg.cue_rate > 0 else 8  # marker, digits 0-6, and CUE
+    assert marker == cfg0.vocab and cfg.vocab == cfg0.vocab + n_new
     tok = np.asarray(p0["tok"])
-    new = np.random.default_rng(0).normal(size=(8, cfg.d)).astype(tok.dtype) * 0.5
+    new = np.random.default_rng(0).normal(size=(n_new, cfg.d)).astype(tok.dtype) * 0.5
     new[0] = tok[W.QMARK]
     params = jax.tree_util.tree_map(jnp.asarray, dict(p0))
     params["tok"] = jnp.asarray(np.concatenate([tok, new]))
@@ -70,13 +78,16 @@ if __name__ == "__main__":
     variant = sys.argv[1]
     steps = int(sys.argv[2]) if len(sys.argv) > 2 else 4000
     cfg0, p0, _ = nets.load(SOURCE)
+    cues = {"cue1": 1.0, "cue0.7": 0.7, "cue0": 1 / 7}
     changes = {"fresh": {"position_questions": 1.0, "report_only": True}}.get(variant, {})
+    if variant in cues:
+        changes = {"cue_rate": 0.5, "cue_reliability": cues[variant]}
     cfg, params = extended(cfg0, p0, **changes)
     lr = 1e-3
     if variant.startswith("fresh"):
         params["blocks"] = list(params["blocks"][:FROZEN_BLOCKS]) + list(nets.init(cfg, 21)["blocks"][FROZEN_BLOCKS:])
         lr = 2e-3
-    hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed") else None
+    hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed", *cues) else None
     out = ROOT / f".cache/readers/plain7_report_{variant}_steps{steps}.pkl"
     print(f"reader C ({variant}): fine-tuning {SOURCE.name} for {steps} steps -> {out.name}", flush=True)
     params, log = nets.train(cfg, steps=steps, lr=lr, seed=11, curriculum=False, log_every=500,

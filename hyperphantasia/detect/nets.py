@@ -75,16 +75,26 @@ class NetConfig:
     # Train only on the answers to position questions; left-of questions stay in the sequence as
     # context but carry no loss (reader C, step 8b in docs/REVIEW_PLAN.md).
     report_only: bool = False
+    # Fraction of training sequences whose second question block is a cue, "CUE x k": a statement
+    # that x is at position k, never scored. The third block then asks a position question about
+    # the same x. The cue states x's true rank with probability cue_reliability, and otherwise a
+    # uniformly random wrong rank (step 10 in docs/REVIEW_PLAN.md). Adds one token.
+    cue_rate: float = 0.0
+    cue_reliability: float = 1.0
 
     @property
     def vocab(self) -> int:
         extra = 8 if getattr(self, "position_questions", 0.0) > 0 else 0
+        extra += 1 if getattr(self, "cue_rate", 0.0) > 0 else 0
         return W.BASE_VOCAB + (self.k_slots if self.kind == "slots" else 0) + extra
 
     def position_tokens(self) -> tuple[int, int]:
         """(marker id, id of digit 0) for position questions."""
         base = W.BASE_VOCAB + (self.k_slots if self.kind == "slots" else 0)
         return base, base + 1
+
+    def cue_token(self) -> int:
+        return self.position_tokens()[1] + W.MAX_N
 
 
 # ------------------------------------------------------------------- blocks
@@ -368,7 +378,9 @@ def _slotted(problems, cfg: NetConfig, premises: bool, queries) -> np.ndarray:
                 out[i, [4 + 4 * k for k in range(n_slots)]] = W.BASE_VOCAB + np.arange(n_slots)
             k = 1 + stride * n_slots
         for q in queries[i]:
-            if len(q) == 3:  # ("pos", x, k): is x at position k?
+            if q[0] == "cue":  # ("cue", x, k): a statement that x is at position k
+                out[i, k:k + 4] = (cfg.cue_token(), q[1], cfg.position_tokens()[1] + q[2], W.ANS)
+            elif len(q) == 3:  # ("pos", x, k): is x at position k?
                 marker, digit0 = cfg.position_tokens()
                 out[i, k:k + 4] = (marker, q[1], digit0 + q[2], W.ANS)
             else:
@@ -405,6 +417,16 @@ def encode_train(cfg: NetConfig, problems, rng):
                     if len(question) == 2 and rng.random() < mid:
                         a, b = inner[rng.integers(len(inner))]
                         qs[i][j] = (p.order[a], p.order[b])
+        cue = getattr(cfg, "cue_rate", 0.0)
+        if cue > 0:
+            for i, p in enumerate(problems):
+                if rng.random() < cue:
+                    x = int(rng.choice(p.order))
+                    r = int(p.rank[x])
+                    wrong = [v for v in range(p.n) if v != r]
+                    c = r if rng.random() < cfg.cue_reliability else int(rng.choice(wrong))
+                    k = r if rng.random() < 0.5 else int(rng.choice(wrong))
+                    qs[i][1], qs[i][2] = ("cue", x, c), ("pos", x, k)
         if cfg.kind == "plain":
             toks, offset = _slotted(problems, cfg, True, qs), 0
         else:
@@ -421,7 +443,7 @@ def encode_train(cfg: NetConfig, problems, rng):
             r = p.rank
             for j, q in enumerate(qs[i]):
                 ans = int(r[q[1]] == q[2]) if len(q) == 3 else int(r[q[0]] < r[q[1]])
-                scored = len(q) == 3 or not getattr(cfg, "report_only", False)
+                scored = (q[0] == "pos" or not getattr(cfg, "report_only", False)) and q[0] != "cue"
                 y[i, start + 4 * j + 3], mask[i, start + 4 * j + 3] = ans, float(scored)
         return toks, y, mask
     if cfg.kind == "plain":  # no positions are used, so the shortest padding will do
@@ -598,7 +620,8 @@ def _fill_defaults(cfg: NetConfig) -> NetConfig:
     for name, default in (("train_queries", 1), ("max_train_n", 6), ("enc_bidirectional", False),
                           ("slot_layout", "free"), ("slot_iters", 3), ("slot_raw_values", False),
                           ("slot_side_door", False), ("position_questions", 0.0),
-                          ("middle_questions", 0.0), ("report_only", False)):
+                          ("middle_questions", 0.0), ("report_only", False), ("cue_rate", 0.0),
+                          ("cue_reliability", 1.0)):
         if name not in cfg.__dict__:
             object.__setattr__(cfg, name, default)
     return cfg
