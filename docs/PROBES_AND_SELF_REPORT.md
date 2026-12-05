@@ -121,7 +121,7 @@ Four readers, all on the same networks and all scored by the same interventions
 | A. External probe | A linear map fitted to frozen activations | Decoupled | **Depends on how it is fitted.** Light ridge regularisation, which validation accuracy selects, follows patches of the used subspace 26% (`plain7`) and 68% (middle-weighted) of the time. Heavy ridge, class means, or the used coordinate alone follow them 80–99% of the time, at similar accuracy. |
 | B. Joint self-report | Report questions answered during training | Coupled | **Coupled**, as expected (overlap 0.90–0.92). |
 | C. Trained-in self-report | A network that learned only the task is fine-tuned to report | Decoupled (my prediction) | **Coupled.** It reads the original coordinate (follows 91–96%), with the upper blocks fine-tuned, fully fine-tuned, or re-initialised (trained on reports alone or together with the task). My prediction failed. |
-| D. Trained-in self-report with a second source | As C, plus a cue in the context ("x is at k") on half the training sequences, always true | Copies the cue (my prediction) | **Fills gaps.** Where the network's coordinate is sharp (the ends), the report keeps it and ignores a false cue. Where it is coarse (ranks 2–4), the report states the cue's rank 99% of the time, true or false. The coupling test passes it (0.88), because three quarters of its interventions involve an end: 0.98 there, 0.10 inside the middle. |
+| D. Trained-in self-report with a second source | As C, plus a cue in the context ("x is at k") on half the training sequences, always true | Copies the cue (my prediction) | **Fills gaps, on one base of three.** On `plain7`, where the network's coordinate is sharp (the ends), the report keeps it and ignores a false cue. Where it is coarse (ranks 2–4), the report states the cue's rank 99% of the time, true or false. The coupling test passes it (0.88), because three quarters of its interventions involve an end: 0.98 there, 0.10 inside the middle. On two more bases the same recipe gave partial use (seed 1) and none (seed 2). It never touched the ends. |
 
 **Metrics.**
 
@@ -146,9 +146,9 @@ Four readers, all on the same networks and all scored by the same interventions
    resolves the middle only as well as the behaviour does: asked "is x at 4?" about a letter at
    rank 2, the trained-in reports say yes 93% of the time (step 8d). It reports what the network
    has, not what it was trained to say. That holds when nothing else carries the information.
-4. **Given a second source, a report fills the gaps in the model's representation from it, and
-   the standard faithfulness test misses it** (step 10). Trained on a context cue that was always
-   true, the report did not simply copy it. It used the network's own coordinate where that is
+4. **Given a second source, a report can fill the gaps in the model's representation from it,
+   and the standard faithfulness test misses it** (step 10; replicated in part in step 12).
+   Trained on a context cue that was always true, the report did not simply copy it. It used the network's own coordinate where that is
    sharp, and the cue where the coordinate is coarse. With a true cue it is the most accurate
    report in the project (0.995). Its coupling, 0.88, looks faithful. But coupling is an average
    over interventions, and the interventions that move the coordinate mostly move it where it is
@@ -157,6 +157,16 @@ Four readers, all on the same networks and all scored by the same interventions
    is resolution: the report separates ranks 2 and 4 at 0.997, while the behaviour and every
    linear reader at x's site are at chance. A report that resolves more than the model's used
    variable is drawing on something else.
+
+   Step 12 repeated this on two more base networks. The full effect did not replicate: with the
+   same recipe, one report took the cue in part (only where that base is coarse) and one ignored
+   it. Whether a report picks up a second source depends on the network. Two parts did hold on
+   all three. Where a report used the cue, it used it only where the base's own variable is
+   coarse, never at the ends. And aggregate coupling passed every report (0.77–0.88) while the
+   coordinate explained a fifth to a third of the interior answers on the two new bases, with or
+   without a cue. On those two bases the interior is mostly not at x's site at all: patching the
+   whole site moves the interior answers only 21–45% of the time (step 12b). The test averaged
+   over a place the variable is not, and still passed.
 
    The report is not malfunctioning. "Is x at position k?" is a question about the world, and
    using the cue is right for accuracy about the world. The failure is in reading the report as
@@ -171,17 +181,25 @@ Four readers, all on the same networks and all scored by the same interventions
    more robust reference: it does not need a map of where the variable lives. What the check
    cannot catch is a report that substitutes another source at the same resolution.
 
-**Limits.** These are small networks on a synthetic task: one seed per network, one site, one
-layer. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
+   On the four networks of step 12 it flagged nothing, which was right for three of them. It
+   missed the seed 1 report that uses the cue in part: that use is spread over several pairs,
+   none above the 0.15 threshold (largest 0.13, against 0.07 for a report on the same base that
+   ignores the cue). Over nine networks: no false flag, one hit, one miss. The threshold was set
+   by eye and needs a noise model.
+
+**Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
+network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
 network's own variable approximates, and nothing pushed them to diverge. Step 10 adds one kind of
-second source, a cue in the context that is reliable in training, and one seed of each network.
+second source, a cue in the context that is reliable in training.
 In a language model the second sources are many (context, priors, the plausibility of the story),
 and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Seeds.** K1 and K.7 at two more seeds each, and the step 10 and 11 measures on each.
+1. **A calibrated threshold.** Replace the fixed 0.15 with a noise estimate per network
+   (resampling worlds), and score it on the nine networks: does it catch seed 1's partial use
+   without new false flags?
 2. **Substitution.** A second source that replaces the network's variable where that variable is
    sharp, which the resolution check cannot see. A candidate: a cue that is reliable only at the
    ends. Then ask what, short of knowing the source, would catch it.
@@ -210,6 +228,6 @@ Apart from the two marked as checked, this list is from memory and should be che
 I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, probes,
 patching, alignment search, the probe against the used direction (6), a family of probes (6b),
 the detector fix (9), readers B and C (7, 8, 8b), what the copy is (8c), whether a report
-resolves more than the behaviour (8d), a report with a second source (10, 10b), and a blind check
-for it (11 to 11c). For each step
+resolves more than the behaviour (8d), a report with a second source (10, 10b), a blind check
+for it (11 to 11c), and a replication on two more bases (12). For each step
 it gives the expectations, the results and what to check.

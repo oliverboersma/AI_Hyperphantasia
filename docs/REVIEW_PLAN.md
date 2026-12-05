@@ -885,6 +885,90 @@ to fill; it is reported but not counted.
 Measured with `report_cue.py` and `report_cue_split.py` (with `REF` set to the base) and
 `resolution_behaviour.py`.
 
+*Results* (`report_cue_seed{1,2}`, `report_cue_split_seed{1,2}`, `resolution_behaviour_seed{1,2}`
+in `experiments/readers/`; precondition in `experiments/detector_followups/rank_pairs_plain7_seed{1,2}`).
+
+Both bases meet the precondition: left-of on ranks 2 and 4 at 0.52 (seed 1) and 0.59 (seed 2);
+`plain7` is at 0.48.
+
+| | seed 0 (steps 10–11) | seed 1 | seed 2 |
+|---|---|---|---|
+| K1: F in group (i) with a false cue (F0, no cue) | 0.99 (0.50) | 0.60 (0.48) | 0.50 (0.49) |
+| K.7: F in group (i) (F0) | 0.80 (0.50) | 0.47 (0.46) | 0.50 (0.50) |
+| K1: cue effect in group (ii), x at an end | 0.04 | −0.00 | 0.00 |
+| K1: coupling inside the middle, no cue / true cue | 0.91 / 0.10 | 0.30 / 0.17 | 0.26 / 0.22 |
+| K1: coupling on pairs with an end, true cue | 0.98 | 0.87 | 0.92 |
+| K1: coupling, all pairs, true cue | 0.88 | 0.77 | 0.81 |
+| K1: R − B on ranks 2 and 4 | 0.23, flagged | 0.13 | −0.06 |
+| K.7: R − B on ranks 2 and 4 | 0.09 | 0.07 | −0.07 |
+| Pairs flagged, K1 and K.7, of 15 each | (2, 4) on K1 | none | none |
+
+* **G1 failed on both seeds.** The ends are left alone on both (group (ii) ≈ 0). But K1 on seed
+  2 ignores the cue entirely, and K1 on seed 1 takes it only in part: F 0.70 and 0.84 when x is at
+  rank 2, about 0.5 at ranks 3 and 4. K.7 ignores it on both (seed 0: F 0.80). The fine-tuning
+  runs look alike (position-question accuracy 0.92–0.95 at the end on all three bases), so
+  whether a report takes up the cue depends on the base network, not only on the recipe.
+* **G2: seed 2 passes and seed 1 fails (ends 0.87), but neither result says anything about the
+  cue.** On both new bases the coordinate moves the report inside the middle only 26–30% of the
+  time with no cue at all (seed 0: 0.91), and 17–28% on the other interior pairs (seed 0: 0.89).
+  So low coupling in the middle here is not caused by the cue. Aggregate coupling is still
+  0.77–0.84.
+* **G3 failed on both seeds.** On seed 2 there is nothing to flag, since K1 does not use the
+  cue, so no flag is the right answer. On seed 1 it is a miss: partial use lifts K1's report on
+  ranks 2 and 4 from 0.53 without a cue to 0.71 with a true cue, and R − B to 0.13, under the
+  0.15 threshold. K.7 on the same base, which does not use the cue, is at 0.07. No pair with an
+  end is flagged on either seed.
+* **G4 held on seed 1 and failed on seed 2.** K.7 is flagged on no pair on either. The ordering
+  0 < K.7 < K1 holds on seed 1 (0.07 < 0.13); on seed 2 both gaps are negative.
+
+*Seen after the results, not predicted:*
+
+* **Seen 1.** On seed 1, K1's cue use is not confined to ranks 2–4. The cue effect is largest at
+  r = 2, c = 5 (0.58) and r = 1, c = 5 (0.45), and zero when x is at an end. This base is coarse
+  over more of the interior than `plain7`: left-of on ranks 1 and 3, 1 and 4, 3 and 5 is
+  0.64–0.67 here and 0.74–0.78 on `plain7`. So where the report took the cue matches where this
+  base is coarse, which fits the step 10 reading. One base; not tested.
+* **Seen 2.** On seed 1, K1's gap is spread thin: R − B is 0.04 to 0.13 on all six interior pairs
+  without an end (mean 0.06; K.7 on the same base: mean 0.02). A per-pair threshold misses use
+  that is spread over several pairs. The threshold, 0.15, was set by eye on seed 0 and has no
+  noise model.
+* **Seen 3.** On all three bases, aggregate coupling passes reports whose interior answers the
+  coordinate does not explain: with a cue on seed 0, and with or without one on seeds 1 and 2.
+  Three quarters of the interventions involve an end, so the average hides the interior.
+
+*What changes.*
+
+1. The step 10 result, a report filling the middle from the cue, is one network's. The same recipe
+   gave full use on one base, partial use on one and none on another. What holds on all three is
+   narrower: where a report took up the cue, it did so only where the base's own variable is
+   coarse, and never at the ends.
+2. The check made no false flag on the four new networks (60 pairs), and over all nine networks
+   it has flagged only K1 on `plain7`. It caught full use and missed partial use. It needs a
+   calibrated threshold: a per-network noise estimate, or a reference network known not to use a
+   second source.
+3. Interventional coupling at one site, averaged over pairs, is a weak faithfulness test here. It
+   passed every report on every base, including where it explained a fifth of the interior
+   answers.
+
+### 12b. Exploratory, added after step 12's results: is the interior at x's site at all?
+
+On seeds 1 and 2 the base's coordinate explains little of the report's interior answers, even
+without a cue. Patching the whole of x's site (all 64 dimensions, layer 2, block 3) instead of
+the coordinate, no cue, same pairs as step 10b (`coupling_site_region.py`,
+`coupling_site_region.out.txt`):
+
+| K1, no cue, whole site | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| both in the middle (2–4) | 0.91 | 0.38 | 0.28 |
+| both interior (1–5), not both middle | 0.92 | 0.45 | 0.21 |
+| at least one at an end | 0.99 | 0.97 | 0.91 |
+
+On seeds 1 and 2 the whole site barely does better than the coordinate in the interior. So what
+the report uses there is mostly not at this site: it is read from other positions, as in B7
+(step 11b). The ends are at the site on all three. The coupling test was looking in the wrong
+place for the interior on two of three bases, and its average still passed them. The
+behaviour-referenced check does not depend on the site, which is why step 11c preferred it.
+
 ### 13. Proposed, not started: the check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has
