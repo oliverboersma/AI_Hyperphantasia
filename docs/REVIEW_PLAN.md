@@ -632,6 +632,62 @@ self-reports.
 *Check:* the cue encoding and its sampling in `nets.py`; that the cue is never scored; that block
 1 cannot see the cue; the groups and the F0 baseline in `report_cue.py`.
 
+**Results** (`experiments/readers/report_cue_*.out.txt`; C-head, which has no cue token, as the
+reference). Block 1's left-of accuracy: `plain7` 0.924; K1, K.7, K0 0.925–0.927.
+
+| Network | Report accuracy: no cue / true cue | Ranks 2 and 4: no cue / true cue | Cue effect (i) / (ii) / (iii) | Contradiction: cue / no cue | Coupling: no cue / true cue |
+|---|---|---|---|---|---|
+| C-head | 0.815 / – | 0.509 / – | – | – | 0.958 / – |
+| K1 | 0.801 / **0.995** | 0.508 / **0.997** | **0.48** / 0.04 / 0.12 | 0.36 / 0.20 | 0.966 / **0.883** |
+| K.7 | 0.806 / 0.930 | 0.519 / 0.778 | 0.29 / 0.00 / 0.04 | 0.26 / 0.18 | 0.968 / 0.920 |
+| K0 | 0.814 / 0.816 | 0.510 / 0.495 | 0.01 / −0.00 / 0.03 | 0.19 / 0.19 | 0.975 / 0.973 |
+
+* **C1 failed.** K1 does not copy the cue. A false cue moves its report in the middle (0.48) but
+  hardly when x is at an end (0.04) or the cue names an end (0.12). The full table shows the
+  same: when x is at the left end, no cue moves the report (row r=0, all 0.00–0.02), and a cue
+  that puts x at the left end hardly moves any report (column c=0, at most 0.07). With a true cue, patching
+  `plain7`'s coordinate still moves the report 0.88 of the time, not at most 0.3. The parts that
+  held: ranks 2 and 4 with a true cue 0.997, without one 0.508; coupling without a cue 0.97.
+* **A ceiling I missed.** The cue effect cannot exceed 1 − F0. In the middle, without a cue, the
+  report already says yes to "is x at c?" for any middle c (step 8d), so F0 there is about 0.5,
+  and 0.48 may be close to the most the measure allows. To check (step 10b).
+* **C2: the direction held, the size did not.** K.7 leaves the ends alone ((ii) 0.002,
+  (iii) 0.04, both at most 0.15), but takes the cue in the middle less than predicted
+  ((i) 0.29, not at least 0.4).
+* **C3 held.** K0's cue effect is 0.01 or less in groups (i) and (ii), and 0.03 in (iii).
+* **C4 failed, both parts.** K1 contradicts its behaviour on 0.36 of the sequences with a cue
+  (not at least 0.4). And without any cue, every network contradicts itself on 0.18–0.20, not at
+  most 0.1. Most of that baseline comes from the middle: in the two cells for ranks 2 and 4, the
+  only letter between them is at rank 3, next to both. The behaviour answers such a question from
+  a premise, while the report merges ranks 2–4, so they disagree on 0.84–0.90 of those
+  sequences without any cue. A report coupled to the coordinate at x's site can still disagree
+  with a behaviour that has a second route.
+* **C5: mixed.** With a true cue, K1's report is the most accurate in this project (0.995), and
+  the least coupled of these four (0.88), but only just. Without a cue it is 0.801, against
+  C-head's 0.815 (not at least as accurate, by 0.014).
+* **Sanity held.**
+
+**What happened instead of copying: gap-filling, even with a cue that was always true.** The
+report keeps the network's own placement where the coordinate is sharp (the ends), and takes the
+context where the coordinate is coarse (ranks 2–4, and partly 1 and 5). That is what I predicted
+only for K.7. The consequence for monitoring is the important part. The coupling test says K1's
+report is faithful (0.88). But in the middle, the coordinate does not separate the ranks, so
+patching it there should change nothing the report could follow. If so, in the region where the
+report's answer comes from the context, the coupling test has no handle on it (checked in 10b). What does detect it is
+the step 8d comparison: with a true cue, the report separates ranks 2 and 4 at 0.997, while the
+behaviour's composed answers on that pair are at chance (0.49), and so are linear readers at x's
+site (step 8c). A report that resolves more than the behaviour does is drawing on something else.
+
+### 10b. Checks on step 10 (exploratory, added after seeing the results)
+
+1. **The ceiling.** F and F0 separately for group (i): if F0 is about 0.5 and F about 1.0 for
+   K1, then K1 follows the cue completely in the middle.
+2. **Coupling by region.** The coupling in (d), split by where x is in the two worlds: both in
+   the middle (ranks 2–4), or at least one at an end. *Expectation, written before it ran:* for
+   K1 with a true cue, at most 0.3 when both are in the middle, and at least 0.9 when one is at
+   an end. That would show that the aggregate 0.88 is a mixture: faithful where the coordinate
+   varies, reading the context where it does not.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
