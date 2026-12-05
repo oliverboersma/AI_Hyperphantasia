@@ -186,7 +186,16 @@ Four readers, all on the same networks and all scored by the same interventions
    none above the 0.15 threshold (largest 0.13, against 0.07 for a report on the same base that
    ignores the cue). Over nine networks there are three that use the cue (K.7 on `plain7` uses it
    too, which I first scored as a correct non-flag). The fixed threshold caught one of the three,
-   with no false flag. The threshold was set by eye and needs a noise model (step 13).
+   with no false flag.
+
+   Step 13 replaced the fixed threshold with one from resampling. At 300 worlds per cell it sorts
+   all nine networks correctly: three users flagged, six non-users not. At 1,000 worlds it also
+   flags two non-users, B7 and K.7 on seed 1 (gaps 0.04 to 0.065), as predicted. A report that
+   reads only the network's variable can still be a little sharper than the behaviour, because
+   the two are different readouts (one letter against a position, two letters against each
+   other). So a gap means nothing on its own, however significant: it needs a reference for how
+   large it is without a second source. The cleanest one is the same network with the candidate
+   source removed from the context.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -198,9 +207,9 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A calibrated threshold.** Replace the fixed 0.15 with a noise estimate per network
-   (resampling worlds), and score it on the nine networks: does it catch seed 1's partial use
-   without new false flags?
+1. **A matched control.** Score each network by how much its report-over-behaviour gap grows
+   when a candidate source is in the context, against the same network with that source removed.
+   This is the step that would make the check hold up with more data (step 13).
 2. **Substitution.** A second source that replaces the network's variable where that variable is
    sharp, which the resolution check cannot see. A candidate: a cue that is reliable only at the
    ends. Then ask what, short of knowing the source, would catch it.
@@ -230,5 +239,5 @@ I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, 
 patching, alignment search, the probe against the used direction (6), a family of probes (6b),
 the detector fix (9), readers B and C (7, 8, 8b), what the copy is (8c), whether a report
 resolves more than the behaviour (8d), a report with a second source (10, 10b), a blind check
-for it (11 to 11c), and a replication on two more bases (12). For each step
+for it (11 to 11c), a replication on two more bases (12), and a threshold from resampling (13). For each step
 it gives the expectations, the results and what to check.

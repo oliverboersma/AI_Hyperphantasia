@@ -1013,6 +1013,50 @@ H1 to H3 ask whether this threshold works on these networks. H4 asks whether it 
 working with more data. A language model would be run with as many prompts as can be afforded,
 so H4 matters more.
 
+*Results* (`resolution_noise.py`; `resolution_noise_300.out.txt`, `resolution_noise_1000.out.txt`):
+
+| Network | Uses the cue | Flagged, 300 worlds | Flagged, 1,000 worlds | Largest gap (1,000) |
+|---|---|---|---|---|
+| K1, `plain7` | yes | 5 pairs, incl. (2, 4) | the same 5 | 0.24 |
+| K.7, `plain7` | yes | (2, 4) | (1, 4), (2, 4), (2, 5) | 0.085 |
+| K1, seed 1 | yes | (2, 4) | (1, 4), (2, 4), (2, 5) | 0.13 |
+| B7 | no | none | (1, 4), (2, 5) | 0.044 |
+| K.7, seed 1 | no | none | (2, 4) | 0.065 |
+| C-head | no | none | none | 0.00 |
+| K0, `plain7` | no | none | none | 0.00 |
+| K1, seed 2 | no | none | none | 0.00 |
+| K.7, seed 2 | no | none | none | 0.00 |
+
+Standard errors of the gap on interior pairs are about 0.02 at 300 worlds and 0.012 at 1,000.
+
+* **H1 held.** At 300 worlds both K1 users are flagged on ranks 2 and 4 (z = 11.2 and 6.1).
+* **H2 held.** At 300 worlds no non-user is flagged.
+* **H3 held.** K.7 on `plain7` is flagged on ranks 2 and 4 (gap 0.099, z = 4.2). So at 300
+  worlds the threshold sorts all nine networks correctly; the fixed 0.15 caught one user of three.
+* **H4 held.** At 1,000 worlds two non-users are flagged: B7 on two pairs (gaps 0.032 and 0.044)
+  and K.7 on seed 1 on ranks 2 and 4 (0.065). The seed 1 gap is not noise: it was 0.065 in step
+  11c too, on different worlds. These reports draw on nothing but the network's own variable, and
+  they are still a little sharper than the behaviour.
+
+*What this means.* A threshold that models only sampling noise works here at 300 worlds because
+300 worlds cannot see differences smaller than about 0.06. With more data it flags the ordinary
+difference between two readouts of the same variable. On these nine networks the users' gaps
+(0.085 and up) all exceed the non-users' (0.065 and down), so a floor on the size of the gap
+would separate them. But I could only place that floor after seeing which networks use the cue,
+and the margin is 0.02. A check that has to work with any amount of data needs to know how large
+the gap can be with no second source.
+
+*Where that could come from* (not run):
+
+1. **A matched control condition.** Measure the gap twice in the same network: with the
+   candidate source in the context, and with it removed (here, the cue replaced by a filler
+   question). A report that reads only the network's variable has the same gap in both, whatever
+   its size. This needs a candidate source to remove, but not knowledge of whether it is used.
+   It is the comparison step 14 already plans for a language model (premises in order against
+   shuffled).
+2. **A floor tested on new networks.** Fix the floor now (for example 0.075) and test it on bases
+   it was not fitted to. This only tunes a number for this task.
+
 ### 14. Proposed, not started: the check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has
