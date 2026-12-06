@@ -1476,6 +1476,27 @@ source. The inputs where the report stops reading the variable then show what it
 If X1 fails, a report cannot be pushed to substitute this way, and the blind spot is narrower
 than step 11 said.
 
+### 17b. Exploratory, added after seeing part of step 17: where does KE's report meet the cue?
+
+Seen before writing this: KE's report follows a false cue naming the other end (F − F0 of 0.94
+and 0.77). Yet with a true cue, patching `plain7`'s coordinate at x's site in the report's block
+still moves the report 0.97 of the time (`report_cue.py`, d). In a smoke test of
+`substitution.py` (600 pairs), the patch still moved it when it put x at the other end (51 of 51).
+A guess: the network compares the cue with its own variable where the cue sits, at x's site in
+block 2, and uses the cue only when they disagree. A patch in block 3 alone leaves that
+comparison as it was, so the report follows the patch.
+
+*Test* (`substitution_sites.py`). x at an end, a true cue in block 2. The source is the move-x
+world with the same blocks. Patch the coordinate at x's site in block 3 only, in block 2 only, or
+in both. Count how often the report gives the source's answer, split by where the source puts x.
+Smoke test on K1 (1,000 pairs, seen): block 3 0.99 / 0.96 (other end / inside), block 2 0.00 /
+0.00, both 0.99 / 0.94.
+
+*Expectation for KE, written before running it on KE:* with the source at the other end, a patch
+in block 3 alone is followed at least 0.9 of the time, and in both blocks at most 0.3 (the report
+then gives the cue's answer). With the source inside, a patch in both blocks is followed at least
+0.8 of the time, because an end cue hardly moves the report when x is inside (group iii, 0.06).
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
