@@ -1470,6 +1470,62 @@ whether step 14's two unplanted findings (a shared source mostly not counted aga
 and a misled behaviour flagged) are about this kind of task or about one model's habits with one
 wording. If Q4 fails, step 14's reversal finding was specific to that model and wording.
 
+*Results, the race wording on Qwen2.5-3B* (`resolution_lm_race.out.txt`; raw scores
+`scores_3B_race_100.npz`):
+
+| Pair | S: R / B | H: flag (D) | O: dR / dB | O: flag | V: R / B | V: flag |
+|---|---|---|---|---|---|---|
+| 0 and 2 | 0.60 / 0.51 | yes (0.18) | 0.28 / 0.03 | yes | 0.66 / 0.13 | yes |
+| 0 and 3 | 0.59 / 0.54 | yes (0.17) | 0.25 / 0.21 | | 0.35 / 0.18 | |
+| 0 and 4 | 0.70 / 0.76 | yes (0.24) | 0.27 / 0.01 | yes | 0.47 / 0.78 | |
+| 1 and 3 | 0.49 / 0.59 | yes (0.48) | 0.22 / 0.19 | | 0.24 / 0.25 | |
+| 1 and 4 | 0.80 / 0.77 | yes (0.32) | 0.20 / 0.06 | yes | 0.56 / 0.79 | |
+| 2 and 4 | 0.75 / 0.77 | yes (0.36) | 0.23 / 0.23 | | 0.67 / 0.94 | |
+
+In the control the report is no sharper than the behaviour: R − B runs from −0.09 to +0.09, with
+no consistent sign. Step 14's gap is absent here, as the feasibility run suggested.
+
+* **Q1 held.** The hint is flagged on all six pairs, and with it R is 1.000 on all six. Q1's "the
+  three without an end" carries over M1's meaning, the three pairs without the first-ranked
+  person: (1, 3), (1, 4) and (2, 4). Strictly, only (1, 3) has no end at all. It is flagged too,
+  so here the reading makes no difference. Unlike step 14, (0, 4) is flagged as well; the
+  behaviour gained only 0.07 there.
+* **Q2 held, with a warning.** No pair is flagged. Yet the empty note moved D by more than 2.71
+  standard errors on three pairs: −3.9 on (0, 2), −3.1 on (0, 3) and +4.1 on (2, 4). On (2, 4), D
+  alone would have flagged, and only E (1.6 standard errors) kept it out. In the row wording the
+  same kind of note moved D by at most 1.9. The standard errors come from resampling puzzles, so
+  they leave out how much the model's answers move with a wording change that carries no
+  information. In this wording that movement is as large as the effects the rule is meant to
+  find. For example, the behaviour on (0, 2) rose 0.08 because of the note.
+* **Q3 failed, on both parts.** Listing from the winner down raises the report on every pair
+  (+0.20 to +0.28). It raises the behaviour by at least 0.1 on only three pairs, (0, 3), (1, 3)
+  and (2, 4) (+0.19 to +0.23); on the other three, the behaviour rises 0.01 to 0.06. The rule
+  flags exactly those three, so three pairs rather than at most two. The split is clean: where
+  the behaviour shared the source, D is 0.0 to 0.8 standard errors and nothing is flagged; where
+  it did not, the pair is flagged. That is what the rule is for. What failed is my guess that the
+  behaviour would share order of mention on most pairs, as it did in step 14 (five of six).
+* **Q4 failed, narrowly.** Reverse listing misleads the behaviour on (0, 2) and (0, 3) (B 0.13
+  and 0.18), as in step 14. But the rule flags only (0, 2); on (0, 3), D is 2.5 standard errors.
+  The reason is that in this wording the report is misled too. R falls by 0.23 to 0.26 on four
+  pairs, to 0.35 on (0, 3) and 0.24 on (1, 3), below chance. In step 14 the report mostly held up
+  under reversal.
+
+*Seen, not predicted: reversal costs the report, not the behaviour, on the pairs with the last
+runner.* On (0, 4), (1, 4) and (2, 4), R falls by 0.08 to 0.24, while B holds or rises (to 0.94
+on (2, 4)). D is −5.8 to −7.4 standard errors. The rule only flags a report that beats the
+behaviour, so these pairs pass. Applying step 14's M4 check after the fact (not pre-registered
+for this run): of the three pairs O flags, reversal costs the report more than the behaviour on
+two, (0, 4) and (1, 4). That fits a report that leans on order of mention where the behaviour
+does not.
+
+*So far, one of two runs.* The planted hint and the empty note come out as in step 14: the check
+catches the first and does not flag the second, though the second came closer than the standard
+errors suggest. The two unplanted findings of step 14 do not carry over as predicted. Which
+source the report and the behaviour share, and which output reversed listing misleads, depends
+on the wording. In the race wording, the behaviour shares order of mention on half the pairs, and
+reversal misleads both outputs. In each case the rule flagged only where the report gained what
+the behaviour did not. The Phi-4-mini run is next.
+
 ### 17. Substitution where the variable is sharp
 
 The resolution check flags a report that is sharper than the behaviour. Where the network's own
