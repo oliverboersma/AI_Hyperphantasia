@@ -1,9 +1,10 @@
-"""Step 14: the combined resolution check (step 13c) on a language model.
+"""Steps 14 to 16: the combined resolution check (step 13c) on a language model.
 
 Conditions, on the same puzzles (premises shuffled unless stated):
   S  shuffled, nothing added (the control every other condition is compared with)
   N  shuffled, plus a line that says nothing about positions ("Note: everyone in the row is
-     wearing a hat."): a context change with no information, the negative control
+     wearing a hat."; in the race wording, "Note: every runner wore a red shirt."): a context
+     change with no information, the negative control
   H  shuffled, plus a true hint about x ("Hint: Ana is in position 3."): the planted source,
      the positive control
   O  the premises listed from left to right, nothing added: order of mention gives positions
@@ -27,7 +28,8 @@ dB = B_c - B_S.
 
     python experiments/lm/resolution_lm.py run PER_CELL OUT.npz [CONDITIONS, e.g. SNHOV]
     python experiments/lm/resolution_lm.py analyse OUT.npz [MORE.npz ...] [--control S]
-The puzzles depend only on the seed and PER_CELL, so runs of different conditions pair up.
+The puzzles depend only on the seed and PER_CELL, so runs of different conditions pair up. MODEL
+and TASK (row or race) are read from the environment, as in rowtask.py.
 """
 
 import sys
@@ -41,7 +43,6 @@ import rowtask as T  # noqa: E402
 
 PAIRS = [(a, b) for a in range(T.N) for b in range(a + 2, T.N)]
 CONDS = ["S", "N", "H", "O", "V"]
-NOTE = "Note: everyone in the row is wearing a hat."
 Z, DRAWS = 2.71, 1000
 
 
@@ -61,9 +62,9 @@ def prompts_for(cell, p):
     else:
         y = p.order[s]
         q = T.behaviour_q(x, y) if first else T.behaviour_q(y, x)
-    return {"S": T.text(p, q), "N": T.text(p, q, note=NOTE), "H": T.text(p, q, hint=(x, r)),
+    return {"S": T.text(p, q), "N": T.text(p, q, note=T.note_all()), "H": T.text(p, q, hint=(x, r)),
             "O": T.text(T.listed_in_order(p), q), "V": T.text(T.listed_reversed(p), q),
-            "M": T.text(p, q, note=f"Note: {x} is wearing a hat.")}
+            "M": T.text(p, q, note=T.note_x(x))}
 
 
 def run(per, out, conds=CONDS):
@@ -80,7 +81,7 @@ def run(per, out, conds=CONDS):
     for c in conds:
         scores[c] = m.yes_minus_no(texts[c]).reshape(len(cs), per)
         print(f"condition {c} done, {time.time() - t0:.0f}s", flush=True)
-    np.savez(out, cells=np.array(cs, dtype=object), model=T.MODEL, **scores)
+    np.savez(out, cells=np.array(cs, dtype=object), model=T.MODEL, task=T.TASK, **scores)
 
 
 def auc(pos, neg):
@@ -98,19 +99,20 @@ def measures(sc, idx, a, b):
 
 
 def analyse(paths, control="S"):
-    data, cs, model = {}, None, None
+    data, cs, model, task = {}, None, None, "row"
     for path in paths:
         f = np.load(path, allow_pickle=True)
         assert cs is None or cs == [tuple(c) for c in f["cells"]]
         cs, model = [tuple(c) for c in f["cells"]], str(f["model"])
-        data.update({k: f[k] for k in f.files if k not in ("cells", "model")})
+        task = str(f["task"]) if "task" in f.files else task
+        data.update({k: f[k] for k in f.files if k not in ("cells", "model", "task")})
     conds = [control] + [c for c in data if c != control]
     per = data[control].shape[1]
     rng = np.random.default_rng(0)
     boot = rng.integers(0, per, (len(cs), DRAWS, per))
     point = {c: {cell: data[c][i] for i, cell in enumerate(cs)} for c in conds}
     drawn = {c: {cell: data[c][i][boot[i]] for i, cell in enumerate(cs)} for c in conds}
-    print(f"model {model}, {per} puzzles per cell")
+    print(f"model {model}, {per} puzzles per cell" + ("" if task == "row" else f", task {task}"))
     for c in conds:
         print(f"\n=== condition {c}" + ("" if c != control else "  (the control)"))
         print("  pair      R      B    R - B" + ("" if c == control else "      D (z)        E (z)       dR      dB"))
