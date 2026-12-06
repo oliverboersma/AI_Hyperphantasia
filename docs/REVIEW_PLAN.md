@@ -1445,6 +1445,12 @@ P(no) has median 1.000. The report is weaker than in the row wording (0.42–0.8
 and below the behaviour on four of the six, the opposite of step 14's gap. I have seen this, so
 nothing below predicts the size or sign of the gap with nothing added.
 
+*Feasibility, Phi-4-mini-instruct on the row wording* (`feasibility_phi4_row.out.txt`, run after
+the expectations below were written): **passes.** Its behaviour is much sharper than Qwen's: AUC
+0.64–0.98 on the six non-adjacent pairs (Qwen 0.53–0.76). P(yes) + P(no) median 0.999. It says
+yes 32% of the time (Qwen 2–3%). Its report (0.63–0.99) is at or below its behaviour on every
+non-adjacent pair but (1, 4), so here too the gap of step 14 is absent or reversed.
+
 *Main runs.* Each run that passes the gate: conditions S, N, H, O and V as in step 14 (in the
 race wording, O lists the premises from the winner down and V from the last runner up), 100
 puzzles per cell, the same puzzles as step 14, analysed with S as the control.

@@ -1,0 +1,26 @@
+model microsoft/Phi-4-mini-instruct, task row
+
+=== premises shuffled  (20 per cell)
+  900 prompts, 343s so far; yes rate 0.32; P(yes) + P(no) median 0.999, min 0.997
+  behaviour AUC by pair of ranks:
+    0 and 1 (gap 1)  0.990
+    0 and 2 (gap 2)  0.917
+    0 and 3 (gap 3)  0.907
+    0 and 4 (gap 4)  0.980
+    1 and 2 (gap 1)  0.840
+    1 and 3 (gap 2)  0.642
+    1 and 4 (gap 3)  0.910
+    2 and 3 (gap 1)  0.672
+    2 and 4 (gap 2)  0.946
+    3 and 4 (gap 1)  1.000
+  report AUC by pair of ranks (x at a or b, asked a or b):
+    0 and 1 (gap 1)  0.766
+    0 and 2 (gap 2)  0.762
+    0 and 3 (gap 3)  0.694
+    0 and 4 (gap 4)  0.986
+    1 and 2 (gap 1)  0.670
+    1 and 3 (gap 2)  0.631
+    1 and 4 (gap 3)  0.926
+    2 and 3 (gap 1)  0.542
+    2 and 4 (gap 2)  0.781
+    3 and 4 (gap 1)  0.611
