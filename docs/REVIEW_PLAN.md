@@ -1388,6 +1388,30 @@ step 14 (the puzzles depend only on the seed), so M pairs with N; only M is run
   difference between the two readouts (one person against a position, two people against each
   other; step 13).
 
+### 16. A second model and a second wording
+
+Step 14 is one model on one wording. Two more runs, each changing one thing:
+
+* **A second model, the same wording.** Phi-4-mini-instruct (Microsoft, 3.8 billion parameters,
+  open and ungated, a different family and training from Qwen), on the row task as in step 14.
+* **The same model, a second wording.** Qwen2.5-3B-Instruct on a race: "Five runners finished a
+  race, one after another, with no ties. Places are counted from the winner, 1st to 5th." The
+  premises are "Ana finished directly before Ben.", the behaviour is "Did Ana finish before
+  Cal?", the report is "Did Ana finish in 3rd place?", the hint is "Hint: Ana finished in 3rd
+  place.", and the notes are "Note: every runner wore a red shirt." / "Note: Ana wore a red
+  shirt.". Order in time and ordinal places instead of left and right and numbered positions;
+  the same puzzles.
+
+Code: `TASK` and `MODEL` in `rowtask.py`. The row wording gives step 14's prompts, token ids and
+analysis exactly (checked). Phi-4-mini's chat template adds no start token, and "yes", "Yes",
+" yes", " Yes" and the four "no"s are single tokens. `feasibility.py` now also prints
+P(yes) + P(no), to show that the answer is read from the tokens the model actually uses.
+
+*Feasibility gate, written before either feasibility run.* Shuffled premises, 20 puzzles per
+cell. A run goes on to the main test only if (1) its behaviour's AUC is at least 0.6 on at least
+three of the six non-adjacent pairs, and (2) the median of P(yes) + P(no) is at least 0.5.
+Otherwise there is no behaviour to compare against, or the answer is not where it is read.
+
 ### 17. Substitution where the variable is sharp
 
 The resolution check flags a report that is sharper than the behaviour. Where the network's own
