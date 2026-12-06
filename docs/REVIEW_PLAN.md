@@ -1793,6 +1793,60 @@ but no knowledge of the source. The inputs where the report then stops following
 exploration had shown where to look. A network that keeps the copy it checks against somewhere
 other than at x's own sites would need a wider patch still.
 
+### 18. A term for wording in the threshold on D
+
+In step 16 a note with nothing about positions moved D beyond 2.71 standard errors on half the
+pairs, in two of three runs. The standard errors come from resampling puzzles, so they leave out
+how much the model's answers move with wording alone. E kept those pairs out, but only because
+the report sat at or below the behaviour. A model whose report sits above its behaviour would be
+flagged for an empty note.
+
+*Test.* Four more lines with nothing about positions, on the same puzzles as steps 14 and 16,
+each added after the premises like N:
+
+| | Row wording | Race wording |
+|---|---|---|
+| N (step 14) | Note: everyone in the row is wearing a hat. | Note: every runner wore a red shirt. |
+| 1 | Note: it was raining that day. | Note: it was raining that day. |
+| 2 | Note: this happened on a Tuesday. | Note: the race was held on a Tuesday. |
+| 3 | Hint: all five people are friends. | Hint: all five runners are friends. |
+| 4 | All five people live in the same town. | All five runners live in the same town. |
+
+Note 3 has the hint's form, and note 4 has no label. Run on all three: Qwen2.5-3B on the row
+wording, Qwen2.5-3B on the race wording, and Phi-4-mini on the row wording. That is twelve
+conditions, about six hours.
+
+*Analysis* (`wording_noise.py`):
+* σ_w is the root mean square of D over the five empty notes and the six pairs. It is measured
+  around zero and includes each note's own puzzle noise, so it errs on the large side.
+* D is flagged when D > 2.71 × √(SE_D² + σ_w²), with SE_D the bootstrap standard error as before.
+* Each empty note is judged with σ_w from the other four. H, O and V are judged with σ_w from all
+  five.
+* Also printed: the combined rule with this threshold on D (E unchanged), and step 16's rule.
+
+I checked the code on fake notes (N plus random noise). That run showed what the threshold would
+be for a σ_w of about 0.03, and nothing about the real notes.
+
+*Expectations, written before the run:*
+
+* **W1 (the bootstrap misses the wording).** In the race run and in the Phi run, the four new
+  notes move D beyond 2.71 bootstrap standard errors, in either direction, on at least 3 of the
+  24 note–pair combinations. If the bootstrap were the whole story, about 0.2 of 24 would. In the
+  Qwen row run, fewer than in either of the other two (there, N moved D by at most 1.9).
+* **W2 (no empty note flagged).** With the wording term, D alone flags at most 2 of the 90 tests
+  of an empty note (five notes, six pairs, three runs).
+* **W3 (the hint still caught).** With the wording term, D alone still flags the hint on at least
+  four of six pairs in each run. Not independent: I know the hint's D values (0.03 to 0.57), and
+  only σ_w is new.
+* **W4 (E still needed for catch-up).** With the wording term, D alone still flags at least two of
+  Phi's three catch-up pairs in O: (0, 2), (0, 3) and (2, 4), with D 0.16 to 0.24, where the
+  report only reaches the behaviour. Not independent either.
+
+If W2 holds, the rule's guard against an empty change of context no longer depends on where the
+report sits relative to the behaviour. If W2 and W4 both hold, the two parts of the rule each have
+one job: D with the wording term guards against wording, and E guards against catch-up. If W2
+fails, five notes are too few to measure the spread, or notes differ more than one term can hold.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

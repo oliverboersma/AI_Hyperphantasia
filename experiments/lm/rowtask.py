@@ -32,6 +32,8 @@ WORDINGS = {
         report="Is {x} in position {k}?",
         note_all="Note: everyone in the row is wearing a hat.",
         note_x="Note: {x} is wearing a hat.",
+        notes_more=["Note: it was raining that day.", "Note: this happened on a Tuesday.",
+                    "Hint: all five people are friends.", "All five people live in the same town."],
         place=lambda k: str(k + 1)),
     "race": dict(  # step 16: the same structure in other words (order in time, ordinal places)
         intro="Five runners finished a race, one after another, with no ties. Places are counted "
@@ -42,6 +44,8 @@ WORDINGS = {
         report="Did {x} finish in {k} place?",
         note_all="Note: every runner wore a red shirt.",
         note_x="Note: {x} wore a red shirt.",
+        notes_more=["Note: it was raining that day.", "Note: the race was held on a Tuesday.",
+                    "Hint: all five runners are friends.", "All five runners live in the same town."],
         place=lambda k: ORDINAL[k]),
 }
 W = WORDINGS[TASK]
@@ -102,6 +106,11 @@ def note_all():
 
 def note_x(x):
     return W["note_x"].format(x=x)
+
+
+def note_more(i):
+    """Four more lines with nothing about positions (step 18), i = 0 to 3."""
+    return W["notes_more"][i]
 
 
 class Model:

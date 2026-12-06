@@ -14,6 +14,9 @@ Conditions, on the same puzzles (premises shuffled unless stated):
   M  shuffled, plus a note that names x ("Note: Ana is wearing a hat."): x is mentioned once
      more, so a person at an end is named as often as one in the middle (step 15; compared
      with N)
+  1 to 4  shuffled, plus one of four more lines with nothing about positions (rowtask.note_more):
+     with N, five empty notes, to measure how much a change of wording alone moves D (step 18;
+     analysed by wording_noise.py)
 For each pair of ranks (a, b) at least two apart, with x the person at rank a or b and y the
 person at the other:
   R  the report's resolution: mean of two AUCs of log P(yes) - log P(no), "is x at a?" with x at a
@@ -64,7 +67,8 @@ def prompts_for(cell, p):
         q = T.behaviour_q(x, y) if first else T.behaviour_q(y, x)
     return {"S": T.text(p, q), "N": T.text(p, q, note=T.note_all()), "H": T.text(p, q, hint=(x, r)),
             "O": T.text(T.listed_in_order(p), q), "V": T.text(T.listed_reversed(p), q),
-            "M": T.text(p, q, note=T.note_x(x))}
+            "M": T.text(p, q, note=T.note_x(x)),
+            **{str(i + 1): T.text(p, q, note=T.note_more(i)) for i in range(4)}}
 
 
 def run(per, out, conds=CONDS):
