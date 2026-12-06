@@ -194,8 +194,25 @@ Four readers, all on the same networks and all scored by the same interventions
    reads only the network's variable can still be a little sharper than the behaviour, because
    the two are different readouts (one letter against a position, two letters against each
    other). So a gap means nothing on its own, however significant: it needs a reference for how
-   large it is without a second source. The cleanest one is the same network with the candidate
-   source removed from the context.
+   large it is without a second source.
+
+   Steps 13b and 13c supplied that reference: the same network, the same worlds, with the
+   candidate source in the context and with it removed. On its own this control fails the same
+   way. At 1,000 worlds the cue changes five of six non-users' reports by tiny amounts (0.003 to
+   0.03), always on pairs where the report stays below the behaviour. What works is requiring
+   both: **the report is sharper than the behaviour with the source present, and removing the
+   source closes more of that gap than it costs the behaviour.** On fresh worlds, at 1,000 and
+   3,000 per cell, this flags all three users and none of the six non-users. Each half alone
+   gives false flags at both sizes. I chose the rule after seeing the first run, so the second
+   run tests it only against new noise, not new networks.
+
+   Two limits came with it. First, a source that makes the behaviour worse can make a report look
+   sharper; K1 shows this at the ends at 3,000 worlds. Second, the case the behaviour reference
+   exists for (a source the behaviour uses too, which should not count against the report) is
+   untested. Two attempts to build it (S1, S2) failed. Given the same cue, the reports took it
+   up 10 or more times as much as the behaviour did, even when the behaviour was trained on as
+   many questions the cue could help with. One reading, untested: a report is easy to answer from
+   a hint that states its answer, so reports are the outputs most exposed to such hints.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -207,9 +224,9 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A matched control.** Score each network by how much its report-over-behaviour gap grows
-   when a candidate source is in the context, against the same network with that source removed.
-   This is the step that would make the check hold up with more data (step 13).
+1. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+   and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
+   second source, and the shared-use case if it can be built some other way.
 2. **Substitution.** A second source that replaces the network's variable where that variable is
    sharp, which the resolution check cannot see. A candidate: a cue that is reliable only at the
    ends. Then ask what, short of knowing the source, would catch it.
@@ -239,5 +256,6 @@ I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, 
 patching, alignment search, the probe against the used direction (6), a family of probes (6b),
 the detector fix (9), readers B and C (7, 8, 8b), what the copy is (8c), whether a report
 resolves more than the behaviour (8d), a report with a second source (10, 10b), a blind check
-for it (11 to 11c), a replication on two more bases (12), and a threshold from resampling (13). For each step
+for it (11 to 11c), a replication on two more bases (12), a threshold from resampling (13), and a matched control
+and combined rule (13b to 13d). For each step
 it gives the expectations, the results and what to check.

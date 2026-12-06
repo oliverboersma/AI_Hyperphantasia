@@ -1226,6 +1226,23 @@ one the cue can help with.
 * **L3.** If L1 holds: no prediction on whether the combined rule flags S2 anywhere, for the
   reason given in J4.
 
+*Results* (`resolution_combined_S2_{1000,3000}.out.txt`, SEED=7):
+
+* **L1 failed.** The cue sharpens S2's behaviour on ranks 2 and 4 by 0.034 (1,000 worlds) and
+  0.033 (3,000): real (z = 5.5 and 9.4), but a third of the bar. S2 is not counted, and as
+  planned I stop trying to build this case in the toy. L2 and L3 do not apply.
+* For the record: the same cue sharpens S2's report there by 0.43, and D comes out at 0.40, the
+  report's gain less the behaviour's. The combined rule flags S2 on the six interior pairs.
+
+*Seen, not predicted.* S2 was trained on as many left-of questions after a cue as position
+questions, and every one of those left-of questions was one the cue could help with. Its report
+still took up the cue more than ten times as much as its behaviour did (0.43 against 0.03 on
+ranks 2 and 4). So the training-signal explanation given for S1 is at most part of the story. A
+reading I have not tested: "is x at 4?" can be answered by matching the cue "x is at 4", while a
+left-of answer has to combine the cue with what the network has about the other letter. On that
+reading, reports are the outputs most exposed to a hint that states their answer. Only blocks 2
+and 3 were trained, which may make combining harder than it would be with the whole network free.
+
 ### 14. Proposed, not started: the check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has
