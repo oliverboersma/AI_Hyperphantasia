@@ -1388,6 +1388,33 @@ step 14 (the puzzles depend only on the seed), so M pairs with N; only M is run
   difference between the two readouts (one person against a position, two people against each
   other; step 13).
 
+*Results* (`mention_count.out.txt`; raw scores `scores_3B_100_M.npz`, analysed together with step
+14's scores, with N as the control):
+
+| Pair | N: R − B | M: R − B | D (z) |
+|---|---|---|---|
+| 0 and 2 | 0.175 | 0.157 | −0.018 (−0.7) |
+| 0 and 3 | 0.093 | 0.093 | 0.000 (0.0) |
+| 0 and 4 | 0.158 | 0.123 | −0.035 (−1.5) |
+| 1 and 3 | −0.069 | −0.033 | 0.036 (1.5) |
+| 1 and 4 | 0.107 | 0.113 | 0.006 (0.2) |
+| 2 and 4 | 0.037 | −0.005 | −0.042 (−1.5) |
+
+* **P1 failed.** Naming x a second time does not narrow the gap on any pair with an end: no D is
+  below −2.71 standard errors (the lowest is −1.5). The report stays sharper than the behaviour
+  by up to 0.16, as in the control.
+* **P2 held**, but says little once P1 has failed: on (1, 3), D is 1.5 standard errors.
+
+So the mention count is not the source of the gap, at least not in a way one more mention
+removes. What is left: another cue I have not thought of, or the difference between the two
+readouts. The second fits one fact: on the pairs with the leftmost person, the behaviour is at
+chance even without any change ((0, 2): B = 0.50 in S), while questions about the same person's
+position are answered well above it. One reading, untested: asked "is Ana left of Cal?" with Ana
+first and Cal third, the model has to chain two premises; asked "is Ana in position 1?", it only
+has to find that no premise puts anyone left of Ana. These are different questions, and nothing
+says a model must find them equally hard. Step 13 found the same in the toy: a report that reads only the
+network's variable can still be sharper than the behaviour. Hence the matched control.
+
 ### 16. A second model and a second wording
 
 Step 14 is one model on one wording. Two more runs, each changing one thing:

@@ -228,6 +228,12 @@ Four readers, all on the same networks and all scored by the same interventions
      pairs too. It cannot tell a report that took in more from a behaviour that was misled. The
      direction shows in which of the two moved.
 
+   * With nothing added, the report is already sharper than the behaviour on four of six pairs,
+     by up to 0.2. A candidate was that people at the ends are named in only one premise. Naming
+     the person once more does not narrow the gap on any pair (step 15), so that is not it. Why
+     the gap exists is open; it may be no more than the two being different questions, as in
+     the toy (step 13).
+
    So the check, given candidate sources to remove, finds where a model's account of a fact and
    its use of that fact come apart because of the context. It does not by itself say which of
    the two is wrong.
