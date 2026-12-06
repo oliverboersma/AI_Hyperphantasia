@@ -1113,6 +1113,64 @@ J1 to J3 test whether the statistic stays valid as samples grow. They are close 
 since a user is defined by its report following the cue. J4 is the test of whether comparing
 with the behaviour adds anything to a plain ablation.
 
+*Results for the nine* (`resolution_matched_300.out.txt`, `resolution_matched_1000.out.txt`):
+
+| Network | Uses the cue | D flags, 300 | D flags, 1,000 | Of those at 1,000, catch-up |
+|---|---|---|---|---|
+| K1, `plain7` | yes | 14 pairs | 15 | some, at the ends |
+| K.7, `plain7` | yes | 8 | 11 | some, at the ends |
+| K1, seed 1 | yes | 10 | 12 | some, at the ends |
+| C-head | no | none | none | |
+| B7 | no | none | (2, 6) | all |
+| K0, `plain7` | no | none | (0, 6), (1, 6) | all |
+| K.7, seed 1 | no | none | 6 pairs | all |
+| K1, seed 2 | no | none | (1, 5), (2, 5) | all |
+| K.7, seed 2 | no | none | (2, 5) | all |
+
+* **J1 held.** The three users are flagged at both sizes, each on ranks 2 and 4 (D = 0.16 to 0.51).
+* **J2 held at 300 worlds and failed at 1,000.** Five of six non-users are flagged at 1,000. Every
+  one of those flags is a catch-up pair: the report, with the cue in the context, is no sharper
+  than the behaviour. The changes are small (D = 0.003 to 0.028) and, at 1,000 worlds, measured
+  very precisely, because the two conditions share their worlds. B7 has no cue at all (both
+  conditions are fillers), so its flag is either chance or a standard error that is too small
+  near ceiling.
+* **J3 held as stated, but the cue disturbs the behaviour.** The behaviour never got sharper after
+  a cue. It got worse in five networks, by up to 0.03 at 1,000 worlds (z down to −7.5), because
+  no left-of question followed a cue in their training. A worse behaviour raises D, which
+  accounts for part of the flags (for example K.7 on seed 1, ranks 1 and 5: D 0.028, of which
+  0.022 is the behaviour's drop).
+
+*Seen after the results.* Every false flag at either size, from step 13 and here, fails one of two
+conditions:
+
+* step 13's false flags (B7, K.7 on seed 1): the report is sharper than the behaviour, but no
+  source in the context accounts for it;
+* this step's false flags: the cue changes the report more than the behaviour, but the report is
+  not sharper than the behaviour.
+
+Requiring both, D > 2.71 s.e. and E = R_with − B_with > 2.71 s.e., flags the three users on 4–7
+interior pairs each and no non-user, at both sizes (worked out from the printed numbers with
+binomial standard errors). That rule was chosen after seeing these results, so it is tested
+fresh in step 13c.
+
+### 13c. The combined rule on fresh worlds
+
+*Procedure.* `resolution_matched.py` now also prints E and the pairs flagged by D and E together
+(bootstrap standard errors for both). Run on new worlds (SEED=7) at 1,000 and 3,000 worlds per
+cell, on the nine networks and S1.
+
+*Expectations, written before the runs:*
+
+* **K1.** At both sizes, the combined rule flags the three users, each on ranks 2 and 4.
+* **K2.** At both sizes, it flags none of the six non-users. At 3,000 worlds D alone and E alone
+  will each flag some non-users (more than at 1,000), and the combined rule still none.
+* **K3 (S1).** J4 applies at 1,000 worlds on the new seed. For the combined rule on S1, no
+  prediction, as for D in J4.
+
+This is a weak test: the same nine networks on new worlds, so it checks the noise, not whether
+the rule holds for networks it was not chosen on. S1 is the one new network. A fair test needs
+new users and non-users built in ways I did not tune the rule on.
+
 ### 14. Proposed, not started: the check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has

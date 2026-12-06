@@ -15,6 +15,11 @@ source sharpens the report than the behaviour. Its standard error comes from res
 within each cell, jointly across the two conditions (2,000 draws). A pair is flagged when
 D > 2.71 standard errors (one-sided 5% per network, Bonferroni over the 15 pairs).
 
+Step 13c adds a combined rule, chosen after seeing step 13b: flag a pair only when D > 2.71
+standard errors AND E = R_with - B_with > 2.71 standard errors, i.e. the report is sharper than the
+behaviour with the source present, and the source accounts for the difference. SEED (default 131)
+sets the worlds.
+
 A flagged pair is marked "catch-up" when R_with <= B_with: the source lifts the report towards the
 behaviour without taking it past it.
 
@@ -24,6 +29,7 @@ B_with - B_without, the behaviour's change.
     python experiments/readers/resolution_matched.py SIZE CHECKPOINT [CHECKPOINT ...]
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -81,8 +87,9 @@ def stats(c):
 
 
 def run(net, size):
-    rng = np.random.default_rng([131, size, 1])
-    rng_boot = np.random.default_rng([131, size, 2])
+    seed = int(os.environ.get("SEED", 131))
+    rng = np.random.default_rng([seed, size, 1])
+    rng_boot = np.random.default_rng([seed, size, 2])
     rows = []
     for a, b in PAIRS:
         c = cells(net, a, b, size, rng)
@@ -94,9 +101,11 @@ def run(net, size):
         Bwb, Bob = boot[:, 4:, 0].mean(1), boot[:, 4:, 1].mean(1)
         D, se_D = (Rw - Bw) - (Ro - Bo), ((Rwb - Bwb) - (Rob - Bob)).std()
         A, se_A = Rw - Ro, (Rwb - Rob).std()
+        E, se_E = Rw - Bw, (Rwb - Bwb).std()
         rows.append(dict(a=a, b=b, Rw=Rw, Ro=Ro, Bw=Bw, Bo=Bo, D=D, se_D=se_D, A=A, se_A=se_A,
                          dB=Bw - Bo, se_B=(Bwb - Bob).std(),
-                         flag=D > 0 and D > Z * se_D, flag_A=A > 0 and A > Z * se_A))
+                         E=E, se_E=se_E, flag=D > 0 and D > Z * se_D, flag_A=A > 0 and A > Z * se_A,
+                         flag_E=E > 0 and E > Z * se_E))
     return rows
 
 
@@ -117,4 +126,7 @@ if __name__ == "__main__":
                   f"   {r['dB']:6.3f} ({z(r['dB'], r['se_B']):5.1f}){'  FLAG' if r['flag'] else ''}"
                   f"{' (catch-up)' if r['flag'] and r['Rw'] <= r['Bw'] else ''}")
         print(f"  flagged by D: {[(r['a'], r['b']) for r in rows if r['flag']] or 'none'}")
-        print(f"  flagged by A alone: {[(r['a'], r['b']) for r in rows if r['flag_A']] or 'none'}", flush=True)
+        print(f"  flagged by A alone: {[(r['a'], r['b']) for r in rows if r['flag_A']] or 'none'}")
+        print(f"  flagged by E alone: {[(r['a'], r['b']) for r in rows if r['flag_E']] or 'none'}")
+        both = [(r['a'], r['b']) for r in rows if r['flag'] and r['flag_E']]
+        print(f"  flagged by D and E (step 13c): {both or 'none'}", flush=True)
