@@ -23,6 +23,11 @@ correctly in both worlds without the patch.
      with a cue and without. A false cue naming the other end moves that network's report, so it
      may take only "which end" from the cue and "end or inside" from the variable.
 
+Step 17c: SITES=all patches the coordinate at every position in the three question blocks that
+holds x (the report's block, a cue about x, and a filler question that happens to name x), not
+only at the report's site. The source then has the base's question blocks, so the positions line
+up; whether it is answered correctly is still judged with a filler in block 2.
+
     python experiments/readers/substitution.py CHECKPOINT [CHECKPOINT ...]
 
 SIZE (default 20000) is the number of move-x pairs per network.
@@ -32,15 +37,20 @@ import os
 import sys
 from pathlib import Path
 
+import jax.numpy as jnp
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import report_cue as RC  # noqa: E402
 import resolution_matched as RM  # noqa: E402
-from hyperphantasia.detect import nets  # noqa: E402
+from hyperphantasia.detect import nets, world as W  # noqa: E402
 
 N = RC.N
 SIZE = int(os.environ.get("SIZE", 20000))
+ALL = os.environ.get("SITES", "report") == "all"
+B1 = 1 + 3 * (W.MAX_N - 1)                   # first token of question block 1
+LETTERS = [B1 + 1, B1 + 2, B1 + 5, B1 + 6, RC.POS]  # letter positions in blocks 1 and 2, and x in block 3
+assert RC.POS == B1 + 9
 
 
 def run(net, U, rng):
@@ -59,7 +69,18 @@ def run(net, U, rng):
     src_right = np.asarray(nets.forward(params, toks_s, cfg)[0]).argmax(-1) == a_src
     toks_b, hb = RC.site(net, base, [[a, b, ("pos", x, k)] for a, b, x, k in zip(first, b2, xs, ks)])
     ok = (np.asarray(nets.forward(params, toks_b, cfg)[0]).argmax(-1) == a_base) & src_right
-    follows = np.asarray(RC.patched(net, toks_b, hb, hs, U)).argmax(-1) == a_src
+    if not ALL:
+        follows = np.asarray(RC.patched(net, toks_b, hb, hs, U)).argmax(-1) == a_src
+    else:
+        toks_s2 = jnp.asarray(nets._slotted(src, cfg, True, [[a, b, ("pos", x, k)] for a, b, x, k
+                                                             in zip(first, b2, xs, ks)]))
+        rb = nets.forward(params, toks_b, cfg)[1][RC.LAYER][:, LETTERS]
+        rs = nets.forward(params, toks_s2, cfg)[1][RC.LAYER][:, LETTERS]
+        is_x = (np.asarray(toks_b)[:, LETTERS] == np.array(xs)[:, None]).astype(np.float32)
+        assert (np.asarray(toks_s2)[:, LETTERS] == np.asarray(toks_b)[:, LETTERS]).all() and is_x[:, -1].all()
+        vals = rb + jnp.asarray(is_x)[..., None] * ((rs - rb) @ (U @ U.T))
+        follows = np.asarray(nets.forward(params, toks_b, cfg, RC.LAYER, jnp.asarray(LETTERS), vals,
+                                          jnp.eye(cfg.d))[0]).argmax(-1) == a_src
     end = np.array([p.rank[x] in (0, N - 1) for p, x in zip(base, xs)])
     out = {"by rank": {}, "by cue": {}, "cue share at the ends": {}, "by source": {}}
     other_end = np.array([s.rank[x] in (0, N - 1) for s, x in zip(src, xs)]) & end
@@ -85,7 +106,8 @@ if __name__ == "__main__":
     for path in sys.argv[1:]:
         cfg, params, _ = nets.load(path)
         res = run((cfg, params), U, np.random.default_rng(17))
-        print(f"\n=== {Path(path).name}  ({SIZE} move-x pairs)")
+        print(f"\n=== {Path(path).name}  ({SIZE} move-x pairs; patched at "
+              f"{'every site of x in the question blocks' if ALL else 'x in the report block'})")
         print("1. Report follows the patched coordinate, by x's rank in the base world (pairs right in both)")
         for k, (v, n) in res["by rank"].items():
             print(f"  {k:<14}{v:.3f}  ({n} pairs)")

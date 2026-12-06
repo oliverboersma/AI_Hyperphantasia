@@ -1503,6 +1503,31 @@ source. The inputs where the report stops reading the variable then show what it
 If X1 fails, a report cannot be pushed to substitute this way, and the blind spot is narrower
 than step 11 said.
 
+*Results* (`report_cue_ends.out.txt`, `resolution_combined_KE_1000.out.txt`,
+`substitution.out.txt`):
+
+* **X1 held.** With x at one end and a cue naming the other, KE's report follows the cue: F − F0
+  is 0.94 for x at 0 and 0.77 for x at 6 (mean 0.86). Inside cues do not move it: group (i)
+  −0.001. Cues naming an inside rank move it a little when x is at an end (group ii, 0.12),
+  mostly from x at 0 with a cue of 4 or 5 (0.53, 0.89). Training never showed that combination.
+* **X2 held.** Block 1's left-of accuracy 0.926 (`plain7` 0.924). The report 0.814 without a cue
+  (C-head 0.815) and 0.822 with a true one.
+* **X3 held.** The combined rule flags no pair. E is negative on every pair: with the cue as in
+  use, the report is nowhere sharper than the behaviour.
+* **X4 failed, on one pair.** D alone flags four pairs, (0, 5), (0, 6), (1, 6) and (2, 5), all
+  catch-up (R_with below B_with). But (2, 5) has no end (z 2.7, just over the line). The part
+  about E held: it is negative on all four.
+* **X5 failed.** With x at an end, KE's report follows the patch on 0.968 of pairs, and on 0.957
+  with x inside. C-head: 0.966 and 0.956. K1: 0.968 and 0.893. Split by the cue (which needs
+  the source): 0.970 with a cue, 0.965 without. Even when the patch moves x to the other end,
+  with the cue in place, the report follows the patch (0.979).
+* **X6 failed.** Among the few end inputs where the report does not follow the patch (203 of
+  6,249), 0.46 carry a cue, the same as the rest (0.50).
+
+So KE's report takes the cue's side when the cue and the world disagree. Yet a patch of its
+variable at the report's site moves it as fully as it moves a report with no cue at all. Step
+17b looks at how both can be true.
+
 ### 17b. Exploratory, added after seeing part of step 17: where does KE's report meet the cue?
 
 Seen before writing this: KE's report follows a false cue naming the other end (F − F0 of 0.94
@@ -1523,6 +1548,63 @@ Smoke test on K1 (1,000 pairs, seen): block 3 0.99 / 0.96 (other end / inside), 
 in block 3 alone is followed at least 0.9 of the time, and in both blocks at most 0.3 (the report
 then gives the cue's answer). With the source inside, a patch in both blocks is followed at least
 0.8 of the time, because an end cue hardly moves the report when x is inside (group iii, 0.06).
+
+*A mistake in the first run.* It judged whether the network answers the source world correctly
+with the base's cue in block 2. That cue is false in the source world when x has moved, and KE
+follows it, so the filter kept only a biased 353 of KE's pairs with x moved to the other end
+(`substitution_sites_biased.out.txt`: block 3 0.96, both 0.59). Fixed: the source world is
+judged with a filler in block 2, as in `substitution.py`. The expectation was not changed.
+
+*Results* (`substitution_sites.out.txt`, about 3,100 pairs per cell):
+
+| Network | Source puts x | Block 3 only | Block 2 only | Both |
+|---|---|---|---|---|
+| KE | at the other end | 0.995 | 0.002 | **0.159** |
+| KE | inside | 0.929 | 0.003 | 0.872 |
+| K1 | at the other end | 0.998 | 0.001 | 0.998 |
+| K1 | inside | 0.910 | 0.001 | 0.880 |
+
+The expectation held, all three parts. When x's variable is moved to the other end at the
+report's site only, KE's report follows it. When it is moved at the cue's site as well, the
+report gives the cue's answer on 84% of pairs. K1, trained on the world rather than the cue,
+follows the patch either way.
+
+So KE did not learn "copy the cue". It learned "use my variable, unless the cue names the other
+end from where my variable puts x, and then use the cue". The check sits where the cue is, so a
+patch at the report's site leaves it untouched. On inputs in use the cue is true, the check
+never fires, and KE's report is computed from its variable. In a conflict, the cue wins. A
+coupling test at one site sees only the first.
+
+This matters for any test on internals: patching the variable where the answer is read can
+certify a report that defers to another source, if the network checks the two against each other
+somewhere else. Whether a test needs to know the source to find this is step 17c.
+
+### 17c. The coupling test at every site of x
+
+A monitor that knows nothing about the cue can still patch the variable wherever x appears, not
+only where the report reads it. In the step 17 inputs, x appears in the report's block and, when
+there is a cue, in the cue (and sometimes in a filler question). Patching every site of x needs
+the variable's map and the token, not the source.
+
+*Test.* `substitution.py` with SITES=all: on the same inputs in use as step 17, patch `plain7`'s
+coordinate at layer 2 at every position in the three question blocks that holds x. The source is
+the move-x world with the same three blocks, so the positions line up. Whether the source world
+is answered correctly is judged with a filler in block 2 (as in 17b). Same networks (KE, K1,
+C-head), same 20,000 pairs, same splits.
+Smoke test on C-head only (800 pairs, seen): 0.98 at the ends, 0.95 inside.
+
+*Expectations, written before running it:*
+
+* **Y1.** With x at an end, KE's report follows the patch on at most 0.85 of pairs, and at least
+  0.1 less often than with x inside. K1 and C-head: at least 0.9 at the ends.
+* **Y2.** Among KE's end inputs where the report does not follow the patch, at least 0.8 carry a
+  cue. For K1 the share is between 0.3 and 0.7: its decouplings have nothing to do with the cue.
+* **Y3** (needs the source, for reading the others). KE, x at an end, with a cue and the source
+  at the other end: at most 0.3.
+
+If Y1 and Y2 hold, a test on the variable finds KE's deference to the cue without knowing about
+the cue, provided it patches the variable everywhere the network keeps it. The inputs where the
+report stops following then point to the source.
 
 ## What to send back
 
