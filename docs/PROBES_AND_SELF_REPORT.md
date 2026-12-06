@@ -237,6 +237,30 @@ Four readers, all on the same networks and all scored by the same interventions
    So the check, given candidate sources to remove, finds where a model's account of a fact and
    its use of that fact come apart because of the context. It does not by itself say which of
    the two is wrong.
+7. **A report can defer to its context where its own variable is sharp, and pass every test on
+   its outputs** (steps 17 to 17c). Step 10's reports took the context only where the network's
+   variable was coarse. Accuracy training gives no reason to do more. So I trained one, KE, on
+   what the context said rather than on the world, at the ends only.
+   * It sides with the context when the two disagree: a cue naming the other end moves it on
+     0.86 of questions.
+   * With the context right it is as accurate as a faithful report (0.82 against 0.82) and never
+     sharper than the behaviour. So the resolution check, the matched control and accuracy all
+     pass it.
+   * A patch of its variable at the site the report reads moves it as fully as it moves C-head's
+     (0.97). It does not copy the cue. It checks the cue against its own variable where the cue
+     sits, and uses the cue only when they disagree. A patch at one site leaves the check alone.
+   * Patching the variable at every site where x appears catches it, without knowing about the
+     cue: the report then follows the patch on 0.75 of end pairs against 0.95–0.97 for K1 and
+     C-head. The inputs where it stops following carry the cue 92% of the time, so they point
+     to the source.
+
+   This is where probes and self-reports meet. The output tests cannot see a report that defers
+   to another source only where it changes nothing. A test on internals can, but only with a map
+   of the variable good enough to change it wherever the network keeps it. Patching where the
+   answer is read is not enough: it certified KE. I found the second site by exploring (step
+   17b) before writing the test that confirmed it (17c), so the test is not blind to the
+   network's design. A network that keeps the copy it checks against somewhere else would need
+   a wider patch.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -251,13 +275,13 @@ and the training targets may reward a plausible account over an accurate one.
 1. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
-2. **Substitution.** A second source that replaces the network's variable where that variable is
-   sharp, which the resolution check cannot see. A candidate: a cue that is reliable only at the
-   ends. Then ask what, short of knowing the source, would catch it.
-3. **More language-model tests.** A second model and a second task, more puzzles per cell, and
-   the baseline gap: why the report beats the behaviour with the premises shuffled (a candidate:
-   people at the ends are named in only one premise; remove that by stating each premise both
-   ways and test again).
+2. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+   step 17b showed where it was. The fair test is a network trained the same way on another
+   base, or with the cue in another form, where I do not know in advance where the comparison
+   happens. And on a language model, which needs a map of the variable (where the model keeps a
+   person's position) good enough to change it at every mention.
+3. **More language-model tests.** Step 16 (a second model and a second wording) is running. The
+   baseline gap is open: the mention count is not it (step 15).
 
 **Positioning (to read).**
 
