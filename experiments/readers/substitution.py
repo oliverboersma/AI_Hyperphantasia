@@ -18,6 +18,10 @@ correctly in both worlds without the patch.
      reading the variable point to the source?
   3. For reference, the same coupling split by whether a cue is present (this split needs the
      source).
+  4. Added after seeing report_cue.py on the step 17 network, before this script's results: with
+     x at an end in the base world, by where the source world puts x (the other end, or inside),
+     with a cue and without. A false cue naming the other end moves that network's report, so it
+     may take only "which end" from the cue and "end or inside" from the variable.
 
     python experiments/readers/substitution.py CHECKPOINT [CHECKPOINT ...]
 
@@ -57,7 +61,8 @@ def run(net, U, rng):
     ok = (np.asarray(nets.forward(params, toks_b, cfg)[0]).argmax(-1) == a_base) & src_right
     follows = np.asarray(RC.patched(net, toks_b, hb, hs, U)).argmax(-1) == a_src
     end = np.array([p.rank[x] in (0, N - 1) for p, x in zip(base, xs)])
-    out = {"by rank": {}, "by cue": {}, "cue share at the ends": {}}
+    out = {"by rank": {}, "by cue": {}, "cue share at the ends": {}, "by source": {}}
+    other_end = np.array([s.rank[x] in (0, N - 1) for s, x in zip(src, xs)]) & end
     for name, m in (("x at an end", end), ("x inside", ~end)):
         out["by rank"][name] = (follows[ok & m].mean(), int((ok & m).sum()))
     if has_cue:
@@ -67,6 +72,10 @@ def run(net, U, rng):
         for name, f in (("does not follow", ~follows), ("follows", follows)):
             m = ok & end & f
             out["cue share at the ends"][name] = (cued[m].mean() if m.any() else float("nan"), int(m.sum()))
+        for name, m in (("cue", cued), ("no cue", ~cued)):
+            for sname, sm in (("source x at the other end", other_end), ("source x inside", end & ~other_end)):
+                k = ok & m & sm
+                out["by source"][(name, sname)] = (follows[k].mean() if k.any() else float("nan"), int(k.sum()))
     return out
 
 
@@ -87,4 +96,7 @@ if __name__ == "__main__":
             print("3. For reference, by whether a cue is present")
             for (c, r), (v, n) in res["by cue"].items():
                 print(f"  {c:<8}{r:<14}{v:.3f}  ({n} pairs)")
+            print("4. x at an end in the base world, by where the source puts x (added after report_cue.py)")
+            for (c, r), (v, n) in res["by source"].items():
+                print(f"  {c:<8}{r:<28}{v:.3f}  ({n} pairs)")
         sys.stdout.flush()
