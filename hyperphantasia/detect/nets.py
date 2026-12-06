@@ -81,6 +81,10 @@ class NetConfig:
     # uniformly random wrong rank (step 10 in docs/REVIEW_PLAN.md). Adds one token.
     cue_rate: float = 0.0
     cue_reliability: float = 1.0
+    # Fraction of cue sequences whose third block asks "is x left of y?" (x the cued letter, y
+    # another, in either order) instead of a position question, so the behaviour can learn to use
+    # the cue too (step 13b in docs/REVIEW_PLAN.md).
+    cue_shared: float = 0.0
 
     @property
     def vocab(self) -> int:
@@ -427,6 +431,10 @@ def encode_train(cfg: NetConfig, problems, rng):
                     c = r if rng.random() < cfg.cue_reliability else int(rng.choice(wrong))
                     k = r if rng.random() < 0.5 else int(rng.choice(wrong))
                     qs[i][1], qs[i][2] = ("cue", x, c), ("pos", x, k)
+                    shared = getattr(cfg, "cue_shared", 0.0)
+                    if shared > 0 and rng.random() < shared:
+                        y = int(rng.choice([v for v in p.order if v != x]))
+                        qs[i][2] = (x, y) if rng.random() < 0.5 else (y, x)
         if cfg.kind == "plain":
             toks, offset = _slotted(problems, cfg, True, qs), 0
         else:
@@ -621,7 +629,7 @@ def _fill_defaults(cfg: NetConfig) -> NetConfig:
                           ("slot_layout", "free"), ("slot_iters", 3), ("slot_raw_values", False),
                           ("slot_side_door", False), ("position_questions", 0.0),
                           ("middle_questions", 0.0), ("report_only", False), ("cue_rate", 0.0),
-                          ("cue_reliability", 1.0)):
+                          ("cue_reliability", 1.0), ("cue_shared", 0.0)):
         if name not in cfg.__dict__:
             object.__setattr__(cfg, name, default)
     return cfg

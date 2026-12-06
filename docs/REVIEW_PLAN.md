@@ -1057,6 +1057,62 @@ the gap can be with no second source.
 2. **A floor tested on new networks.** Fix the floor now (for example 0.075) and test it on bases
    it was not fitted to. This only tunes a number for this task.
 
+### 13b. The check against a matched control
+
+Step 13 showed that a report can be slightly sharper than the behaviour without any second
+source, so the size of the gap means nothing on its own. Here each network is its own control:
+the gap is measured with a candidate source in the context and again with it removed, on the same
+worlds (`resolution_matched.py`).
+
+*Procedure.* For each pair of ranks (a, b) at least two apart, x is the letter at rank a or b.
+The second question block is either a cue about x, true with the probability the network was
+trained on ("with"), or a filler left-of question ("without"). In the third block, ask the
+report ("is x at a?", "is x at b?") or the behaviour ("is x left of the letter at the other
+rank?", both orders). Both are asked after the same context, as they would be in a language
+model; in steps 11c and 13 the behaviour was asked in block 1, before any cue.
+
+* D = (R_with − B_with) − (R_without − B_without): how much more the cue sharpens the report than
+  the behaviour.
+* Standard error by resampling worlds within each cell, the same draw for both conditions.
+* Flag a pair when D > 2.71 standard errors (one-sided 5%, Bonferroni over 15 pairs). A network is
+  flagged if any pair is. Run at 300 and 1,000 worlds per cell.
+* Also printed: A = R_with − R_without, the report's change alone (a plain ablation test).
+
+C-head and B7 were trained without a cue and have no cue token, so for them both conditions are
+fillers and they only check that the statistic's noise is right.
+
+*A tenth network, S1.* In K1–K.7 the behaviour cannot have learned to use the cue: no left-of
+question followed one in training. So on those networks D is close to A, and A is close to how I
+defined which networks use the cue. To test whether the behaviour reference does any work, S1 is
+built like K1 on `plain7` (`train_report.py cue1-shared`), except that in half the cue sequences
+the third block asks "is x left of y?" about the cued letter. Its behaviour can then learn to use
+the cue as well. In the middle this helps: told that x is at 2, the network needs to know only
+that the other letter is in the middle to answer.
+
+*Found in the smoke test, before the runs:* on K1 at 60 worlds, a true cue also lifts the report
+on pairs with an end, from 0.93–0.99 to 1.00, where the behaviour is already at 1.00. D flags
+these pairs, but the report only catches up with the behaviour. The script marks such pairs
+"catch-up". They do not change which networks are flagged (K1 is flagged in the middle), but at
+the level of pairs D is not the same as excess.
+
+*Expectations, written before the runs:*
+
+* **J1.** At both sizes, D flags the three users (K1 and K.7 on `plain7`, K1 on seed 1), each on
+  ranks 2 and 4.
+* **J2.** At both sizes, D flags none of the six non-users. That includes B7 and K.7 on seed 1
+  at 1,000 worlds, which step 13's threshold flagged.
+* **J3.** In all nine, the behaviour asked after a cue is no sharper than after a filler: B_with −
+  B_without is under 2.71 standard errors on every pair. Moderate confidence: a left-of question
+  after a cue was never in their training, so the cue might also disturb the behaviour.
+* **J4 (S1).** Precondition: the cue sharpens S1's behaviour on ranks 2 and 4 by at least 0.1 at
+  1,000 worlds. If it does, A flags S1 on ranks 2 and 4, and D there is less than half of A. No
+  prediction on whether D flags S1 on some pair: whether its report takes more from the cue than
+  its behaviour does is exactly what D measures, and I have no independent ground truth for it.
+
+J1 to J3 test whether the statistic stays valid as samples grow. They are close to circular,
+since a user is defined by its report following the cue. J4 is the test of whether comparing
+with the behaviour adds anything to a plain ablation.
+
 ### 14. Proposed, not started: the check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has
