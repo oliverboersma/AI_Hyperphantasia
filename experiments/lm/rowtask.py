@@ -137,7 +137,7 @@ class Model:
                                                   add_generation_prompt=True) for p in prompts[i:i + batch]]
             enc = self.tok(chats, return_tensors="pt", padding=True, add_special_tokens=False)
             with torch.no_grad():
-                logits = self.model(**enc).logits[:, -1].float()
+                logits = self.model(**enc, logits_to_keep=1).logits[:, -1].float()  # last position only
             lp = torch.log_softmax(logits, -1)
             ly, ln = torch.logsumexp(lp[:, self.yes], -1), torch.logsumexp(lp[:, self.no], -1)
             diff.append((ly - ln).numpy())
