@@ -1364,6 +1364,30 @@ was chosen on the toy networks, so this was its first test away from them. One m
 100 puzzles per cell; the report is sharper than the behaviour even in the control, for reasons
 not tested (a candidate: people at the ends are named in only one premise).
 
+### 15. Why the language model's report beats its behaviour with nothing added
+
+In step 14's control (premises shuffled), the report is sharper than the behaviour on four of
+six pairs, by up to 0.20, most on pairs with the leftmost person. A candidate source inside the
+prompt: a person at an end is named in only one premise, a person in the middle in two. A report
+could use "named once" to place someone at an end without working out the order. The behaviour
+would have to combine that with the other person's place.
+
+*Test.* Condition M: the shuffled premises plus "Note: Ana is wearing a hat.", naming x. Then a
+person at an end is named twice, like one in the middle. Compared with N ("Note: everyone in the
+row is wearing a hat."), the only change is whom the note names. Same 100 puzzles per cell as
+step 14 (the puzzles depend only on the seed), so M pairs with N; only M is run
+(`resolution_lm.py run 100 ... M`, then `analyse ... --control N`).
+
+*Expectations, written before the run:*
+
+* **P1.** If the report uses "named once", naming x costs the report more than the behaviour on
+  pairs with an end: D = (R_M − B_M) − (R_N − B_N) below −2.71 standard errors on at least three
+  of the five pairs with an end.
+* **P2.** On (1, 3), the one pair without an end, D is within ±2.71 standard errors.
+* If P1 fails, the mention count is not the source, and the gap is either another cue or the
+  difference between the two readouts (one person against a position, two people against each
+  other; step 13).
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
