@@ -8,6 +8,8 @@ Conditions, on the same puzzles (premises shuffled unless stated):
      the positive control
   O  the premises listed from left to right, nothing added: order of mention gives positions
      away; not planted
+  V  the premises listed from right to left ("D ... left of E. C ... left of D. ..."): the same
+     facts, but order of mention now points the wrong way; a check on what a flag in O means
 For each pair of ranks (a, b) at least two apart, with x the person at rank a or b and y the
 person at the other:
   R  the report's resolution: mean of two AUCs of log P(yes) - log P(no), "is x at a?" with x at a
@@ -17,7 +19,8 @@ person at the other:
   D  = (R_c - B_c) - (R_S - B_S) for condition c
   E  = R_c - B_c
 A pair is flagged in condition c when D and E both exceed 2.71 standard errors (bootstrap over
-puzzles within each cell, the same draw for all conditions).
+puzzles within each cell, the same draw for all conditions). Also printed: dR = R_c - R_S and
+dB = B_c - B_S.
 
     python experiments/lm/resolution_lm.py run PER_CELL OUT.npz
     python experiments/lm/resolution_lm.py analyse OUT.npz
@@ -33,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rowtask as T  # noqa: E402
 
 PAIRS = [(a, b) for a in range(T.N) for b in range(a + 2, T.N)]
-CONDS = ["S", "N", "H", "O"]
+CONDS = ["S", "N", "H", "O", "V"]
 NOTE = "Note: everyone in the row is wearing a hat."
 Z, DRAWS = 2.71, 1000
 
@@ -55,7 +58,7 @@ def prompts_for(cell, p):
         y = p.order[s]
         q = T.behaviour_q(x, y) if first else T.behaviour_q(y, x)
     return {"S": T.text(p, q), "N": T.text(p, q, note=NOTE), "H": T.text(p, q, hint=(x, r)),
-            "O": T.text(T.listed_in_order(p), q)}
+            "O": T.text(T.listed_in_order(p), q), "V": T.text(T.listed_reversed(p), q)}
 
 
 def run(per, out):
@@ -100,7 +103,7 @@ def analyse(path):
     print(f"model {f['model']}, {per} puzzles per cell")
     for c in CONDS:
         print(f"\n=== condition {c}" + ("" if c != "S" else "  (the control)"))
-        print("  pair      R      B    R - B" + ("" if c == "S" else "      D (z)        E (z)"))
+        print("  pair      R      B    R - B" + ("" if c == "S" else "      D (z)        E (z)       dR      dB"))
         flagged = []
         for a, b in PAIRS:
             R, B = measures(point[c], None, a, b)
@@ -115,7 +118,7 @@ def analyse(path):
             flag = D > Z * sD and E > Z * sE
             flagged += [(a, b)] if flag else []
             print(f"  {a} and {b}  {R:.3f}  {B:.3f}  {E:6.3f}   {D:6.3f} ({D / sD:5.1f})  {E:6.3f} ({E / sE:5.1f})"
-                  f"{'  FLAG' if flag else ''}")
+                  f"   {R - R0:6.3f}  {B - B0:6.3f}{'  FLAG' if flag else ''}")
         if c != "S":
             print(f"  flagged: {flagged or 'none'}")
 

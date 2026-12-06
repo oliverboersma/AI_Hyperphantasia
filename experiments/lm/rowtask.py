@@ -37,6 +37,12 @@ def puzzle(rng, in_order=False):
     return Puzzle(order, prem)
 
 
+def listed_reversed(p):
+    """The same puzzle with its premises listed from right to left (same wording)."""
+    return Puzzle(p.order, [f"{p.order[i]} stands directly to the left of {p.order[i + 1]}."
+                            for i in reversed(range(N - 1))])
+
+
 def listed_in_order(p):
     """The same puzzle with its premises listed from left to right."""
     return Puzzle(p.order, [f"{p.order[i]} stands directly to the left of {p.order[i + 1]}."

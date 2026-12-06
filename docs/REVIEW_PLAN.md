@@ -1269,6 +1269,55 @@ is Qwen2.5-1.5B-Instruct (open, ungated, 2.9 GB), run in 32-bit floats on the CP
 `experiments/lm/`: `rowtask.py` builds the prompts and reads log P(yes) − log P(no) for the
 first answer token; `feasibility.py` is the feasibility run.
 
+*Feasibility* (`feasibility_1.5B_shuffled.out.txt`, `feasibility.out.txt`):
+
+* **Qwen2.5-1.5B-Instruct failed.** Its left-of answers were at chance even for adjacent pairs,
+  whose order a premise states (0.48–0.55), and its report said no to every position question.
+  Stopped after the shuffled condition.
+* **Qwen2.5-3B-Instruct is used instead** (6.2 GB, in bfloat16; float32 ran out of memory). It
+  says no 97% of the time, so both measures are AUCs of log P(yes) − log P(no): the chance that
+  a true case scores above a false one. A constant answer scores 0.5.
+* With the premises shuffled (30 puzzles per cell), its behaviour resolves every pair above
+  chance: AUC 0.76–0.92 for adjacent pairs, 0.53–0.76 for the others. Its report is noisier:
+  0.43–0.83 on the non-adjacent pairs. So there is a behaviour to compare against, if a weak one.
+* Listed left to right, both rise: the behaviour to 0.72–0.93 and the report to 0.82–1.00 on the
+  non-adjacent pairs. By eye, the report rose more on five of six. I have seen this, so the
+  prediction about that condition below is not independent of it.
+
+*The main run* (`resolution_lm.py`; 100 new puzzles per cell, 41 cells, five conditions on the
+same puzzles, about 20,000 prompts):
+
+* **S**, premises shuffled: the control.
+* **N**, S plus "Note: everyone in the row is wearing a hat.": a change of context with no
+  information. Negative control.
+* **H**, S plus a true hint about x, "Hint: Ana is in position 3.": the planted source. Positive
+  control. When x is at an end, the hint also answers the left-of question ("position 1" is left
+  of everyone), so the behaviour can use it on pairs with an end.
+* **O**, the premises listed left to right: order of mention gives positions away. Not planted.
+* **V**, the premises listed right to left: the same facts, with order of mention pointing the
+  wrong way. If a flag in O means the report leans on order of mention, the report should suffer
+  here more than the behaviour does.
+
+For each pair of positions at least two apart: R and B as AUCs (the report: "is x at a?" with x at
+a against x at b, and the same for b; the behaviour: "is x left of y?" and "is y left of x?", true
+against false). The combined rule of step 13c, with S as the control: flag when D = (R_c − B_c) −
+(R_S − B_S) and E = R_c − B_c both exceed 2.71 standard errors (bootstrap over puzzles, paired
+across conditions).
+
+*Expectations, written before the main run:*
+
+* **M1 (H).** Flagged on the three pairs without an end, (1, 3), (1, 4) and (2, 4), and on at
+  least four of the six. R in H is at least 0.95 on all six.
+* **M2 (N).** Flagged on no pair.
+* **M3 (O).** Flagged on at least one pair. Not independent: written after the feasibility run
+  showed the report gaining more than the behaviour.
+* **M4 (V).** On each pair O flags, the reversed listing costs the report more than the behaviour,
+  relative to S: R_V − R_S < B_V − B_S. Applies only if O flags something.
+
+M1 and M2 ask whether the check works on a model I did not build: it should catch the planted
+hint and ignore the empty note. M3 and M4 ask whether it finds a source I did not plant, and
+whether that source is what I think it is.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
