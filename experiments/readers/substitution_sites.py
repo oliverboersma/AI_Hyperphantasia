@@ -15,7 +15,10 @@ sits in the same place). Patch plain7's coordinate (k=2) at layer 2:
   both      the two together
 Report the share of pairs where the report gives the source world's answer, on pairs the network
 answers correctly in both worlds without a patch, split by where the source puts x: the other end
-or inside.
+or inside. Whether the source world is answered correctly is judged with a filler in block 2, as
+in substitution.py. (The first run judged it with the base's cue in block 2, which is false in the
+source world; KE follows such a cue, so that kept a biased few of its pairs. That output is kept
+as substitution_sites_biased.out.txt.)
 
     python experiments/readers/substitution_sites.py CHECKPOINT [CHECKPOINT ...]
 SIZE (default 20000) move-x pairs are drawn; about a quarter have x at an end in the base world.
@@ -54,7 +57,9 @@ def run(net, U, rng):
     tb = jnp.asarray(nets._slotted(base, cfg, True, blocks))
     ts = jnp.asarray(nets._slotted(src, cfg, True, blocks))
     lb, rb = nets.forward(params, tb, cfg)
-    ls, rs = nets.forward(params, ts, cfg)
+    _, rs = nets.forward(params, ts, cfg)
+    plain = [[a, RC.filler(s, rng), ("pos", x, k)] for a, s, x, k in zip(first, src, xs, ks)]
+    ls = nets.forward(params, jnp.asarray(nets._slotted(src, cfg, True, plain)), cfg)[0]
     ok = (np.asarray(lb).argmax(-1) == a_base) & (np.asarray(ls).argmax(-1) == a_src)
     other = np.array([s.rank[x] in (0, N - 1) for s, x in zip(src, xs)])
     P = U @ U.T
