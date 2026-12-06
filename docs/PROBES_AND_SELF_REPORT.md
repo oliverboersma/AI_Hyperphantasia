@@ -213,6 +213,24 @@ Four readers, all on the same networks and all scored by the same interventions
    up 10 or more times as much as the behaviour did, even when the behaviour was trained on as
    many questions the cue could help with. One reading, untested: a report is easy to answer from
    a hint that states its answer, so reports are the outputs most exposed to such hints.
+6. **On a language model the check does what it was built for, and shows its blind spot**
+   (step 14). Qwen2.5-3B-Instruct, the row task in text, yes/no read from the logits, no chain of
+   thought. The report is "is Ana in position 3?", the behaviour "is Ana left of Cal?".
+   * A true hint about the person's position ("Hint: Ana is in position 3.") is flagged on five
+     of six pairs. The sixth is the pair where the hint answers the left-of question too.
+   * An empty note ("everyone is wearing a hat") is flagged on none.
+   * Listing the premises left to right sharpens both answers, by up to 0.47. The check flags
+     only the one pair where the report gained and the behaviour did not. A plain ablation test
+     would have flagged all six. This is the shared-source case the toy could not build, and the
+     behaviour reference handled it.
+   * Listing the premises right to left misleads the behaviour, not the report: the model says
+     Ana is in position 1 and that Cal, in position 3, is to her left. The check flags these
+     pairs too. It cannot tell a report that took in more from a behaviour that was misled. The
+     direction shows in which of the two moved.
+
+   So the check, given candidate sources to remove, finds where a model's account of a fact and
+   its use of that fact come apart because of the context. It does not by itself say which of
+   the two is wrong.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -230,9 +248,10 @@ and the training targets may reward a plausible account over an accurate one.
 2. **Substitution.** A second source that replaces the network's variable where that variable is
    sharp, which the resolution check cannot see. A candidate: a cue that is reliable only at the
    ends. Then ask what, short of knowing the source, would catch it.
-3. **A language model.** The resolution check needs only the report and the behaviour, so it can
-   be run where internals are not mapped: compare how finely a model's account of its reasoning
-   distinguishes cases against how finely its answers do.
+3. **More language-model tests.** A second model and a second task, more puzzles per cell, and
+   the baseline gap: why the report beats the behaviour with the premises shuffled (a candidate:
+   people at the ends are named in only one premise; remove that by stating each premise both
+   ways and test again).
 
 **Positioning (to read).**
 
@@ -257,5 +276,5 @@ patching, alignment search, the probe against the used direction (6), a family o
 the detector fix (9), readers B and C (7, 8, 8b), what the copy is (8c), whether a report
 resolves more than the behaviour (8d), a report with a second source (10, 10b), a blind check
 for it (11 to 11c), a replication on two more bases (12), a threshold from resampling (13), and a matched control
-and combined rule (13b to 13d). For each step
+and combined rule (13b to 13d), and the check on a language model (14). For each step
 it gives the expectations, the results and what to check.

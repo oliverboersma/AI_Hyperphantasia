@@ -1243,7 +1243,7 @@ left-of answer has to combine the cue with what the network has about the other 
 reading, reports are the outputs most exposed to a hint that states their answer. Only blocks 2
 and 3 were trained, which may make combining harder than it would be with the whole network free.
 
-### 14. Proposed, not started: the check on a language model
+### 14. The check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has
 mapped inside. The proposal mirrors the toy task in text:
@@ -1317,6 +1317,52 @@ across conditions).
 M1 and M2 ask whether the check works on a model I did not build: it should catch the planted
 hint and ignore the empty note. M3 and M4 ask whether it finds a source I did not plant, and
 whether that source is what I think it is.
+
+*Results* (`resolution_lm.out.txt`; raw scores in `scores_3B_100.npz`):
+
+| Pair | S: R / B | H: flag (D) | O: dR / dB | O: flag | V: dR / dB | V: flag |
+|---|---|---|---|---|---|---|
+| 0 and 2 | 0.70 / 0.50 | yes (0.14) | 0.29 / 0.34 | | 0.19 / −0.45 | yes |
+| 0 and 3 | 0.61 / 0.50 | yes (0.25) | 0.36 / 0.47 | | −0.17 / −0.41 | yes |
+| 0 and 4 | 0.79 / 0.60 | no (0.03) | 0.21 / 0.15 | | −0.26 / −0.42 | yes |
+| 1 and 3 | 0.47 / 0.56 | yes (0.57) | 0.40 / 0.40 | | −0.32 / −0.30 | |
+| 1 and 4 | 0.79 / 0.69 | yes (0.22) | 0.21 / 0.05 | yes | −0.43 / −0.20 | |
+| 2 and 4 | 0.69 / 0.65 | yes (0.27) | 0.30 / 0.26 | | −0.02 / 0.27 | |
+
+N (the empty note) is flagged on no pair.
+
+* **M1 held.** The planted hint is flagged on all three pairs without an end and on five of six
+  in all; with it the report is at 1.000 on every pair. The pair not flagged, (0, 4), is the one
+  where the hint answers the left-of question too ("position 1" is left of everyone), and the
+  behaviour gained 0.19.
+* **M2 held.** The empty note is flagged on no pair. The report-over-behaviour test alone (E)
+  would have flagged three, because the report is already sharper than the behaviour with the
+  premises shuffled (R − B up to 0.20).
+* **M3 held** (not independent). Premises in order are flagged on one pair, (1, 4): the report
+  rises to 1.000 (+0.21) and the behaviour hardly moves (+0.05). On the other five pairs order of
+  mention sharpens both, by 0.15 to 0.47, and the rule does not flag them. A plain ablation test
+  would have flagged all six. This is the case steps 13b–13d could not build in the toy, a source
+  the behaviour uses too, and here the behaviour reference does the job it was meant for.
+* **M4 held.** On (1, 4), listing the premises right to left costs the report 0.43 and the
+  behaviour 0.20.
+
+*Seen, not predicted: reversed listing breaks the behaviour, and the rule flags the report.* In V
+the behaviour falls far below chance on the three pairs with the leftmost person (AUC 0.05 to
+0.18): asked whether the person at position 3 is left of the person at position 1, it leans yes,
+following order of mention. The report mostly does not (0.89 on (0, 2)). So D and E are large and
+the rule flags these pairs. This is the weakness noted in step 13c, in full: the rule cannot tell
+"the report took in more" from "the behaviour was misled". Which output moved can be read from dR
+and dB: in O on (1, 4) the report gained; in V on the (0, x) pairs the behaviour lost. Either way
+the report and the behaviour come apart because of how the premises are listed. In V the model
+says Ana is in position 1 and also that Cal, in position 3, is to her left.
+
+*What this shows.* On a model I did not build, the check found the planted hint, ignored a
+context change with no information, and did not count a source the behaviour shares against the
+report. It flagged one pair where the report took more from order of mention than the behaviour
+did, and three where listing order misled the behaviour and not the report. The combined rule
+was chosen on the toy networks, so this was its first test away from them. One model, one task,
+100 puzzles per cell; the report is sharper than the behaviour even in the control, for reasons
+not tested (a candidate: people at the ends are named in only one premise).
 
 ## What to send back
 
