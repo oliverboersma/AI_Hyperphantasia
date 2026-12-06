@@ -1171,6 +1171,34 @@ This is a weak test: the same nine networks on new worlds, so it checks the nois
 the rule holds for networks it was not chosen on. S1 is the one new network. A fair test needs
 new users and non-users built in ways I did not tune the rule on.
 
+*S1 (J4, K3)* (`resolution_matched_S1_1000.out.txt`, `resolution_combined_S1_{1000,3000}.out.txt`):
+**the precondition failed.** S1's behaviour did not learn to use the cue: on ranks 2 and 4 the
+cue changes it by −0.002 (1,000 worlds), +0.003 (new worlds) and −0.002 (3,000 worlds). Its report
+did learn: a false cue moves it in group (i), F 0.87 against F0 0.50. So S1 is one more network
+like K1, and the combined rule flags it on the six interior pairs, as for K1. It does not test
+whether the behaviour reference adds anything.
+
+*Seen, not predicted:* given the same cue, the report took it up and the behaviour did not. A likely
+reason is the training signal. A position question about the cued letter can be answered by
+copying the cue. A left-of question needs the cue combined with the other letter's place, and of
+S1's left-of questions after a cue, only about one in fourteen had both letters in the middle,
+where the cue changes the answer.
+
+### 13d. Second try at a network whose behaviour uses the cue
+
+*S2* (`train_report.py cue1-shared-mid`): as S1, except that the left-of questions after a cue are
+always about two interior letters at least two apart, one of them cued. Every such question is
+one the cue can help with.
+
+*Expectations, written before training:*
+
+* **L1.** Precondition: the cue sharpens S2's behaviour on ranks 2 and 4 by at least 0.1 (1,000
+  worlds, SEED=7). If not, S2 is not counted, and I stop trying to build this case in the toy.
+* **L2.** If L1 holds: A (the report's change alone) flags ranks 2 and 4, and D there is less
+  than half of A.
+* **L3.** If L1 holds: no prediction on whether the combined rule flags S2 anywhere, for the
+  reason given in J4.
+
 ### 14. Proposed, not started: the check on a language model
 
 The resolution check needs only a report and a behaviour, so it can run on a model nobody has

@@ -30,6 +30,9 @@ the cue states x's true rank; otherwise it states a random wrong rank.
 Step 13b: as cue1, but in half the cue sequences the third block asks "is x left of y?" about the
 cued letter instead of a position question, so the behaviour can learn to use the cue as well.
   cue1-shared
+Step 13d: as cue1-shared, but those left-of questions are about two interior letters at least two
+apart, one of them cued, so the cue can change the answer.
+  cue1-shared-mid
 
     python experiments/readers/train_report.py VARIANT [STEPS]
 
@@ -92,12 +95,14 @@ if __name__ == "__main__":
         changes = {"cue_rate": 0.5, "cue_reliability": cues[variant]}
     if variant == "cue1-shared":
         changes = {"cue_rate": 0.5, "cue_reliability": 1.0, "cue_shared": 0.5}
+    if variant == "cue1-shared-mid":
+        changes = {"cue_rate": 0.5, "cue_reliability": 1.0, "cue_shared": 0.5, "cue_shared_middle": True}
     cfg, params = extended(cfg0, p0, **changes)
     lr = 1e-3
     if variant.startswith("fresh"):
         params["blocks"] = list(params["blocks"][:FROZEN_BLOCKS]) + list(nets.init(cfg, 21)["blocks"][FROZEN_BLOCKS:])
         lr = 2e-3
-    hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed", "cue1-shared", *cues) else None
+    hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed", "cue1-shared", "cue1-shared-mid", *cues) else None
     stem = "plain7" if "BASE" not in os.environ else SOURCE.stem.split("_steps")[0]
     out = ROOT / f".cache/readers/{stem}_report_{variant}_steps{steps}.pkl"
     print(f"reader C ({variant}): fine-tuning {SOURCE.name} for {steps} steps -> {out.name}", flush=True)

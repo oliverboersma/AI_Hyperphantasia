@@ -85,6 +85,9 @@ class NetConfig:
     # another, in either order) instead of a position question, so the behaviour can learn to use
     # the cue too (step 13b in docs/REVIEW_PLAN.md).
     cue_shared: float = 0.0
+    # With cue_shared: the cued letter and the other letter in those left-of questions are both
+    # interior and at least two apart, where the cue can change the answer (step 13d).
+    cue_shared_middle: bool = False
 
     @property
     def vocab(self) -> int:
@@ -433,8 +436,19 @@ def encode_train(cfg: NetConfig, problems, rng):
                     qs[i][1], qs[i][2] = ("cue", x, c), ("pos", x, k)
                     shared = getattr(cfg, "cue_shared", 0.0)
                     if shared > 0 and rng.random() < shared:
-                        y = int(rng.choice([v for v in p.order if v != x]))
-                        qs[i][2] = (x, y) if rng.random() < 0.5 else (y, x)
+                        if getattr(cfg, "cue_shared_middle", False):
+                            inner = [(a, b) for a in range(1, p.n - 1) for b in range(1, p.n - 1)
+                                     if abs(a - b) >= 2]
+                            if inner:
+                                a, b = inner[rng.integers(len(inner))]
+                                x, y = int(p.order[a]), int(p.order[b])
+                                c = a if rng.random() < cfg.cue_reliability else int(rng.choice(
+                                    [v for v in range(p.n) if v != a]))
+                                qs[i][1] = ("cue", x, c)
+                                qs[i][2] = (x, y) if rng.random() < 0.5 else (y, x)
+                        else:
+                            y = int(rng.choice([v for v in p.order if v != x]))
+                            qs[i][2] = (x, y) if rng.random() < 0.5 else (y, x)
         if cfg.kind == "plain":
             toks, offset = _slotted(problems, cfg, True, qs), 0
         else:
@@ -629,7 +643,8 @@ def _fill_defaults(cfg: NetConfig) -> NetConfig:
                           ("slot_layout", "free"), ("slot_iters", 3), ("slot_raw_values", False),
                           ("slot_side_door", False), ("position_questions", 0.0),
                           ("middle_questions", 0.0), ("report_only", False), ("cue_rate", 0.0),
-                          ("cue_reliability", 1.0), ("cue_shared", 0.0)):
+                          ("cue_reliability", 1.0), ("cue_shared", 0.0),
+                          ("cue_shared_middle", False)):
         if name not in cfg.__dict__:
             object.__setattr__(cfg, name, default)
     return cfg
