@@ -9,6 +9,7 @@ chain of thought:
 Positions are 1 to 5 in the text and ranks 0 to 4 in the code.
 """
 
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -16,7 +17,7 @@ import numpy as np
 N = 5
 NAMES = ["Ana", "Ben", "Cal", "Dan", "Eve", "Fay", "Gus", "Hal", "Ida", "Jon", "Kim", "Lea",
          "Max", "Ned", "Ola", "Pam", "Ray", "Sam", "Tom", "Una"]
-MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+MODEL = os.environ.get("MODEL", "Qwen/Qwen2.5-3B-Instruct")  # 1.5B was at chance (step 14)
 
 
 @dataclass
@@ -62,12 +63,13 @@ class Model:
         self.torch = torch
         self.tok = AutoTokenizer.from_pretrained(name)
         self.tok.padding_side = "left"
-        self.model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32)
+        self.model = AutoModelForCausalLM.from_pretrained(  # bfloat16: the 3B model in float32 runs out of memory
+            name, dtype=getattr(torch, os.environ.get("DTYPE", "bfloat16")))
         self.model.eval()
         ids = lambda words: sorted({self.tok.encode(w, add_special_tokens=False)[0] for w in words})
         self.yes, self.no = ids(["Yes", "yes", " Yes", " yes"]), ids(["No", "no", " No", " no"])
 
-    def yes_minus_no(self, prompts, batch=16):
+    def yes_minus_no(self, prompts, batch=8):
         """log P(yes) - log P(no) for the first answer token, one value per prompt."""
         torch, out = self.torch, []
         for i in range(0, len(prompts), batch):

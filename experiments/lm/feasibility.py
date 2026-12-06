@@ -1,9 +1,12 @@
 """Step 14, feasibility: does the model's behaviour resolve any non-adjacent pair, and what does
 its report do, with the premises shuffled and in order?
 
-For each pair of ranks, behaviour accuracy over both question orders; for each (rank, asked
-position) the report's accuracy. Balanced by construction, so a model that always says yes scores
-0.5 on both. Also the share of yes answers, to see the bias.
+For each pair of ranks, the behaviour's resolution; for each pair of ranks at least two apart, the
+report's. Both are AUCs of the yes-minus-no score, so the model's bias towards one answer does not
+count (step 14):
+  behaviour  "is u left of v?" with u at a, v at b (true) against the reversed question (false)
+  report     "is x at a?" with x at a (true) against x at b (false), and the same for "at b?"; mean
+Also the share of yes answers, to see the bias.
 
     python experiments/lm/feasibility.py [PER_CELL]
 """
@@ -16,6 +19,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rowtask as T  # noqa: E402
+
+
+def auc(pos, neg):
+    """P(a true case scores above a false one), ties counted half."""
+    pos, neg = np.asarray(pos)[:, None], np.asarray(neg)[None, :]
+    return float((pos > neg).mean() + 0.5 * (pos == neg).mean())
 
 PER = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 
@@ -39,22 +48,17 @@ if __name__ == "__main__":
                     p = T.puzzle(rng, in_order)
                     prompts.append(T.text(p, T.report_q(p.order[r], k))); keys.append(("R", r, k, int(r == k)))
         s = m.yes_minus_no(prompts)
-        said = s > 0
-        right = np.array([said[i] == bool(k[3]) for i, k in enumerate(keys)])
-        print(f"  {len(prompts)} prompts, {time.time() - t0:.0f}s so far; yes rate {said.mean():.2f}")
-        print("  behaviour, accuracy by pair of ranks (both orders):")
+        sc = {}
+        for v, k in zip(s, keys):
+            sc.setdefault(k[:3] + (k[3],), []).append(v)
+        print(f"  {len(prompts)} prompts, {time.time() - t0:.0f}s so far; yes rate {(s > 0).mean():.2f}")
+        print("  behaviour AUC by pair of ranks:")
         for a in range(T.N):
             for b in range(a + 1, T.N):
-                idx = [i for i, k in enumerate(keys) if k[:3] == ("B", a, b)]
-                print(f"    {a} and {b} (gap {b - a})  {right[idx].mean():.3f}")
-        print("  report, accuracy by x's rank (rows) and asked position (columns):")
-        print("          " + "".join(f"{k:>7}" for k in range(T.N)))
-        for r in range(T.N):
-            row = [right[[i for i, k in enumerate(keys) if k[:3] == ('R', r, kk)]].mean() for kk in range(T.N)]
-            print(f"    r={r}  " + "".join(f"{v:7.2f}" for v in row))
+                print(f"    {a} and {b} (gap {b - a})  {auc(sc[('B', a, b, 1)], sc[('B', a, b, 0)]):.3f}")
+        print("  report AUC by pair of ranks (x at a or b, asked a or b):")
         for a in range(T.N):
-            for b in range(a + 2, T.N):
-                cells = [right[[i for i, k in enumerate(keys) if k[:3] == ("R", r, kk)]].mean()
-                         for r in (a, b) for kk in (a, b)]
-                print(f"    report R({a},{b}) = {np.mean(cells):.3f}")
+            for b in range(a + 1, T.N):
+                r = np.mean([auc(sc[("R", a, a, 1)], sc[("R", b, a, 0)]), auc(sc[("R", b, b, 1)], sc[("R", a, b, 0)])])
+                print(f"    {a} and {b} (gap {b - a})  {r:.3f}")
         sys.stdout.flush()
