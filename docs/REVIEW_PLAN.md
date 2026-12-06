@@ -1439,6 +1439,31 @@ cell. A run goes on to the main test only if (1) its behaviour's AUC is at least
 three of the six non-adjacent pairs, and (2) the median of P(yes) + P(no) is at least 0.5.
 Otherwise there is no behaviour to compare against, or the answer is not where it is read.
 
+*Feasibility, the race wording on Qwen2.5-3B* (`feasibility_3B_race.out.txt`): **passes.** The
+behaviour's AUC is at least 0.6 on five of the six non-adjacent pairs (0.43–0.83), and P(yes) +
+P(no) has median 1.000. The report is weaker than in the row wording (0.42–0.80 on those pairs)
+and below the behaviour on four of the six, the opposite of step 14's gap. I have seen this, so
+nothing below predicts the size or sign of the gap with nothing added.
+
+*Main runs.* Each run that passes the gate: conditions S, N, H, O and V as in step 14 (in the
+race wording, O lists the premises from the winner down and V from the last runner up), 100
+puzzles per cell, the same puzzles as step 14, analysed with S as the control.
+
+*Expectations, written before either main run, for each run separately:*
+
+* **Q1 (H).** The planted hint is flagged on at least four of the six pairs, including at least
+  two of the three without an end. With it, R is at least 0.95 on at least five pairs.
+* **Q2 (N).** The empty note is flagged on no pair.
+* **Q3 (O).** Listing in order sharpens the behaviour too: B rises by at least 0.1 on at least
+  four pairs. The rule flags at most two pairs.
+* **Q4 (V).** Listing in reverse misleads the behaviour on pairs with the person ranked first:
+  on at least two of (0, 2), (0, 3) and (0, 4), B falls below 0.3 and the rule flags the pair.
+
+Q1 and Q2 ask whether the check still works on another model and another wording. Q3 and Q4 ask
+whether step 14's two unplanted findings (a shared source mostly not counted against the report,
+and a misled behaviour flagged) are about this kind of task or about one model's habits with one
+wording. If Q4 fails, step 14's reversal finding was specific to that model and wording.
+
 ### 17. Substitution where the variable is sharp
 
 The resolution check flags a report that is sharper than the behaviour. Where the network's own
