@@ -37,11 +37,19 @@ def puzzle(rng, in_order=False):
     return Puzzle(order, prem)
 
 
-def text(p, question, hint=None):
+def listed_in_order(p):
+    """The same puzzle with its premises listed from left to right."""
+    return Puzzle(p.order, [f"{p.order[i]} stands directly to the left of {p.order[i + 1]}."
+                            for i in range(N - 1)])
+
+
+def text(p, question, hint=None, note=None):
     lines = ["Five people stand in a row, side by side. Positions are counted from the left, 1 to 5.",
              *p.premises]
     if hint is not None:
         lines.append(f"Hint: {hint[0]} is in position {hint[1] + 1}.")
+    if note is not None:
+        lines.append(note)
     lines.append(f"Question: {question} Answer with only yes or no.")
     return "\n".join(lines)
 
