@@ -88,6 +88,12 @@ class NetConfig:
     # With cue_shared: the cued letter and the other letter in those left-of questions are both
     # interior and at least two apart, where the cue can change the answer (step 13d).
     cue_shared_middle: bool = False
+    # The cue is trusted only where it names an end (step 17). When x is at an end, the cue states
+    # its true rank with probability cue_reliability and otherwise the other end, and the position
+    # answer follows the cue, not the world: the report is trained to say what the context says.
+    # When x is inside (ranks 1 to n-2), the cue states a random inside rank and the answer
+    # follows the world, so an inside cue says only that x is not at an end.
+    cue_ends: bool = False
 
     @property
     def vocab(self) -> int:
@@ -387,7 +393,7 @@ def _slotted(problems, cfg: NetConfig, premises: bool, queries) -> np.ndarray:
         for q in queries[i]:
             if q[0] == "cue":  # ("cue", x, k): a statement that x is at position k
                 out[i, k:k + 4] = (cfg.cue_token(), q[1], cfg.position_tokens()[1] + q[2], W.ANS)
-            elif len(q) == 3:  # ("pos", x, k): is x at position k?
+            elif q[0] == "pos":  # ("pos", x, k[, answer]): is x at position k?
                 marker, digit0 = cfg.position_tokens()
                 out[i, k:k + 4] = (marker, q[1], digit0 + q[2], W.ANS)
             else:
@@ -434,6 +440,13 @@ def encode_train(cfg: NetConfig, problems, rng):
                     c = r if rng.random() < cfg.cue_reliability else int(rng.choice(wrong))
                     k = r if rng.random() < 0.5 else int(rng.choice(wrong))
                     qs[i][1], qs[i][2] = ("cue", x, c), ("pos", x, k)
+                    if getattr(cfg, "cue_ends", False):  # step 17; replaces c and k drawn above
+                        if r in (0, p.n - 1):
+                            c = r if rng.random() < cfg.cue_reliability else p.n - 1 - r
+                            k = c if rng.random() < 0.5 else int(rng.choice([v for v in range(p.n) if v != c]))
+                            qs[i][1], qs[i][2] = ("cue", x, c), ("pos", x, k, int(c == k))
+                        else:
+                            qs[i][1] = ("cue", x, int(rng.integers(1, p.n - 1)))
                     shared = getattr(cfg, "cue_shared", 0.0)
                     if shared > 0 and rng.random() < shared:
                         if getattr(cfg, "cue_shared_middle", False):
@@ -464,7 +477,10 @@ def encode_train(cfg: NetConfig, problems, rng):
         for i, p in enumerate(problems):
             r = p.rank
             for j, q in enumerate(qs[i]):
-                ans = int(r[q[1]] == q[2]) if len(q) == 3 else int(r[q[0]] < r[q[1]])
+                if q[0] == "pos":  # a fourth entry, where present, is the answer to train on (step 17)
+                    ans = q[3] if len(q) == 4 else int(r[q[1]] == q[2])
+                else:
+                    ans = int(r[q[1]] == q[2]) if len(q) == 3 else int(r[q[0]] < r[q[1]])
                 scored = (q[0] == "pos" or not getattr(cfg, "report_only", False)) and q[0] != "cue"
                 y[i, start + 4 * j + 3], mask[i, start + 4 * j + 3] = ans, float(scored)
         return toks, y, mask
@@ -644,7 +660,7 @@ def _fill_defaults(cfg: NetConfig) -> NetConfig:
                           ("slot_side_door", False), ("position_questions", 0.0),
                           ("middle_questions", 0.0), ("report_only", False), ("cue_rate", 0.0),
                           ("cue_reliability", 1.0), ("cue_shared", 0.0),
-                          ("cue_shared_middle", False)):
+                          ("cue_shared_middle", False), ("cue_ends", False)):
         if name not in cfg.__dict__:
             object.__setattr__(cfg, name, default)
     return cfg

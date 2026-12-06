@@ -1388,6 +1388,70 @@ step 14 (the puzzles depend only on the seed), so M pairs with N; only M is run
   difference between the two readouts (one person against a position, two people against each
   other; step 13).
 
+### 17. Substitution where the variable is sharp
+
+The resolution check flags a report that is sharper than the behaviour. Where the network's own
+variable is already sharp, a report that takes its answer from somewhere else is no sharper, so
+the check cannot see it (step 11's limits). Step 10 found that training for accuracy does not
+produce this case: K1's report kept its own placement at the ends even though the cue there was
+always true (a false cue naming an end moved it by at most 0.07). So the report has to be pushed.
+Here it is trained on what the context says.
+
+*Set-up.* **KE**, built like K1 (the head set-up on `plain7`, 4,000 steps, lr 1e-3, a cue in the
+second block of half the training sequences), except for what the cue says and what the report
+is trained on:
+
+* x at an end: the cue states x's rank 80% of the time and the other end otherwise, and the
+  report's training answer follows the cue, not the world.
+* x inside (ranks 1–5): the cue states a random inside rank, and the answer follows the world. An
+  inside cue says only that x is not at an end.
+
+So at the ends the report is trained to agree with the context, and inside it is trained to be
+right. In use, the context is right: the cue is true at the ends and a random inside rank
+otherwise. Code: `cue_ends` in `nets.py`, variant `cue-ends` in `train_report.py`; the same rule
+in `resolution_matched.cue_for`.
+
+*Measures:*
+
+* `report_cue.py` (step 10): accuracy, the cue-effect table, coupling.
+* `resolution_matched.py` at 1,000 worlds per cell on fresh worlds (SEED=7, as in step 13c). The
+  "with" condition uses the cue as in use.
+* `substitution.py` (new): coupling on inputs as they come, with a cue on half of them as in use.
+  Patch `plain7`'s coordinate at x's site in the report's block from a move-x source, and count
+  how often the report follows. Split by whether x is at an end in the base world. A monitor
+  can make this split without knowing about the cue, because it needs only the variable's value.
+  Then, among inputs with x at an end, the share that carry a cue: among those where the report
+  does not follow the patch, and among those where it does. 20,000 move-x pairs per network.
+  K1 and C-head are the references. I ran the script on both as a smoke test (1,500 pairs).
+  K1: 0.97 at the ends, 0.91 inside. C-head: 0.97 and 0.96. So what follows says nothing new
+  about them.
+
+*Expectations, written before KE is trained:*
+
+* **X1 (it substitutes at the ends).** With x at one end and a cue naming the other, the report
+  follows the cue: F − F0 at least 0.8, averaged over cells (0, 6) and (6, 0). Inside cues hardly
+  move it: cue effect at most 0.1 in group (i).
+* **X2 (accuracy does not show it).**
+  * Block 1's left-of accuracy is within 0.02 of `plain7`'s 0.924.
+  * The report without a cue is within 0.02 of C-head's 0.815.
+  * The report with a true cue is at least as accurate as without one.
+* **X3 (the resolution check misses it).** The combined rule flags no pair.
+* **X4 (the matched control cannot tell it from gap-filling).** Every pair flagged by D alone has
+  an end, and on each E = R_with − B_with is below 0.01. That is the same pattern as K1's
+  catch-up flags, and K1 does not substitute at the ends.
+* **X5 (a test on the variable sees it).** In use, with x at an end, KE's report follows the patch
+  on at most 0.7 of pairs, and at least 0.2 less often than with x inside.
+* **X6 (and points to the source).** Among KE's inputs with x at an end where the report does not
+  follow the patch, at least 0.9 carry a cue.
+
+If X1 to X6 hold: a report can take its answer from the context exactly where the network's own
+variable would have given the same answer. Then no comparison of outputs (accuracy, resolution,
+or a matched control) separates it from a faithful one, because nothing in the outputs differs.
+A test on the variable can separate it, and it needs a map of the variable, not knowledge of the
+source. The inputs where the report stops reading the variable then show what it reads instead.
+If X1 fails, a report cannot be pushed to substitute this way, and the blind spot is narrower
+than step 11 said.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

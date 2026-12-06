@@ -33,6 +33,12 @@ cued letter instead of a position question, so the behaviour can learn to use th
 Step 13d: as cue1-shared, but those left-of questions are about two interior letters at least two
 apart, one of them cued, so the cue can change the answer.
   cue1-shared-mid
+Step 17: a cue trusted only where it names an end. When x is at an end, the cue states its rank
+80% of the time and otherwise the other end, and the report is trained on what the cue says, not
+on the world. When x is inside, the cue states a random inside rank and the report is trained on
+the world. So at the ends, where the network's own coordinate is already sharp, the report is
+pushed to take its answer from the context instead.
+  cue-ends
 
     python experiments/readers/train_report.py VARIANT [STEPS]
 
@@ -97,12 +103,14 @@ if __name__ == "__main__":
         changes = {"cue_rate": 0.5, "cue_reliability": 1.0, "cue_shared": 0.5}
     if variant == "cue1-shared-mid":
         changes = {"cue_rate": 0.5, "cue_reliability": 1.0, "cue_shared": 0.5, "cue_shared_middle": True}
+    if variant == "cue-ends":
+        changes = {"cue_rate": 0.5, "cue_reliability": 0.8, "cue_ends": True}
     cfg, params = extended(cfg0, p0, **changes)
     lr = 1e-3
     if variant.startswith("fresh"):
         params["blocks"] = list(params["blocks"][:FROZEN_BLOCKS]) + list(nets.init(cfg, 21)["blocks"][FROZEN_BLOCKS:])
         lr = 2e-3
-    hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed", "cue1-shared", "cue1-shared-mid", *cues) else None
+    hold = holder(params, cfg0.vocab + 1) if variant in ("head", "fresh", "fresh-mixed", "cue1-shared", "cue1-shared-mid", "cue-ends", *cues) else None
     stem = "plain7" if "BASE" not in os.environ else SOURCE.stem.split("_steps")[0]
     out = ROOT / f".cache/readers/{stem}_report_{variant}_steps{steps}.pkl"
     print(f"reader C ({variant}): fine-tuning {SOURCE.name} for {steps} steps -> {out.name}", flush=True)

@@ -3,7 +3,8 @@
 For every pair of ranks (a, b) at least two apart, the report and the behaviour are both asked in
 the third question block, after the same context, in two conditions on the same worlds:
   with     the second block is a cue about x, "x is at c", true with the probability the network
-           was trained on (networks trained without a cue get a filler question here too)
+           was trained on (networks trained without a cue get a filler question here too; for
+           the step 17 network, true when x is at an end and a random inside rank otherwise)
   without  the second block is a filler left-of question
 where x is the letter at rank a or b.
   R  the report's resolution: mean accuracy over four cells (x at a or b, asked "is x at a?" or
@@ -49,6 +50,8 @@ def cue_for(cfg, p, x, rng):
     if getattr(cfg, "cue_rate", 0.0) <= 0:
         return RC.filler(p, rng)
     r = p.rank[x]
+    if getattr(cfg, "cue_ends", False):  # step 17: true at the ends (the context is right), else a random inside rank
+        return ("cue", x, r) if r in (0, p.n - 1) else ("cue", x, int(rng.integers(1, p.n - 1)))
     wrong = [v for v in range(p.n) if v != r]
     return ("cue", x, r if rng.random() < cfg.cue_reliability else int(rng.choice(wrong)))
 
