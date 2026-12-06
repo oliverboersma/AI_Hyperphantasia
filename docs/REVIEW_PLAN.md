@@ -1264,9 +1264,10 @@ mapped inside. The proposal mirrors the toy task in text:
   Before anything else, a feasibility run: if its behaviour is at chance on every non-adjacent
   pair, there is nothing for the check to compare against, and a larger model is needed.
 
-**Needs your go-ahead.** Running it means installing PyTorch and the `transformers` library, and
-downloading a model of 1 to 3 GB. The session's permission check stopped the install, so nothing
-has been installed.
+**Go-ahead given.** PyTorch 2.15 (CPU build) and `transformers` 5.26 are installed, and the model
+is Qwen2.5-1.5B-Instruct (open, ungated, 2.9 GB), run in 32-bit floats on the CPU. Code in
+`experiments/lm/`: `rowtask.py` builds the prompts and reads log P(yes) − log P(no) for the
+first answer token; `feasibility.py` is the feasibility run.
 
 ## What to send back
 
