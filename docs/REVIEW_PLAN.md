@@ -1171,6 +1171,33 @@ This is a weak test: the same nine networks on new worlds, so it checks the nois
 the rule holds for networks it was not chosen on. S1 is the one new network. A fair test needs
 new users and non-users built in ways I did not tune the rule on.
 
+*Results for the nine* (`resolution_combined_1000.out.txt`, `resolution_combined_3000.out.txt`, SEED=7):
+
+| Network | Uses the cue | Pairs flagged by D / E / both, 1,000 | Same, 3,000 |
+|---|---|---|---|
+| K1, `plain7` | yes | 15 / 6 / 6 | 15 / 9 / 9 |
+| K.7, `plain7` | yes | 11 / 4 / 4 | 10 / 6 / 6 |
+| K1, seed 1 | yes | 10 / 5 / 5 | 14 / 6 / 6 |
+| C-head | no | 0 / 0 / 0 | 0 / 0 / 0 |
+| B7 | no | 0 / 1 / 0 | 0 / 2 / 0 |
+| K0, `plain7` | no | 2 / 0 / 0 | 2 / 0 / 0 |
+| K.7, seed 1 | no | 6 / 1 / 0 | 9 / 1 / 0 |
+| K1, seed 2 | no | 2 / 0 / 0 | 4 / 0 / 0 |
+| K.7, seed 2 | no | 0 / 0 / 0 | 1 / 0 / 0 |
+
+* **K1 held.** The combined rule flags all three users at both sizes, each on ranks 2 and 4 and
+  on 4 to 9 pairs in all.
+* **K2 held.** It flags no non-user at either size. Each test alone keeps producing false flags
+  as samples grow: D alone flags 3 non-users at 1,000 and 4 at 3,000, E alone flags B7 and K.7 on
+  seed 1 at both.
+
+*A weakness, seen at 3,000 worlds.* On K1 the combined rule also flags three pairs with an end,
+(0, 2), (0, 3) and (0, 4). There the report is at 0.999 with the cue, and the cue knocks the
+behaviour down from 1.000 to 0.995–0.997. A behaviour made worse by the source raises both D and
+E. So a network whose report ignores a source, but whose behaviour that source disturbs, could
+be flagged. None of the six non-users was, at either size. A fix would count only gains in the
+behaviour, not losses. Not tested.
+
 *S1 (J4, K3)* (`resolution_matched_S1_1000.out.txt`, `resolution_combined_S1_{1000,3000}.out.txt`):
 **the precondition failed.** S1's behaviour did not learn to use the cue: on ranks 2 and 4 the
 cue changes it by −0.002 (1,000 worlds), +0.003 (new worlds) and −0.002 (3,000 worlds). Its report
