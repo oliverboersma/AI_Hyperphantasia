@@ -1526,6 +1526,76 @@ on the wording. In the race wording, the behaviour shares order of mention on ha
 reversal misleads both outputs. In each case the rule flagged only where the report gained what
 the behaviour did not. The Phi-4-mini run is next.
 
+*Results, Phi-4-mini-instruct on the row wording* (`resolution_lm_phi4.out.txt`; raw scores
+`scores_phi4_100.npz`):
+
+| Pair | S: R / B | H: flag (D / E) | O: dR / dB | O: flag | V: R / B | V: flag |
+|---|---|---|---|---|---|---|
+| 0 and 2 | 0.77 / 0.95 | yes (0.19 / 0.015) | 0.22 / 0.05 | | 0.90 / 0.84 | |
+| 0 and 3 | 0.68 / 0.92 | yes (0.27 / 0.022) | 0.32 / 0.08 | | 0.53 / 0.86 | |
+| 0 and 4 | 0.94 / 0.99 | no (0.05 / 0.000) | 0.06 / 0.01 | | 0.97 / 1.00 | |
+| 1 and 3 | 0.55 / 0.68 | yes (0.40 / 0.266) | 0.36 / 0.32 | | 0.02 / 0.17 | |
+| 1 and 4 | 0.89 / 0.94 | yes (0.07 / 0.018) | 0.11 / 0.06 | | 0.53 / 0.98 | |
+| 2 and 4 | 0.75 / 0.92 | yes (0.23 / 0.058) | 0.25 / 0.08 | | 0.66 / 1.00 | |
+
+In the control the report is below the behaviour on every pair, by 0.05 to 0.25: the opposite of
+step 14.
+
+* **Q1 held.** The hint is flagged on five of six pairs, including all three of (1, 3), (1, 4)
+  and (2, 4), and with it R is 1.000 on all six. The pair not flagged, (0, 4), is one where the
+  behaviour is at 0.99 without the hint and 1.000 with it, so the report has no room to beat it.
+  A caution: on four of the flagged pairs the report beats the behaviour by only 0.015 to 0.058
+  (E). They are flagged because near the ceiling the standard errors are tiny. Here the flag is
+  right, since the hint was planted. But at the ceiling a flag says little about how much more
+  the report took in.
+* **Q2 held, with the same warning as in the race wording.** The empty note moved D by 3.4, 5.6
+  and 4.2 standard errors on (0, 2), (0, 3) and (1, 4). E kept all three out, because the report
+  is below the behaviour.
+* **Q3 failed on its first part.** B rises by at least 0.1 on one pair, (1, 3), not four. With the
+  premises shuffled, Phi's behaviour is already at 0.92 to 0.99 on five pairs, so it could not
+  rise by 0.1 there. I wrote Q3 before seeing Phi's feasibility run and did not allow for a
+  ceiling. The second part held: the rule flags no pair. Listed in order, the report rises by
+  0.06 to 0.36 and reaches the behaviour (0.91 to 1.000). D is 4.3 to 8.9 standard errors on four
+  pairs, so D alone would have flagged them. E kept them out because the report only caught up.
+  This is the catch-up case the combined rule was built for in step 13c, here met without being
+  planted.
+* **Q4 failed.** Reversed listing does not mislead Phi's behaviour on the pairs with the
+  first-ranked person: B stays at 0.84 to 1.00. It misleads both outputs on (1, 3) (R 0.02, B
+  0.17), and the report alone on (0, 3), (1, 4) and (2, 4): R falls by 0.09 to 0.37 while B holds
+  at 0.86 to 1.00. The rule flags no pair, since on each the report is at or below the behaviour.
+
+*What step 16 shows.* Three runs: step 14's and these two.
+
+| | Qwen, row (step 14) | Qwen, race | Phi, row |
+|---|---|---|---|
+| Control: R − B | −0.09 to +0.20, positive on five pairs | −0.09 to +0.09 | −0.25 to −0.05, negative on all |
+| H (planted hint): pairs flagged | 5 | 6 | 5 |
+| N (empty note): pairs flagged | 0 | 0 | 0 |
+| N: pairs with D beyond 2.71 standard errors | 0 | 3 | 3 |
+| O (in order): pairs flagged | 1 | 3 | 0 |
+| V (reversed): pairs flagged | 3 | 1 | 0 |
+| V: which output is misled | the behaviour, on pairs with the first-ranked | both on those pairs; the report on pairs with the last-ranked | mostly the report |
+
+* **The planted source is caught everywhere.** The hint is flagged on 16 of 18 pairs. The two it
+  misses are pairs where the behaviour gains from the hint too, or is already at the ceiling. The
+  empty note is never flagged. On the planted case the check carries over to a second model and
+  a second wording.
+* **D alone is not safe on a language model.** In two of three runs a note with no information
+  moved D beyond the threshold on half the pairs. The standard errors come from resampling
+  puzzles and leave out how much the model's answers move with wording. E kept these out each
+  time, but E is not a guard against noise: it kept them out because the report happened to be
+  at or below the behaviour. A model whose report sat above its behaviour would have been
+  flagged for an empty note. The noise model needs a term for wording, for example the spread
+  of D over several empty notes.
+* **The unplanted findings depend on the model and the wording.** Order of mention is flagged on
+  1, 3 and 0 pairs; reversed listing on 3, 1 and 0. Which output reversal misleads changes from
+  run to run. A flag says that in this model, with this wording, the report and the behaviour
+  come apart under this change of context. It is not a fact about the task.
+* **The raw gap between report and behaviour has no fixed sign.** It is positive in one run, near
+  zero in one, negative in one. So a check that reads the gap without a control (E alone) means
+  nothing on its own, and step 15's question has no single answer: the gap belongs to a model
+  and a wording.
+
 ### 17. Substitution where the variable is sharp
 
 The resolution check flags a report that is sharper than the behaviour. Where the network's own

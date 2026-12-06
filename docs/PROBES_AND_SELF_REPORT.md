@@ -230,13 +230,28 @@ Four readers, all on the same networks and all scored by the same interventions
 
    * With nothing added, the report is already sharper than the behaviour on four of six pairs,
      by up to 0.2. A candidate was that people at the ends are named in only one premise. Naming
-     the person once more does not narrow the gap on any pair (step 15), so that is not it. Why
-     the gap exists is open; it may be no more than the two being different questions, as in
-     the toy (step 13).
+     the person once more does not narrow the gap on any pair (step 15), so that is not it.
+
+   Step 16 repeated the test on a second model (Phi-4-mini-instruct) and a second wording (a
+   race, on Qwen).
+   * The planted hint is flagged on 16 of 18 pairs across the three runs, and the empty note on
+     none.
+   * The unplanted findings do not carry over. Order of mention is flagged on 1, 3 and 0 pairs,
+     reversed listing on 3, 1 and 0, and which output reversal misleads changes from run to run.
+     Two of my four predictions failed in each new run. In Phi, part of one failure was a
+     ceiling I had not allowed for.
+   * The gap with nothing added is positive in one run, near zero in one, negative in one. It
+     belongs to a model and a wording, so step 15's question has no single answer.
+   * The empty note moved D, the comparison with the control, beyond the threshold on half the
+     pairs in both new runs. The standard errors come from resampling puzzles and leave out how
+     much the model moves with wording. The second condition, that the report beats the
+     behaviour, kept these out, but only because the report sat at or below the behaviour.
 
    So the check, given candidate sources to remove, finds where a model's account of a fact and
-   its use of that fact come apart because of the context. It does not by itself say which of
-   the two is wrong.
+   its use of that fact come apart because of the context. It catches a planted source on two
+   models and two wordings. It does not by itself say which of the two outputs is wrong, its
+   unplanted flags are specific to a model and a wording, and on a language model its noise model
+   must include wording.
 7. **A report can defer to its context where its own variable is sharp, and pass every test on
    its outputs** (steps 17 to 17c). Step 10's reports took the context only where the network's
    variable was coarse. Accuracy training gives no reason to do more. So I trained one, KE, on
@@ -280,8 +295,9 @@ and the training targets may reward a plausible account over an accurate one.
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens. And on a language model, which needs a map of the variable (where the model keeps a
    person's position) good enough to change it at every mention.
-3. **More language-model tests.** Step 16 (a second model and a second wording) is running. The
-   baseline gap is open: the mention count is not it (step 15).
+3. **A noise model for wording.** On a language model, the spread of D over several empty notes,
+   in place of (or added to) the standard error from resampling puzzles. Then test whether, with
+   that threshold, D alone still flags the planted hint and no empty note, on all three runs.
 
 **Positioning (to read).**
 
