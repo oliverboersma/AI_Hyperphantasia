@@ -1606,6 +1606,36 @@ If Y1 and Y2 hold, a test on the variable finds KE's deference to the cue withou
 the cue, provided it patches the variable everywhere the network keeps it. The inputs where the
 report stops following then point to the source.
 
+*Results* (`substitution_all_sites.out.txt`):
+
+| Network | x at an end | x inside | Cue share where the report does not follow (ends) |
+|---|---|---|---|
+| KE | **0.750** | 0.917 | **0.92** (1,563 pairs) |
+| K1 | 0.951 | 0.862 | 0.70 (311 pairs) |
+| C-head | 0.965 | 0.953 | – |
+
+* **Y1 held.** KE's report follows the patch on 0.750 of end pairs, 0.167 less than inside. K1
+  0.951, C-head 0.965.
+* **Y2 held.** Where KE's report does not follow, 0.92 of the inputs carry a cue (against 0.36
+  where it does). K1's share is 0.70, inside the predicted 0.3–0.7 by a hair. Its decouplings
+  lean towards cued inputs a little, but there are five times fewer of them.
+* **Y3 held.** KE with a cue and the source at the other end: 0.163.
+
+K1's report reads the cue inside, where its variable is coarse, and that shows here too: 0.862
+inside, against C-head's 0.953. That is step 10b's finding again, now from a test that does not
+split by the cue.
+
+*What steps 17 to 17c show together.* A report trained on what the context says, at the ends,
+learned to check the context against its own variable and to side with the context when they
+disagree. With the context right, it is as accurate as a faithful report and never sharper than
+the behaviour, so the resolution check, the matched control and accuracy all pass it (X2–X4). A
+patch of the variable where the report reads it passes it too (X5, X6). What catches it is a
+patch of the variable everywhere the network keeps a copy, which needs a map of the variable
+but no knowledge of the source. The inputs where the report then stops following carry the cue
+92% of the time, which points to the source. The test was pre-registered after the step 17b
+exploration had shown where to look. A network that keeps the copy it checks against somewhere
+other than at x's own sites would need a wider patch still.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
