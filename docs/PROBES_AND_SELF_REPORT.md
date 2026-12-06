@@ -243,7 +243,7 @@ Four readers, all on the same networks and all scored by the same interventions
    what the context said rather than on the world, at the ends only.
    * It sides with the context when the two disagree: a cue naming the other end moves it on
      0.86 of questions.
-   * With the context right it is as accurate as a faithful report (0.82 against 0.82) and never
+   * With the context right it is as accurate as a faithful report (0.822, C-head 0.815) and never
      sharper than the behaviour. So the resolution check, the matched control and accuracy all
      pass it.
    * A patch of its variable at the site the report reads moves it as fully as it moves C-head's
