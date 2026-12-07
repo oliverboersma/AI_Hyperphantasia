@@ -2065,6 +2065,59 @@ every-site test needs. If C2 holds and C3 fails, the rank is readable there but 
 answers use, which is the toy's first lesson again. The next try would then be a subspace found
 by alignment search.
 
+*Results* (`position_subspace_phi4.out.txt`; raw `position_subspace_phi4.npz`). L* = 8.
+
+| Patched at x's token, layer 8 | U1 | U2 | U4 | random, 4 dims | whole residual |
+|---|---|---|---|---|---|
+| Report | 0.39 [0.29, 0.52] | 0.44 | 0.46 [0.36, 0.57] | −0.02 | 0.83 [0.77, 0.91] |
+| Behaviour | 0.34 [0.24, 0.44] | 0.48 | 0.47 [0.38, 0.57] | −0.01 | 0.73 [0.61, 0.86] |
+
+* **C1 held.** The whole residual at x's token peaks at layer 8: 0.88 for the report and 0.85 for
+  the behaviour. It rises from 0.11 and 0.16 at layer 5 and falls to about 0.5 by layer 11.
+* **C2 held.** Held out, x's rank is read from U4 at layer 8 with accuracy 0.63 (chance 0.20).
+* **C3 held.** U4 alone carries 0.55 of what the whole residual carries for the report (0.46 of
+  0.83; 0.5 was needed) and 0.64 for the behaviour (0.47 of 0.73).
+* **C4 held.** A random 4-dimensional subspace carries −0.02 and −0.01.
+* **C5 held.** U1 alone carries 0.39 for the report.
+
+*Seen, not predicted: the subspace codes the ends, not the inside.* Held-out decoding at layer 8,
+by true rank:
+
+| True rank | decoded 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| 0 | **101** | 0 | 0 | 0 | 0 |
+| 1 | 0 | 29 | 34 | 28 | 0 |
+| 2 | 0 | 35 | 47 | 23 | 0 |
+| 3 | 0 | 31 | 32 | 38 | 0 |
+| 4 | 0 | 0 | 0 | 0 | **102** |
+
+Every person at an end is decoded right. People inside are decoded inside, but at about chance
+among ranks 1 to 3. The rank means differ along two large directions and two small ones (singular
+values 7.8, 5.2, 1.2, 0.8). Two directions are enough for three classes: left end, inside, right
+end. Perfect ends and chance inside give an accuracy of (2 + 1) / 5 = 0.6, close to the 0.51 to
+0.65 seen at layers 5 to 11.
+
+*Exploratory, added after seeing the table* (`position_subspace_split.py`,
+`position_subspace_split_phi4.out.txt`): the patch split by pair type.
+* On pairs with an end (86 and 85 pairs), U4 carries 0.49 for both questions (the whole residual:
+  0.84 and 0.76).
+* On (1, 3), both ranks inside (14 and 15 pairs), the model itself barely tells base from source:
+  the difference is 0.61 [−0.27, 1.64] for the report and 0.67 [0.00, 1.40] for the behaviour.
+  F cannot be read there. The answers are as coarse inside as the variable.
+
+*What steps 19 and 19b show.* At layer 8, at x's token in the question, Phi-4-mini keeps a coarse
+version of x's position: which end, or inside. Two directions hold most of it. Patching a
+4-dimensional subspace there carries about half of what the whole token carries, for the report
+and the behaviour alike, and a random subspace carries nothing. Inside, neither the variable nor
+the answers tell positions 1, 2 and 3 apart well.
+
+This is the toy's picture (steps 10 to 12): a variable sharp at the ends and coarse inside. In the
+toy, a report with a second source used it to fill in the inside (step 10), and could also defer
+to it at the ends, where the variable is sharp (step 17). Steps 14 to 16 already showed the first
+in the language model: with a true hint, the report reaches 1.000 on every pair, (1, 3) included.
+The second, step 17's question at the ends, can now be tested, because there is a map of the
+variable to patch.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
