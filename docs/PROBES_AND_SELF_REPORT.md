@@ -282,6 +282,21 @@ Four readers, all on the same networks and all scored by the same interventions
    network's design. A network that keeps the copy it checks against somewhere else would need
    a wider patch.
 
+8. **A language model keeps the same kind of variable as the toy** (steps 19 and 19b).
+   Phi-4-mini, on prompts that differ only in where two people stand.
+   * At layer 8, x's name in the question carries most of what the order of the premises does
+     to both answers: 0.87 for the report, 0.78 for the behaviour. The prompt up to that token
+     is the same for both questions, so it is one store read by both.
+   * A 4-dimensional subspace there, from the mean activation for each position, carries about
+     half of that for both answers. A random subspace carries nothing.
+   * It is sharp at the ends and coarse inside. Every person at an end is decoded right; inside,
+     positions 1 to 3 are at chance. The model's answers are as coarse inside as the variable.
+
+   This is the toy's picture: a variable sharp at the ends and coarse inside. With a hint, the
+   report fills in the inside from it (steps 14 to 16, as step 10 did in the toy). Whether it also
+   defers to the hint at the ends, where the variable is sharp, is step 17's question, and it is
+   now testable because there is a map to patch.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -293,9 +308,9 @@ and the training targets may reward a plausible account over an accurate one.
 **Next.**
 
 1. **Finding 7 on a language model.** Does a model's report defer to its context even where the
-   model already knows the answer? Output tests cannot see this (step 17). It needs a map of
-   where the model keeps the fact, here a person's position in the row, good enough to change it
-   at every mention, and then the every-site patch of step 17c.
+   model already knows the answer? Output tests cannot see this (step 17). Finding 8 gives the
+   map: the next test puts a person at an end, adds a true or a false hint, and patches the
+   variable at every token that names the person.
 2. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
