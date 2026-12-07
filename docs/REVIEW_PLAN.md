@@ -2032,6 +2032,39 @@ looks for the part that is x's position:
 * a test of whether patching only that subspace carries the difference, against a random subspace
   of the same size.
 
+### 19b. The part of x's token that is x's position
+
+*Test* (`position_subspace.py`, Phi-4-mini, all pairs and puzzles new):
+1. **Finer scan.** The whole residual at x's token, patched at each of layers 5 to 11, on 200
+   name-swap pairs. L* is the layer with the largest F averaged over the two questions.
+2. **A subspace.** Residuals at x's token (the prompt up to "Question: Is x") for 1500 puzzles,
+   with x at a random rank: 1000 to fit, 500 held out. Take the mean residual for each of the
+   five ranks. U4 is the 4-dimensional space those five means span (around their average), with
+   directions ordered by how much the means differ along them. U1 and U2 are its first one and
+   two directions. Decoding: the nearest rank mean within U4, on the held-out puzzles.
+3. **Patching only a subspace** at x's token at layer L*, on 200 new name-swap pairs: h_base +
+   (h_source − h_base) U Uᵀ, for U1, U2, U4, a random 4-dimensional subspace, and the whole
+   residual. F as in step 19.
+
+*Checked before writing this.* A patch with U the identity gives exactly the whole-residual patch,
+and a patch with U zero gives exactly the base (8 pairs). A smoke run on 8 pairs printed only L*
+(8) and no values of F or accuracy.
+
+*Expectations, written before the run:*
+
+* **C1** (not independent: step 19 showed layer 8). The whole residual at x's token peaks at a
+  layer from 6 to 10, with F at least 0.8 for the report and 0.7 for the behaviour.
+* **C2.** x's rank can be read from U4 at L*, held out, with accuracy at least 0.5 (chance 0.2).
+* **C3, the one that matters.** Patching U4 alone carries at least half of what the whole residual
+  carries, for both questions.
+* **C4.** A random 4-dimensional subspace carries at most 0.05 for both questions.
+* **C5.** U1 alone carries at least 0.25 for the report: position as one line.
+
+If C3 holds, there is a 4-dimensional map of x's position that both answers use: what step 17's
+every-site test needs. If C2 holds and C3 fails, the rank is readable there but not what the
+answers use, which is the toy's first lesson again. The next try would then be a subspace found
+by alignment search.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
