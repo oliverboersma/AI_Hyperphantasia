@@ -38,3 +38,31 @@ model Qwen/Qwen2.5-3B-Instruct, 100 puzzles per cell, task race
   V    1 and 3   0.077   0.247 (0.120)   -0.016 ( -0.5)                       
   V    1 and 4  -0.265   0.236 (0.097)   -0.239 ( -9.0)                       
   V    2 and 4  -0.248   0.238 (0.101)   -0.265 (-11.8)                       
+
+4. (Step 18b, exploratory) The control is the mean of the empty notes
+  N    spread of the other four 0.022; D'  0.032  0.022 -0.033 -0.022 -0.045 -0.054   flagged: none
+  1    spread of the other four 0.031; D'  0.001 -0.006 -0.016 -0.000 -0.006  0.000   flagged: none
+  2    spread of the other four 0.026; D' -0.005  0.010  0.053  0.010  0.036  0.020   flagged: none
+  3    spread of the other four 0.024; D' -0.058 -0.034 -0.023  0.016  0.018  0.037   flagged: none
+  4    spread of the other four 0.030; D'  0.030  0.008  0.020 -0.004 -0.002 -0.003   flagged: none
+  empty notes flagged in all: 0 of 30
+  cond pair      D'   threshold   E (z)     D' alone  combined
+  H    0 and 2   0.279   0.125      0.270      FLAG      FLAG
+  H    0 and 3   0.244   0.129      0.220      FLAG      FLAG
+  H    0 and 4   0.209   0.109      0.170      FLAG      FLAG
+  H    1 and 3   0.487   0.124      0.384      FLAG      FLAG
+  H    1 and 4   0.245   0.107      0.343      FLAG      FLAG
+  H    2 and 4   0.246   0.110      0.345      FLAG      FLAG
+  O    0 and 2   0.349   0.141      0.341      FLAG      FLAG
+  O    0 and 3   0.116   0.150      0.092                
+  O    0 and 4   0.222   0.119      0.184      FLAG      FLAG
+  O    1 and 3   0.043   0.138     -0.060                
+  O    1 and 4   0.066   0.111      0.165                
+  O    2 and 4  -0.115   0.117     -0.016                
+  V    0 and 2   0.531   0.140      0.523      FLAG      FLAG
+  V    0 and 3   0.195   0.152      0.171      FLAG      FLAG
+  V    0 and 4  -0.272   0.132     -0.310                
+  V    1 and 3   0.086   0.140     -0.016                
+  V    1 and 4  -0.337   0.120     -0.239                
+  V    2 and 4  -0.364   0.122     -0.265                
+  spread of the five notes around their mean: 0.026

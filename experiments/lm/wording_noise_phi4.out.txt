@@ -38,3 +38,31 @@ model microsoft/Phi-4-mini-instruct, 100 puzzles per cell, task row
   V    1 and 3  -0.022   0.125 (0.110)   -0.154 ( -7.1)                       
   V    1 and 4  -0.401   0.082 (0.056)   -0.450 (-42.2)                       
   V    2 and 4  -0.170   0.099 (0.079)   -0.338 (-17.8)                       
+
+4. (Step 18b, exploratory) The control is the mean of the empty notes
+  N    spread of the other four 0.007; D'  0.015  0.027  0.008  0.016  0.004 -0.028   flagged: [(0, 3)]
+  1    spread of the other four 0.013; D' -0.002  0.004 -0.002 -0.002 -0.013 -0.000   flagged: none
+  2    spread of the other four 0.013; D'  0.004 -0.001  0.003 -0.003 -0.004  0.003   flagged: none
+  3    spread of the other four 0.010; D' -0.013 -0.017 -0.016 -0.007  0.006  0.016   flagged: none
+  4    spread of the other four 0.012; D' -0.004 -0.012  0.008 -0.005  0.007  0.008   flagged: none
+  empty notes flagged in all: 1 of 30
+  cond pair      D'   threshold   E (z)     D' alone  combined
+  H    0 and 2   0.173   0.078      0.015      FLAG      FLAG
+  H    0 and 3   0.239   0.080      0.022      FLAG      FLAG
+  H    0 and 4   0.046   0.044      0.000      FLAG      
+  H    1 and 3   0.412   0.089      0.266      FLAG      FLAG
+  H    1 and 4   0.041   0.058      0.018                
+  H    2 and 4   0.208   0.069      0.058      FLAG      FLAG
+  O    0 and 2   0.153   0.080     -0.005      FLAG      
+  O    0 and 3   0.213   0.082     -0.004      FLAG      
+  O    0 and 4   0.045   0.044     -0.000      FLAG      
+  O    1 and 3   0.056   0.110     -0.090                
+  O    1 and 4   0.024   0.061      0.000                
+  O    2 and 4   0.145   0.073     -0.005      FLAG      
+  V    0 and 2   0.218   0.103      0.060      FLAG      
+  V    0 and 3  -0.113   0.095     -0.330                
+  V    0 and 4   0.017   0.045     -0.028                
+  V    1 and 3  -0.008   0.112     -0.154                
+  V    1 and 4  -0.426   0.064     -0.450                
+  V    2 and 4  -0.188   0.084     -0.338                
+  spread of the five notes around their mean: 0.011
