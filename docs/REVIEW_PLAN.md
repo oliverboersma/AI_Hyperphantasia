@@ -1987,6 +1987,51 @@ apart, and there is nothing for a patch to carry.
   shared by the report and the behaviour, as in the toy. If A4 fails, the model reads the
   premises from later positions, and the every-site test has to look elsewhere.
 
+*Results* (`position_map_phi4.out.txt`; raw scores `position_map_phi4_400.npz`). The gate passes:
+the signed source-minus-base difference is 1.34 [1.09, 1.59] for the report and 1.55 [1.34, 1.75]
+for the behaviour, positive on 75% and 86% of pairs. F by layer:
+
+| Layer | Report: premises | x | last | Behaviour: premises | x | last |
+|---|---|---|---|---|---|---|
+| 0 | 1.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
+| 4 | 0.98 | 0.01 | −0.01 | 0.94 | 0.06 | 0.00 |
+| 8 | 0.08 | **0.87** | −0.01 | 0.13 | **0.78** | 0.00 |
+| 12 | 0.05 | 0.12 | 0.01 | 0.08 | 0.16 | 0.00 |
+| 16 | 0.01 | 0.02 | 0.59 | −0.01 | 0.04 | 0.50 |
+| 20 | 0.00 | 0.00 | 0.94 | 0.01 | 0.00 | 0.92 |
+| 24 to 31 | 0.00 to 0.01 | 0.00 | 0.98 to 1.00 | 0.00 | 0.00 | 0.97 to 1.00 |
+
+Intervals are within ±0.09 of each value (in the output file).
+
+* **A1 held** (checks). The premises at layer 0 carry 1.00 for both questions, and the last token
+  at layer 31 carries 1.00.
+* **A2 held.** By layer 24 the premises carry 0.01 and 0.00. They are nearly empty already at
+  layer 8 (0.08 and 0.13).
+* **A3 held.** The last token carries at most 0.01 at layers 0 to 8.
+* **A4 held, strongly.** At layer 8, x's token in the question carries 0.87 [0.82, 0.93] for the
+  report and 0.78 [0.69, 0.87] for the behaviour.
+
+*Seen, not predicted.*
+* **The handoff is sharp.** Between layers 4 and 8, almost everything moves from the premises to
+  x's token: from 0.98 to 0.08 in the premises, and from 0.01 to 0.87 at x.
+* **Between layers 8 and 16, it is mostly in none of the three groups.** At layer 12 the three
+  together carry 0.18 for the report and 0.24 for the behaviour. The rest must sit at the other
+  tokens of the question, between x and the last token. By layer 20 it is at the last token.
+
+*What this shows.* At layer 8, one token, x's name in the question, carries most of what the order
+of the premises does to both answers. Everything up to that token is the same for the two
+questions, so this is one store, read by both the report and the behaviour. It is the language
+model's counterpart of the toy's variable at x's site, and the place where step 17's every-site
+test can start.
+
+The caveat: a patch of the whole residual stream carries everything the model keeps at that
+token, not only x's position. Since x and z trade places, x's neighbours change too. The next step
+looks for the part that is x's position:
+* a finer scan of layers 5 to 11 at x's token;
+* a small subspace from the mean activation for each rank of x;
+* a test of whether patching only that subspace carries the difference, against a random subspace
+  of the same size.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
