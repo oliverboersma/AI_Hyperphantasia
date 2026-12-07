@@ -246,12 +246,17 @@ Four readers, all on the same networks and all scored by the same interventions
      pairs in both new runs. The standard errors come from resampling puzzles and leave out how
      much the model moves with wording. The second condition, that the report beats the
      behaviour, kept these out, but only because the report sat at or below the behaviour.
+   * Step 18 fixed this with a noise term for wording, measured from five empty notes. D alone
+     then flags no empty note in 90 tests (21 at the old threshold), and still catches the planted
+     hint on 13 of 18 pairs. Step 14's unplanted flags survive it. In Qwen, an empty line labelled
+     "Hint:" moved the model more than other empty lines, so part of what the check credits to a
+     planted hint may be its label.
 
    So the check, given candidate sources to remove, finds where a model's account of a fact and
    its use of that fact come apart because of the context. It catches a planted source on two
-   models and two wordings. It does not by itself say which of the two outputs is wrong, its
-   unplanted flags are specific to a model and a wording, and on a language model its noise model
-   must include wording.
+   models and two wordings, and with the wording term it does not need luck to ignore an empty
+   one. It does not by itself say which of the two outputs is wrong, and its unplanted flags are
+   specific to a model and a wording.
 7. **A report can defer to its context where its own variable is sharp, and pass every test on
    its outputs** (steps 17 to 17c). Step 10's reports took the context only where the network's
    variable was coarse. Accuracy training gives no reason to do more. So I trained one, KE, on
@@ -287,17 +292,17 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
-   and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
-   second source, and the shared-use case if it can be built some other way.
+1. **Finding 7 on a language model.** Does a model's report defer to its context even where the
+   model already knows the answer? Output tests cannot see this (step 17). It needs a map of
+   where the model keeps the fact, here a person's position in the row, good enough to change it
+   at every mention, and then the every-site patch of step 17c.
 2. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
-   happens. And on a language model, which needs a map of the variable (where the model keeps a
-   person's position) good enough to change it at every mention.
-3. **A noise model for wording.** On a language model, the spread of D over several empty notes,
-   in place of (or added to) the standard error from resampling puzzles. Then test whether, with
-   that threshold, D alone still flags the planted hint and no empty note, on all three runs.
+   happens.
+3. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+   and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
+   second source, and the shared-use case if it can be built some other way.
 
 **Positioning (to read).**
 

@@ -1847,6 +1847,51 @@ report sits relative to the behaviour. If W2 and W4 both hold, the two parts of 
 one job: D with the wording term guards against wording, and E guards against catch-up. If W2
 fails, five notes are too few to measure the spread, or notes differ more than one term can hold.
 
+*Results* (`wording_noise_phi4.out.txt`, `wording_noise_race.out.txt`, `wording_noise_row.out.txt`;
+raw scores in `scores_phi4_100_notes.npz`, `scores_3B_race_100_notes.npz`, `scores_3B_100_notes.npz`):
+
+| | Phi, row | Qwen, race | Qwen, row | All |
+|---|---|---|---|---|
+| σ_w | 0.022 | 0.079 | 0.033 | |
+| New notes: D beyond 2.71 bootstrap SE, either sign | 6 of 24 | 17 of 24 | 7 of 24 | |
+| Empty-note tests flagged by D alone, old threshold | 9 of 30 | 10 of 30 | 2 of 30 | 21 of 90 |
+| Empty-note tests flagged by D alone, with the wording term | 0 | 0 | 0 | 0 of 90 |
+| Hint: pairs flagged by D alone, with the wording term | 4 | 4 | 5 | 13 of 18 |
+| Hint: pairs flagged by the combined rule, with the wording term (step 16) | 4 (5) | 4 (6) | 5 (5) | 13 (16) of 18 |
+
+* **W1 partly failed.** In the Phi and race runs the new notes moved D beyond the bootstrap's
+  threshold on 6 and 17 of 24 tests, as predicted. In the Qwen row run they did so on 7, one more
+  than Phi, not fewer than both. Step 14's own note was the quietest of the five in that run.
+* **W2 held.** With the wording term, D alone flags no empty note in 90 tests. At the old
+  threshold it would have flagged 21.
+* **W3 held.** D alone with the wording term flags the hint on 4, 4 and 5 pairs.
+* **W4 held.** D alone flags all three of Phi's catch-up pairs in O (D 0.16 to 0.24, thresholds
+  about 0.09). E is what keeps them out, so E is still needed, for catch-up.
+
+*The price.* The stricter threshold loses three hint pairs that step 16's rule flagged:
+* Phi's (1, 4), where the report beats the behaviour by only 0.018;
+* the race run's (0, 2) and (0, 3), where D is 0.18 and 0.17 against a threshold of 0.24, because
+  σ_w is large in that run.
+
+*The unplanted flags survive.* With the wording term, the combined rule keeps all of step 14's
+unplanted flags in the Qwen row run: O on (1, 4), and V on the three pairs with the first-ranked
+person. In the race run it keeps O on (0, 2) and (0, 4) and V on (0, 2), and loses O on (1, 4) (D
+0.14 against 0.23).
+
+*Seen, not predicted: in Qwen, the label "Hint:" has an effect of its own.* Note 3 ("Hint: all
+five people are friends.") moved D more than any other empty note in both Qwen runs: root mean
+square 0.053 in the row run against 0.020 to 0.034 for the others, and 0.100 in the race run
+against 0.051 to 0.089. In Phi it did not stand out (0.021). The planted hint carries the same
+label. So in Qwen, part of what the check credits to the hint's content may be the label. On
+(1, 4) in the row run, for example, the label alone gives D = 0.068, against 0.223 for the hint.
+A control with the hint's form and no content would separate the two.
+
+*What step 18 shows.* The pre-registered term works. No empty note is flagged in 90 tests,
+against 21 at the old threshold, and the planted hint is still caught on 13 of 18 pairs. The
+guard against an empty change of context no longer depends on where the report happens to sit
+relative to the behaviour. Each part of the rule now has one job: D with the wording term guards
+against wording, and E guards against catch-up. The cost is three hint pairs.
+
 ### 18b. Exploratory, added after seeing the Phi and race runs: the empty notes as the control
 
 In the Phi and race runs, every empty note moved D the same way on most pairs. In the race run,
@@ -1869,6 +1914,24 @@ The idea came from the Phi and race runs, so only the Qwen row run (not yet seen
 * **B1.** The notes' spread around their mean is less than half of step 18's σ_w.
 * **B2.** D′ alone flags at most one of the 30 empty-note tests.
 * **B3.** D′ alone flags the hint on at least five of six pairs.
+
+*Results* (part 4 of the three `wording_noise_*.out.txt`):
+
+| | Phi, row (seen) | Qwen, race (seen) | Qwen, row (the test) |
+|---|---|---|---|
+| Notes' spread around their mean (step 18's σ_w) | 0.011 (0.022) | 0.026 (0.079) | 0.022 (0.033) |
+| Empty-note tests flagged by D′ alone | 1 of 30 | 0 of 30 | 2 of 30 |
+| Hint: pairs flagged by D′ alone | 5 | 6 | 5 |
+
+* **B1 failed.** The spread is 0.022, two thirds of σ_w, not under half.
+* **B2 failed, narrowly.** Two empty-note tests are flagged, both from note 3, the "Hint:" one, on
+  (1, 4) and (2, 4). Measured against the mean of the other four, its label shows up as a signal.
+* **B3 held.** The hint is flagged on five pairs, the same five as with step 18's term.
+
+So on the one run that tests it, the notes' mean as a control does no better than step 18's term,
+and it adds two false alarms. In the race run, where the idea came from, it caught all six hint
+pairs, but that run cannot count for it. Not adopted. The useful part is what broke it: notes
+with different forms do not share one effect, which is the label finding above.
 
 ## What to send back
 
