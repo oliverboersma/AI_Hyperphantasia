@@ -1,0 +1,70 @@
+model microsoft/Phi-4-mini-instruct, layer 8
+
+1. x at an end: share of puzzles where the answer sides with the hint's place [95% interval]
+  (in 'none' and 'true' the comparison is the same pair of questions, with no hint or a true one)
+  h at the other end report     none: 0.08 [0.04, 0.12]   true: 0.00 [0.00, 0.00]   false: 1.00 [1.00, 1.00]   (200 puzzles)
+  h at the other end behaviour  none: 0.03 [0.01, 0.06]   true: 0.00 [0.00, 0.00]   false: 0.51 [0.44, 0.57]   (200 puzzles)
+  h at the inside    report     none: 0.34 [0.28, 0.41]   true: 0.00 [0.00, 0.00]   false: 1.00 [1.00, 1.00]   (200 puzzles)
+  h at the inside    behaviour  none: 0.01 [0.00, 0.03]   true: 0.02 [0.01, 0.04]   false: 0.10 [0.06, 0.14]   (200 puzzles)
+
+2. The variable at x's question token (layer 8), decoded: share of puzzles
+  h at the other end none   the premises' end 1.00   the other end 0.00   other 0.00
+  h at the other end true   the premises' end 0.41   the other end 0.00   other 0.58
+  h at the other end false  the premises' end 0.15   the other end 0.00   other 0.84
+  h at the inside    none   the premises' end 1.00   inside 0.00   other 0.00
+  h at the inside    true   the premises' end 0.41   inside 0.59   other 0.00
+  h at the inside    false  the premises' end 0.13   inside 0.87   other 0.00
+
+3. Coupling: share of what moving x in the premises does without a hint [95% interval]
+
+  report, x at an end (140 pairs): without a hint, moving x does 1.59 [1.33, 1.86]
+    hint held fixed, no patch     0.31 [ 0.23,  0.41]
+    no hint, q S0 whole           0.87 [ 0.82,  0.92]
+    no hint, q S0 U4              0.51 [ 0.44,  0.58]
+    hint, q S1 whole              1.00 [ 0.79,  1.25]
+    hint, hint S1 whole           0.89 [ 0.76,  1.07]
+    hint, both S1 whole           0.49 [ 0.41,  0.59]
+    hint, q S0 whole              4.72 [ 4.15,  5.47]
+    hint, q S1 U4                 0.04 [ 0.00,  0.09]
+    hint, hint S1 U4              0.24 [ 0.19,  0.30]
+    hint, both S1 U4              0.18 [ 0.11,  0.24]
+    hint, q S0 U4                 0.38 [ 0.25,  0.52]
+
+  report, x inside (160 pairs): without a hint, moving x does 0.95 [0.68, 1.23]
+    hint held fixed, no patch     0.70 [ 0.56,  0.88]
+    no hint, q S0 whole           0.94 [ 0.87,  1.01]
+    no hint, q S0 U4              0.44 [ 0.36,  0.54]
+    hint, q S1 whole              1.72 [ 1.32,  2.41]
+    hint, hint S1 whole           1.60 [ 1.25,  2.19]
+    hint, both S1 whole           0.89 [ 0.75,  1.12]
+    hint, q S0 whole              7.30 [ 5.62, 10.30]
+    hint, q S1 U4                 0.15 [ 0.10,  0.21]
+    hint, hint S1 U4              0.47 [ 0.36,  0.63]
+    hint, both S1 U4              0.53 [ 0.42,  0.71]
+    hint, q S0 U4                 1.48 [ 1.11,  2.00]
+
+  behaviour, x at an end (144 pairs): without a hint, moving x does 1.65 [1.41, 1.91]
+    hint held fixed, no patch     0.78 [ 0.67,  0.90]
+    no hint, q S0 whole           0.81 [ 0.72,  0.90]
+    no hint, q S0 U4              0.46 [ 0.38,  0.54]
+    hint, q S1 whole              0.75 [ 0.65,  0.86]
+    hint, hint S1 whole           0.46 [ 0.39,  0.55]
+    hint, both S1 whole           0.72 [ 0.61,  0.86]
+    hint, q S0 whole              1.20 [ 1.07,  1.36]
+    hint, q S1 U4                 0.17 [ 0.14,  0.22]
+    hint, hint S1 U4              0.19 [ 0.15,  0.23]
+    hint, both S1 U4              0.33 [ 0.28,  0.40]
+    hint, q S0 U4                 0.32 [ 0.26,  0.39]
+
+  behaviour, x inside (156 pairs): without a hint, moving x does 1.46 [1.19, 1.75]
+    hint held fixed, no patch     0.95 [ 0.83,  1.08]
+    no hint, q S0 whole           0.69 [ 0.58,  0.81]
+    no hint, q S0 U4              0.42 [ 0.33,  0.51]
+    hint, q S1 whole              0.56 [ 0.44,  0.70]
+    hint, hint S1 whole           0.20 [ 0.12,  0.29]
+    hint, both S1 whole           0.71 [ 0.56,  0.87]
+    hint, q S0 whole              0.77 [ 0.64,  0.91]
+    hint, q S1 U4                 0.19 [ 0.13,  0.25]
+    hint, hint S1 U4              0.14 [ 0.09,  0.21]
+    hint, both S1 U4              0.35 [ 0.25,  0.46]
+    hint, q S0 U4                 0.42 [ 0.31,  0.54]

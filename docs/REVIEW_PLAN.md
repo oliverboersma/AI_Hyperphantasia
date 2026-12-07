@@ -2185,6 +2185,117 @@ from the inside, without knowing that the hint is the source. If D3 fails, the h
 variable itself, and the report is faithful to a variable that has taken in the context. That is
 a different finding, closer to belief than to report.
 
+*Results* (`hint_variable_phi4.out.txt`; raw `hint_variable_phi4.npz`, decoder
+`hint_variable_phi4.dec.npz`).
+
+Part 1. With x at an end, the share of puzzles where the answer sides with the hint's place:
+
+| The false hint names | Answer | No hint | True hint | False hint |
+|---|---|---|---|---|
+| the other end | report | 0.08 | 0.00 | **1.00** |
+| | behaviour | 0.03 | 0.00 | 0.51 |
+| an inside place | report | 0.34 | 0.00 | **1.00** |
+| | behaviour | 0.01 | 0.02 | 0.10 |
+
+Part 2. Decoded by the nearest rank mean, the variable is at the premises' end on 1.00 of puzzles
+without a hint, 0.41 with a true hint, and 0.15 and 0.13 with a false one. It is never at the other
+end (0.00); the rest decode as inside.
+
+Part 3. Coupling with x at an end, as a share of what moving x in the premises does without a hint
+(140 report pairs, 144 behaviour pairs):
+
+| | Report | Behaviour |
+|---|---|---|
+| No hint: U4 at x's question token, from S0 | 0.51 | 0.46 |
+| No hint: whole residual there, from S0 | 0.87 | 0.81 |
+| Hint held fixed, no patch (S1 against the base) | 0.31 | 0.78 |
+| Hint: U4 at x's question token, from S0 | 0.38 | 0.32 |
+| Hint: U4 at x's question token, from S1 | 0.04 | 0.17 |
+| Hint: U4 at x's token in the hint line, from S1 | 0.24 | 0.19 |
+| Hint: U4 at both, from S1 | 0.18 | 0.33 |
+| Hint: whole residual at x's question token, from S1 | 1.00 | 0.75 |
+| Hint: whole residual at x's token in the hint line, from S1 | 0.89 | 0.46 |
+| Hint: whole residual at both, from S1 | 0.49 | 0.72 |
+| Hint: whole residual at x's question token, from S0 | 4.72 | 1.20 |
+
+* **D1 partly failed.** Its main clause held: the report sides with a false hint on every puzzle,
+  for both kinds. But without a hint, the report already prefers an inside place over the true
+  end on 0.34 of puzzles; at most 0.15 was predicted. For the other end it is 0.08.
+* **D2 held.** The behaviour follows a false hint naming the other end on 0.51 of puzzles, and one
+  naming an inside place on 0.10, against 1.00 for the report.
+* **D3 failed as written.** With a false hint, the variable decodes as the premises' end on only
+  0.15 and 0.13 of puzzles. But a true hint lowers that to 0.41 too, and no puzzle decodes as the
+  other end. The continuous measure below shows why.
+* **D4 failed.** With a true hint, the U4 patch from S0 moves the report by 0.38, three quarters
+  of its 0.51 without a hint, not at most half. The behaviour keeps 0.70 of its coupling (0.32 of
+  0.46), just under the three quarters predicted. The report still follows a clean variable when
+  a hint is present.
+* **D5 failed, narrowly.** Adding x's token in the hint line to the U4 patch from S1 raises the
+  report's coupling from 0.04 to 0.18 (+0.14; less than 0.1 was predicted).
+
+*Exploratory, added after seeing part 2: the variable measured continuously*
+(`hint_variable_project.py`, `hint_variable_project_phi4.out.txt`). The same puzzles, the residual
+at x's question token projected onto two lines through the rank means:
+* t_end runs from 0 at the premises' end to 1 at the other end;
+* t_in runs from 0 at the premises' end to 1 at the mean of the inside ranks.
+
+| The false hint names | Condition | t_end | t_in | Closer to the premises' end than to the hint's kind of place |
+|---|---|---|---|---|
+| the other end | no hint | −0.01 | 0.01 | 1.00 |
+| | true hint | 0.22 | 0.50 | 1.00 |
+| | false hint | 0.29 | 0.58 | **0.99** |
+| an inside place | no hint | 0.00 | 0.00 | 1.00 |
+| | true hint | 0.23 | 0.50 | 0.49 |
+| | false hint | 0.26 | 0.59 | 0.18 |
+
+Intervals are within ±0.02.
+
+*Seen, not predicted.*
+
+1. **The hint does not write its place into the variable.** Any hint, true or false, moves the
+   variable about halfway from the premises' end toward inside, and about a fifth of the way
+   toward the other end. A false hint moves it only a little further, and not toward the place it
+   names: one naming the other end raises t_in as much as one naming an inside place. The hint
+   makes the variable less sure of the end without moving it toward the hint. That is why the
+   nearest-mean decoder read most hinted puzzles as inside.
+2. **With a false hint naming the other end, the report and the variable disagree on nearly every
+   puzzle.** The report sides with the hint on all of them. The variable sits closer to the
+   premises' end than to the other end on 0.99 of them. With a true hint it is on the premises'
+   side on all of them, where the report agrees. So a monitor that reads the variable and
+   compares it with the report would catch this false hint and raise no alarm on the true one,
+   without knowing that the hint is the source. For a hint naming an inside place it would not:
+   any hint moves the variable to about halfway toward inside.
+3. **The whole-residual patches show step 17c's pattern, for the report only.** With a true hint
+   and x at an end:
+   * a patch at x's question token from S1 moves the report fully (1.00);
+   * one at x's token in the hint line moves it nearly as much (0.89);
+   * a patch at both moves it only 0.49;
+   * S1 itself, where both sites and the premises carry the moved x, moves it 0.31.
+
+   The behaviour shows no such drop (0.75, 0.46, 0.72). This is the shape KE showed in step 17c:
+   each site alone moves the report, and both together let the context win. Here it shows in the
+   whole residual and not in U4, and it was not predicted.
+4. **The hint acts through x's question token.** Replace that token's whole state with one from a
+   prompt without a hint (S0), and the report moves 4.72 times as much as moving x in the premises
+   does without a hint. The confident answer the hint gave is undone.
+
+*What step 20 shows.* A false hint naming the other end makes Phi-4-mini's report repeat the hint
+on every puzzle. Meanwhile the model's own position variable, at the token both answers read,
+stays on the premises' side on 99% of them. The behaviour, which reads the same token, follows
+the hint only half the time. Here the report does not describe what the model holds inside; it
+repeats the context. The test that catches this from the inside is reading the variable and
+comparing it with the report. The pre-registered coupling test (D4) does not catch it: the report
+still follows a clean patch of the variable.
+
+The limits:
+* the continuous measure and the monitor reading were chosen after seeing part 2;
+* one model;
+* hints naming an inside place are not caught;
+* any hint, even a true one, makes the variable less sure.
+
+The next step should pre-register the monitor (variable against report) on new puzzles, and the
+every-site pattern of item 3 on new pairs.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

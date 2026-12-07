@@ -297,6 +297,25 @@ Four readers, all on the same networks and all scored by the same interventions
    defers to the hint at the ends, where the variable is sharp, is step 17's question, and it is
    now testable because there is a map to patch.
 
+9. **The language model's report can contradict its own variable, and reading the variable shows
+   it** (step 20). Phi-4-mini, a person at an end of the row, a hint that is true or false.
+   * A false hint naming the other end: the report repeats the hint on every puzzle. The
+     behaviour follows it on half.
+   * The position variable at the person's token, the one both answers read, does not take in
+     the hint's place. Any hint makes it less sure of the end; a false one, only a little more.
+     With a false hint naming the other end, it stays on the premises' side on 99% of puzzles.
+   * So comparing the variable with the report flags that false hint on nearly every puzzle and
+     never flags the true one, without knowing the hint is the source. This comparison was chosen
+     after seeing the data. It does not work for a hint naming an inside place.
+   * The pre-registered coupling test did not catch it: the report still follows a clean patch
+     of the variable. Whole-state patches show step 17c's pattern (each site alone moves the
+     report; both together let the hint win), for the report and not the behaviour. That was not
+     predicted.
+
+   This is the case the project set out to find: a self-report that says one thing while the
+   model's own state says another, caught by reading the state. It needs confirming on new
+   puzzles, with the comparison fixed in advance, and on a second model.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -307,10 +326,8 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Finding 7 on a language model.** Does a model's report defer to its context even where the
-   model already knows the answer? Output tests cannot see this (step 17). Finding 8 gives the
-   map: the next test puts a person at an end, adds a true or a false hint, and patches the
-   variable at every token that names the person.
+1. **Confirm finding 9.** Pre-register the variable-against-report monitor and the every-site
+   pattern on new puzzles; then on a second model, which first needs its own map (step 19).
 2. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
