@@ -1933,6 +1933,60 @@ and it adds two false alarms. In the race run, where the idea came from, it caug
 pairs, but that run cannot count for it. Not adopted. The useful part is what broke it: notes
 with different forms do not share one effect, which is the label finding above.
 
+### 19. Where does the language model keep a person's position?
+
+Step 17 showed that output tests cannot see a report that defers to its context where the model
+already knows the answer. Only a patch of the model's own variable, wherever it is kept, caught
+it. To run that test on a language model I first need a map: where the model keeps a person's
+position, and whether its answers use it. This step makes the coarse map. A later step looks for
+a small subspace inside the place this one finds.
+
+*Model.* Phi-4-mini-instruct: its behaviour on the row task is the sharpest of the models tried
+(step 16).
+
+*Pairs* (`position_map.py`). A base puzzle and a source puzzle show the same premises in the same
+order, except that two people, x and z, at ranks a and b (at least two apart), trade places. Only
+the 13 names that are a single token in both forms (at the start of a line and after a space) are
+used. So the two prompts have the same tokens except where x or z is named in the premises
+(checked for every pair). The question is about x and is the same in both:
+* the report, "Is x in position k?", with k = a or b;
+* the behaviour, "Is x to the left of y?", with y ranked between a and b.
+
+The right answer differs between base and source. Both questions start "Question: Is x", so
+everything up to and including x's token in the question is identical for the two. Whatever the
+model keeps at that token, it keeps for both questions. 200 pairs of each kind.
+
+*Patch.* The output of decoder layer L (0, 4, ..., 28 and 31), copied from the source run into
+the base run at one group of positions:
+* **premises:** every token of the four premise lines;
+* **x:** x's token in the question;
+* **last:** the final token, which predicts the answer.
+
+*Measure.* F = the mean over pairs of s · (l_patched − l_base), divided by the mean of s ·
+(l_source − l_base). Here l = log P(yes) − log P(no), and s = +1 when the source's answer is yes,
+−1 when no. F = 1 means the patch carries the whole difference between the two prompts; F = 0
+means it carries none. 95% intervals come from resampling pairs.
+
+*Checked before writing this.* Patching every position at any layer gives exactly the source's
+score (difference 0.000 at all nine layers, on 8 pairs). No values of F have been seen.
+
+*Gate.* The map is read only if, for both questions, the signed source-minus-base difference is
+positive, with its 95% interval above zero. Otherwise the model does not tell the two puzzles
+apart, and there is nothing for a patch to carry.
+
+*Expectations, written before the run:*
+
+* **A1 (checks, not findings).** Premises patched at layer 0 carry at least 0.9 for both
+  questions. The last token at layer 31 carries 1.0 by construction.
+* **A2.** By layer 24, the premises carry at most 0.2 for both questions: by then the position has
+  been read out of them.
+* **A3.** The last token carries at most 0.1 at layers 0 to 8: early on, the answer is not there
+  yet.
+* **A4, the one the next steps need.** At some layer, x's token in the question carries at least
+  0.3 for both questions. That would be a place where the model keeps x's position, bound to x,
+  shared by the report and the behaviour, as in the toy. If A4 fails, the model reads the
+  premises from later positions, and the every-site test has to look elsewhere.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
