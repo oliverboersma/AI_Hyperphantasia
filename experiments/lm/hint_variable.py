@@ -31,6 +31,8 @@ s * (l_S1 - l_base_hint), what moving x in the premises does with the hint held 
 
     python experiments/lm/hint_variable.py run OUT.npz
     python experiments/lm/hint_variable.py analyse OUT.npz
+The run saves checkpoints next to OUT (OUT.dec.npz, OUT.p12.npz, OUT.p3.npz) and resumes from them
+after an interruption; the seeds are fixed, so a resumed run gives the same result.
 """
 
 import os
@@ -158,22 +160,33 @@ def run(path):
     t0 = time.time()
 
     # The decoder (step 19b's procedure, new puzzles).
-    X, y = PS.x_residuals(P, np.random.default_rng(200), N_FIT, names, [LAYER])
-    means, U4, _ = PS.fit(X[:, 0], y)
+    ck = path[:-4] if path.endswith(".npz") else path
+    if os.path.exists(ck + ".dec.npz"):
+        d = np.load(ck + ".dec.npz")
+        means, U4 = d["means"], d["U4"]
+    else:
+        X, y = PS.x_residuals(P, np.random.default_rng(200), N_FIT, names, [LAYER])
+        means, U4, _ = PS.fit(X[:, 0], y)
+        np.savez(ck + ".dec.npz", means=means, U4=U4)
     proj = torch.tensor(U4 @ U4.T, dtype=torch.float32)
-    print(f"decoder fitted, {time.time() - t0:.0f}s", flush=True)
+    print(f"decoder ready, {time.time() - t0:.0f}s", flush=True)
 
     # Parts 1 and 2.
     puz = end_puzzles(np.random.default_rng(201), N_OUT, names)
     prompts = [part1_prompts(it) for it in puz]
-    l1 = {}
-    for cond in CONDS:
-        flat = [c for pr in prompts for c in pr[cond]]
-        l1[cond] = m.yes_minus_no(flat).reshape(len(puz), 4)
-    dec = {}
-    for cond in CONDS:
-        Xc = x_resid(P, [pr[cond][0] for pr in prompts], [it["x"] for it in puz], LAYER)
-        dec[cond] = PS.decode(Xc, means, U4)
+    if os.path.exists(ck + ".p12.npz"):
+        d = np.load(ck + ".p12.npz")
+        l1, dec = {c: d[f"l1_{c}"] for c in CONDS}, {c: d[f"dec_{c}"] for c in CONDS}
+    else:
+        l1 = {}
+        for cond in CONDS:
+            flat = [c for pr in prompts for c in pr[cond]]
+            l1[cond] = m.yes_minus_no(flat).reshape(len(puz), 4)
+        dec = {}
+        for cond in CONDS:
+            Xc = x_resid(P, [pr[cond][0] for pr in prompts], [it["x"] for it in puz], LAYER)
+            dec[cond] = PS.decode(Xc, means, U4)
+        np.savez(ck + ".p12.npz", **{f"l1_{c}": l1[c] for c in CONDS}, **{f"dec_{c}": dec[c] for c in CONDS})
     print(f"parts 1 and 2 done, {time.time() - t0:.0f}s", flush=True)
 
     # Part 3.
@@ -181,7 +194,12 @@ def run(path):
     keys = ["l_bn", "l_s0", "l_bh", "l_s1"] + [f"none q S0 {w}" for w in ("whole", "U4")] + \
         [f"hint {p} {w}" for p in HINT_PATCHES for w in ("whole", "U4")]
     res = {k: [] for k in keys}
-    for i in range(0, N_PAIRS, PM.BATCH):
+    start = 0
+    if os.path.exists(ck + ".p3.npz"):
+        d = np.load(ck + ".p3.npz")
+        start = int(d["done"])
+        res = {k: [d[k]] for k in keys}
+    for i in range(start, N_PAIRS, PM.BATCH):
         ch = items[i:i + PM.BATCH]
         enc = {k: encode(tok, [it[k] for it in ch]) for k in ("bn", "s0", "bh", "s1")}
         for u, v in (("bn", "s0"), ("bh", "s1")):
@@ -210,6 +228,8 @@ def run(path):
                     "q S0": (st0, rows, T_(qx["bh"]), T_(qx["s0"]))}
             for pname, (st, rr, dst, src) in spec.items():
                 res[f"hint {pname} {wname}"].append(P.forward(enc["bh"], [(LAYER, patch_gen(st, LAYER, rr, dst, src, pj))]))
+        np.savez(ck + ".p3.tmp.npz", done=i + len(ch), **{k: np.concatenate(v) for k, v in res.items()})
+        os.replace(ck + ".p3.tmp.npz", ck + ".p3.npz")
         print(f"part 3: {i + len(ch)} of {N_PAIRS} pairs, {time.time() - t0:.0f}s", flush=True)
 
     np.savez(path, model=T.MODEL, layer=LAYER,

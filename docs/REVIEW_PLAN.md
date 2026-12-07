@@ -2158,7 +2158,10 @@ moving x in the premises does when the hint is held fixed.
 
 *Checked before writing this.* Sample prompts are as described, and S0 and S1 differ from their
 bases only at the premises' name tokens (asserted on every pair). A smoke run on 8 puzzles and 8
-pairs showed no results.
+pairs showed no results. The first full run was lost when the machine restarted, 30 minutes in,
+before anything was saved. Its output was never seen. The script now saves checkpoints and
+resumes from them; with the seeds fixed, a resumed run gives the same file (checked on the smoke
+run).
 
 *Expectations, written before the run* (x at an end unless stated):
 
