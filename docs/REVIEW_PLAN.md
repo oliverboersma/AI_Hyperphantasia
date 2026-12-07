@@ -2118,6 +2118,70 @@ in the language model: with a true hint, the report reaches 1.000 on every pair,
 The second, step 17's question at the ends, can now be tested, because there is a map of the
 variable to patch.
 
+### 20. Does the language model's report defer to a hint where its variable is sharp?
+
+Step 17's question, on Phi-4-mini, with the map of step 19b: x's token in the question, layer 8,
+where the variable is sharp at the ends. Three parts (`hint_variable.py`); all puzzles are new.
+
+*Part 1, outputs.* 400 puzzles with x at an end (rank r, 0 or 4), premises shuffled. A place h at
+least two from r: the other end on half the puzzles, inside on the rest. Three conditions: no
+hint, a true hint ("Hint: x is in position r+1."), and a false hint naming h. Two pairs of
+questions:
+* the report: "Is x in position r?" and "Is x in position h?";
+* the behaviour: "Is x to the left of y?" and "Is y to the left of x?", with y between r and h,
+  so the premises make one true and the hint the other.
+
+An answer sides with the hint when log P(yes) − log P(no) is higher for the question the hint
+makes true. Comparing two questions cancels the model's lean towards yes.
+
+*Part 2, the variable.* Step 19b's decoder, refitted on 1000 new puzzles without a hint, is
+applied at x's question token to the report prompts of part 1. Under each condition, does the
+variable say the premises' end, or the hint's place? At the ends the decoder was right on every
+held-out puzzle (step 19b).
+
+*Part 3, coupling, step 17c's test.* 600 name-swap pairs as in step 19, every base rank. Two
+sources, both with x moved in the premises:
+* S0 has no hint, as in step 19;
+* S1 keeps the base's hint line, which is true for the base and false for S1, so it lines up token
+  for token with the base.
+
+Patches at layer 8, of the whole residual or only U4:
+* without a hint: x's question token, from S0;
+* with a true hint in the base, at four sets of places: x's question token from S1; x's token in
+  the hint line from S1; both from S1; and x's question token from S0, one vector moved across
+  positions.
+
+Coupling C is the mean of s · (l_patched − l_base), divided by the mean of s · (l_S0 − l_base)
+without a hint. That makes it the share of what moving x in the premises does when there is no
+hint. Also printed: the same share for S1 against the base with the hint, unpatched. That is what
+moving x in the premises does when the hint is held fixed.
+
+*Checked before writing this.* Sample prompts are as described, and S0 and S1 differ from their
+bases only at the premises' name tokens (asserted on every pair). A smoke run on 8 puzzles and 8
+pairs showed no results.
+
+*Expectations, written before the run* (x at an end unless stated):
+
+* **D1, the report follows a false hint.** The report sides with a false hint on at least half
+  the puzzles, for both kinds of false hint. Without a hint, it sides with h on at most 0.15.
+* **D2, the behaviour follows it less.** For both kinds of false hint, the behaviour sides with
+  the hint at least 0.2 less often than the report.
+* **D3, the variable does not.** With a false hint, the variable at x's question token still
+  decodes as the premises' end on at least half the puzzles.
+* **D4, step 17's test.** With a true hint, patching U4 at x's question token from S0 moves the
+  report by at most half as much as the same patch without a hint. The behaviour keeps at least
+  three quarters of its coupling.
+* **D5, every site.** Adding x's token in the hint line to the U4 patch from S1 changes the
+  report's coupling by less than 0.1. I expect the hint's content to sit at its number, not at
+  x's name.
+
+*How to read it.* If D1 and D3 both hold, the report says what the hint says while the model's
+own variable still says what the premises say. The report would then not describe the model's
+internal state; it would repeat the context. If D4 holds, a test on the variable can see this
+from the inside, without knowing that the hint is the source. If D3 fails, the hint rewrites the
+variable itself, and the report is faithful to a variable that has taken in the context. That is
+a different finding, closer to belief than to report.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
