@@ -13,6 +13,14 @@ Each empty note is judged with sigma_w from the other four (leave one out); H, O
 sigma_w from all five. Also printed: the combined rule with this threshold on D (E as before), and
 the step 16 rule for comparison.
 
+Part 4 is step 18b (exploratory, added after seeing the Phi and race runs, where every empty note
+moved D the same way on most pairs): the control is the mean of the empty notes, not S.
+  D'  = (R_c - B_c) - mean over the control notes of (R_j - B_j)
+  s'  = the spread of the control notes around their mean: sqrt(mean over pairs of the variance
+        across notes, ddof 1), times sqrt(1 + 1/K) for a new note against the mean of K
+  flag when D' > 2.71 * sqrt(SE_D'^2 + s'^2), SE_D' from the same bootstrap draws
+Each empty note is judged against the other four; H, O and V against all five.
+
     python experiments/lm/wording_noise.py MAIN.npz NOTES.npz
 MAIN.npz holds S, N, H, O and V; NOTES.npz holds 1 to 4, on the same puzzles and model.
 """
@@ -61,6 +69,34 @@ def stats(data, cs):
     return out
 
 
+def gaps(data, cs):
+    """R - B per condition and pair: the point value and its bootstrap draws (same draws as above)."""
+    per = data["S"].shape[1]
+    boot = np.random.default_rng(0).integers(0, per, (len(cs), RL.DRAWS, per))
+    conds = [c for c in NOTES + TESTED if c in data]
+    g, gb = {}, {}
+    for c in conds:
+        point = {cell: data[c][i] for i, cell in enumerate(cs)}
+        drawn = {cell: data[c][i][boot[i]] for i, cell in enumerate(cs)}
+        for p in RL.PAIRS:
+            R, B = RL.measures(point, None, *p)
+            Rb, Bb = RL.measures(drawn, None, *p)
+            g[(c, p)], gb[(c, p)] = R - B, Rb - Bb
+    return g, gb
+
+
+def against_notes(g, gb, c, ctrl):
+    """Per pair: D' against the mean of the notes in ctrl, its bootstrap SE, and the threshold."""
+    k = len(ctrl)
+    s2 = np.mean([np.var([g[(j, p)] for j in ctrl], ddof=1) for p in RL.PAIRS]) * (1 + 1 / k)
+    out = {}
+    for p in RL.PAIRS:
+        D = g[(c, p)] - np.mean([g[(j, p)] for j in ctrl])
+        se = (gb[(c, p)] - np.mean([gb[(j, p)] for j in ctrl], axis=0)).std()
+        out[p] = (D, se, Z * np.sqrt(se ** 2 + s2))
+    return out, float(np.sqrt(s2))
+
+
 def sigma_w(st, notes):
     return float(np.sqrt(np.mean([st[(j, p)][0] ** 2 for j in notes for p in RL.PAIRS])))
 
@@ -103,6 +139,26 @@ def main(paths):
             print(f"  {c:<4} {p[0]} and {p[1]}  {D:6.3f}   {thr:.3f} ({Z * sD:.3f})   {E:6.3f} ({ez:5.1f})"
                   f"   {'FLAG' if d_new else '    '}      {'FLAG' if d_new and e_ok else '    '}"
                   f"      {'FLAG' if old else ''}")
+
+    print("\n4. (Step 18b, exploratory) The control is the mean of the empty notes")
+    g, gb = gaps(data, cs)
+    false = 0
+    for j in NOTES:
+        res, sp = against_notes(g, gb, j, [k for k in NOTES if k != j])
+        fl = [p for p, (D, se, thr) in res.items() if D > thr]
+        false += len(fl)
+        print(f"  {j:<4} spread of the other four {sp:.3f}; D' " +
+              " ".join(f"{D:6.3f}" for D, _, _ in res.values()) + f"   flagged: {fl or 'none'}")
+    print(f"  empty notes flagged in all: {false} of {len(NOTES) * len(RL.PAIRS)}")
+    print("  cond pair      D'   threshold   E (z)     D' alone  combined")
+    for c in TESTED:
+        res, sp = against_notes(g, gb, c, NOTES)
+        for p, (D, se, thr) in res.items():
+            E, sE = st[(c, p)][2], st[(c, p)][3]
+            e_ok = E > Z * sE
+            print(f"  {c:<4} {p[0]} and {p[1]}  {D:6.3f}   {thr:.3f}     {E:6.3f}"
+                  f"      {'FLAG' if D > thr else '    '}      {'FLAG' if D > thr and e_ok else ''}")
+    print(f"  spread of the five notes around their mean: {sp:.3f}")
 
 
 if __name__ == "__main__":

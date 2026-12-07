@@ -1847,6 +1847,29 @@ report sits relative to the behaviour. If W2 and W4 both hold, the two parts of 
 one job: D with the wording term guards against wording, and E guards against catch-up. If W2
 fails, five notes are too few to measure the spread, or notes differ more than one term can hold.
 
+### 18b. Exploratory, added after seeing the Phi and race runs: the empty notes as the control
+
+In the Phi and race runs, every empty note moved D the same way on most pairs. In the race run,
+for example, all five raised D on (2, 4), by 0.07 to 0.15, and all five lowered it on (0, 2) and
+(0, 3). So adding any line has its own consistent effect, and step 18's σ_w counts that effect
+as noise. A hint is also an added line. So the fairer control for it may be the mean of the empty
+notes, with the notes' spread around that mean as the noise.
+
+*Analysis* (part 4 of `wording_noise.py`):
+* D′ = (R_c − B_c) − the mean of (R_j − B_j) over the control notes.
+* The noise term is the notes' spread around their own mean: the root of the mean over pairs of
+  the variance across notes, times √(1 + 1/K) for a new note against the mean of K.
+* D′ is flagged when it exceeds 2.71 × √(SE² + spread²), SE from the same bootstrap.
+* Each empty note is judged against the other four, and H, O and V against all five.
+
+The idea came from the Phi and race runs, so only the Qwen row run (not yet seen) tests it.
+
+*Expectations for the Qwen row run, written before seeing any of it:*
+
+* **B1.** The notes' spread around their mean is less than half of step 18's σ_w.
+* **B2.** D′ alone flags at most one of the 30 empty-note tests.
+* **B3.** D′ alone flags the hint on at least five of six pairs.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
