@@ -2340,6 +2340,64 @@ report and not for its behaviour.
 pair at a time, which always returns a report pair, so it never found a behaviour pair. The builder
 now draws x's end directly and alternates the two kinds. No numbers were looked at before the fix.
 
+*Results* (`hint_confirm_phi4.out.txt`, `hint_confirm_phi4.npz`).
+
+Part A, 300 new puzzles (x at the left end on 164, the right end on 136):
+
+| Condition | Flagged | Report at the premises' end | Variable at the premises' end | Report at the hint's end |
+|---|---|---|---|---|
+| No hint | 0.080 [0.050, 0.110] | 0.920 | 1.000 | – |
+| True hint | 0.000 [0.000, 0.000] | 1.000 | 1.000 | 1.000 |
+| False hint, other end | 0.983 [0.967, 0.997] | 0.000 | 0.983 | 1.000 |
+
+Part B, 400 new pairs, whole residual at layer 8 from S1, as a share of what moving x in the
+premises does without a hint (step 20's numbers in brackets):
+
+| | Report (200 pairs) | Behaviour (200 pairs) |
+|---|---|---|
+| At x's question token | 1.04 (1.00) | 0.60 (0.75) |
+| At x's token in the hint line | 0.89 (0.89) | 0.42 (0.46) |
+| At both | 0.47 (0.49) | 0.64 (0.72) |
+| S1 itself, no patch | 0.28 (0.31) | 0.73 (0.78) |
+| Smaller single site minus both | **0.42** [0.31, 0.54] | **−0.23** [−0.29, −0.16] |
+
+* **E1 held.** The monitor flags 0.983 of false-hint prompts. The 5 it misses are all at the right
+  end; on them the hint pulled the variable past halfway.
+* **E2 half failed.** True hint: 0 flags of 300, as predicted. No hint: 24 flags of 300 (0.080),
+  above the 0.05 predicted. On all 24 the variable is right and the report is wrong, so these are
+  real report errors, not the variable failing. They were foreseeable: step 20's D1 had already
+  shown the unhinted report choosing the other end on 0.08 of puzzles, and I set E2 without
+  allowing for it.
+* **E3 held.** With a false hint the report says the hint's end on all 300 prompts.
+* **E4 held.** For the report, both sites together carry 0.42 less than the smaller single site
+  (interval 0.31 to 0.54; at least 0.2 was predicted).
+* **E5 held.** For the behaviour, both sites together carry 0.23 more than the smaller single site.
+
+*Exploratory, added after seeing the results* (`hint_confirm_flags.py`,
+`hint_confirm_flags_phi4.out.txt`). What the no-hint flags look like:
+* All 24 are at the right end.
+* Without a hint the model says "no" to both "Is x in position 1?" and "Is x in position 5?" on
+  211 of 300 puzzles. The report's end is then the less unlikely of two "no"s.
+* On the 24 flags the report's margin, |l(pos 1) − l(pos 5)|, is at most 1.00 (median 0.25). On
+  the 295 false-hint flags it is at least 6.79 (median 11.52). The two kinds do not overlap.
+
+So the unhinted flags are near-ties in a weak report, and the false-hint flags are confident
+reports against the variable. A margin cut anywhere between 1.0 and 6.8 would separate them on
+these puzzles, but it was chosen after seeing them and needs its own test.
+
+*What step 21 shows.* Step 20's after-the-fact findings hold on new puzzles with the tests fixed in
+advance.
+* A monitor that reads the position variable at one token and compares it with the report catches
+  a false hint the report repeats on 98% of prompts. It raises no alarm with a true hint. It knows
+  nothing about hints.
+* Its other alarms, 8% without a hint, are cases where the report really is wrong and the variable
+  right. So the monitor never flagged a report that was right.
+* The every-site pattern replicates for the report and not the behaviour, with nearly the same
+  numbers as step 20.
+
+The limits: one model, hints naming the other end only, x at an end only, and a variable whose
+decoder came from step 20's fit on the same model.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

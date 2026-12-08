@@ -298,7 +298,8 @@ Four readers, all on the same networks and all scored by the same interventions
    now testable because there is a map to patch.
 
 9. **The language model's report can contradict its own variable, and reading the variable shows
-   it** (step 20). Phi-4-mini, a person at an end of the row, a hint that is true or false.
+   it** (step 20, confirmed in step 21). Phi-4-mini, a person at an end of the row, a hint that is
+   true or false.
    * A false hint naming the other end: the report repeats the hint on every puzzle. The
      behaviour follows it on half.
    * The position variable at the person's token, the one both answers read, does not take in
@@ -313,8 +314,21 @@ Four readers, all on the same networks and all scored by the same interventions
      predicted.
 
    This is the case the project set out to find: a self-report that says one thing while the
-   model's own state says another, caught by reading the state. It needs confirming on new
-   puzzles, with the comparison fixed in advance, and on a second model.
+   model's own state says another, caught by reading the state.
+
+   *Step 21 confirmed it on new puzzles, with the monitor and the every-site test fixed in
+   advance.*
+   * The monitor flags 98% of false-hint prompts and none with a true hint.
+   * Without a hint it flags 8%. That broke the bar I set (at most 5%), but on every one of
+     those the report is wrong and the variable right. So across all 900 prompts, every flag
+     was a wrong report.
+   * The every-site pattern replicates for the report (each site alone about 1.0 and 0.9, both
+     0.47) and not the behaviour, close to step 20's numbers.
+   * Seen after the results: the two kinds of flag differ in how sure the report is. The
+     unhinted ones are near-ties where the model says "no" to both end questions; the
+     false-hint ones are confident.
+
+   Still one model, hints naming the other end, and x at an end.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -326,8 +340,10 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Confirm finding 9.** Pre-register the variable-against-report monitor and the every-site
-   pattern on new puzzles; then on a second model, which first needs its own map (step 19).
+1. **Finding 9 on a second model.** Qwen2.5-3B first needs its own map (step 19's patching by
+   layer and group, then the subspace). Then the monitor and the every-site test as pre-registered
+   in step 21, with a report-margin cut fixed in advance between the near-ties and the confident
+   reports.
 2. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
