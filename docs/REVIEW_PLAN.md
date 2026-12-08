@@ -2497,6 +2497,51 @@ from it have been seen.
   end, and at most 0.5 of puzzles with x inside are decoded as the right inside rank: sharp at the
   ends and coarse inside, as in Phi-4-mini.
 
+*Results* (`position_subspace_qwen3b.out.txt`; raw `position_subspace_qwen3b.npz`). L* = 17, the
+first layer of the scan. Step 22's grid had layer 16 at 0.07 and −0.07, so the peak is at 17 and
+not below it.
+
+The whole residual at x's token, by layer (200 new pairs):
+
+| Layer | 17 | 18 | 19 | 20 | 21 | 22 | 23 |
+|---|---|---|---|---|---|---|---|
+| Report | **0.67** | 0.58 | 0.57 | 0.52 | 0.43 | 0.44 | 0.06 |
+| Behaviour | **0.64** | 0.19 | 0.03 | 0.29 | 0.18 | 0.17 | −0.23 |
+
+The behaviour's intervals are wide: at layer 17, [0.27, 1.14].
+
+Patching at x's token at layer 17 (200 more new pairs):
+
+| | U1 | U2 | U4 | random, 4 dims | whole residual |
+|---|---|---|---|---|---|
+| Report | 0.37 | 0.38 | 0.38 [0.28, 0.50] | 0.00 | 0.63 [0.51, 0.77] |
+| Behaviour | 0.46 | 0.31 | 0.35 [0.02, 0.69] | −0.01 | 0.79 [0.51, 1.31] |
+
+* **C1q held.** At layer 17 the whole residual at x's token carries 0.67 for the report and 0.64
+  for the behaviour (0.63 and 0.79 on the second set of pairs). B4 failed because the grid
+  stepped over layer 17.
+* **C2q held.** Held out, x's rank is read from U4 at layer 17 with accuracy 0.56.
+* **C3q held.** For the report, U4 carries 0.60 of what the whole residual carries (0.38 of 0.63).
+* **C4q held.** A random subspace carries 0.00 and −0.01.
+* **C5q held.** Held out, 0.92 of puzzles with x at an end are decoded as the right end (left end
+  101 of 101, right end 86 of 102). Of those with x inside, 0.32 are decoded as the right inside
+  rank, and 0.97 as inside.
+
+*Seen, not predicted.*
+* **The handoff takes one layer.** x's token carries 0.07 of the report at layer 16 and 0.67 at
+  layer 17.
+* **The behaviour reads x's token at layer 17 only.** From layer 18 its share at x's token falls
+  to between 0.03 and 0.29, while the report's stays near 0.5 until layer 22.
+* **The same shape as Phi-4-mini.** The rank means differ along two large directions and two
+  small ones (singular values 11.6, 10.3, 2.7, 1.8; Phi-4-mini: 7.8, 5.2, 1.2, 0.8). U1 carries as
+  much of the report as U4.
+* **The right end is less sharp than the left.** 16 of 102 right-end puzzles decode as inside.
+
+*What steps 22 and 22b show.* Qwen2.5-3B keeps the same kind of variable as Phi-4-mini, at the
+same token, x's name in the question. It sits at layer 17 of 36 instead of 8 of 32, and is there
+for one layer. It is sharp at the ends and coarse inside, and both answers read it. So step 21's
+monitor can be built for this model.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

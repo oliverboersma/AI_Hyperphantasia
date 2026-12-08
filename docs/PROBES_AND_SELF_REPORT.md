@@ -292,6 +292,11 @@ Four readers, all on the same networks and all scored by the same interventions
    * It is sharp at the ends and coarse inside. Every person at an end is decoded right; inside,
      positions 1 to 3 are at chance. The model's answers are as coarse inside as the variable.
 
+   * **A second model has it too** (steps 22 and 22b). Qwen2.5-3B keeps the same coarse variable
+     at the same token, at layer 17 of 36, for one layer: 0.67 of the report and 0.64 of the
+     behaviour. The pre-registered map missed it by patching every fourth layer, so I found it
+     with a finer scan I chose to run after the map's prediction failed.
+
    This is the toy's picture: a variable sharp at the ends and coarse inside. With a hint, the
    report fills in the inside from it (steps 14 to 16, as step 10 did in the toy). Whether it also
    defers to the hint at the ends, where the variable is sharp, is step 17's question, and it is
