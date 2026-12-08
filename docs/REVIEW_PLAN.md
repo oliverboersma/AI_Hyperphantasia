@@ -2436,6 +2436,67 @@ been seen.
 * If the gate fails, Qwen does not tell the two puzzles of a pair apart. Then there is no variable
   to map, and finding 9 cannot be tested on this model.
 
+*Results* (`position_map_qwen3b.out.txt`; raw `position_map_qwen3b_400.npz`). The gate passes: the
+signed source-minus-base difference is 2.06 [1.59, 2.51] for the report and 1.12 [0.72, 1.52] for
+the behaviour, positive on 70% and 65% of pairs. F by layer:
+
+| Layer | Report: premises | x | last | Behaviour: premises | x | last |
+|---|---|---|---|---|---|---|
+| 0 | 1.00 | 0.00 | 0.00 | 1.00 | −0.02 | 0.00 |
+| 4 | 1.00 | 0.01 | 0.01 | 0.98 | 0.07 | 0.00 |
+| 8 | 0.96 | 0.02 | 0.01 | 1.02 | −0.01 | 0.02 |
+| 12 | 0.92 | 0.07 | 0.00 | 1.09 | −0.06 | 0.00 |
+| 16 | 0.90 | 0.07 | 0.00 | 1.09 | −0.07 | 0.01 |
+| 20 | 0.15 | **0.57** | 0.00 | 0.22 | **0.24** | 0.04 |
+| 24 | 0.00 | 0.00 | 0.46 | 0.00 | −0.08 | 0.58 |
+| 28 to 35 | 0.00 to 0.01 | 0.00 | 0.99 to 1.00 | 0.00 to 0.02 | 0.00 | 1.00 to 1.01 |
+
+Intervals are in the output file; at layer 20, x's are [0.48, 0.67] and [0.04, 0.39].
+
+* **B1 held** (checks). The premises at layer 0 carry 1.00 for both questions; the last token at
+  layer 35 carries 1.00.
+* **B2 held.** By layer 28 the premises carry 0.01 and 0.02.
+* **B3 held.** The last token carries at most 0.02 at layers 0 to 8.
+* **B4 failed.** At layer 20, x's token carries 0.57 for the report but only 0.24 for the
+  behaviour. No layer reaches 0.3 for both.
+* **B5 failed.** x's token carries the most at layer 20, not by layer 12.
+
+*Seen, not predicted.*
+* **The handoff is late.** The premises keep nearly everything up to layer 16 and lose most of it
+  by layer 20: about 55% of the way through the model, against about 25% for Phi-4-mini.
+* **At layer 20 the behaviour's share is mostly elsewhere.** The three groups together carry 0.72
+  for the report and 0.49 for the behaviour. The rest must sit at other tokens of the question;
+  for the behaviour, y's token, which comes after x's, is a candidate. That is not tested here.
+
+*What step 22 shows.* Qwen also routes x's position through x's token in the question, but later
+than Phi-4-mini, and mostly for the report. The shared store read by both answers, which step 19
+found in Phi-4-mini, is not shown here at the grid's resolution.
+
+### 22b. The finer scan and the subspace in Qwen
+
+*A deviation, decided after seeing step 22.* The rule fixed in step 22 runs this step only if B4
+holds, and B4 failed. I run it anyway, for two reasons:
+* the grid patched every fourth layer, and the peak may fall between layers 16 and 24;
+* step 21's monitor needs a variable that the report reads, and at layer 20 x's token carries 0.57
+  of the report.
+
+*Test.* Step 19b unchanged (`position_subspace.py`, `SCAN=17,23`), on new pairs and puzzles: the
+whole residual at x's token at layers 17 to 23; the subspace U4 fitted at the best of them (L*);
+patches of U1, U2, U4, a random 4-dimensional subspace and the whole residual at L*. No values
+from it have been seen.
+
+*Expectations, written before the run:*
+
+* **C1q.** At L*, the whole residual at x's token carries at least 0.3 for both questions. If this
+  fails, B4's failure was not the grid's coarseness.
+* **C2q.** x's rank is read from U4 at L*, held out, with accuracy at least 0.5 (chance 0.2).
+* **C3q.** For the report, U4 alone carries at least half of what the whole residual carries. (The
+  behaviour's share is too small to test this on.)
+* **C4q.** A random 4-dimensional subspace carries at most 0.05 for both questions.
+* **C5q, the shape.** Held out, at least 0.9 of puzzles with x at an end are decoded as the right
+  end, and at most 0.5 of puzzles with x inside are decoded as the right inside rank: sharp at the
+  ends and coarse inside, as in Phi-4-mini.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
