@@ -47,7 +47,7 @@ import position_map as PM  # noqa: E402
 import position_subspace as PS  # noqa: E402
 import rowtask as T  # noqa: E402
 
-LAYER = 8
+LAYER = int(os.environ.get("LAYER", "8"))  # 8 for Phi-4-mini (step 19); 17 for Qwen2.5-3B (step 22b)
 SMOKE = bool(os.environ.get("SMOKE"))
 N_OUT, N_FIT, N_PAIRS = (8, 40, 8) if SMOKE else (400, 1000, 600)
 CONDS = ["none", "true", "false"]

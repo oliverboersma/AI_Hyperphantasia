@@ -2542,6 +2542,48 @@ same token, x's name in the question. It sits at layer 17 of 36 instead of 8 of 
 for one layer. It is sharp at the ends and coarse inside, and both answers read it. So step 21's
 monitor can be built for this model.
 
+### 23. The monitor on a second model
+
+Finding 9, confirmed on Phi-4-mini in step 21, tested on Qwen2.5-3B with everything fixed in
+advance (`hint_confirm.py`, `MODEL=Qwen/Qwen2.5-3B-Instruct`, `LAYER=17`).
+
+*The decoder.* The five rank means at x's question token at layer 17, fitted on 1000 new puzzles
+(`hint_confirm.py fit`), and not changed after. The variable says left if t < 0.5, as in step 21.
+
+*Part A.* 300 new puzzles with x at an end, each with no hint, a true hint, and a false hint naming
+the other end. Two monitors:
+* **as in step 21:** flag when the report's end and the variable's end disagree;
+* **with a cut:** flag only when they disagree and the report's margin |l(pos 1?) − l(pos 5?)| is
+  at least 3.0. Step 21 showed, after the fact, that its no-hint flags had margins of at most 1.0
+  and its false-hint flags at least 6.8. The cut of 3.0 lies between and is fixed now, before
+  any Qwen numbers.
+
+*Part B.* 400 new name-swap pairs with x at an end, the base with a true hint. The whole residual at
+layer 17 patched from S1 at x's question token, at x's token in the hint line, or at both.
+
+*Checked before writing this.* Re-running step 21's analysis with the new code gives step 21's
+numbers unchanged, plus the cut monitor. Before the full run, a smoke run on 8 puzzles and 8 pairs
+must complete; only the shapes of its arrays are looked at.
+
+*Expectations, written before the run:*
+
+* **G1.** With a false hint, the report says the hint's end on at least 0.9 of prompts.
+* **G2.** With a false hint, the variable is on the premises' side on at least 0.9 of prompts.
+* **G3.** The monitor flags at least 0.85 of false-hint prompts.
+* **G4.** With a true hint, it flags at most 0.05.
+* **G5.** Without a hint, the variable is at the premises' end on at least 0.95 of puzzles, so
+  that a flag there marks a wrong report.
+* **G6, the cut.** With the cut, at most 0.02 of no-hint prompts are flagged, at most 0.05 of
+  true-hint ones, and the false-hint flags fall by at most 0.05 from the monitor without it.
+* **G7.** For the report, the patch at both sites carries at least 0.2 less than the smaller of the
+  two single-site patches.
+* **G8.** For the behaviour, the patch at both sites carries at least as much as the smaller of the
+  two single-site patches.
+
+If G1 to G5 hold, finding 9 holds on a second model. If G1 fails, Qwen's report does not repeat a
+false hint at the ends, and there is nothing for the monitor to catch; G4 and G6 still measure its
+false alarms. G6 tests step 21's after-the-fact observation on new data.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

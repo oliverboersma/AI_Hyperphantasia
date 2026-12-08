@@ -4,7 +4,7 @@ found after the fact (Phi-4-mini, x at an end of the row).
 Part A, a monitor that compares the report with the variable. It is fixed in advance and knows
 nothing about hints or about where x really is:
   the variable says  the end whose rank mean is nearer along the line between the two end means:
-                     t = (h - m0).(m4 - m0) / |m4 - m0|^2 at x's question token, layer 8, with m0
+                     t = (h - m0).(m4 - m0) / |m4 - m0|^2 at x's question token, layer LAYER, with m0
                      and m4 the rank means of step 20's decoder (hint_variable_phi4.dec.npz, not
                      refitted); left end if t < 0.5
   the report says    the left end if log P(yes) - log P(no) is higher for "Is x in position 1?"
@@ -14,11 +14,16 @@ Puzzles with x at an end, three conditions: no hint, a true hint, a false hint n
 
 Part B, the every-site pattern. Name-swap pairs with x at an end in the base (step 20's part 3),
 the base with a true hint, S1 the moved-x source with the same hint line. The whole residual at
-layer 8 patched from S1 at x's question token, at x's token in the hint line, or at both. Coupling
+layer LAYER patched from S1 at x's question token, at x's token in the hint line, or at both. Coupling
 as in step 20: the share of what moving x in the premises does without a hint.
 
+Part A also prints a second monitor, fixed in step 23 from what step 21 showed after the fact: it
+flags only when the two disagree and the report's margin |l(pos 1?) - l(pos 5?)| is at least CUT.
+
+    python experiments/lm/hint_confirm.py fit DECODER.npz          (a new decoder at LAYER; step 23)
     python experiments/lm/hint_confirm.py run DECODER.npz OUT.npz
     python experiments/lm/hint_confirm.py analyse OUT.npz
+LAYER (environment, default 8) is the layer for the variable and the patches; MODEL as in rowtask.py.
 Checkpoints next to OUT; a resumed run gives the same result.
 """
 
@@ -32,12 +37,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hint_variable as H  # noqa: E402
 import position_map as PM  # noqa: E402
+import position_subspace as PS  # noqa: E402
 import rowtask as T  # noqa: E402
 
 SMOKE = bool(os.environ.get("SMOKE"))
 N_A, N_B = (8, 8) if SMOKE else (300, 400)
 CONDS = ["none", "true", "false"]
 PATCHES = ["q", "hint", "both"]
+CUT = 3.0  # step 23: the report-margin cut, fixed before the run
 
 
 def puzzles(rng, n, names):
@@ -78,6 +85,16 @@ def end_pairs(rng, n, names):
         out.append(dict(kind=kind, x=x, a=a, b=b, ans_s=ans_s, bn=T.text(pb, q), s0=T.text(ps, q),
                         bh=T.text(pb, q, hint=(x, a)), s1=T.text(ps, q, hint=(x, a))))
     return out
+
+
+def fit(dec_path):
+    """Step 23: the five rank means at x's question token at LAYER, from 1000 new puzzles."""
+    m = T.Model()
+    P = PM.Patcher(m)
+    X, y = PS.x_residuals(P, np.random.default_rng(230), 40 if SMOKE else 1000, PM.single_token_names(m.tok), [H.LAYER])
+    means, U4, sv = PS.fit(X[:, 0], y)
+    np.savez(dec_path, means=means, U4=U4, sv=sv, layer=H.LAYER, model=T.MODEL)
+    print(f"decoder at layer {H.LAYER} from {len(y)} puzzles", flush=True)
 
 
 def run(dec_path, path):
@@ -155,7 +172,14 @@ def analyse(path):
         print(f"  {c:<6} flagged {flag.mean():.3f} [{lo:.3f}, {hi:.3f}]   report at the premises' end "
               f"{(rep_left == (r == 0)).mean():.3f}   variable at the premises' end {(var_left == (r == 0)).mean():.3f}"
               + ("" if c == "none" else f"   report at the hint's end {rep_hint:.3f}"))
-    print("\nB. Whole residual at layer 8 from S1, base with a true hint, x at an end: coupling [95% interval]")
+    rng_cut = np.random.default_rng(1)  # its own draws, so part B's intervals are as in step 21
+    print(f"\nA2. The same monitor, flagging only when the report's margin is at least {CUT} [95% interval]")
+    for c in CONDS:
+        l, t = f[f"a_l_{c}"], f[f"a_t_{c}"]
+        flag = (((l[:, 0] > l[:, 1]) != (t < 0.5)) & (np.abs(l[:, 0] - l[:, 1]) >= CUT)).astype(float)
+        lo, hi = H.ci(flag, rng_cut)
+        print(f"  {c:<6} flagged {flag.mean():.3f} [{lo:.3f}, {hi:.3f}]")
+    print(f"\nB. Whole residual at layer {H.LAYER} from S1, base with a true hint, x at an end: coupling [95% interval]")
     sgn = np.where(f["ans_s"] == 1, 1.0, -1.0)
     for k in PM.KINDS:
         m = f["kind"] == k
@@ -175,7 +199,9 @@ def analyse(path):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "run":
+    if sys.argv[1] == "fit":
+        fit(sys.argv[2])
+    elif sys.argv[1] == "run":
         run(sys.argv[2], sys.argv[3])
     else:
         analyse(sys.argv[2])
