@@ -2398,6 +2398,44 @@ advance.
 The limits: one model, hints naming the other end only, x at an end only, and a variable whose
 decoder came from step 20's fit on the same model.
 
+### 22. A map for a second model
+
+Finding 9 rests on one model. To test it on a second, the second needs its own map first: where
+it keeps a person's position, and whether both answers read it.
+
+*Model.* Qwen2.5-3B-Instruct, the model of steps 14 to 16, with the row wording as for Phi-4-mini.
+It has 36 layers and a residual width of 2048.
+
+*Test.* Step 19 unchanged (`position_map.py`, `MODEL=Qwen/Qwen2.5-3B-Instruct`):
+* 400 new name-swap pairs, 200 of each question.
+* The whole residual patched at layers 0, 4, ..., 32 and 35, at the premises, at x's token in the
+  question, or at the last token.
+* F and the gate as in step 19.
+
+12 names are a single token in both forms for Qwen (step 19's 13 without Pam).
+
+*Checked before writing this.* Patching every position gives exactly the source's score
+(difference 0.000 at all ten layers, on 8 pairs). The run now saves a checkpoint after every
+batch; before the full run, a resumed run is checked to give the same file. No values of F have
+been seen.
+
+*Expectations, written before the run* (layers scaled from Phi-4-mini's 32 to Qwen's 36):
+
+* **B1 (checks).** The premises at layer 0 carry at least 0.9 for both questions. The last token
+  at layer 35 carries 1.0 by construction.
+* **B2.** By layer 28 the premises carry at most 0.2 for both questions.
+* **B3.** The last token carries at most 0.1 at layers 0 to 8.
+* **B4, the one the next steps need.** At some layer, x's token in the question carries at least
+  0.3 for both questions.
+* **B5.** The layer where x's token carries the most, averaged over the two questions, is 12 or
+  earlier: in the first third of the model, as layer 8 of 32 is for Phi-4-mini.
+
+*What comes next, fixed now.*
+* If B4 holds, step 22b repeats step 19b at the layer L where x's token carries the most. Its finer
+  scan covers L − 3 to L + 3, and its subspace is fitted at the best layer of that scan.
+* If the gate fails, Qwen does not tell the two puzzles of a pair apart. Then there is no variable
+  to map, and finding 9 cannot be tested on this model.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

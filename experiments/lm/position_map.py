@@ -167,9 +167,17 @@ def run(n, path):
     names = single_token_names(m.tok)
     items = make_pairs(np.random.default_rng(19), n, names)
     lb, ls, lp, t0 = [], [], [], time.time()
-    for i in range(0, n, BATCH):
+    ck = path + ".ck.npz"  # checkpoint after every batch; pairs are seeded, so a resumed run is the same
+    if os.path.exists(ck):
+        c = np.load(ck)
+        lb, ls, lp = [c["lb"]], [c["ls"]], [c["lp"]]
+        print(f"resuming from {len(c['lb'])} pairs", flush=True)
+    for i in range(sum(len(b) for b in lb), n, BATCH):
         b, s, p = P.batch(items[i:i + BATCH])
         lb.append(b), ls.append(s), lp.append(p)
+        tmp = path + ".ck.tmp.npz"
+        np.savez(tmp, lb=np.concatenate(lb), ls=np.concatenate(ls), lp=np.concatenate(lp, axis=-1))
+        os.replace(tmp, ck)
         print(f"{i + len(b)} of {n} pairs, {time.time() - t0:.0f}s", flush=True)
     np.savez(path, model=T.MODEL, names=np.array(names), layers=np.array(P.which), groups=np.array(GROUPS),
              kind=np.array([it["kind"] for it in items]), a=np.array([it["a"] for it in items]),
