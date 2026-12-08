@@ -4,8 +4,8 @@ Step 19 found that at layer 8 the whole residual stream at x's token in the ques
 of the base-to-source difference (0.87 for the report, 0.78 for the behaviour). This script asks
 which part of it does.
 
-  1. Finer scan. The whole residual at x's token, patched at layers 5 to 11 (fresh name-swap pairs,
-     position_map.py). L* is the layer with the largest mean of F over the two questions.
+  1. Finer scan. The whole residual at x's token, patched at layers SCAN (default 5 to 11; fresh
+     name-swap pairs, position_map.py). L* is the layer with the largest mean of F over the two questions.
   2. A subspace. Residuals at x's token for puzzles with x at each rank (prefix "... Question: Is
      x"), 1000 to fit and 500 held out. The mean residual for each rank; U4 the orthonormal basis
      of the five means minus their average (4 dimensions, ordered by singular value), U1 and U2
@@ -28,7 +28,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import position_map as PM  # noqa: E402
 import rowtask as T  # noqa: E402
 
-SCAN = list(range(5, 12))
+# Layers of the finer scan, "LO,HI" inclusive: 5 to 11 for Phi-4-mini (step 19b); for another model
+# L - 3 to L + 3 around the layer L where step 19's map peaks at x's token (step 22b).
+_LO, _HI = (int(v) for v in os.environ.get("SCAN", "5,11").split(","))
+SCAN = list(range(_LO, _HI + 1))
 N_SCAN, N_FIT, N_TEST, N_PATCH = (8, 40, 20, 8) if os.environ.get("SMOKE") else (200, 1000, 500, 200)
 
 
