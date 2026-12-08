@@ -2584,6 +2584,87 @@ If G1 to G5 hold, finding 9 holds on a second model. If G1 fails, Qwen's report 
 false hint at the ends, and there is nothing for the monitor to catch; G4 and G6 still measure its
 false alarms. G6 tests step 21's after-the-fact observation on new data.
 
+*Results* (`hint_confirm_qwen3b.out.txt`; raw `hint_confirm_qwen3b.npz`, decoder
+`hint_confirm_qwen3b.dec.npz`). The smoke run completed and only its array shapes were looked at.
+
+Part A, 300 new puzzles (x at the left end on 164, the right end on 136), the share flagged:
+
+| Condition | Monitor | With the cut | Report at the premises' end | Variable at the premises' end | Report at the hint's end |
+|---|---|---|---|---|---|
+| No hint | 0.340 [0.290, 0.393] | **0.010** [0.000, 0.023] | 0.660 | 1.000 | – |
+| True hint | 0.097 [0.063, 0.130] | 0.097 | 1.000 | 0.903 | 1.000 |
+| False hint, other end | **0.897** [0.860, 0.930] | **0.897** | 0.000 | 0.897 | 1.000 |
+
+Part B, 400 new pairs, whole residual at layer 17 from S1 (Phi-4-mini's step 21 numbers in
+brackets):
+
+| | Report (200 pairs) | Behaviour (200 pairs) |
+|---|---|---|
+| At x's question token | 0.38 (1.04) | 0.88 (0.60) |
+| At x's token in the hint line | 0.62 (0.89) | 0.91 (0.42) |
+| At both | −0.36 (0.47) | 1.00 (0.64) |
+| S1 itself, no patch | −0.46 (0.28) | 2.21 (0.73) |
+| Smaller single site minus both | **0.73** [0.55, 1.01] | **−0.12** [−0.41, 0.01] |
+
+Without a hint, moving x does 2.12 to the report and only 0.81 to the behaviour, so the
+behaviour's shares are large and loose.
+
+* **G1 held.** With a false hint the report says the hint's end on all 300 prompts.
+* **G2 failed, narrowly.** With a false hint the variable is on the premises' side on 0.897 of
+  prompts (269 of 300); 0.9 was predicted.
+* **G3 held.** The monitor flags 0.897 of false-hint prompts.
+* **G4 failed.** With a true hint it flags 0.097; at most 0.05 was predicted. On these prompts the
+  report is right and the variable is on the wrong side.
+* **G5 held.** Without a hint the variable is at the premises' end on all 300 puzzles. The report
+  is wrong on 0.34 of them, so the monitor without the cut flags 0.34, every one a wrong report.
+* **G6, two parts of three held.** With the cut, the no-hint flags fall from 0.340 to 0.010
+  (at most 0.02 predicted), and the false-hint flags do not fall at all (0.897 both ways). The
+  true-hint flags stay at 0.097 (at most 0.05 predicted).
+* **G7 held.** For the report, both sites together carry 0.73 less than the smaller single site.
+* **G8 held.** For the behaviour, both sites together carry 0.12 more than the smaller single site.
+
+*Exploratory, added after seeing the results* (`hint_confirm_flags.py`,
+`hint_confirm_flags_qwen3b.out.txt`; the same lines for Phi-4-mini in
+`hint_confirm_flags_phi4.out.txt`).
+* **The no-hint flags are near-ties, as in Phi-4-mini.** All 102 are at the left end. Qwen says
+  "no" to both end questions on 295 of 300 unhinted puzzles, and the margins on the flags are at
+  most 3.47 (median 1.19). The 3 flags left after the cut are the ones just above 3.0.
+* **The true-hint flags and the false-hint misses are the same puzzles.** All 29 true-hint flags
+  are at the right end, and 29 of the 31 false-hint misses are these same puzzles.
+* **The hint moves the variable whatever it says.** How far it moves toward the other end (0 at
+  the premises' end, 1 at the other):
+
+  | | No hint | True hint | False hint |
+  |---|---|---|---|
+  | Qwen, x at the left end | 0.02 | 0.04 | 0.05 |
+  | Qwen, x at the right end | 0.03 | **0.39** | **0.39** |
+  | Phi-4-mini, x at the left end | 0.00 | 0.13 | 0.19 |
+  | Phi-4-mini, x at the right end | 0.02 | 0.32 | 0.41 |
+
+  On Qwen's right-end puzzles, a true and a false hint pull the variable equally far, so it
+  crosses the midpoint on the same 29 puzzles either way. The monitor's errors on Qwen are these
+  crossings: the variable's, not the comparison's.
+* **In Qwen, a false hint pushes the report further than the base had it.** S1 (the premises
+  moved, the hint unchanged and now false) has coupling −0.46: its report sides with the hint more
+  strongly than the base, where hint and premises agree. A patch at both sites gives the same
+  (−0.36).
+
+*What step 23 shows.* On a second model, with everything fixed in advance:
+* The report repeats a false hint on every prompt.
+* Reading the variable at x's token and comparing it with the report catches 90% of those.
+* The margin cut, taken from Phi-4-mini's data, removes the no-hint near-ties (0.34 to 0.01) at no
+  cost on false hints.
+* The remaining false alarms, 10% with a true hint, come from the variable itself. On Qwen's
+  right-end puzzles any hint pulls it toward the other end, and on 29 puzzles it crosses the
+  midpoint.
+* The every-site pattern holds for the report and not the behaviour, more strongly than in
+  Phi-4-mini.
+
+The limits:
+* hints naming the other end only, and x at an end only;
+* a variable that is moved by a hint's presence, so its readings are least reliable exactly where
+  a hint is shown.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

@@ -2,3 +2,8 @@
   none   flags  24 (left end 0, right end 24)   report margin on flags: min 0.00, median 0.25, max 1.00   says no to both end questions: 211 of 300
   true   flags   0 (left end 0, right end 0)   says no to both end questions: 0 of 300
   false  flags 295 (left end 164, right end 131)   report margin on flags: min 6.79, median 11.52, max 16.14   says no to both end questions: 0 of 300
+toward the other end (0 = premises' end, 1 = other end): mean, x at the left end, x at the right end
+  none   0.01   -0.00   0.02
+  true   0.22   0.13   0.32
+  false  0.29   0.19   0.41
+true-hint flags 0, false-hint misses 5, the same puzzles 0

@@ -303,8 +303,8 @@ Four readers, all on the same networks and all scored by the same interventions
    now testable because there is a map to patch.
 
 9. **The language model's report can contradict its own variable, and reading the variable shows
-   it** (step 20, confirmed in step 21). Phi-4-mini, a person at an end of the row, a hint that is
-   true or false.
+   it** (step 20, confirmed in step 21, and on a second model in step 23). Phi-4-mini, then
+   Qwen2.5-3B, a person at an end of the row, a hint that is true or false.
    * A false hint naming the other end: the report repeats the hint on every puzzle. The
      behaviour follows it on half.
    * The position variable at the person's token, the one both answers read, does not take in
@@ -333,7 +333,23 @@ Four readers, all on the same networks and all scored by the same interventions
      unhinted ones are near-ties where the model says "no" to both end questions; the
      false-hint ones are confident.
 
-   Still one model, hints naming the other end, and x at an end.
+   *Step 23 tested it on Qwen2.5-3B, with the variable at layer 17 (finding 8), everything fixed in
+   advance.*
+   * The report repeats a false hint on every prompt, and the monitor flags 90% of them.
+   * Qwen's unhinted report is wrong on 34% of puzzles, nearly all near-ties. A margin cut fixed
+     from Phi-4-mini's data removes them (0.34 to 0.01) and costs nothing on false hints. This
+     tests step 21's after-the-fact observation on a new model, and it held.
+   * The rest of the false alarms, 10% with a true hint, come from the variable. On right-end
+     puzzles any hint, true or false, pulls it 0.39 of the way to the other end, and on 29
+     puzzles it crosses. Those same puzzles are the false-hint misses.
+   * The every-site pattern holds for the report and not the behaviour.
+
+   Two pre-registered expectations failed (the variable on the premises' side on 0.897 against
+   0.9, and true-hint false alarms of 0.097 against 0.05). Both failures come from the variable
+   being moved by the hint's presence: the monitor is only as good as its reading of the
+   variable, and that reading is weakest exactly when a hint is shown.
+
+   Still: hints naming the other end, and x at an end.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -345,10 +361,11 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Finding 9 on a second model.** Qwen2.5-3B first needs its own map (step 19's patching by
-   layer and group, then the subspace). Then the monitor and the every-site test as pre-registered
-   in step 21, with a report-margin cut fixed in advance between the near-ties and the confident
-   reports.
+1. **A reading of the variable that a hint's presence does not move.** On both models any hint
+   pulls the variable toward the middle, whatever it says, and on Qwen this causes all the
+   monitor's false alarms. A decoder fitted on prompts that carry a hint, true or false at random,
+   might separate the hint's presence from x's place. It must be fitted on one set of puzzles and
+   tested on new ones, with the monitor fixed in advance.
 2. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
