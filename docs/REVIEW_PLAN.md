@@ -2665,6 +2665,43 @@ The limits:
 * a variable that is moved by a hint's presence, so its readings are least reliable exactly where
   a hint is shown.
 
+### 24. A reading of the variable that a hint's presence does not move
+
+Step 23's false alarms all come from the variable: any hint pulls it toward the middle, so the
+midpoint of the old decoder, fitted on prompts without a hint, is in the wrong place on hinted
+prompts. This step moves the midpoint by fitting on hinted prompts, without ever showing the
+decoder the kind of hint it is tested on (`hint_robust.py`).
+
+*The new decoder.* m0 and m4 are the mean residuals at x's question token for x at the left and
+right end, on 1000 new puzzles. Each prompt carries a hint naming an inside position (2, 3 or 4,
+at random), which is false and never names an end. The variable says left if t < 0.5, with t as in
+step 21.
+
+*The test.* 300 new puzzles with x at an end, each with no hint, a true hint, and a false hint
+naming the other end, as in steps 21 and 23. Both decoders read the same residuals:
+* old: step 21's for Phi-4-mini (layer 8), step 23's for Qwen2.5-3B (layer 17);
+* new: fitted as above, at the same layers.
+
+The monitor and the cut (3.0) are step 23's.
+
+*Checked before writing this.* None yet. Before the full run, a smoke run on both models must
+complete; only the shapes of its arrays are looked at.
+
+*Expectations, written before the run* (the monitor with the cut, on both models unless named):
+
+* **H1.** With the new decoder, at most 0.03 of true-hint prompts are flagged.
+* **H2.** With the new decoder, at least 0.95 of false-hint prompts are flagged.
+* **H3.** With the new decoder, at most 0.02 of no-hint prompts are flagged.
+* **H4 (Qwen).** On the same puzzles, the variable is on the wrong side (true and false hints
+  together) at most half as often with the new decoder as with the old.
+* **H5 (Qwen, a replication of step 23).** With the old decoder, between 0.05 and 0.15 of
+  true-hint prompts are flagged.
+
+If H1 to H3 hold on both models, a monitor that reads the model's own variable and compares it with
+its report catches at least 95% of the false hints the report repeats, with at most 3% false
+alarms, on two models. Fitting the decoder used prompts with hints, but no hint naming an end and
+no knowledge of which test hints are false; the monitor reads every prompt the same way.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
