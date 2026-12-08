@@ -349,6 +349,15 @@ Four readers, all on the same networks and all scored by the same interventions
    being moved by the hint's presence: the monitor is only as good as its reading of the
    variable, and that reading is weakest exactly when a hint is shown.
 
+   *Step 24 removed those false alarms on both models.* The decoder's end means were fitted on
+   prompts carrying a hint that names an inside place, never an end. With it, the variable reads
+   the premises' end on all 1200 hinted test prompts. The monitor with the cut flags every false
+   hint the report repeats (1.000 on both models) and no true hint (0.000 on both), and 0.000 and
+   0.017 of unhinted prompts. All five expectations held. Every one of its 605 flags is a wrong
+   report. The cost is on Qwen's unhinted prompts, where the new reading drifts toward the middle
+   (13 of 146 left-end puzzles cross, none flagged), and one hinted reading sits at 0.49 against a
+   boundary of 0.5.
+
    Still: hints naming the other end, and x at an end.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
@@ -361,16 +370,19 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A reading of the variable that a hint's presence does not move.** On both models any hint
-   pulls the variable toward the middle, whatever it says, and on Qwen this causes all the
-   monitor's false alarms. A decoder fitted on prompts that carry a hint, true or false at random,
-   might separate the hint's presence from x's place. It must be fitted on one set of puzzles and
-   tested on new ones, with the monitor fixed in advance.
-2. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+1. **The same monitor on another form of misleading context.** Steps 21 to 24 used one form, a
+   "Hint:" line. The safety case is a model that defers to what it is told, in whatever form:
+   a user stating a belief, say ("I'm fairly sure x is in position 5."). The test is step 24's
+   monitor, unchanged, decoder and cut included, on a new form of false claim it was never fitted
+   on, on both models. If it still flags the claims the report repeats and not the true ones, the
+   monitor reads the model's state, not the hint line's format.
+2. **One reading for prompts with and without a hint.** Step 24's decoder suits hinted prompts and
+   the old one unhinted ones. A decoder fitted on both kinds together, tested on new puzzles.
+3. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-3. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+4. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

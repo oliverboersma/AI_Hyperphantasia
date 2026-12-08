@@ -2702,6 +2702,63 @@ its report catches at least 95% of the false hints the report repeats, with at m
 alarms, on two models. Fitting the decoder used prompts with hints, but no hint naming an end and
 no knowledge of which test hints are false; the monitor reads every prompt the same way.
 
+*Results* (`hint_robust_phi4.out.txt`, `hint_robust_qwen3b.out.txt`; raw `hint_robust_*.npz`,
+decoders `hint_robust_*.dec.npz`). The smoke runs completed on both models and only their array
+shapes were looked at. 300 new puzzles per model; the share flagged by the monitor with the cut:
+
+| | Phi-4-mini, old | Phi-4-mini, new | Qwen2.5-3B, old | Qwen2.5-3B, new |
+|---|---|---|---|---|
+| False hint | 0.993 | **1.000** | 0.900 | **1.000** |
+| True hint | 0.000 | **0.000** | 0.090 | **0.000** |
+| No hint | 0.000 | **0.000** | 0.020 | **0.017** |
+| Hinted prompts with the variable on the wrong side | 2 | **0** | 57 | **0** |
+
+Intervals are in the output files.
+
+* **H1 held.** With the new decoder, no true-hint prompt is flagged on either model.
+* **H2 held.** With the new decoder, every false-hint prompt is flagged on both models.
+* **H3 held.** With the new decoder, 0.000 (Phi-4-mini) and 0.017 (Qwen) of no-hint prompts are
+  flagged; at most 0.02 was predicted.
+* **H4 held.** On Qwen, the variable is on the wrong side on 57 hinted prompts with the old decoder
+  and on none with the new.
+* **H5 held.** With the old decoder, Qwen flags 0.090 of true-hint prompts, replicating step 23's
+  0.097.
+
+*Exploratory, added after seeing the results* (`hint_robust_explore.py`,
+`hint_robust_explore_*.out.txt`). How far each reading sits toward the other end (0 at the
+premises' end, 1 at the other, boundary 0.5), by x's end:
+
+| | Phi, old | Phi, new | Qwen, old | Qwen, new |
+|---|---|---|---|---|
+| No hint, x left / right | 0.00 / 0.01 | −0.15 / −0.05 | 0.02 / 0.02 | **0.17** / −0.38 |
+| True hint, x left / right | 0.13 / 0.31 | 0.04 / −0.06 | 0.03 / **0.38** | 0.01 / −0.01 |
+| False hint, x left / right | 0.19 / 0.39 | 0.07 / 0.02 | 0.05 / **0.39** | 0.03 / −0.01 |
+| Closest correct hinted reading to 0.5 | 0.49 | 0.38 | 0.50 | **0.49** |
+
+* **On hinted prompts the new decoder centres both ends.** A true and a false hint now read nearly
+  the same as each other and close to the premises' end, on both models.
+* **On Qwen it moves the problem to unhinted prompts, where it matters less.** Unhinted left-end
+  readings drift to 0.17, and 13 of 146 cross the boundary (none did with the old decoder). The
+  monitor flags none of them: without a hint the report is mostly a near-tie, which the cut
+  ignores.
+* **Every flag is a wrong report.** With the new decoder and the cut, the two models give 605 flags
+  in all (300 + 300 false hints, 5 unhinted Qwen prompts), and on each one the report is wrong
+  and the variable right.
+* **On Qwen the margin is thin.** One false-hint reading sits at 0.49, just inside the boundary.
+  Phi-4-mini's closest is 0.38.
+
+*What step 24 shows.* The monitor's remaining false alarms came from where the decoder put its
+midpoint, not from what the model holds. A decoder fitted on prompts whose hints never name an end
+reads the premises' end on all 1200 hinted test prompts, on both models. The monitor then flags
+every false hint the report repeats and no true one, on both models, and every flag it raises is a
+wrong report.
+
+The limits:
+* hints naming the other end, x at an end;
+* on Qwen, unhinted readings and some hinted ones sit close to the boundary;
+* the two decoders suit different prompts (unhinted or hinted), and a single reading that suits
+  both has not been tested.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
