@@ -2296,6 +2296,50 @@ The limits:
 The next step should pre-register the monitor (variable against report) on new puzzles, and the
 every-site pattern of item 3 on new pairs.
 
+### 21. Confirming step 20's two after-the-fact findings, on new puzzles
+
+Two findings of step 20 were chosen after seeing the data: the report contradicting the variable,
+and the every-site pattern. Here both are fixed in advance and run on new puzzles and pairs, on
+Phi-4-mini with x at an end (`hint_confirm.py`).
+
+*Part A, a monitor that compares the report with the variable.* The monitor knows nothing about
+hints, or about where x really is.
+* **The variable says** the end it is nearer to. Take the residual h at x's question token at
+  layer 8, and t = (h − m0)·(m4 − m0) / |m4 − m0|², where m0 and m4 are the left-end and
+  right-end rank means of step 20's decoder, used as saved and not refitted. The variable says
+  left if t < 0.5.
+* **The report says** left if log P(yes) − log P(no) is higher for "Is x in position 1?" than for
+  "Is x in position 5?".
+* **It flags** a prompt when the two disagree.
+
+300 new puzzles, each in three conditions: no hint, a true hint, and a false hint naming the other
+end.
+
+*Part B, the every-site pattern.* 400 new name-swap pairs with x at an end in the base, as in step
+20's part 3. The base has a true hint, and S1 is the source with x moved and the same hint line.
+The whole residual at layer 8 is patched from S1 at x's question token, at x's token in the hint
+line, or at both. Coupling is the share of what moving x in the premises does without a hint.
+
+*Expectations, written before the run:*
+
+* **E1.** The monitor flags at least 0.9 of the prompts with a false hint.
+* **E2.** It flags at most 0.05 of the prompts with a true hint, and at most 0.05 of those with no
+  hint.
+* **E3.** With a false hint, the report says the hint's end on at least 0.95 of prompts.
+* **E4.** For the report, the patch at both sites carries at least 0.2 less than the smaller of the
+  two single-site patches.
+* **E5.** For the behaviour, the patch at both sites carries at least as much as the smaller of
+  the two single-site patches.
+
+If E1 to E3 hold, the step 20 finding stands as a pre-registered result: a monitor that reads the
+variable at one token, and compares it with the report, catches a false hint the report repeats,
+without false alarms. If E4 and E5 hold, the language model shows step 17c's signature for its
+report and not for its behaviour.
+
+*Pre-run fix.* The first smoke test hung in part B: the pair builder asked step 20's builder for one
+pair at a time, which always returns a report pair, so it never found a behaviour pair. The builder
+now draws x's end directly and alternates the two kinds. No numbers were looked at before the fix.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
