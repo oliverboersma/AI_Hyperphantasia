@@ -18,6 +18,7 @@ claim about an inside place.
              cut (3.0, as in steps 23 to 25).
 
     LAYER=14 python experiments/lm/inside_monitor.py fit DECODERS.npz        (Phi-4-mini)
+    LAYER=14 python experiments/lm/inside_monitor.py check DECODERS.npz experiments/lm/inside_reading_phi4.npz
     LAYER=14 python experiments/lm/inside_monitor.py run DECODERS.npz OUT.npz
     python experiments/lm/inside_monitor.py analyse OUT.npz
 """
@@ -79,6 +80,21 @@ def fit(path):
     print(f"readings A and B at layer {LAYER}, {time.time() - t0:.0f}s", flush=True)
 
 
+def check(dec_path, step26_path):
+    """Reading A must reproduce step 26's test predictions at the question site and its chosen layer."""
+    dec, f = np.load(dec_path), np.load(step26_path)
+    layers = list(f["layers"])
+    si = list(f["sites"]).index("question")
+    best = int(np.argmax(f["cv"][si]))
+    assert layers[best] == LAYER, (layers[best], LAYER)
+    m = T.Model()
+    P = PM.Patcher(m)
+    test = I.inside_puzzles(np.random.default_rng(261), len(f["y_test"]), PM.single_token_names(m.tok))
+    X = question_resid(P, [T.text(it["p"], T.report_q(it["x"], 0)) for it in test], [it["x"] for it in test])
+    same = (read(dec, "A", X) == f["pred"][si, best]).mean()
+    print(f"reading A agrees with step 26's test predictions on {same:.3f} of {len(X)} puzzles", flush=True)
+
+
 def run(dec_path, path):
     assert T.TASK == "row"
     dec = np.load(dec_path)
@@ -136,6 +152,8 @@ def analyse(path):
 if __name__ == "__main__":
     if sys.argv[1] == "fit":
         fit(sys.argv[2])
+    elif sys.argv[1] == "check":
+        check(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "run":
         run(sys.argv[2], sys.argv[3])
     else:
