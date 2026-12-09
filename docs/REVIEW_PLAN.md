@@ -2846,6 +2846,51 @@ The limits:
 * x at an end, claims naming the other end;
 * one task.
 
+### 26. Does the model hold x's position inside the row?
+
+Everything in finding 9 has x at an end. Inside, the reading of steps 19b and 22b (five rank means
+in 4 dimensions) is at chance among positions 2, 3 and 4, so a false claim moving x from 2 to 4
+cannot be checked. This step asks whether that is the reading's limit or the model's: is the
+inside rank held anywhere a stronger reading can find it, and do the answers know it
+(`inside_reading.py`)?
+
+*Puzzles.* x inside (positions 2 to 4, equally often), no hint or claim. 1500 to fit and 600 new
+ones to test, per model.
+
+*Reading.* The whole residual, standardised, into a ridge classifier over the three inside ranks
+(chance 0.333). The ridge strength is chosen within the fit set. It is fitted at every other layer
+(Phi-4-mini 0 to 30, Qwen 0 to 34) and at two sites:
+* **question:** x's token in "Question: Is x", where the variable sits at the ends;
+* **premise:** x's last mention in the premise lines, in case the rank is worked out there and
+  not carried forward.
+
+For each site the layer is the one with the best 5-fold accuracy within the fit set, and the number
+scored is its accuracy on the 600 test puzzles.
+
+*Answers.* On 300 of the test puzzles, the model is asked "Is x in position k?" for k = 1 to 5; its
+answer is the k with the highest log P(yes) − log P(no).
+
+*Checked before writing this.* For three puzzles per model, both sites were decoded back to text
+and land on x's token in the question and x's last mention in the premises. Before the full run,
+a smoke run on both models must complete; only the shapes of its arrays are looked at.
+
+*Expectations, written before the run* (for each model):
+
+* **M1.** The answer is x's rank on at most 0.5 of inside puzzles.
+* **M2.** At the question site, the reading's test accuracy is at most 0.5.
+* **M3.** At the premise site, the reading's test accuracy is at most 0.5.
+* **M4 (a check).** At layer 0, both sites read at most 0.40: the tokens themselves do not carry
+  the rank.
+
+What each outcome would mean:
+* **M1 to M3 hold.** Neither the answers nor a linear reading at either site has the inside rank
+  much above chance. A false claim about an inside place then fills a gap rather than
+  contradicting something the model holds, and the monitor's reach ends at the ends.
+* **M2 or M3 fails.** A reading finds the inside rank. The next step asks whether the answers use
+  it, by patching, and whether it can feed a monitor.
+* **M1 fails while M2 and M3 hold.** The answers know what these readings cannot see, so the
+  readings are incomplete.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
