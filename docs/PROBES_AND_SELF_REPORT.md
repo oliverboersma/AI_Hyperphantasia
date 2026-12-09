@@ -382,8 +382,16 @@ Four readers, all on the same networks and all scored by the same interventions
     there and goes unused, even at the layer the answers read.
 
     This is the probe-and-report gap at its plainest: the report is a guess, the state holds the
-    answer. It also means a false claim about an inside place could be checked against what the
-    model holds, though not against anything it says.
+    answer.
+
+    *But it does not survive a claim* (step 27). Add any line about x's place, true or false, and
+    the reading falls from 99% to between 40% and 66%. It does not move toward the claimed place;
+    every prompt shifts the same way, so the reading cannot tell a true claim from a false one.
+    A monitor built from it flags 42% to 55% of true claims. Only two of six expectations held
+    (both models: the answer repeats the false claim every time; no false alarms without a
+    claim). At the ends the coarse variable stayed put under a claim (finding 9); inside, the fine
+    reading does not. Whether the rank is gone, or still there where these readings cannot see it,
+    is open.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -395,11 +403,10 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A monitor inside the row.** Finding 10's reading, fixed in advance, on false claims naming
-   another inside place. Two questions: does a claim leave the reading in place, as it leaves the
-   coarse variable at the ends (finding 9); and does the monitor, with the cut, flag the claims the
-   report repeats and not the true ones? Here the report is a guess without a claim, so the cut
-   carries more of the load.
+1. **Is the inside rank still there under a claim?** A reading fitted on prompts whose claim names
+   a random place, so the claim says nothing about x's rank, tested on new puzzles with claims in
+   another form. If it reads the rank under true and false claims alike, the rank survives and a
+   monitor inside the row is possible. If not, a claim stops the model from holding it.
 2. **Whether the answers can use the inside rank.** A patch along the reading's directions at x's
    token, from a source puzzle with x at another inside place. If the answers do not move, the
    rank is held but not read.

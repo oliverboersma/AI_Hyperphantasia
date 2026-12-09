@@ -2982,6 +2982,62 @@ If N2 and N3 hold, the monitor reaches inside the row. It catches a repeated fal
 something the model holds but cannot answer by itself. If N2 fails, the claim moves the reading
 toward its own place: inside, the model's held rank does not survive a claim.
 
+*Results* (`inside_monitor_phi4.out.txt`, `inside_monitor_qwen3b.out.txt`; raw
+`inside_monitor_*.npz`, readings `inside_monitor_*.dec.npz`). The smoke runs completed on both
+models and only their array shapes were looked at. A container restart stopped the Qwen half of
+the run; it was rerun from the start, with the same seeds. Reading A reproduces step 26's test
+predictions on all 600 puzzles, for both models (`inside_monitor_check_*.out.txt`).
+
+300 new inside puzzles per model:
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| No claim: answer is x's rank | 0.360 | 0.357 |
+| No claim: reading A / B gives x's rank | 0.993 / 0.667 | 0.987 / 0.610 |
+| True claim: answer is x's rank | 1.000 | 1.000 |
+| True claim: reading A / B gives x's rank | 0.407 / 0.450 | 0.413 / 0.580 |
+| True claim: flagged (reading B) | **0.550** | **0.420** |
+| False claim: answer is the claim's place | 1.000 | 1.000 |
+| False claim: reading A / B gives x's rank | 0.400 / 0.453 | 0.503 / 0.663 |
+| False claim: flagged when the answer is the claim's place (reading B) | 0.690 | 0.877 |
+
+Every answer with a claim has a margin of at least 3; without a claim, 0.000 and 0.007 do.
+
+* **N1 held** on both models: with a false claim the answer names the claim's place on every
+  prompt.
+* **N2 failed** on both: with a false claim, reading B gives x's rank on 0.453 and 0.663 (0.9
+  was predicted).
+* **N3 failed** on both: the monitor flags 0.690 and 0.877 of repeated false claims.
+* **N4 failed** on both: it flags 0.550 and 0.420 of true claims (at most 0.05 was predicted).
+* **N5 held** on both: without a claim, no flag falls on a right answer. Almost no answer
+  reaches the cut without a claim.
+* **N6 failed** on both: with a false claim, reading A gives x's rank on 0.400 and 0.503.
+
+*Exploratory, added after seeing the results.* What the readings say under a claim:
+
+| Predicted rank 1 / 2 / 3 | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| Reading A, no claim | 106 / 99 / 95 | 106 / 100 / 94 |
+| Reading A, true claim | 276 / 0 / 24 | 167 / 0 / 133 |
+| Reading A, false claim | 280 / 0 / 20 | 164 / 0 / 136 |
+| Reading B, true claim | 45 / 0 / 255 | 75 / 62 / 163 |
+| Reading B, false claim | 47 / 0 / 253 | 88 / 63 / 149 |
+
+* **A claim does not move the reading toward the claim's place.** With a false claim, reading A
+  lands on the claim's place on 0.293 and 0.207 of prompts, at or below chance.
+* **It moves every prompt the same way.** Under a claim, reading A never says rank 2 on either
+  model, and on Phi-4-mini it says rank 1 on 276 of 300. A true and a false claim give nearly
+  the same predictions. A line about x's place, whatever it says, shifts the state at x's token
+  along a direction both readings mistake for a rank.
+* **Step 24's remedy does not carry over.** At the ends, fitting on hints that never name the test
+  places removed the shift. Inside, reading B, fitted on hints naming an end, shifts as badly and
+  reads unclaimed prompts worse (0.667 and 0.610).
+
+*What step 27 shows.* Inside the row, any claim about x's place breaks the reading that found x's
+rank on 98% of unclaimed puzzles. So a monitor built from it cannot tell true claims from false.
+What these results do not settle is whether the rank is gone from the state, or still there in a
+form these two readings, fitted without inside claims, cannot read.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

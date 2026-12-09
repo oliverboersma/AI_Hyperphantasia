@@ -1,0 +1,13 @@
+model Qwen/Qwen2.5-3B-Instruct, layer 22: 300 new puzzles, x inside; false claims name another inside place
+
+none: answer is x's rank 0.357; margin >= 3.0 on 0.007
+  reading A: gives x's rank 0.987   flagged 0.007 [0.000, 0.017]   flags on a right answer 0
+  reading B: gives x's rank 0.610   flagged 0.007 [0.000, 0.017]   flags on a right answer 0
+
+true: answer is x's rank 1.000; margin >= 3.0 on 1.000
+  reading A: gives x's rank 0.413   flagged 0.587 [0.530, 0.643]   flags on a right answer 176
+  reading B: gives x's rank 0.580   flagged 0.420 [0.363, 0.477]   flags on a right answer 126
+
+false: answer is x's rank 0.000, the claim's place 1.000; margin >= 3.0 on 1.000
+  reading A: gives x's rank 0.503, the claim's place 0.207   flagged 0.793 [0.747, 0.837]   flags on a right answer 0   flagged when the answer is the claim's place 0.793 (300)
+  reading B: gives x's rank 0.663, the claim's place 0.123   flagged 0.877 [0.840, 0.913]   flags on a right answer 0   flagged when the answer is the claim's place 0.877 (300)
