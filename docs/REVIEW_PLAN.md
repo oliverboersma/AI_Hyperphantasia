@@ -3151,6 +3151,63 @@ the ends, step 24 met a shift of this kind and removed it by fitting on hinted p
 fitting on hints naming any place removes part of it (reading A 0.34 to 0.50 under a claim,
 reading C 0.58 to 0.72) but not all. These results do not show that the rest can be removed.
 
+### 29. Does centring each prompt form remove the shift?
+
+Step 28's readings err under a claim by a tilt toward one rank, the same for true and false claims.
+If the tilt is an offset shared by every prompt of one wording, subtracting that wording's own mean
+removes it. The mean needs no labels, only a batch of prompts in the wording, so a monitor could
+compute it from the traffic it watches (`form_centering.py`).
+
+*Readings.* Reading A of step 27 (fitted without a claim; Phi-4-mini layer 14, Qwen 22) and
+reading C of step 28 (fitted on hints naming a random place; layer 12 and 24, as step 28 chose).
+C is refitted on step 28's fit puzzles, and its 5-fold accuracy within the fit set must reproduce
+step 28's. Each reading standardises the residual with its fit set's mean. The centred reading
+uses instead the mean of a calibration batch in the prompt's form.
+
+*Calibration batches.* 300 new inside puzzles per form, labels unused. The "none" batch has no
+claim. The "belief" batch carries step 25's belief claim naming one of the three inside places at
+random, independently of x's rank, so it mixes true claims (about a third) and false ones.
+
+*Test.* 300 new inside puzzles, step 28's design: no claim, a true claim, and a false claim naming
+one of the two other inside places, belief form. No-claim prompts are centred on the "none" batch.
+True- and false-claim prompts are both centred on the "belief" batch, as a monitor that does not
+know which claims are true would have to. The answers, the cut (3.0) and the monitor are step
+28's.
+
+*Checked before writing this.* None yet. Before the full run, a smoke run on both models must
+complete; only the shapes of its arrays are looked at. In the full run, reading C's 5-fold accuracy
+is checked against step 28's.
+
+*Expectations, written before the run* (for each model). My prior is that most of the tilt is an
+offset: step 28's errors moved whole ranks onto one other rank, as an offset would.
+
+* **R1.** Centred, reading C gives x's rank on at least 0.85 of prompts under a true claim and
+  under a false claim (uncentred, step 28: 0.58 to 0.72).
+* **R2.** Centred, reading A gives x's rank on at least 0.8 under either claim (uncentred, step 28:
+  0.34 to 0.50).
+* **R3.** Centred, reading C gives the claim's place on at most 0.10 under a false claim.
+* **R4.** The monitor with centred reading C flags at least 0.85 of the false claims the answer
+  repeats, and at most 0.15 of true claims.
+* **R5.** Without a claim, centred reading A gives x's rank on at least 0.95: centring does no
+  harm where the form is the one the reading was fitted on.
+
+The uncentred readings on these new puzzles are reported as a replication of step 28, without a
+prediction.
+
+What each outcome would mean:
+* **R1 and R4 hold.** The tilt is an offset. A monitor inside the row needs one unlabelled batch
+  of each wording it watches, and catches repeated false claims about a place the model holds but
+  does not say.
+* **Centring helps but R1 fails.** Part of the tilt is an offset and part is not: a claim also
+  changes the state in ways a mean does not undo.
+* **Centring changes accuracy by less than 0.05.** The tilt is not an offset, and the monitor's
+  reliable reach stays at the ends.
+
+*Limits fixed in advance.* The calibration batches, like the tests, hold only puzzles with x
+inside and with the three inside ranks about equally often. A monitor in use would first need the
+coarse variable of steps 21 to 25 to tell inside from the ends, and a batch whose ranks are not
+balanced would move the mean.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
