@@ -3251,6 +3251,49 @@ offset, and with one unlabelled batch of the wording the monitor works inside th
 is the second: centring helps (by 0.05 to 0.07) but part of the tilt is not an offset. For reading
 A, fitted without any line about x's place, it is the second on both.
 
+### 29b. Exploratory, added after seeing step 29's results: what is left after centring?
+
+`form_centering_explore.py` refits reading C on step 28's fit puzzles at both saved layers (step
+27's and step 28's) and rescores step 29's saved test residuals. At step 28's layer the refit
+reproduces step 29's centred predictions on every prompt (`form_centering_explore_*.out.txt`).
+Reading C's accuracy at step 28's layer, overall and for x's rank 1 / 2 / 3:
+
+| | Phi-4-mini (layer 12) | Qwen2.5-3B (layer 24) |
+|---|---|---|
+| No claim, uncentred | 0.693 (0.65 / 0.81 / 0.62) | 0.660 (0.98 / 0.31 / 0.71) |
+| No claim, centred | 0.720 (0.74 / 0.59 / 0.83) | 0.717 (0.72 / 0.67 / 0.76) |
+| True claim, uncentred | 0.733 (0.98 / 0.27 / 0.96) | 0.627 (0.65 / 0.82 / 0.42) |
+| True claim, centred | 0.867 (0.83 / 0.80 / 0.96) | 0.673 (0.71 / 0.58 / 0.73) |
+| False claim, uncentred | 0.723 (0.96 / 0.34 / 0.88) | 0.653 (0.60 / 0.87 / 0.49) |
+| False claim, centred | 0.853 (0.84 / 0.76 / 0.95) | 0.723 (0.74 / 0.63 / 0.80) |
+
+* **Centring removes the tilt on both models.** Uncentred, one rank is read far worse than the
+  others (Phi-4-mini rank 2, 0.27; Qwen rank 3, 0.42). Centred, no rank is below 0.58 on either
+  model.
+* **On Qwen what remains is a loss across all ranks, and it is there without a claim too.**
+  Centred, C reads unclaimed prompts on 0.717 and claimed ones on 0.67 to 0.72. So on Qwen the
+  limit is how a reading fitted on one wording (the hint line) carries over to another (no line,
+  or the belief line), not the claim. On Phi-4-mini the belief line is read better (0.85 to 0.87)
+  than no line (0.72), as if the belief line were closer to the hint line C was fitted on.
+* **Scaling by the batch's spread adds nothing** (within 0.04 of centring alone, on both models
+  and layers).
+* **The 300-prompt batch is enough.** Centring on the 600 claimed test prompts themselves, in
+  place of the calibration batch, changes accuracy by at most 0.015. The batch's mix of true
+  claims (0.39) against the test's (0.5) does not matter.
+* **The other layer.** At step 27's layer, C uncentred collapses under a claim as reading A did
+  (Phi-4-mini layer 14: 0.40 to 0.42), and centring lifts it to 0.79 to 0.85. On Qwen, layer 22
+  does no better than 24 once centred (0.62 to 0.69). Not rescored: the layer was fixed before.
+
+*What step 29 shows.* On Phi-4-mini a monitor works inside the row. With one unlabelled batch of
+the claim's wording, it catches 93% of the false claims the model repeats and flags 13% of true
+ones, about a place the model's own answers get right only by chance (0.29). On Qwen it does not
+reach the bar. Centring removes the tilt there too, but leaves a reading that is right on about
+70% of prompts whatever the wording, with or without a claim. And reading A, fitted with no line
+about x's place, stays near 0.5 under a claim even centred. Together these point at the reading
+and not the model: a reading fitted on one wording carries over to another only partly, beyond
+the offset, and it carries less from no line to a claim (reading A) than from one kind of line to
+another (reading C).
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

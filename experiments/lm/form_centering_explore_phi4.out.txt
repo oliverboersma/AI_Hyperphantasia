@@ -1,0 +1,30 @@
+model microsoft/Phi-4-mini-instruct; reading C refitted at layers [12, 14] (step 28 chose 12)
+  check: centred C at layer 12 reproduces step 29's predictions (none) on 1.000
+  check: centred C at layer 12 reproduces step 29's predictions (true) on 1.000
+  check: centred C at layer 12 reproduces step 29's predictions (false) on 1.000
+
+layer 12: accuracy (by rank 1 / 2 / 3)
+   none uncentred                    0.693   (0.65 / 0.81 / 0.62)
+   none centred                      0.720   (0.74 / 0.59 / 0.83)
+   none centred and scaled           0.727   (0.74 / 0.60 / 0.83)
+   true uncentred                    0.733   (0.98 / 0.27 / 0.96)
+   true centred                      0.867   (0.83 / 0.80 / 0.96)
+   true centred and scaled           0.867   (0.85 / 0.81 / 0.93)
+   true centred on the pooled test   0.877   (0.90 / 0.81 / 0.92)
+  false uncentred                    0.723   (0.96 / 0.34 / 0.88)
+  false centred                      0.853   (0.84 / 0.76 / 0.95)
+  false centred and scaled           0.863   (0.86 / 0.79 / 0.93)
+  false centred on the pooled test   0.857   (0.84 / 0.81 / 0.91)
+
+layer 14: accuracy (by rank 1 / 2 / 3)
+   none uncentred                    0.553   (0.97 / 0.29 / 0.43)
+   none centred                      0.750   (0.74 / 0.68 / 0.83)
+   none centred and scaled           0.750   (0.76 / 0.66 / 0.83)
+   true uncentred                    0.423   (0.19 / 0.06 / 1.00)
+   true centred                      0.850   (0.82 / 0.84 / 0.88)
+   true centred and scaled           0.870   (0.85 / 0.86 / 0.89)
+   true centred on the pooled test   0.853   (0.85 / 0.81 / 0.89)
+  false uncentred                    0.397   (0.15 / 0.02 / 1.00)
+  false centred                      0.790   (0.81 / 0.74 / 0.82)
+  false centred and scaled           0.827   (0.89 / 0.73 / 0.86)
+  false centred on the pooled test   0.793   (0.86 / 0.72 / 0.80)

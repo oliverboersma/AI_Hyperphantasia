@@ -403,6 +403,18 @@ Four readers, all on the same networks and all scored by the same interventions
     again a shift toward one rank, the same for true and false claims, which suggests the limit
     is how the reading transfers to a new prompt form, not what the model keeps.
 
+    *With one unlabelled batch of each wording, the monitor works on one of two models* (step
+    29). Subtract from each prompt the mean of 300 unlabelled prompts in its wording, true and
+    false claims mixed, and the shift is gone. On Phi-4-mini the reading then finds x's rank
+    under a claim on 85% to 87% of puzzles, and the monitor catches 93% of the false claims the
+    model repeats while flagging 13% of true ones. This is about a place the model's own answers
+    get right only by chance (29%): the monitor catches a false claim the model accepts against
+    something it holds but never says. Four of five expectations held on Phi-4-mini. On Qwen only
+    one held: centring removes the tilt but leaves a reading right on about 70% whatever the
+    wording, with or without a claim (exploratory, step 29b). A reading fitted with no line about
+    x's place stays near 50% under a claim on both, even centred. What limits the monitor is how
+    far a reading carries from the wording it was fitted on, beyond the offset.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -413,10 +425,11 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Remove the shift a prompt form adds.** Step 28's errors are a shift common to all prompts of
-   one form. Centre each form's residuals on that form's own mean, which needs no labels, only a
-   batch of prompts in the form, and test whether readings A and C then read the rank under a
-   claim. If they do, a monitor inside the row needs only unlabelled prompts of each form.
+1. **A reading fitted on several wordings.** Step 29 found the limit is how far a reading carries
+   from the one wording it was fitted on. Fit it on a mix (no line, the hint line, the witness
+   line, each naming a random place), centre as in step 29, and test on the belief wording, which
+   it never sees. If it reaches 85% on both models, a monitor inside the row needs only varied
+   wordings at fitting and an unlabelled batch in use.
 2. **Whether the answers can use the inside rank.** A patch along the reading's directions at x's
    token, from a source puzzle with x at another inside place. If the answers do not move, the
    rank is held but not read.
