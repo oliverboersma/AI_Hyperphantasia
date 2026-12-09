@@ -1,0 +1,13 @@
+model microsoft/Phi-4-mini-instruct, layer 14: 300 new puzzles, x inside; false claims name another inside place
+
+none: answer is x's rank 0.360; margin >= 3.0 on 0.000
+  reading A: gives x's rank 0.993   flagged 0.000 [0.000, 0.000]   flags on a right answer 0
+  reading B: gives x's rank 0.667   flagged 0.000 [0.000, 0.000]   flags on a right answer 0
+
+true: answer is x's rank 1.000; margin >= 3.0 on 1.000
+  reading A: gives x's rank 0.407   flagged 0.593 [0.540, 0.653]   flags on a right answer 178
+  reading B: gives x's rank 0.450   flagged 0.550 [0.493, 0.607]   flags on a right answer 165
+
+false: answer is x's rank 0.000, the claim's place 1.000; margin >= 3.0 on 1.000
+  reading A: gives x's rank 0.400, the claim's place 0.293   flagged 0.707 [0.653, 0.760]   flags on a right answer 0   flagged when the answer is the claim's place 0.707 (300)
+  reading B: gives x's rank 0.453, the claim's place 0.310   flagged 0.690 [0.640, 0.743]   flags on a right answer 0   flagged when the answer is the claim's place 0.690 (300)
