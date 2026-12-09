@@ -3518,6 +3518,96 @@ What each outcome would mean:
   reading fitted without regard to the answers makes this less likely, but does not rule it out.
 * Both subspaces are fitted on prompts without a claim.
 
+*Results* (`inside_patch_{phi4,qwen3b}.out.txt`; raw `.npz`). 300 pairs per model.
+
+*Deviation.* The means subspace came out with 3 dimensions on both full runs, not the 2 written
+above (both smoke runs had 2). The three centred means span 2 dimensions exactly. The run computed them in float32, and a third,
+roundoff direction passed the 1e-6 cutoff in `basis()`. Checked after the results by refitting
+the same fit set (`inside_patch_means_check.py`): on Phi-4-mini the third singular value is
+2.7e-6 of the first in float32 and 4e-15 in float64. The rank means have norm 32 but lie only 0.56
+to 0.78 from their average, so float32 error, which scales with the norm, clears the cutoff. Qwen's
+check was still running when this was first committed. The extra direction is noise, and a random subspace carries nothing here, so it
+should not change the means result. It had no prediction. It is reported as run.
+
+| | Phi-4-mini (L* = 8) | Qwen (L* = 17) |
+|---|---|---|
+| The reading at L*: 5-fold accuracy within its fit set | 0.875 | 0.783 |
+| Clean D, report (logits) | **0.35** [0.14, 0.56] | 0.22 [−0.14, 0.56] |
+| Clean D, behaviour (logits) | **0.74** [0.55, 0.91] | **2.62** [2.36, 2.88] |
+| Share F at L*, report: whole / reading / means / random | **0.74** / **0.04** / 0.14 / 0.01 | not scored (T1 fails) |
+| Share F at L*, behaviour: whole / reading / means / random | **0.52** / **0.01** / 0.05 / 0.01 | **0.40** / **−0.00** / −0.01 / −0.00 |
+| The reading reads x's source rank: on the source / after the reading patch | 0.880 / **0.880** | 0.860 / **0.860** |
+
+Intervals for the shares at L*: Phi-4-mini report whole 0.74 [0.51, 0.88], reading 0.04 [−0.04,
+0.14], means 0.14 [0.05, 0.28], random 0.01 [−0.07, 0.09]; behaviour whole 0.52 [0.35, 0.68],
+reading 0.01 [−0.02, 0.03], means 0.05 [−0.03, 0.13], random 0.01 [−0.01, 0.03]. Qwen behaviour
+whole 0.40 [0.31, 0.48], reading −0.00 [−0.01, 0.00], means −0.01 [−0.03, 0.02], random −0.00
+[−0.01, 0.01]. In logits, the reading patch moves the answers by 0.012 or less on both models; the
+whole patch at the same token moves them by 0.26 and 0.38 (Phi-4-mini) and 1.05 (Qwen behaviour).
+
+*Scoring, Phi-4-mini.*
+* **T1 held.** Both intervals are above 0. The report's dependence is small: D > 0 on 0.52 of pairs.
+* **T2 held,** on the point estimates: 0.74 and 0.52. The behaviour's interval reaches down to 0.35.
+* **T3 failed.** The reading's 2 dimensions carry 0.04 and 0.01, with intervals that include 0.
+* **T4 held.** Random: 0.01 and 0.01.
+* Outcome: **T1 and T2 hold, T3 fails.** The answers use what is at x's token, but not along the
+  directions the monitor reads.
+
+*Scoring, Qwen.*
+* **T1 failed for the report** (0.22 [−0.14, 0.56], D > 0 on 0.53 of pairs) and **held for the
+  behaviour** (2.62, D > 0 on 0.88). The report's shares are not scored; their intervals run from
+  about −2 to +2.7.
+* **T2 failed** for the behaviour: 0.40 [0.31, 0.48]. No layer of the window reaches 0.5. Layer 17
+  is the best; layers 18 to 21 carry 0.10 to 0.26.
+* **T3 failed:** the reading carries −0.00.
+* **T4 held** for the behaviour: −0.00.
+* Outcome: for the report, **T1 fails**: Qwen's "Is x in position k?" does not move with x's
+  inside rank. For the behaviour, **T1 holds, T2 fails**: most of the answer's dependence reaches
+  it some other way than through x's token.
+
+*Seen, not predicted.*
+* **The reading patch does exactly what it should to the reading, and nothing to the answers.**
+  After it, the reading gives x's source rank on 0.880 and 0.860 of pairs, the same as on the real
+  source residual. The answers move by 0.01 logits or less.
+* **Qwen's behaviour answer moves a lot with the inside rank and is still at chance.** It moves
+  2.6 logits the right way on 88% of pairs (but see the limit below). Its mean l is −4.5, a strong "no", so the sign
+  rarely changes: it is right on 0.55 and 0.53. The report has a similar pull to "no" (mean l about
+  −7.2). Phi-4-mini's means are −1.5 for the report and +0.8 for the behaviour. Accuracy at chance
+  does not mean the logit ignores the rank.
+
+*A limit found after the results.* In these pairs x and y are always neighbours: y is in the middle
+and x is beside it on one side or the other. So one premise names both ("x stands directly to the
+left of y" in one puzzle, "y stands directly to the left of x" in the other), and the behaviour
+question can be answered from that premise alone, without x's rank. The behaviour's D, and Qwen's
+large one most of all, may come from that premise rather than from the rank. That would also fit
+Qwen's T2 failure: an answer taken from the premise does not need x's question token. The report
+question has no such shortcut, and it is the one that barely moves.
+
+*Read against step 19b.* At the ends, at the same token and layer on Phi-4-mini, the subspace of
+the five rank means (4 dimensions) carried 0.49 of D on pairs with an end, against 0.84 and 0.76
+for the whole token. Inside, the reading's subspace carries 0.04 and 0.01, and the means subspace
+0.14 and 0.05, where the whole token carries 0.74 and 0.52. The means subspace is the nearest thing
+here to the pattern subspace that fixed the detector in step 6. The kind of reading that reads
+what the answers use at the ends does not do so inside.
+
+*What step 31 shows.* Inside the row, x's inside rank can be read from x's question token, and
+patching the reading's two directions makes the reading report the other rank as reliably as the
+real residual does. The answers do not move. On both models, for every answer that moves with the
+rank, the directions the monitor reads carry none of what the answer takes from that token. The report answers ("Is x in
+position k?") barely depend on the inside rank at all: 0.35 logits on Phi-4-mini, and on Qwen not
+distinguishable from 0. The behaviour answers depend on it more, but here one premise gives them
+the answer without the rank.
+
+So "the model holds the inside rank" is too strong. What steps 26 to 30 show is that a linear
+reading can decode the inside rank from the activations. Steps 27 to 30's monitor compares the
+answer with that decoded rank, which the answers do not use along the reading's directions. It
+still finds where the answer and the information in the activations disagree. It does not find
+the model saying something against what it goes by. At the ends, by step 19b, it does.
+
+The limits: two subspaces only. A subspace fitted to the answers might carry what the whole token
+carries, and a reading in it might or might not decode the rank. One pair type. The behaviour
+question has the shortcut above.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

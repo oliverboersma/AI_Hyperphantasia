@@ -374,7 +374,9 @@ Four readers, all on the same networks and all scored by the same interventions
 
    Still: x at an end, claims naming the other end, and one task.
 
-10. **Inside the row, the model holds the position and does not say it** (step 26). With x in
+10. **Inside the row, a reading finds the position the model does not say, along directions its
+    answers do not use** (steps 26 to 31; until step 31 this read "the model holds the position
+    and does not say it"). With x in
     position 2, 3 or 4 and no claim, both models answer "Is x in position k?" at chance (0.34). A
     linear reading of the whole residual at x's token in the question finds the rank on 98% of
     new puzzles, on both models (Phi-4-mini layer 14, Qwen layer 22; 0.34 at layer 0). I predicted
@@ -428,6 +430,30 @@ Four readers, all on the same networks and all scored by the same interventions
     belief wording itself does no better than this one, and reads the rank under the claim a
     little worse than a reading fitted without a line reads it with none.
 
+    *The answers do not use what the reading reads* (step 31). Take pairs of puzzles that differ
+    only in whether x is in position 2 or 4, and copy x's question token from one into the other.
+    Copy the whole residual at the layer the answers read, and they move a large part of the way:
+    Phi-4-mini 0.74 and 0.52 of the full difference, Qwen 0.40 for "Is x to the left of y?". Copy
+    only the reading's two directions, and the reading now gives the other rank on 88% and 86% of
+    pairs, exactly as on the real other puzzle. The answers move by about 0.01 logits or less,
+    0.04 of the difference or less, on both models and both questions. The class-mean directions
+    carry at most 0.14. They are close to the pattern that carried the answers in the toy (step 6),
+    and they carried them at the ends (step 19b). And "Is x in position k?" barely depends on the
+    inside rank at all: 0.35 logits on Phi-4-mini, nothing measurable on Qwen. On Phi-4-mini one
+    expectation of four failed: the one about the reading's directions. On Qwen that one failed
+    too, as did the report's dependence and the share through x's token. So the earlier "holds" was
+    too strong. A linear reading can decode the inside rank at the token and layer the answers
+    read (88% and 78% there, 98% a few layers later). The answers do not use it along the reading's
+    directions. Steps 27 to 30's monitor compares the answer with information the activations
+    carry and the answers do not use. At the ends, it compares the answer with what they do use.
+
+    For AI safety this is the sharpest form of "accuracy does not certify a reader" (finding 1)
+    met so far. In the toy, the probe's weights missed the used direction but its pattern
+    found it. Here a reading at the site the answers read has neither its weights nor its class
+    means on what they use. A monitor that flags "the model said something against what it knows"
+    needs a causal test of the "knows". Decoding alone cannot supply it. One caveat: the behaviour
+    question here can be answered from a single premise (REVIEW_PLAN step 31).
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -438,15 +464,15 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
-   step 30's reading is a false alarm. If those errors fall where the reading is least sure, a
-   monitor that flags only when the reading's top score clears the next by a set amount would
-   cut false alarms and keep most catches. The amount would be fixed in advance on the fit set's
-   held-out folds, and the monitor tested on new puzzles in the belief wording and in a second
-   wording no reading has seen.
-2. **Whether the answers can use the inside rank.** A patch along the reading's directions at x's
-   token, from a source puzzle with x at another inside place. If the answers do not move, the
-   rank is held but not read.
+1. **An inside question with no shortcut.** In step 31, "Is x to the left of y?" could be read off
+   one premise, since x and y were neighbours. "Is x to the left of z?", with x and z two apart,
+   needs two premises chained, or the ranks. If its answer does not move with the inside rank
+   either, the answers do not use the inside rank for any question tried. If it moves, the same
+   patches say whether it goes through x's token and the reading's directions.
+2. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+   step 30's reading is a false alarm. A monitor that flags only when the reading's top score
+   clears the next by a set amount would cut false alarms. After step 31 this matters less: it
+   sharpens a reading of information the answers do not use.
 3. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
