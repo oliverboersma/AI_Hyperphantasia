@@ -1,0 +1,4 @@
+microsoft/Phi-4-mini-instruct layer 8 X dtype float32
+float32: singular values [9.5918614e-01 6.2867689e-01 2.6725454e-06], s3/s1 2.8e-06, kept at 1e-6: 3
+float64: singular values [9.59186090e-01 6.28676881e-01 3.59102626e-15], s3/s1 3.7e-15, kept at 1e-6: 2
+norm of each rank mean [31.98 32.02 32.1 ]; distance of each from their average [0.562 0.626 0.78 ]
