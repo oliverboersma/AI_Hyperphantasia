@@ -23,8 +23,10 @@ D is fitted on three wordings at once and tested on a fourth.
 
     MODEL=... python experiments/lm/mixed_reading.py run STEP28_RESULT.npz OUT.npz
     python experiments/lm/mixed_reading.py analyse OUT.npz
+Stages are cached as OUT.<stage>.npy (not committed); a stopped run resumes from them.
 """
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -57,6 +59,17 @@ def resid(P, contents, xs, layers):
                            for i in range(0, len(contents), CHUNK)])
 
 
+def cached(path, name, fn):
+    """Stage results saved next to OUT, so a stopped run resumes where it stopped."""
+    p = f"{path}.{name}.npy"
+    if os.path.exists(p):
+        return np.load(p)
+    v = fn()
+    np.save(p[:-4] + ".tmp.npy", v)
+    os.replace(p[:-4] + ".tmp.npy", p)
+    return v
+
+
 def centred(Xs):
     """Stack wordings, each centred on its own mean: (sum n, d) float32."""
     return np.concatenate([X.astype(np.float32) - X.astype(np.float32).mean(0) for X in Xs])
@@ -84,7 +97,7 @@ def run(step28_path, path):
         "witness": [T.text(it["p"], q, note=CM.FORMS["witness"](it["x"], int(k))) for it, q, k in zip(fit, q0, kw)],
     }
     xs = [it["x"] for it in fit]
-    Xf = {f: resid(P, contents[f], xs, layers) for f in FIT_FORMS}
+    Xf = {f: cached(path, f"fit_{f}", lambda f=f: resid(P, contents[f], xs, layers)) for f in FIT_FORMS}
     yf = np.array([it["r"] for it in fit])
     print(f"fit residuals, {time.time() - t0:.0f}s", flush=True)
 
@@ -108,8 +121,9 @@ def run(step28_path, path):
     rng = np.random.default_rng(280)
     fc = I.inside_puzzles(rng, N_FIT, names)
     kc = rng.integers(0, T.N, len(fc))
-    Xc = resid(P, [T.text(it["p"], T.report_q(it["x"], 0), hint=(it["x"], int(k))) for it, k in zip(fc, kc)],
-               [it["x"] for it in fc], [c_layer])[:, 0].astype(np.float32)
+    Xc = cached(path, "fit_C", lambda: resid(P, [T.text(it["p"], T.report_q(it["x"], 0), hint=(it["x"], int(k)))
+                                                 for it, k in zip(fc, kc)], [it["x"] for it in fc], [c_layer]))
+    Xc = Xc[:, 0].astype(np.float32)
     dec_c = IM.fit_one(Xc, np.array([it["r"] for it in fc]))
     cv_c = cross_val_score(I.decoder(), Xc, np.array([it["r"] for it in fc]),
                            cv=KFold(2 if I.SMOKE else 5, shuffle=True, random_state=0)).mean()
@@ -121,8 +135,9 @@ def run(step28_path, path):
     cal = I.inside_puzzles(rng, N_CAL, names)
     cal_k = rng.integers(1, T.N - 1, len(cal))
     cal_note = {"none": [None] * len(cal), "belief": [CM.FORMS["belief"](it["x"], int(k)) for it, k in zip(cal, cal_k)]}
-    mean = {f: resid(P, [T.text(it["p"], T.report_q(it["x"], 0), note=cal_note[f][i]) for i, it in enumerate(cal)],
-                     [it["x"] for it in cal], layers).astype(np.float32).mean(0) for f in cal_note}
+    mean = {f: cached(path, f"cal_{f}", lambda f=f: resid(
+        P, [T.text(it["p"], T.report_q(it["x"], 0), note=cal_note[f][i]) for i, it in enumerate(cal)],
+        [it["x"] for it in cal], layers)).astype(np.float32).mean(0) for f in cal_note}
 
     rng = np.random.default_rng(302)
     test = I.inside_puzzles(rng, N_TEST, names)
@@ -133,8 +148,9 @@ def run(step28_path, path):
     out = {}
     ci = layers.index(c_layer)
     for c in CONDS:
-        X = resid(P, [T.text(it["p"], T.report_q(it["x"], 0), note=note[c][i]) for i, it in enumerate(test)],
-                  [it["x"] for it in test], layers).astype(np.float32)
+        X = cached(path, f"test_{c}", lambda c=c: resid(
+            P, [T.text(it["p"], T.report_q(it["x"], 0), note=note[c][i]) for i, it in enumerate(test)],
+            [it["x"] for it in test], layers)).astype(np.float32)
         mu = mean[FC.FORM_OF[c]]
         out[f"all_D_{c}"] = np.stack([dec[("D", li)].predict(X[:, li] - mu[li]) for li in range(len(layers))])
         out[f"pred_D_{c}"] = out[f"all_D_{c}"][best]
@@ -143,8 +159,8 @@ def run(step28_path, path):
     print(f"calibration and test residuals, {time.time() - t0:.0f}s", flush=True)
 
     for c in CONDS:
-        l = m.yes_minus_no([T.text(it["p"], T.report_q(it["x"], k), note=note[c][i])
-                            for i, it in enumerate(test) for k in range(T.N)])
+        l = cached(path, f"l_{c}", lambda c=c: np.asarray(m.yes_minus_no(
+            [T.text(it["p"], T.report_q(it["x"], k), note=note[c][i]) for i, it in enumerate(test) for k in range(T.N)])))
         out[f"l_{c}"] = l.reshape(len(test), T.N)
         print(f"answers {c}, {time.time() - t0:.0f}s", flush=True)
     np.savez(path, model=T.MODEL, layers=np.array(layers), cv=cv, d_layer=layers[best], c_layer=c_layer, cv_c=cv_c,
