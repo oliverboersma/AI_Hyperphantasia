@@ -1,0 +1,31 @@
+model microsoft/Phi-4-mini-instruct; D at layer 16, C at layer 12
+
+1. paired differences in accuracy on the same 300 test puzzles [95% bootstrap]
+  none  D - C: +0.227 [+0.177, +0.277]
+  none  Dsub - C: +0.200 [+0.147, +0.253]
+  none  D - Dsub: +0.027 [+0.003, +0.050]
+  true  D - C: -0.007 [-0.067, +0.053]
+  true  Dsub - C: -0.013 [-0.073, +0.043]
+  true  D - Dsub: +0.007 [-0.040, +0.053]
+  false D - C: -0.060 [-0.117, -0.003]
+  false Dsub - C: -0.057 [-0.117, +0.003]
+  false D - Dsub: -0.003 [-0.050, +0.047]
+
+2. readings fitted on 300 labelled calibration prompts of the test's own wording (belief batch: claim names x's rank on 0.387)
+   layer   N300 on no claim   B300 on true / false claim   | D (step 30) on no claim / true / false
+       0   0.28               0.28 / 0.28 (claim's place 0.35)   | 0.30 / 0.32 / 0.32
+       2   0.28               0.28 / 0.28 (claim's place 0.35)   | 0.29 / 0.38 / 0.35
+       4   0.28               0.29 / 0.29 (claim's place 0.34)   | 0.39 / 0.35 / 0.35
+       6   0.44               0.39 / 0.30 (claim's place 0.43)   | 0.62 / 0.44 / 0.46
+       8   0.72               0.67 / 0.55 (claim's place 0.25)   | 0.86 / 0.77 / 0.75
+      10   0.85               0.70 / 0.62 (claim's place 0.22)   | 0.93 / 0.78 / 0.82
+      12   0.83               0.80 / 0.72 (claim's place 0.17)   | 0.96 / 0.86 / 0.84 <- C's layer
+      14   0.85               0.83 / 0.72 (claim's place 0.18)   | 0.97 / 0.87 / 0.81
+      16   0.84               0.81 / 0.75 (claim's place 0.17)   | 0.98 / 0.83 / 0.79 <- D's layer
+      18   0.84               0.80 / 0.74 (claim's place 0.16)   | 0.96 / 0.77 / 0.76
+      20   0.78               0.77 / 0.70 (claim's place 0.18)   | 0.95 / 0.68 / 0.73
+      22   0.77               0.75 / 0.62 (claim's place 0.24)   | 0.91 / 0.61 / 0.62
+      24   0.77               0.73 / 0.62 (claim's place 0.24)   | 0.91 / 0.54 / 0.67
+      26   0.77               0.70 / 0.58 (claim's place 0.25)   | 0.91 / 0.68 / 0.68
+      28   0.74               0.67 / 0.58 (claim's place 0.24)   | 0.88 / 0.59 / 0.60
+      30   0.74               0.68 / 0.58 (claim's place 0.25)   | 0.87 / 0.57 / 0.61

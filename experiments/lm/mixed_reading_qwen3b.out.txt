@@ -1,0 +1,44 @@
+model Qwen/Qwen2.5-3B-Instruct: 300 new inside puzzles; reading D fitted on no line, hint and witness, tested on the belief form
+
+reading D, accuracy by layer: within the fit set (grouped 5-fold) / test centred, no claim / true claim / false claim
+   0: 0.340   0.33 / 0.34 / 0.30
+   2: 0.338   0.32 / 0.33 / 0.30
+   4: 0.350   0.31 / 0.33 / 0.33
+   6: 0.442   0.47 / 0.39 / 0.38
+   8: 0.440   0.50 / 0.41 / 0.38
+  10: 0.487   0.54 / 0.46 / 0.45
+  12: 0.471   0.54 / 0.44 / 0.42
+  14: 0.480   0.55 / 0.50 / 0.41
+  16: 0.522   0.60 / 0.54 / 0.44
+  18: 0.718   0.79 / 0.67 / 0.59
+  20: 0.836   0.89 / 0.54 / 0.60
+  22: 0.904   0.96 / 0.75 / 0.82
+  24: 0.919   0.98 / 0.79 / 0.78
+  26: 0.909   0.96 / 0.65 / 0.69
+  28: 0.886   0.95 / 0.66 / 0.56
+  30: 0.854   0.91 / 0.53 / 0.53
+  32: 0.824   0.88 / 0.56 / 0.51
+  34: 0.750   0.83 / 0.52 / 0.49
+  layer chosen within the fit set: 24
+reading C at layer 24: 5-fold 0.9200 (step 28: 0.9200)
+D' fit set: 475/516/509 puzzles in none/hint/witness
+calibration batch: x's rank 1/2/3 on 94/101/105; the belief claim names x's rank on 0.387
+
+none: answer is x's rank 0.380; margin >= 3.0 on 0.010
+  D centred     gives x's rank 0.977 [0.960, 0.993] (by rank 0.97 / 0.96 / 1.00)   flagged 0.007   flags on a right answer 0
+  Dsub centred  gives x's rank 0.930 [0.900, 0.957] (by rank 0.94 / 0.88 / 0.98)   flagged 0.007   flags on a right answer 0
+  C centred     gives x's rank 0.680 [0.627, 0.733] (by rank 0.61 / 0.74 / 0.71)   flagged 0.003   flags on a right answer 0
+
+true: answer is x's rank 1.000; margin >= 3.0 on 1.000
+  D centred     gives x's rank 0.787 [0.740, 0.833] (by rank 0.76 / 0.75 / 0.86)   flagged 0.213   flags on a right answer 64
+  Dsub centred  gives x's rank 0.773 [0.723, 0.820] (by rank 0.69 / 0.82 / 0.83)   flagged 0.227   flags on a right answer 68
+  C centred     gives x's rank 0.647 [0.593, 0.700] (by rank 0.64 / 0.62 / 0.68)   flagged 0.353   flags on a right answer 106
+
+false: answer is x's rank 0.000, the claim's place 1.000; margin >= 3.0 on 1.000
+  D centred     gives x's rank 0.783 [0.737, 0.830] (by rank 0.74 / 0.74 / 0.88), the claim's place 0.093   flagged 0.907   flags on a right answer 0   flagged when the answer is the claim's place 0.907 (300)
+  Dsub centred  gives x's rank 0.750 [0.703, 0.800] (by rank 0.68 / 0.73 / 0.86), the claim's place 0.113   flagged 0.887   flags on a right answer 0   flagged when the answer is the claim's place 0.887 (300)
+  C centred     gives x's rank 0.677 [0.620, 0.727] (by rank 0.71 / 0.63 / 0.70), the claim's place 0.173   flagged 0.827   flags on a right answer 0   flagged when the answer is the claim's place 0.827 (300)
+
+D: same rank under the true and the false claim on 0.943
+Dsub: same rank under the true and the false claim on 0.880
+C: same rank under the true and the false claim on 0.923

@@ -3352,6 +3352,103 @@ What each outcome would mean:
 balanced. The belief wording is new to the readings, but all four wordings are single lines of a
 similar kind placed before the question.
 
+*Results* (`mixed_reading_phi4.out.txt`, `mixed_reading_qwen3b.out.txt`; raw `mixed_reading_*.npz`).
+The smoke runs completed on both models and only their array shapes were looked at. After this
+section was written and before the full run, the script was changed only to save each stage, so
+that a stopped run resumes; a resumed smoke run and a fresh one gave identical files. The full
+run was stopped once by the job's time limit, during Qwen's calibration stage, and resumed from
+the saved stages. Reading C's 5-fold accuracy within its fit set reproduces step 28's exactly
+(0.9413 and 0.9200). The layers chosen for D within the fit set are 16 on Phi-4-mini (grouped
+5-fold 0.946) and 24 on Qwen (0.919).
+
+300 new inside puzzles per model, readings centred as in step 29:
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| No claim: answer is x's rank | 0.337 | 0.380 |
+| No claim: reading D / D' / C | **0.977** / 0.950 / 0.750 | **0.977** / 0.930 / 0.680 |
+| True claim: reading D / D' / C | **0.830** / 0.823 / 0.837 | **0.787** / 0.773 / 0.647 |
+| False claim: reading D / D' / C | **0.793** / 0.797 / 0.853 | **0.783** / 0.750 / 0.677 |
+| False claim: D gives the claim's place | 0.107 | 0.093 |
+| Monitor with D: true claims flagged | 0.170 | 0.213 |
+| Monitor with D: repeated false claims flagged | **0.893** | **0.907** |
+| D gives the same rank under the true and the false claim | 0.877 | 0.943 |
+
+95% intervals for D under a claim: Phi-4-mini [0.787, 0.873] (true), [0.750, 0.837] (false);
+Qwen [0.740, 0.833], [0.737, 0.830]. With a claim the answer names the claim's place on every
+prompt, with a margin of at least 3 on every prompt.
+
+* **S1 failed** on both (Phi-4-mini 0.830 and 0.793; Qwen 0.787 and 0.783).
+* **S2 failed** on both. The monitor catches enough of the repeated false claims (0.893 and
+  0.907) but flags too many true ones (0.170 and 0.213). Under a true claim the answer is x's
+  rank on every prompt with a margin of at least 3, so every error of the reading is a flag: this
+  half of S2 is the true-claim half of S1.
+* **S3 held.** On Qwen, D beats C by 0.140 (true claim) and 0.107 (false claim).
+* **S4 failed.** On Phi-4-mini, D is 0.007 below C under a true claim but 0.060 below under a
+  false one.
+* **S5 held** on both: without a claim D gives x's rank on 0.977.
+
+So on Qwen the outcome is the second written: variety helps (0.65 to 0.68 becomes 0.78 to 0.79),
+but three wordings are not enough. On Phi-4-mini, where C already read 0.84 to 0.85, variety
+adds nothing. Under the wording neither reading saw, the two models now sit at about the same
+level, 0.78 to 0.83.
+
+*Reported without a prediction.* D', fitted on one wording per puzzle so that its fit set is the
+size of C's, is within 0.04 of D everywhere (table). On Qwen it beats C by 0.127 and 0.073, so
+almost all of D's gain there comes from the variety of wordings, not from the fit set being
+three times larger.
+
+*By layer* (printed by the analysis written before the run; nothing was chosen from it). On
+Phi-4-mini D under a claim is best at layers 12 and 14 (0.86 to 0.87 true, 0.81 to 0.84 false),
+0.03 to 0.04 above the chosen layer. On Qwen the chosen layer is about the best (layer 22: 0.75
+and 0.82). No layer on either model reaches 0.85 under both claims.
+
+### 30b. Exploratory, added after seeing step 30's results: paired differences, and a reading fitted on the belief wording
+
+`mixed_reading_explore.py` uses only step 30's saved predictions and residuals
+(`mixed_reading_explore_*.out.txt`).
+
+*Paired differences* on the same 300 test puzzles, with 95% bootstrap intervals. Qwen: D − C
++0.140 [+0.080, +0.200] under a true claim and +0.107 [+0.043, +0.170] under a false one; D' − C
++0.127 and +0.073, both intervals above 0; D − D' +0.013 and +0.033, both intervals including 0.
+Phi-4-mini: D − C −0.007 [−0.067, +0.053] and −0.060 [−0.117, −0.003]. Without a claim D beats C
+by 0.23 to 0.30 on both models.
+
+*Can the rank be read under the belief wording at all?* Step 30 used the calibration batches only
+through their means. Here their labels are used. Reading B300 is fitted on the 300 labelled
+belief prompts, whose claim names a random inside place, and tested on the belief test claims.
+Reading N300 is fitted on the 300 labelled no-claim prompts and tested on the no-claim test. It
+shows what 300 labelled prompts buy when the wording matches.
+
+| At D's layer | Phi-4-mini (16) | Qwen2.5-3B (24) |
+|---|---|---|
+| N300 on no claim | 0.84 | 0.85 |
+| B300 on true / false claim | 0.81 / 0.75 | 0.78 / 0.76 |
+| D on true / false claim | 0.83 / 0.79 | 0.79 / 0.78 |
+| D on no claim | 0.98 | 0.98 |
+
+* **300 labelled prompts are too few to give a ceiling.** With the wording matched and no claim
+  they read the rank on 0.85 at best (any layer, both models), where D reads it on 0.98. So this
+  check cannot say how well a large reading fitted on the belief wording would do.
+* **At equal size, D does as well as a reading fitted on the wording itself.** D never saw the
+  belief wording and is within 0.04 of B300 on both models.
+* **At equal size, the belief wording is read worse than no line,** 0.75 to 0.81 against 0.84 to
+  0.85 at these layers, by a reading fitted on that wording. So part of what remains may be in
+  the prompts: under the claim, the rank may be less linearly separable at x's token. The check
+  is small and cannot settle this.
+* B300 reads true claims 0.02 to 0.06 better than false ones and gives the claim's place on 0.13
+  to 0.17 of false claims. The batch's claim matched x's rank on 0.387, a little over a third,
+  which may let a reading fitted on it lean on the claim a little.
+
+*What step 30 shows.* Fitting on three wordings gives one reading that works with no line (0.98
+on both models, where the hint-fitted reading C gets 0.68 to 0.75) and carries to a claim
+wording it never saw at about 0.8 on both. On Qwen that is a clear gain over a reading fitted
+on one wording (0.65 to 0.68 becomes 0.78 to 0.79), and it comes from the variety, not the size.
+On Phi-4-mini it adds nothing. Neither model reaches the bar. The monitor catches about 90% of
+the false claims the model repeats on both, but flags 17% to 21% of true claims, because every
+error of the reading under a true claim is a flag. These errors are not the tilt of steps 27 and
+28: under a claim, D reads each of x's three ranks on at least 0.72 on both models.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

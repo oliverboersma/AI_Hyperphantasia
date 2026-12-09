@@ -415,6 +415,19 @@ Four readers, all on the same networks and all scored by the same interventions
     x's place stays near 50% under a claim on both, even centred. What limits the monitor is how
     far a reading carries from the wording it was fitted on, beyond the offset.
 
+    *Fitted on varied wordings, one reading carries to a new claim at about 80% on both models*
+    (step 30). The reading is fitted on three wordings at once: no line, a hint, and a witness
+    line, each naming a random place. It then reads x's rank with no line on 98% of puzzles on
+    both models. Under a belief claim, a wording it never saw, it reads the rank on 78% to 83%.
+    On Qwen that is up from 65% to 68% for a reading fitted on the hint alone, and a reading
+    with the same number of prompts, one wording each, gets nearly all of the gain. So it is the
+    variety that carries it. On Phi-4-mini it adds nothing. Three of five expectations failed:
+    the reading stays under 85% on both models, and the monitor catches about 90% of repeated
+    false claims but flags 17% to 21% of true ones, since every error of the reading under a true
+    claim is a flag. Exploratory (step 30b): at 300 labelled prompts, a reading fitted on the
+    belief wording itself does no better than this one, and reads the rank under the claim a
+    little worse than a reading fitted without a line reads it with none.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -425,16 +438,19 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A reading fitted on several wordings.** Step 29 found the limit is how far a reading carries
-   from the one wording it was fitted on. Fit it on a mix (no line, the hint line, the witness
-   line, each naming a random place), centre as in step 29, and test on the belief wording, which
-   it never sees. If it reaches 85% on both models, a monitor inside the row needs only varied
-   wordings at fitting and an unlabelled batch in use.
+1. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+   step 30's reading is a false alarm. If those errors fall where the reading is least sure, a
+   monitor that flags only when the reading's top score clears the next by a set amount would
+   cut false alarms and keep most catches. The amount would be fixed in advance on the fit set's
+   held-out folds, and the monitor tested on new puzzles in the belief wording and in a second
+   wording no reading has seen.
 2. **Whether the answers can use the inside rank.** A patch along the reading's directions at x's
    token, from a source puzzle with x at another inside place. If the answers do not move, the
    rank is held but not read.
-3. **One reading for prompts with and without a hint.** Step 24's decoder suits hinted prompts and
-   the old one unhinted ones. A decoder fitted on both kinds together, tested on new puzzles.
+3. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+   reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
+   decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
+   together, tested on new puzzles.
 4. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
