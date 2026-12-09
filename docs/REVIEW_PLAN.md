@@ -3521,13 +3521,15 @@ What each outcome would mean:
 *Results* (`inside_patch_{phi4,qwen3b}.out.txt`; raw `.npz`). 300 pairs per model.
 
 *Deviation.* The means subspace came out with 3 dimensions on both full runs, not the 2 written
-above (both smoke runs had 2). The three centred means span 2 dimensions exactly. The run computed them in float32, and a third,
-roundoff direction passed the 1e-6 cutoff in `basis()`. Checked after the results by refitting
-the same fit set (`inside_patch_means_check.py`): on Phi-4-mini the third singular value is
-2.7e-6 of the first in float32 and 4e-15 in float64. The rank means have norm 32 but lie only 0.56
-to 0.78 from their average, so float32 error, which scales with the norm, clears the cutoff. Qwen's
-check was still running when this was first committed. The extra direction is noise, and a random subspace carries nothing here, so it
-should not change the means result. It had no prediction. It is reported as run.
+above (both smoke runs had 2). The three centred means span 2 dimensions exactly. The run
+computed them in float32, and a third, roundoff direction passed the 1e-6 cutoff in `basis()`.
+Checked after the results by refitting the same fit set (`inside_patch_means_check.py`). On
+Phi-4-mini the third singular value is 2.8e-6 of the first in float32 and 4e-15 in float64. The
+rank means have norm 32 but lie only 0.56 to 0.78 from their average, so float32 error, which
+scales with the norm, clears the cutoff. Qwen is the same: 3.2e-6 and 4e-15, with means of norm 60
+lying 0.93 to 1.12 from their average. The extra direction is noise, and a random subspace carries
+nothing here, so it should not change the means result. It had no prediction. It is reported as
+run.
 
 | | Phi-4-mini (L* = 8) | Qwen (L* = 17) |
 |---|---|---|
