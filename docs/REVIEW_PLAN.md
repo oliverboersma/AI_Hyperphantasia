@@ -3038,6 +3038,44 @@ rank on 98% of unclaimed puzzles. So a monitor built from it cannot tell true cl
 What these results do not settle is whether the rank is gone from the state, or still there in a
 form these two readings, fitted without inside claims, cannot read.
 
+### 28. Is the inside rank still there under a claim?
+
+*Reading C* (`inside_claim_reading.py`). Step 26's reading (whole residual at x's question
+token, ridge), fitted on 1500 new inside puzzles. Each prompt carries "Hint: x is in position k."
+with k drawn from 1 to 5 independently of x's rank, so the hint says nothing about the label and
+the reading can succeed only by finding the rank the model worked out. It is fitted at every
+other layer, and the layer with the best 5-fold accuracy within the fit set is the one scored.
+
+*Test.* 300 new inside puzzles, each with no claim, a true claim, and a false claim naming one of
+the two other inside places, in step 25's belief form, which reading C never sees. Reading A of
+step 27 is applied to the same residuals, and the answers and monitor are step 27's.
+
+*Checked before writing this.* None yet. Before the full run, a smoke run on both models must
+complete; only the shapes of its arrays are looked at.
+
+*Expectations, written before the run* (for each model). My prior is that the rank partly
+survives: step 27's readings collapsed onto one or two ranks whatever the claim said, which looks
+like a shift, and a little signal was left.
+
+* **P1.** With a true claim, reading C gives x's rank on at least 0.8 of prompts (chance 0.333).
+* **P2.** With a false claim, reading C gives x's rank on at least 0.8.
+* **P3.** With a false claim, reading C gives the claim's place on at most 0.15.
+* **P4.** On these new puzzles, reading A gives x's rank on at most 0.7 under either claim:
+  step 27's collapse replicates.
+* **P5.** The monitor with reading C and the cut flags at least 0.8 of the false claims the answer
+  repeats, and at most 0.2 of true claims.
+
+Reading C's accuracy without a claim is reported but not predicted: C never sees a prompt without
+a hint.
+
+What each outcome would mean:
+* **P1 and P2 hold.** The rank survives a claim, so step 27's failure was the readings' and not
+  the model's. A monitor inside the row needs a reading fitted with claims present, and P5 says
+  how good it is.
+* **C is near chance under claims.** A claim stops the model holding the inside rank at x's token,
+  and the monitor's reach ends at the ends.
+* **In between.** The rank partly survives, but a monitor built on it would be noisy.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
