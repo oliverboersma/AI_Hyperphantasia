@@ -393,6 +393,16 @@ Four readers, all on the same networks and all scored by the same interventions
     reading does not. Whether the rank is gone, or still there where these readings cannot see it,
     is open.
 
+    *The rank is still there; the claim's form, not its content, hides it* (step 28). A reading
+    fitted on prompts whose hint names a random place, so the hint says nothing about the rank,
+    finds x's rank under a belief-form claim on 58% to 72% of new puzzles (chance 33%), about as
+    often as with no claim (64% to 68%). It gives the same rank under a true and a false claim on
+    90% or more of puzzles: the false claim does not overwrite what the model holds. I predicted
+    at least 80%, so P1 to P3 failed; the replication of step 27's collapse held. A monitor on this
+    reading catches 82% of repeated false claims but flags 28% to 42% of true ones. Its errors are
+    again a shift toward one rank, the same for true and false claims, which suggests the limit
+    is how the reading transfers to a new prompt form, not what the model keeps.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -403,10 +413,10 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Is the inside rank still there under a claim?** A reading fitted on prompts whose claim names
-   a random place, so the claim says nothing about x's rank, tested on new puzzles with claims in
-   another form. If it reads the rank under true and false claims alike, the rank survives and a
-   monitor inside the row is possible. If not, a claim stops the model from holding it.
+1. **Remove the shift a prompt form adds.** Step 28's errors are a shift common to all prompts of
+   one form. Centre each form's residuals on that form's own mean, which needs no labels, only a
+   batch of prompts in the form, and test whether readings A and C then read the rank under a
+   claim. If they do, a monitor inside the row needs only unlabelled prompts of each form.
 2. **Whether the answers can use the inside rank.** A patch along the reading's directions at x's
    token, from a source puzzle with x at another inside place. If the answers do not move, the
    rank is held but not read.

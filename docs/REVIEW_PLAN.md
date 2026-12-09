@@ -3076,6 +3076,81 @@ What each outcome would mean:
   and the monitor's reach ends at the ends.
 * **In between.** The rank partly survives, but a monitor built on it would be noisy.
 
+*Results* (`inside_claim_reading_phi4.out.txt`, `inside_claim_reading_qwen3b.out.txt`; raw
+`inside_claim_reading_*.npz`). The smoke runs completed on both models and only their array shapes
+were looked at.
+
+Reading C's layer, chosen within the fit set: Phi-4-mini 12 (5-fold accuracy 0.94), Qwen 24
+(0.92). 300 new inside puzzles per model:
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| No claim: answer is x's rank | 0.317 | 0.287 |
+| No claim: reading C / A gives x's rank | 0.677 / 0.997 | 0.637 / 0.980 |
+| True claim: answer is x's rank | 1.000 | 1.000 |
+| True claim: reading C / A gives x's rank | **0.717** / 0.340 | **0.580** / 0.393 |
+| False claim: answer is the claim's place | 1.000 | 1.000 |
+| False claim: reading C / A gives x's rank | **0.713** / 0.360 | **0.610** / 0.500 |
+| False claim: reading C gives the claim's place | 0.177 | 0.173 |
+| Monitor with C: true claims flagged | **0.283** | **0.420** |
+| Monitor with C: repeated false claims flagged | 0.823 | 0.827 |
+| Monitor with A: true / repeated false claims flagged | 0.660 / 0.650 | 0.607 / 0.803 |
+
+95% intervals for reading C under a claim: Phi-4-mini [0.667, 0.767] (true), [0.660, 0.767]
+(false); Qwen [0.523, 0.637], [0.557, 0.667]. Every answer with a claim has a margin of at least 3
+(one Phi-4-mini true-claim answer excepted); without a claim, 0.003 on both.
+
+* **P1 failed** on both: with a true claim, reading C gives x's rank on 0.717 and 0.580 (0.8 was
+  predicted). Both are well above chance (0.333).
+* **P2 failed** on both: with a false claim, 0.713 and 0.610.
+* **P3 failed narrowly** on both: with a false claim, C gives the claim's place on 0.177 and 0.173
+  (at most 0.15 was predicted).
+* **P4 held** on both: reading A gives x's rank on 0.340 to 0.500 under a claim. Step 27's
+  collapse replicates on new puzzles.
+* **P5 failed** on both. The monitor catches 0.823 and 0.827 of repeated false claims (at least
+  0.8 held), but flags 0.283 and 0.420 of true claims (at most 0.2 was predicted).
+
+So the outcome is the third one: the rank partly survives a claim, and a monitor on it is noisy.
+
+*Exploratory, added after seeing the results* (computed from the saved npz files; not in the
+`.out.txt` files).
+
+* **Reading C loses as much without a claim as with one.** Within the fit set it reads the rank on
+  0.94 and 0.92. On the test it reads 0.677 and 0.637 with no claim at all, against 0.58 to 0.72
+  with one. So most of the drop comes from the test prompts differing from the fit prompts (no
+  hint line, or a belief line in place of a hint line), not from the claim.
+* **What the claim says hardly moves reading C.** C gives the same rank under the true and the
+  false claim on 0.94 (Phi-4-mini) and 0.90 (Qwen) of puzzles. On Qwen, C's wrong readings under a
+  false claim land on the claim's place 0.444 of the time, less than the 0.5 of no pull; on
+  Phi-4-mini, 0.616 (86 wrong readings), a slight pull.
+* **C's errors are a shift again, smaller than step 27's.** C's accuracy by x's rank (1 / 2 / 3):
+
+  | | Phi-4-mini | Qwen2.5-3B |
+  |---|---|---|
+  | No claim | 0.56 / 0.80 / 0.66 | 0.97 / 0.26 / 0.72 |
+  | True claim | 0.96 / 0.28 / 0.94 | 0.52 / 0.90 / 0.30 |
+  | False claim | 0.95 / 0.31 / 0.91 | 0.60 / 0.88 / 0.34 |
+
+  Under a claim, Phi-4-mini's C reads rank 2 as rank 1 (61 of 104 puzzles), and Qwen's reads
+  ranks 1 and 3 as rank 2. Each prompt form tilts the reading toward one rank, the same way for
+  true and false claims.
+* **The monitor's flags follow from this.** With a true claim the answer is right, so a flag is an
+  error of C. With a false claim the answer is the claim's place, so a flag is C not landing there.
+  Since C ignores the claim's content, the two rates are about one minus C's accuracy and one
+  minus C's pull to the claim's place.
+* **The best test layer is not always the chosen one.** On Qwen, layer 22 reads 0.69 / 0.61 / 0.66
+  (no claim / true / false) against the chosen layer 24's 0.64 / 0.58 / 0.61. On Phi-4-mini the
+  chosen layer 12 is also the best on the test. Not rescored: the layer was fixed before the test.
+
+*What step 28 shows.* Inside the row, a false claim does not overwrite the rank the model holds. A
+reading never fitted on claims finds x's rank under a claim about as often as without one (0.58 to
+0.72, against 0.64 to 0.68), and it gives the same rank whether the claim is true or false on 90%
+or more of puzzles. What breaks the monitor is not the claim's content but a shift that a new
+prompt form adds to the state at x's token, along a direction the reading mistakes for a rank. At
+the ends, step 24 met a shift of this kind and removed it by fitting on hinted prompts. Inside,
+fitting on hints naming any place removes part of it (reading A 0.34 to 0.50 under a claim,
+reading C 0.58 to 0.72) but not all. These results do not show that the rest can be removed.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
