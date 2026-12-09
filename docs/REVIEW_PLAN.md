@@ -2891,6 +2891,57 @@ What each outcome would mean:
 * **M1 fails while M2 and M3 hold.** The answers know what these readings cannot see, so the
   readings are incomplete.
 
+*Results* (`inside_reading_phi4.out.txt`, `inside_reading_qwen3b.out.txt`; raw
+`inside_reading_*.npz`). The smoke runs completed on both models and only their array shapes were
+looked at. Test accuracy on 600 new puzzles (chance 0.333), at the layer chosen within the fit set:
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| The model's answer is x's rank (300 puzzles) | **0.340** [0.287, 0.393] | **0.343** [0.290, 0.397] |
+| Reading at the question site | **0.983** [0.973, 0.993], layer 14 | **0.982** [0.970, 0.992], layer 22 |
+| Reading at the premise site | 0.712 [0.675, 0.748], layer 16 | 0.715 [0.678, 0.750], layer 22 |
+| Layer 0, question / premise site | 0.34 / 0.35 | 0.36 / 0.34 |
+
+The reading at the question site, by layer (test accuracy):
+
+| Phi-4-mini layer | 0–4 | 6 | 8 | 10 | 12–20 | 22–30 |
+|---|---|---|---|---|---|---|
+| | 0.33–0.34 | 0.67 | 0.91 | 0.97 | 0.98–0.99 | 0.92–0.98 |
+
+| Qwen layer | 0–4 | 6–14 | 16 | 18 | 20 | 22–28 | 30–34 |
+|---|---|---|---|---|---|---|---|
+| | 0.36 | 0.53–0.59 | 0.73 | 0.85 | 0.94 | 0.97–0.98 | 0.90–0.95 |
+
+* **M1 held.** The answer is x's rank on 0.340 and 0.343 of inside puzzles: chance. Phi-4-mini
+  answers "position 2" on 194 of 300; Qwen answers 2 or 3 on 284.
+* **M2 failed, by far.** At x's question token a linear reading finds the inside rank on 0.983 and
+  0.982 of new puzzles. I predicted at most 0.5.
+* **M3 failed.** At x's last mention in the premises it reads 0.712 and 0.715.
+* **M4 held.** At layer 0 both sites read 0.34 to 0.36.
+
+*Seen, not predicted.*
+* **The model holds the inside rank and does not say it.** Its answers are at chance; its
+  activations at x's token give the rank on 98% of puzzles, on both models. Steps 19b and 22b
+  missed it because five rank means in 4 dimensions do not separate the inside ranks; a reading of
+  the whole residual does.
+* **It is mostly there where the answers look.** The answers read x's token at layer 8
+  (Phi-4-mini, step 19) and 17 (Qwen, step 22b). There the inside rank already reads at 0.91
+  (Phi-4-mini, layer 8) and between 0.73 and 0.85 (Qwen, layers 16 and 18). So the answers'
+  failure is not only that the rank comes too late; they do not use what is there.
+* **What "holds the rank" means here.** For x inside a row of five, the rank follows from
+  whether x's neighbours are at the ends (each mentioned once in the premises). So the reading may
+  use features like "x's left neighbour is an end" rather than a number. Either way the model has
+  worked them out from the premises: the tokens alone (layer 0) read at chance.
+
+*What step 26 shows.* Inside the row, where the model's answers are guesses, its activations at
+x's question token hold the right answer almost perfectly. This is the plainest case so far of a
+reading of the model's state knowing more than its report. It also means the monitor's reach
+need not end at the ends. A false claim about an inside place would contradict something the
+model holds, though not something it says.
+
+The limits: a linear reading fitted with labels; one task; it is not yet shown that the answers
+cannot use the rank (a patch would show that), or that a claim leaves it in place.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

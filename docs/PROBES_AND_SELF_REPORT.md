@@ -374,6 +374,17 @@ Four readers, all on the same networks and all scored by the same interventions
 
    Still: x at an end, claims naming the other end, and one task.
 
+10. **Inside the row, the model holds the position and does not say it** (step 26). With x in
+    position 2, 3 or 4 and no claim, both models answer "Is x in position k?" at chance (0.34). A
+    linear reading of the whole residual at x's token in the question finds the rank on 98% of
+    new puzzles, on both models (Phi-4-mini layer 14, Qwen layer 22; 0.34 at layer 0). I predicted
+    at most 0.5. The coarse variable of finding 8 is the part the answers use; the finer one is
+    there and goes unused, even at the layer the answers read.
+
+    This is the probe-and-report gap at its plainest: the report is a guess, the state holds the
+    answer. It also means a false claim about an inside place could be checked against what the
+    model holds, though not against anything it says.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -384,18 +395,21 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Beyond the ends.** Everything in finding 9 has x at an end, where the variable is sharp. Inside
-   it is coarse (finding 8), so a false claim moving x from position 2 to 4 cannot be checked the
-   same way. Either a finer reading of the variable exists (a decoder fitted for the inside ranks,
-   or at another site), or the model does not hold the inside position and the monitor's reach
-   ends at the ends. Both are worth knowing.
-2. **One reading for prompts with and without a hint.** Step 24's decoder suits hinted prompts and
+1. **A monitor inside the row.** Finding 10's reading, fixed in advance, on false claims naming
+   another inside place. Two questions: does a claim leave the reading in place, as it leaves the
+   coarse variable at the ends (finding 9); and does the monitor, with the cut, flag the claims the
+   report repeats and not the true ones? Here the report is a guess without a claim, so the cut
+   carries more of the load.
+2. **Whether the answers can use the inside rank.** A patch along the reading's directions at x's
+   token, from a source puzzle with x at another inside place. If the answers do not move, the
+   rank is held but not read.
+3. **One reading for prompts with and without a hint.** Step 24's decoder suits hinted prompts and
    the old one unhinted ones. A decoder fitted on both kinds together, tested on new puzzles.
-3. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+4. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-4. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+5. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 
