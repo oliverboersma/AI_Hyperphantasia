@@ -3294,6 +3294,64 @@ and not the model: a reading fitted on one wording carries over to another only 
 the offset, and it carries less from no line to a claim (reading A) than from one kind of line to
 another (reading C).
 
+### 30. A reading fitted on several wordings
+
+Step 29 found that what limits the monitor inside the row is how far a reading carries from the
+one wording it was fitted on. Here reading D is fitted on three wordings at once and tested on a
+fourth it never sees (`mixed_reading.py`).
+
+*Fit.* 1500 new inside puzzles, each in three wordings: no line; "Hint: x is in position k.";
+and step 25's witness line, "Someone who saw the row told me x was standing <k-th> from the left."
+Each k is drawn from 1 to 5 independently of x's rank and of the other k, so no line says anything
+about the label. Each wording's residuals at x's question token are centred on that wording's own
+mean, and reading D (step 26's ridge reading) is fitted on all three together. It is fitted at
+every other layer; the layer scored is the one with the best 5-fold accuracy within the fit set,
+with the folds grouped by puzzle so that no puzzle is in both halves.
+
+*Also reported, without a prediction.* D', the same reading fitted on one wording per puzzle,
+drawn at random, so its fit set is as large as reading C's (1500 prompts) and the effect of
+variety can be told from the effect of size.
+
+*Comparison.* Reading C of steps 28 and 29, refitted on step 28's fit puzzles and centred as in
+step 29, on the same test puzzles. Its 5-fold accuracy within its fit set must reproduce step 28's.
+
+*Test.* Step 29's design on new puzzles. Calibration batches of 300 unlabelled inside puzzles,
+without a claim and with a belief claim naming a random inside place. 300 test puzzles, each with
+no claim, a true claim and a false claim naming another inside place, in the belief form ("I'm
+fairly sure x is in position k."), on which no reading is fitted. No-claim prompts are centred on
+the no-claim batch, claimed prompts on the belief batch. The answers, the cut (3.0) and the
+monitor are step 29's.
+
+*Checked before writing this.* None yet. Before the full run, a smoke run on both models must
+complete; only the shapes of its arrays are looked at.
+
+*Expectations, written before the run* (for each model unless stated). My prior is that variety
+carries the reading to the new wording on Phi-4-mini and nearly so on Qwen.
+
+* **S1.** Centred, reading D gives x's rank on at least 0.85 of prompts under a true claim and
+  under a false claim.
+* **S2.** The monitor with centred reading D catches at least 0.85 of the false claims the answer
+  repeats and flags at most 0.15 of true claims.
+* **S3.** On Qwen, centred D beats centred C on the same puzzles by at least 0.05 under each
+  claim (step 29: C 0.67 and 0.72).
+* **S4.** On Phi-4-mini, centred D under each claim is no more than 0.03 below centred C: variety
+  costs nothing where C already works.
+* **S5.** Without a claim, centred D gives x's rank on at least 0.9 (no line is one of its
+  wordings).
+
+What each outcome would mean:
+* **S1 and S2 hold on both models.** A monitor inside the row works on both, from readings fitted
+  on varied wordings and one unlabelled batch of the wording in use.
+* **Qwen improves on C (S3) but S1 fails there.** Variety helps, but three wordings are not
+  enough on Qwen.
+* **Qwen does not improve on C.** On Qwen, no linear reading fitted on these wordings finds the
+  rank better under the new one. The limit is then in how Qwen holds the rank under an unfamiliar
+  wording, as far as a linear reading can see.
+
+*Limits fixed in advance.* As in step 29: x is inside in every batch and the ranks are about
+balanced. The belief wording is new to the readings, but all four wordings are single lines of a
+similar kind placed before the question.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
