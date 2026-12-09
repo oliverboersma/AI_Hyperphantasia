@@ -3208,6 +3208,49 @@ inside and with the three inside ranks about equally often. A monitor in use wou
 coarse variable of steps 21 to 25 to tell inside from the ends, and a batch whose ranks are not
 balanced would move the mean.
 
+*Results* (`form_centering_phi4.out.txt`, `form_centering_qwen3b.out.txt`; raw
+`form_centering_*.npz`). The smoke runs completed on both models and only their array shapes were
+looked at. Reading C's 5-fold accuracy within the fit set reproduces step 28's exactly (0.9413 and
+0.9200).
+
+300 new inside puzzles per model:
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| No claim: answer is x's rank | 0.293 | 0.297 |
+| No claim: reading A uncentred / centred | 0.997 / 1.000 | 0.980 / 0.980 |
+| No claim: reading C uncentred / centred | 0.693 / 0.720 | 0.660 / 0.717 |
+| True claim: reading C uncentred / centred | 0.733 / **0.867** | 0.627 / **0.673** |
+| False claim: reading C uncentred / centred | 0.723 / **0.853** | 0.653 / **0.723** |
+| False claim: centred C gives the claim's place | 0.067 | 0.167 |
+| True claim: reading A uncentred / centred | 0.360 / 0.543 | 0.363 / 0.440 |
+| False claim: reading A uncentred / centred | 0.373 / 0.537 | 0.467 / 0.523 |
+| Monitor with centred C: true claims flagged | **0.133** | 0.327 |
+| Monitor with centred C: repeated false claims flagged | **0.933** | 0.833 |
+
+95% intervals for centred C under a claim: Phi-4-mini [0.827, 0.903] (true), [0.813, 0.893]
+(false); Qwen [0.620, 0.727], [0.673, 0.773]. With a claim the answer names the claim's place on
+every prompt, with a margin of at least 3 on all but one.
+
+* **R1 held on Phi-4-mini** (0.867 and 0.853; the false-claim value is just over the line and its
+  interval reaches 0.813) **and failed on Qwen** (0.673 and 0.723).
+* **R2 failed** on both. Centring balances reading A's predictions (Phi-4-mini, true claim: ranks
+  1 / 2 / 3 predicted 278 / 0 / 22 times uncentred, 84 / 149 / 67 centred) but leaves it right on
+  only 0.44 to 0.54.
+* **R3 held on Phi-4-mini** (0.067) **and failed on Qwen** (0.167).
+* **R4 held on Phi-4-mini**: the monitor catches 0.933 of repeated false claims and flags 0.133
+  of true ones. **It failed on Qwen**: 0.833 and 0.327.
+* **R5 held** on both: without a claim, centred reading A gives x's rank on 1.000 and 0.980.
+
+Uncentred, these new puzzles replicate step 28: reading C under a claim 0.72 to 0.73 on
+Phi-4-mini (step 28: 0.71 to 0.72) and 0.63 to 0.65 on Qwen (0.58 to 0.61); reading A 0.36 to 0.47
+(0.34 to 0.50).
+
+So the outcome differs by model. On Phi-4-mini it is the first: the tilt on reading C is an
+offset, and with one unlabelled batch of the wording the monitor works inside the row. On Qwen it
+is the second: centring helps (by 0.05 to 0.07) but part of the tilt is not an offset. For reading
+A, fitted without any line about x's place, it is the second on both.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
