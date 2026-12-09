@@ -3449,6 +3449,75 @@ the false claims the model repeats on both, but flags 17% to 21% of true claims,
 error of the reading under a true claim is a flag. These errors are not the tilt of steps 27 and
 28: under a claim, D reads each of x's three ranks on at least 0.72 on both models.
 
+### 31. Do the answers use the inside rank the model holds?
+
+Steps 26 to 30 rest on one claim: inside the row, the model holds x's rank at x's question token,
+since a linear reading finds it there on 98% of puzzles, but its answers are at chance. "Holds" so
+far means only that a reading can decode it. If the answers do not use it, a monitor built on that
+reading compares the answer with information the model has computed but does not act on, and a
+false claim inside the row fills a gap rather than overriding something the model goes by. This
+step asks whether the answers use it, by patching (`inside_patch.py`).
+
+*Pairs.* 300 new name-swap pairs as in step 19, with x inside: in one puzzle x is in position 2
+(rank 1), in the other in position 4 (rank 3), trading places with z. Everything else is the
+same, so the two prompts differ only where x or z is named in the premises. y, the person in the
+middle, is the same in both. Half the pairs have x in position 2 in the base, half in position 4.
+
+*Questions,* each asked of base and source: "Is x in position a+1?" and "Is x in position b+1?"
+(a and b: x's rank in the base and in the source), and "Is x to the left of y?". All three start
+"Question: Is x", so the residual at x's token is the same whichever is asked.
+
+*Measures,* with l = log P(yes) − log P(no):
+* report: c = l("position b+1") − l("position a+1"), how much more the model puts x at the
+  source's place than at the base's. The clean difference is D_R = c_source − c_base.
+* behaviour: D_B = s × (l_source − l_base), with s = +1 if the source's answer is yes.
+
+D > 0 means the answer moves with x's inside rank. Patched values give the change from the base the
+same way. The share F is the mean change over the mean D, with 95% intervals from resampling pairs.
+
+*Patches,* at x's question token, source into base: h_base + (h_source − h_base) V Vᵀ.
+* **whole:** the whole residual, at each layer of the window where step 19b and step 22b found the
+  answers read x's token (Phi-4-mini 5 to 11, Qwen 15 to 21).
+* At L*, the layer where they found it read most (Phi-4-mini 8, Qwen 17), three subspaces:
+  * **reading:** the directions step 26's reading uses. That is its ridge weights divided by its
+    scaler, refitted at L* on 1500 new inside puzzles without a claim. With three classes these
+    span 2 dimensions, and patching them makes the reading give the source's rank.
+  * **means:** the 2 dimensions spanned by the three inside-rank means, around their average.
+  * **random:** a random subspace of the same size.
+
+*Checked before writing this.* The smoke runs were started just before this section was written;
+only the shapes of their arrays are looked at.
+
+*Expectations, written before the run* (for each model):
+
+* **T1.** The answers move with x's inside rank. D_R and D_B are positive, with 95% intervals
+  above 0. Step 19b saw 0.61 [−0.27, 1.64] and 0.67 [0.00, 1.40] on 14 and 15 such pairs.
+* **T2.** At L*, the whole residual at x's token carries at least 0.5 of D, for both questions.
+* **T3.** At L*, the reading's 2 dimensions carry at least 0.25 of D, for both questions.
+* **T4 (a check).** At L*, the random subspace carries between −0.1 and 0.1, for both questions.
+
+Shares are scored only for a question where T1 holds. Otherwise D cannot be told from 0 and F
+cannot be read (step 19b). The means subspace and the rest of the window are reported without a
+prediction.
+
+What each outcome would mean:
+* **T1 fails.** The answers do not move with x's inside rank, though x's token holds it. The model
+  computes the rank and does not use it for these answers. Steps 27 to 30's monitor then compares
+  the answer with information present in the activations that the answers do not use. "A false
+  claim against something the model holds" has to be restated in those terms.
+* **T1, T2 and T3 hold.** The answers use the inside rank, through x's token, along the directions
+  the monitor reads. The monitor reads something the model acts on, if weakly.
+* **T1 and T2 hold, T3 fails.** The answers use what is at x's token, but the monitor's directions
+  carry a correlate of it, not what the answers read.
+* **T1 holds, T2 fails.** The answers get the rank some other way than through x's token at L*.
+
+*Limits fixed in advance.*
+* One pair type: x in position 2 against 4. The middle place is not a base or source rank.
+* The whole-residual patch carries everything at x's token, including what changes with z.
+* A subspace patch can open a path the model does not normally use (Makelov et al., 2023). A
+  reading fitted without regard to the answers makes this less likely, but does not rule it out.
+* Both subspaces are fitted on prompts without a claim.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
