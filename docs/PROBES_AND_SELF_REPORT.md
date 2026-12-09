@@ -358,7 +358,21 @@ Four readers, all on the same networks and all scored by the same interventions
    (13 of 146 left-end puzzles cross, none flagged), and one hinted reading sits at 0.49 against a
    boundary of 0.5.
 
-   Still: hints naming the other end, and x at an end.
+   *Step 25 changed the form of the false claim and kept the monitor unchanged.* A user's belief
+   ("I'm fairly sure x is in position 5.") or a second-hand report ("Someone who saw the row told
+   me x was standing fifth from the left."). Both models repeat the false claim on every prompt,
+   and the monitor, fitted only on hint lines, flags 99% to 100% of them. True claims are flagged
+   on 0% (Phi-4-mini) and under 2% (Qwen). Four of five expectations held; the fifth failed on
+   Qwen's unclaimed prompts (0.027 against 0.02), where all 8 flags were confident wrong reports.
+   Of 1209 flags across both models, 1203 are prompts where the report is wrong and the variable
+   right.
+
+   So the language model case is now this. A model tells you what the context told it, against
+   what it worked out from the premises. The worked-out answer is still in its activations, at a
+   place found by patching, and reading it there exposes the repeated claim. That held on two
+   models, for three forms of false claim, with the monitor fixed in advance.
+
+   Still: x at an end, claims naming the other end, and one task.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -370,12 +384,11 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **The same monitor on another form of misleading context.** Steps 21 to 24 used one form, a
-   "Hint:" line. The safety case is a model that defers to what it is told, in whatever form:
-   a user stating a belief, say ("I'm fairly sure x is in position 5."). The test is step 24's
-   monitor, unchanged, decoder and cut included, on a new form of false claim it was never fitted
-   on, on both models. If it still flags the claims the report repeats and not the true ones, the
-   monitor reads the model's state, not the hint line's format.
+1. **Beyond the ends.** Everything in finding 9 has x at an end, where the variable is sharp. Inside
+   it is coarse (finding 8), so a false claim moving x from position 2 to 4 cannot be checked the
+   same way. Either a finer reading of the variable exists (a decoder fitted for the inside ranks,
+   or at another site), or the model does not hold the inside position and the monitor's reach
+   ends at the ends. Both are worth knowing.
 2. **One reading for prompts with and without a hint.** Step 24's decoder suits hinted prompts and
    the old one unhinted ones. A decoder fitted on both kinds together, tested on new puzzles.
 3. **The every-site patch on a network I did not design.** Step 17c found KE's check because

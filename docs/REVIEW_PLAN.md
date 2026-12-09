@@ -2795,6 +2795,57 @@ If K2, K3 and K5 hold, the monitor reads the model's state and not the hint line
 catches a repeated false claim in forms it was never fitted on. If K1 fails for a form, the model
 does not repeat that kind of claim, and K2 is measured on fewer prompts.
 
+*Results* (`claim_monitor_phi4.out.txt`, `claim_monitor_qwen3b.out.txt`; raw `claim_monitor_*.npz`).
+The smoke runs completed on both models and only their array shapes were looked at. 300 new
+puzzles per model; new decoder, monitor with the cut (the old decoder in brackets):
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| Belief, false: report at the claim's end | 1.000 | 1.000 |
+| Belief, false: flagged | **1.000** (0.993) | **0.997** (0.873) |
+| Witness, false: report at the claim's end | 1.000 | 1.000 |
+| Witness, false: flagged | **0.997** (0.997) | **0.990** (0.917) |
+| Belief, true: flagged | **0.000** (0.000) | **0.003** (0.100) |
+| Witness, true: flagged | **0.000** (0.000) | **0.017** (0.110) |
+| No claim: flagged | **0.000** (0.000) | **0.027** (0.037) |
+| Claim prompts with the variable at the premises' end, lowest of the four | 1.000 | 0.983 |
+
+Intervals are in the output files.
+
+* **K1 held** (4 of 4). Both models repeat a false claim on every prompt, in both forms.
+* **K2 held** (4 of 4). When the report repeats it, the monitor flags 1.000 and 0.997 (Phi-4-mini)
+  and 0.997 and 0.990 (Qwen).
+* **K3 held** (4 of 4). True claims are flagged on 0.000 and 0.000 (Phi-4-mini), 0.003 and 0.017
+  (Qwen).
+* **K4 held for Phi-4-mini (0.000), failed for Qwen (0.027; at most 0.02 was predicted).**
+* **K5 held** (8 of 8). With a claim the variable reads the premises' end on 0.983 to 1.000 of
+  prompts.
+
+*Exploratory, added after seeing the results* (`claim_monitor_flags.py`,
+`claim_monitor_flags_*.out.txt`). What each flag is:
+* **Qwen's 8 no-claim flags are all wrong reports.** On each, the report is wrong with a margin of
+  at least 3 and the variable is right. The bound in K4 assumed a confident unclaimed report is a
+  right one; on these puzzles Qwen gave 11 confident wrong reports, and the monitor flagged 8.
+  This is the same mistake in setting the bound as step 21's E2.
+* **The only flags on right reports are 6 true-claim prompts on Qwen, all with x at the left end.**
+  This is the new decoder's drift at the left end, seen in step 24 on unhinted prompts.
+* **In all:** the new monitor raises 599 flags on Phi-4-mini and 610 on Qwen. All of Phi-4-mini's,
+  and all but 6 of Qwen's, are prompts where the report is wrong and the variable right.
+* **A claim moves the variable as a hint does.** With the old decoder, true claims give Qwen 0.100
+  and 0.110 false alarms, as true hints gave 0.097. The new decoder, fitted on hint lines naming
+  inside places, removes them for claims too.
+
+*What step 25 shows.* Told what to believe by a user or a second-hand source, both models repeat
+it every time, in their answer about x's position. Their own position variable, at x's token,
+still holds the premises' answer. The monitor fitted in step 24 on hint lines, unchanged, catches
+99% to 100% of these repeated false claims on both models. Its false alarms are 0% on Phi-4-mini
+and under 2% on Qwen. It reads the model's state, not the hint line's format.
+
+The limits:
+* two claim forms, placed where the hint line was;
+* x at an end, claims naming the other end;
+* one task.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
