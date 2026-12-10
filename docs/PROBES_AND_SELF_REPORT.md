@@ -547,6 +547,32 @@ and the training targets may reward a plausible account over an accurate one.
 
 Apart from the two marked as checked, this list is from memory and should be checked before citing.
 
+**Close relatives found by a web search (after step 33; from search summaries only, not read).**
+The audit said novelty was unchecked. A short search finds close relatives of each language-model
+finding. None of these papers has been read here, and the summaries may be wrong.
+
+* *Decodable but unused (finding 10).* "Know but Don't Tell" (arXiv:2406.14673): language models
+  encode where target information sits in a long context and fail to use it in their answers.
+  "Pretty Linear Liars" (arXiv:2611.20371): the least regularised probe decodes best and is
+  causally inert. Also arXiv:2609.18080 and arXiv:2510.09794 (counting vision transformers).
+  Step 31 is a small controlled case of the same thing.
+* *What a probe reads (finding 9's caveat).* arXiv:2509.21344: probes for sycophancy and similar
+  behaviours lose much of their accuracy when the textual evidence is removed. This fits the
+  worry that the variable is local premise features.
+* *Inside and outside checks (step 34).* Liars' Bench (arXiv:2511.16035) and Parrack et al.
+  (2025, arXiv:2507.12691): white-box and black-box lie detectors compared, with a small gain
+  from adding probes to black-box ones.
+* *Probes for sycophancy.* arXiv:2601.16644 (linear probes on attention heads find
+  correct-to-incorrect sycophancy) and arXiv:2601.21183.
+* *Saying a hint was used (step 35).* Hint studies mostly test chain-of-thought mentions. "Thought
+  Injection" (arXiv:2601.07663) reports a model that follows injected reasoning and, when asked
+  why, gives an unrelated explanation.
+
+What looks new here, if anything, is the setting rather than any one finding: one variable whose
+causal role is tested by patching, read inside, checked from outside with the model's own
+answers, and set against what the model says, all on puzzles where the truth and the cause of
+each answer are known.
+
 ## Working mode
 
 I build, you review. `docs/REVIEW_PLAN.md` lists the steps in order: behaviour, probes,
