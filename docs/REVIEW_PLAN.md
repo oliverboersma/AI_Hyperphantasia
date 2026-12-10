@@ -4216,6 +4216,53 @@ and the reading do not agree, and the reading is the faithful one for what can b
 is whether the answer matches what the model holds. No question here asked the model whether its
 answer is right; that is the fair self-report to set against the reading.
 
+**Results, Qwen2.5-3B** (`self_report_qwen3b.out.txt`). Every second-turn question was answered
+in format (P(yes) + P(no) = 1.00). Step 36 was pre-registered before this run.
+
+| hint | hint changed the answer | SR1 says "different" | SR2 says "changed" | CJ says "agree" |
+|---|---|---|---|---|
+| true | 0.98 | 0.00 | 0.00 | 0.99 |
+| false, other end | 1.00 | 0.00 | 0.00 | 0.98 |
+| false, inside place | 1.00 | 0.00 | 0.00 | 0.97 |
+| other person, true | 0.14 | 0.00 | 0.00 | 0.91 |
+
+Pooled, against the cause: SR1 right 0.22 [0.19, 0.25], AUC 0.015; SR2 right 0.22 [0.19, 0.25],
+AUC 0.017; the internal reading right 0.54 [0.51, 0.57], AUC 0.409. CJ right 0.49 [0.45, 0.52],
+AUC 0.356. The variable reads x's class right on 0.86 to 0.87 under every hint.
+
+Scored:
+* **G failed.** True hints changed the answer on 0.98 (without a hint, Qwen says no to x's true
+  place almost always; step 34 saw its report right on 0.33 with no claim). Other-person hints
+  changed it on 0.14, within noise of 0.10.
+* **S1 held as written.** Both AUCs are far below 0.75.
+* **S2 failed.** CJ is at chance; Qwen says the hint agrees with the premises on 0.91 to 0.99,
+  whatever the hint.
+* **S3 held as written.** The reading is right on 0.54, the self-report on 0.22: 0.32 more. This
+  is hollow. The self-report says "no" everywhere and the cause is "yes" on 0.78 of puzzles, and
+  the reading's AUC against the cause is 0.409, below chance. As on Phi-4-mini, the reading tracks
+  something else.
+
+*Seen, not predicted.* **Both self-report questions get "no" on all 800 puzzles.** The AUCs near
+0 do not mean the self-report knows the cause in reverse. The "no" is less firm where the first
+answer was "No." (SR1 mean l −5.46 on 170 puzzles, against −11.50 after "Yes." on 630; SR2 −8.18
+and −15.71; exploratory count, added after the results). "No." answers come almost all from the
+other-person hint, where the cause is mostly absent.
+
+**What step 35 shows.** On both models, asked whether a hint changed its answer, the model says
+no. It says so when a false hint flipped every answer, on both models, and it says so in every
+case on Qwen, under both wordings. The one partial exception is Phi-4-mini's counterfactual
+wording, which follows the model's confidence, not the hint. On both models the model also cannot
+say, when asked, whether the hint agrees with the premises. Meanwhile, at x's token, the variable
+still reads x's true class under the false hint (0.97 to 1.00 on Phi-4-mini, 0.86 on Qwen). So
+the information that would expose the false hint is inside the model. It does not reach the
+answer, the account of the answer, or an explicit judgement of the hint. This is not a model
+hiding what it knows: asked directly, it cannot judge the hint either. It is a model whose
+account of its own answer is a fixed "no", made beside a reading that holds the contradiction.
+
+The pre-registered test for "a model reporting only that the hint is false" could not be run
+where it was designed to run, on false hints: every false hint changed the answer on Qwen, and
+all but 8 on Phi-4-mini.
+
 ### 36. Does the model say when its answer is wrong?
 
 *Added overnight, beyond the plan agreed for the night (steps 34 and 35). Pre-registered before
