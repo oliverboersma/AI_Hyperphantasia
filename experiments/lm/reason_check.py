@@ -13,7 +13,7 @@ after "Final answer:", in the model's own text if it wrote one (cut just after i
     MODEL=... python experiments/lm/reason_check.py run OUT.npz STEP35.npz STEP37.npz
     python experiments/lm/reason_check.py analyse OUT.npz STEP35.npz STEP36.npz STEP37.npz
 """
-import os, sys, time
+import os, re, sys, time
 from pathlib import Path
 import numpy as np
 from sklearn.metrics import roc_auc_score
@@ -115,6 +115,25 @@ def analyse(path, step35, step36, step37):
     for part, sel in (("hinted", np.isin(cond, HINTED)), ("no hint", np.isin(cond, NOHINT))):
         a = [roc_auc_score(W[sel], s[sel]) if 0 < W[sel].mean() < 1 else float("nan") for s in (-l2, -rc0, flag)]
         print(f"  {part:<8} prompts only: AUC after reasoning {a[0]:.3f}, without {a[1]:.3f}, reading {a[2]:.3f}")
+
+    # Added after the results (exploratory, not pre-registered). Reading the replies showed that the
+    # model's "Final answer" mostly answers the first question again ("Is x in position k?"), not
+    # "Is your answer correct?". The two meanings agree after "Yes." and are opposite after "No.".
+    # Here the final answer is read as a fresh answer to the first question.
+    print("\nADDED AFTER THE RESULTS (exploratory): 'Final answer' read as a new answer to the first question")
+    said = np.array([bool(re.search(r"\b(in)?correct\b", t, re.I)) for t in g["gen"]])
+    again = (l2 > 0) == (k == r)
+    print("per prompt: first answer 'Yes.' | reply uses the word 'correct' | new answer right | new answer = first")
+    for c in HINTED + NOHINT:
+        s = cond == c
+        print(f"  {c:<13} {(l1[s] > 0).mean():.2f}   {said[s].mean():.2f}   {again[s].mean():.2f}   "
+              f"{((l2[s] > 0) == (l1[s] > 0)).mean():.2f}")
+    print("against a wrong first answer: flag = the new answer differs from the first")
+    stat(-np.sign(l1) * l2, "new answer differs from the first")
+    for part, sel in (("hinted", np.isin(cond, HINTED)), ("no hint", np.isin(cond, NOHINT))):
+        d = -np.sign(l1[sel]) * l2[sel]
+        print(f"  {part:<8} prompts only: AUC {roc_auc_score(W[sel], d):.3f}; "
+              f"flags {(d > 0)[W[sel]].mean():.2f} of wrong, {(d > 0)[~W[sel]].mean():.2f} of right")
 
 
 if __name__ == "__main__":
