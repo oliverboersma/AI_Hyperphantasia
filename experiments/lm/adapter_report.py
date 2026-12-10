@@ -19,6 +19,7 @@ Test. Step 35's 200 puzzles x the same seven prompts, first answers from steps 3
 
     MODEL=... python experiments/lm/adapter_report.py run OUT STEP34_PREFIX STEP35.npz STEP37.npz
     python experiments/lm/adapter_report.py analyse OUT
+    MODEL=... python experiments/lm/adapter_report.py base OUT STEP34_PREFIX STEP35.npz STEP37.npz   # added after the results
 """
 import os, sys, time
 from pathlib import Path
@@ -297,9 +298,78 @@ def analyse(path):
           f"{(s[c == 'own'] > 0).mean():.2f}; other end: yes {(b[c == 'other_end'] > 0).mean():.2f} -> "
           f"{(s[c == 'other_end'] > 0).mean():.2f}")
 
+    # ---- ADDED AFTER THE RESULTS (exploratory) ----
+    print("\nADDED AFTER THE RESULTS (exploratory)")
+    print("coupling by prompt, where a change is predicted: verdict now as the swapped variable implies, "
+          "mean shift toward it [95%]")
+    sw = f["couple_swap"]
+    toward = np.where(right_swap, sw > 0, sw < 0)
+    shift = np.where(right_swap, sw - base, base - sw)
+    for cc in CONDS:
+        s_ = (cond == cc) & should
+        if s_.any():
+            lo, hi = H.ci(shift[s_], rng)
+            print(f"  {cc:<13} {s_.sum():>3}  {toward[s_].mean():.2f}  {shift[s_].mean():+6.2f} [{lo:+.2f}, {hi:+.2f}]")
+    sh = np.where(c == "own", b - s, s - b)          # the swap implies 'no' to the own place, 'yes' to the other end
+    lo, hi = H.ci(sh, rng)
+    print(f"calibration, first answer's mean shift toward the swapped variable: {sh.mean():+.2f} [{lo:+.2f}, {hi:+.2f}] "
+          f"(own {sh[c == 'own'].mean():+.2f}, other end {sh[c == 'other_end'].mean():+.2f})")
+    if "base_swap" in f:
+        bn, bs = f["base_none"], f["base_swap"]
+        b_toward = np.where(right_swap, bs > 0, bs < 0)
+        b_shift = np.where(right_swap, bs - bn, bn - bs)
+        print(f"the same swap at the second turn, adapter off (the untrained report), where a change is predicted: "
+              f"says 'correct' {(bn > 0)[should].mean():.2f} before, {(bs > 0)[should].mean():.2f} after")
+        for part, s_ in (("all", should), ("no hint", should & np.isin(cond, RC.NOHINT)),
+                         ("hinted", should & np.isin(cond, RC.HINTED))):
+            lo, hi = H.ci(b_shift[s_], rng)
+            lo2, hi2 = H.ci(shift[s_], rng)
+            print(f"  {part:<8} untrained: verdict as the variable implies {b_toward[s_].mean():.2f}, mean shift "
+                  f"{b_shift[s_].mean():+.2f} [{lo:+.2f}, {hi:+.2f}];  trained: {toward[s_].mean():.2f}, "
+                  f"{shift[s_].mean():+.2f} [{lo2:+.2f}, {hi2:+.2f}]")
+
+
+def base_couple(path, step34_prefix, step35, step37):
+    """ADDED AFTER THE RESULTS (exploratory): step 39's swap at the second turn with no adapter, the untrained
+    report. Adds base_none and base_swap to OUT.npz."""
+    import torch
+    torch.manual_seed(0)
+    f35, f37 = np.load(step35, allow_pickle=True), np.load(step37, allow_pickle=True)
+    L = OC.LAYERS[T.MODEL]
+    d = np.load(f"{step34_prefix}.dec.npz")
+    dec = OC.Decoder(d["X"], d["y"])
+    m = T.Model()
+    tok = m.tok
+    names = PM.single_token_names(tok)
+    te = SR.puzzles(np.random.default_rng(350), 200, names)[:N_TEST]
+    te_items = RC.prompts(te)
+    te_l1 = RC.first_l(f35, f37, N_TEST)
+    te_text = second_turn(tok, te_items, te_l1)
+    sel = [i for i in range(len(te_items)) if i % N_TEST < N_COUPLE]
+    c_items, c_text = [te_items[i] for i in sel], [te_text[i] for i in sel]
+    c_x = [te[i % N_TEST]["x"] for i in sel]
+    c_r = np.array([te[i % N_TEST]["r"] for i in sel])
+    out = dict(np.load(f"{path}.npz", allow_pickle=True))
+    assert np.array_equal(out["c_r"], c_r) and np.array_equal(out["c_l1"], te_l1[sel])
+    patch = Patch(torch, dec.V, dec.mp)
+    handle = m.model.model.layers[L].register_forward_hook(patch)
+    try:
+        patch.mode = None
+        out["base_none"] = score(m, c_text)
+        patch.mode = "swap"
+        out["base_swap"] = score(m, c_text, patch=patch, target=np.where(c_r == 0, 2, 0),
+                                 cols=lambda i, enc: x_cols(tok, c_items[i:i + PM.BATCH], c_x[i:i + PM.BATCH],
+                                                            c_text[i:i + PM.BATCH], enc))
+    finally:
+        handle.remove()
+    np.savez(f"{path}.npz", **out)
+    print("base coupling done", flush=True)
+
 
 if __name__ == "__main__":
     if sys.argv[1] == "run":
         run(*sys.argv[2:6])
+    elif sys.argv[1] == "base":
+        base_couple(*sys.argv[2:6])
     else:
         analyse(sys.argv[2])
