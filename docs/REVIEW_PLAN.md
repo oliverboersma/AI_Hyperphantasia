@@ -4604,9 +4604,11 @@ What each outcome would mean:
 moves one token at one layer, which carries only part of what the model uses.
 
 *Change before the full run, plumbing only.* Training may take close to the 2-hour limit on a
-background job here. It now saves the adapter, the optimiser state and the step every 25 steps,
-and a stopped run resumes from there. A smoke run (running as this is written) checks that a resumed run gives the same test
-scores. The design is unchanged.
+background job here. It now saves the adapter, the optimiser state and the step every 25 steps, and
+a stopped run resumes from there. A smoke run checked that a resumed run gives the same test scores
+(largest difference 0.0). That run also printed its analysis, which I saw: after 2 training steps,
+on 28 prompts, AUC 0.41. It says nothing about the full run, but the earlier note said only shapes
+were looked at. The design is unchanged.
 
 ### 40. The outside check again, with questions chosen on separate puzzles
 
