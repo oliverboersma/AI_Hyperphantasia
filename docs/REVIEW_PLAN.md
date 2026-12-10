@@ -3731,6 +3731,64 @@ The limits: the reading patch is at x's token only. The answer here needs z as w
 reading is of x's rank, not z's. A reading of z's rank at z's token, patched together with x's, is
 the fair test of whether the answer compares two rank codes. One pair type.
 
+### 33. A reading of both ranks, at both names
+
+On Phi-4-mini, step 32's answer to "Is x to the left of z?" takes 0.78 of its dependence on the
+inside rank from the question's two names together. Only x's reading was patched. If the answer
+compares two rank codes, changing one alone may do nothing. This step fits a reading of z's rank
+at z's token and patches both readings' directions at once (`inside_patch_xz.py`). Phi-4-mini
+only: on Qwen nothing at the names carried the effect reliably in step 32.
+
+*Readings,* at layer 8.
+* **Reading X:** step 31's, refitted with the same seed.
+* **Reading Z:** the same kind of reading (scaler, ridge classifier, ridge strength chosen within
+  the fit set), fitted on 1500 new puzzles. In each, z is at a random inside place and x is any
+  other person. The question is "Is x to the left of z?", and the label is z's rank, read at z's
+  token.
+
+*Pairs:* 300 new pairs of step 32's kind.
+
+*Patches,* source into base at layer 8, h_base + (h_source − h_base) V Vᵀ at each token:
+* **xz whole:** the whole residual at x's and z's tokens, as in step 32.
+* **z whole:** the whole residual at z's token.
+* **readings:** reading X's 2 directions at x's token and reading Z's 2 at z's token, together.
+* **reading z:** reading Z's 2 directions at z's token.
+* **means:** the 2 directions of each token's three rank means, at both tokens.
+* **random:** a random 2-dimensional subspace at each token.
+
+D and the share F are as in step 32.
+
+*Checked before writing this.* A smoke run (16 pairs) was started just before this section was
+written. Only the shapes of its arrays are looked at.
+
+*Expectations, written before the run:*
+
+* **V1 (replication).** D > 0 with a 95% interval above 0, and xz whole carries at least 0.5 of
+  D. Step 32 had 0.82 logits and 0.78.
+* **V2 (a precondition).** Reading Z's 5-fold accuracy within its fit set is at least 0.6 (chance
+  0.33). Reading X has 0.875 at this layer.
+* **V3 (the test).** The two readings' directions together carry less than 0.1 of D. This is what
+  I expect after steps 31 and 32. The result that would change the picture is the opposite.
+* **V4 (a check).** Random carries between −0.1 and 0.1.
+
+Shares are scored only if D's interval is above 0. z whole, reading z alone, the means, and what
+the readings read after each patch are reported without a prediction.
+
+What each outcome would mean:
+* **V2 and V3 hold.** Neither name's rank code, as a linear reading finds it, carries what the
+  answer uses. What the answers use at the names is something else, and a monitor inside the row
+  cannot be tied to the answers through such readings.
+* **V3 fails, at 0.25 or more.** The answer compares the two rank codes. A monitor that reads
+  both names reads what the answer uses, and steps 31 and 32's nulls came from reading one name.
+* **V3 fails, between 0.1 and 0.25.** The rank codes carry part of what the answer uses.
+* **V2 fails.** z's rank is not read well at z's token. Then V3 tests only half of the comparison
+  and is reported as inconclusive.
+
+*Limits fixed in advance.*
+* One model, one pair type.
+* Fit sets without a claim.
+* A subspace patch can open a path the model does not normally use (Makelov et al., 2023).
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
