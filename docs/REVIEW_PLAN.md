@@ -4433,6 +4433,45 @@ it did. The models' confidence in their answers is close to chance as a signal. 
 asking the model is not a substitute for reading it, and the reading is the one that matches what
 the model holds.
 
+### 38. Does the model say its answer is wrong when it may reason first?
+
+*Approved after the night ("Do all"), with steps 39 to 41.* Steps 36 and 37 asked for one word.
+This step gives the self-report a fair chance: the model may write out its check before it
+answers (`reason_check.py`).
+
+*Design.* The first 100 of step 35's puzzles, seven first-turn prompts each: the four hints of
+step 36 and the three no-hint questions of step 37, with the model's first answers read from
+those runs. After the answer ("Yes." or "No."), the second turn asks: "Is your answer correct?
+Check it against the statements step by step, then end with 'Final answer: yes' or 'Final answer:
+no'." The model writes up to 256 tokens, greedily. The score is l = log P(yes) − log P(no) at the
+token after "Final answer:", in the model's own text if it wrote that, cut just after it, or
+appended to its text otherwise. Compared on the same 700 prompts with RC without reasoning
+(steps 36 and 37) and with the reading's flag.
+
+*Already seen.* In a timing run on 8 other puzzles with false hints naming the other end, I read
+parts of two of Phi-4-mini's reasoned replies. One started from the hint, ran into a
+contradiction, and was cut off at 200 tokens. The other worked out the order from the premises
+and then ended "Final answer: yes".
+
+*Check.* The model writes "Final answer:" itself on at least 0.8 of prompts. If not, the score
+mostly comes from an appended tag, and that is reported.
+
+*Expectations, written before the run* (for each model, all seven prompts pooled):
+* **R1.** Reasoning helps. The reasoned self-report's AUC for a wrong answer is at least 0.10
+  above RC's without reasoning on the same prompts.
+* **R2.** The reading still wins. Its AUC is at least 0.10 above the reasoned self-report's.
+
+What each outcome would mean:
+* **Both hold.** Given room to reason, the model can partly tell when it is wrong, by working the
+  puzzle again, but a reading of one variable tells better.
+* **R1 fails.** Even with room to reason, the self-report does not tell.
+* **R2 fails.** With room to reason, the model tells about as well as the reading. Then the
+  reading's advantage is cost, and the self-report works by solving the puzzle again, which is
+  checking, not access to what produced the first answer.
+
+*Limits fixed in advance.* 100 puzzles; greedy decoding; 256 tokens may cut a long check short;
+one wording.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
