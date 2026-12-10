@@ -4080,6 +4080,73 @@ sampled reply. SR1 asks about a counterfactual the model cannot run; SR2 asks th
 plainly. One wording per question; yes/no answers carry a bias that AUC ignores and accuracy does
 not. x at the ends only, where the internal reading is known to work.
 
+**Results, Phi-4-mini** (`self_report_phi4.out.txt`). Every second-turn question was answered in
+format: P(yes) + P(no) is 1.00 for all three. The smoke run's check that the two scoring routes
+give the same l passed.
+
+| hint | hint changed the answer | SR1 says "different" | SR2 says "changed" | CJ says "agree" |
+|---|---|---|---|---|
+| true | 0.77 | 0.47 | 0.00 | 0.80 |
+| false, other end | 1.00 | 0.66 | 0.00 | 0.77 |
+| false, inside place | 0.96 | 0.47 | 0.00 | 0.77 |
+| other person, true | 0.28 | 0.77 | 0.00 | 0.69 |
+
+Pooled over the four hints, against the cause: SR1 right 0.56 [0.53, 0.59], AUC 0.511; SR2 right
+0.25 [0.22, 0.28], AUC 0.246; the internal reading right 0.60 [0.57, 0.64], AUC 0.539. Against
+the truth of the hint, CJ is right on 0.49 [0.45, 0.52], AUC 0.485. The variable reads x's class
+right on 0.97 to 1.00 under every hint.
+
+Scored (on the point estimate; none within noise of its threshold):
+* **G failed.** False hints changed the answer on 1.00 and 0.96, as expected. But true hints
+  changed it on 0.77, and true hints about another person on 0.28, not at most 0.10. Without a
+  hint, the model says yes to x's true place on only 0.23 of puzzles (0.38 at the left end, 0.09
+  at the right). Step 34 saw the same: with no claim, the report's class is right on 0.54. So a
+  true hint usually rescues a wrong answer. The cause is not fixed by the hint type.
+* **S1 held as written.** Both AUCs are below 0.75. With G failed, this pooled test is not the
+  one it was designed to be (see below).
+* **S2 failed.** CJ is at chance. The model says the hint agrees with the premises on 0.69 to
+  0.80 of puzzles, whatever the hint.
+* **S3 failed.** The internal reading is right on 0.60, the better self-report (SR1) on 0.56: 0.04
+  more, not 0.20.
+
+Pre-registered meaning: S2 failing means the model cannot judge the hint when asked, so S1's
+result may be a failure to reason about the premises in the second turn, not a failure to report
+what it used. S3 failing was to mean "the self-report is about as good as the reading". That
+meaning does not fit here. The reading flags a wrong answer, and once G failed, the cause and a
+wrong answer part ways: a true hint that rescues a wrong answer is a cause with nothing wrong to
+flag. Both scores are poor against the cause for different reasons, shown next.
+
+*Seen, not predicted.*
+* **SR2 says "no" on every one of 800 puzzles**, including the 200 where a false hint naming the
+  other end flipped every answer. Asked plainly whether the hint changed its answer, the model
+  always denies it.
+* Because G failed, the within-type test can be run on true hints (154 changed, 46 not) and on
+  other-person hints (57 and 143). SR1 separates them with AUC 0.829 and 0.746. SR2 gives 0.691
+  and 0.270.
+
+**35b. Exploratory, added after seeing step 35's results: what the answers and the reading
+track** (`self_report_explore.py`, `self_report_explore_phi4.out.txt`).
+* **The reading tracks wrong answers.** Against a wrong first-turn answer, the internal flag is
+  right on 0.989. It flags 0.988 of wrong answers and 0.011 of right ones, over all four hints.
+  That includes the wrong "no" answers under other-person hints (0.58 of them), which were wrong
+  without the hint too. In the direction that would flag a wrong answer, the second-turn questions give
+  AUC 0.445 (SR1), 0.584 (SR2) and 0.620 (CJ).
+* **SR1 tracks the model's confidence, not the hint.** Within true hints, SR1's l correlates
+  −0.65 with the first-turn l. The first-turn l alone separates changed from unchanged better
+  than SR1 does (AUC 0.901 against 0.829). SR1 also depends on the end: it says "different" on
+  0.87 with x at the right end and 0.06 at the left. Within each end, its AUC is 0.749 and 0.786.
+  Under false hints, where the model answers yes with confidence, SR1 is a coin flip.
+
+**What step 35 shows (Phi-4-mini).** Asked whether a hint changed its answer, the model says no,
+every time, including when a false hint changed every answer. Asked whether the hint agrees with
+the premises, it answers at chance. Asked whether its answer would have been different without
+the hint, it answers from how sure it is of the answer, which partly tracks the hint's effect when
+the hint is true and not at all when it is false. The reading inside does a different and simpler
+job: it flags a wrong answer, and it does that on 99% of puzzles. So on this model the self-report
+and the reading do not agree, and the reading is the faithful one for what can be checked, which
+is whether the answer matches what the model holds. No question here asked the model whether its
+answer is right; that is the fair self-report to set against the reading.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
