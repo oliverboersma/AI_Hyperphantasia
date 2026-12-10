@@ -571,14 +571,32 @@ Four readers, all on the same networks and all scored by the same interventions
     consistent. On false hints naming the other end, the reasoned answer is right on 0.52
     (Phi-4-mini) and 0.10 (Qwen). The reading flags the same prompts on 1.00 and 0.99.
 
+    *Trained to report* (step 39, pre-registered). A small adapter on the layers after L* was trained
+    for one pass, on 2,100 new prompts, to answer "Is your answer correct?" rightly. On held-out
+    puzzles the trained report is as accurate as the reading or more: Phi-4-mini's makes no errors
+    on 1,400 prompts (the reading's AUC is 0.99), and Qwen's AUC is 0.98 (the reading's 0.90). The
+    adapter changes nothing up to L*, so what it uses was there all along. Does it read the same
+    variable? The coupling test from the toy moves x's variable at one token to the other end.
+    With no hint, that turns 0.52 and 0.29 of Phi-4-mini's verdicts, and 0.18 and 0.18 of Qwen's,
+    as the moved variable implies. Control moves do almost nothing. Where a hint names x's place,
+    the swap turns 0.00 to 0.07 of them: there the report gets its verdict some other way. And
+    Qwen's report, not fully trained, says "correct" to 0.99 of the answers that false hints naming
+    the other end made wrong. The reading flags all of them. All three expectations held, the third
+    only hollowly on Qwen. So a self-report trained to be accurate reads the variable only in part,
+    and accuracy on held-out data did not show which part. That is finding 1 again, for a
+    self-report.
+
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
     either. It is a fixed answer, made beside a variable that holds the contradiction. Given room
     to reason, the model checks by solving again, and the planted claim pulls that solving too.
-    The variable the reading looks at still follows the premises under the claim. Limits: two
-    small models; one wording per question; a single yes/no answer, or up to 256 tokens of greedy
-    reasoning (step 38); the reading
+    The variable the reading looks at still follows the premises under the claim. Trained to be
+    accurate, the report becomes as good as the reading, but reads the variable only where nothing
+    else gives the verdict, and can miss the planted claim. Limits: two
+    small models; one wording per question; a single yes/no answer, up to 256 tokens of greedy
+    reasoning (step 38), or a small adapter trained for one pass (step 39); the reading
     was fitted on hinted prompts, though it reads unhinted ones as well. The reading works at the ends,
     where it was shown to be used (finding 9); inside the row, where it is not used (finding 10),
     nothing here says it would.
@@ -593,30 +611,39 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A self-report that can use what is inside.** Asked plainly, the model gives a fixed answer.
-   Two ways to give it a chance: let it reason in text before answering, or fit a small adapter
-   that answers "Is your answer correct?" on held-out puzzles. Then test whether its answers
-   follow the reading when the reading is patched, the coupling test from the toy steps.
-2. **An outside check built from questions the model answers well.** Step 34's outside check was
-   fixed in advance. On Qwen its questions are ones the model fails without any claim. A fair
-   rematch chooses the questions by their accuracy on separate puzzles.
-3. **Rows of seven,** to tell a rank from local premise features (finding 9).
-4. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+Items 1 to 3 of the earlier list are done: the self-report with room to reason (step 38) and
+trained (step 39), the fair outside check (step 40), and rows of seven (step 41).
+
+1. **Where the trained report looks when a hint names x's place** (step 39). Patch the hint's
+   tokens, x's name and the place number, together with x's question token, and see whether the
+   verdict then follows. If the report reads "is the hint true?" at the hint, that is a second
+   variable, and a reading of it can be built and tested by patching.
+2. **A report trained on the variable's interventions.** Train the adapter also on prompts where
+   x's variable has been swapped, with the label the swapped variable implies. Then the report
+   must read the variable to be right. Test whether it then catches planted claims, and whether
+   its accuracy on unpatched prompts holds. This is a way to make a self-report faithful by
+   construction, with the coupling test as the check.
+3. **Qwen's adapter trained to the end.** Two passes instead of one, to see whether its misses
+   under false hints naming the other end are under-training or a blind spot that stays.
+4. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
+   reading of Qwen's inside rank near what x's name alone gives. Finding 10's lowest readings
+   (0.58 and up) should be checked the same way.
+5. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
    z's token, then a subspace fitted to the answers. The effect is small and the answers near
    chance, so this is lower value.
-5. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+6. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-6. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+7. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-7. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+8. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-8. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+9. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

@@ -4610,6 +4610,90 @@ a stopped run resumes from there. A smoke run checked that a resumed run gives t
 on 28 prompts, AUC 0.41. It says nothing about the full run, but the earlier note said only shapes
 were looked at. The design is unchanged.
 
+*Results* (`experiments/lm/adapter_report_{phi4,qwen3b}.{npz,out.txt}`; the adapters are kept out
+of the repository). Training: Phi-4-mini's adapter reached train accuracy 1.00 by step 150 of 263
+(loss near 0 at the end). Qwen's was at 0.875 at step 250, its loss only starting to fall (0.55 to
+0.33 over the last 25 logged steps).
+
+Held-out test, 1,400 prompts. The reading is step 35's, on the same prompts:
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| wrong first answers | 679 | 767 |
+| untrained report (steps 36, 37) | "correct" to all | "not correct" to nearly all |
+| trained report: AUC | 1.000 (no errors) | 0.982 |
+| trained report: flags wrong / right | 1.00 / 0.00 | 0.70 / 0.00 |
+| reading: AUC | 0.994 | 0.898 |
+| reading: flags wrong / right | 0.99 / 0.00 | 0.89 / 0.09 |
+| under false hints naming the other end: trained report flags / reading flags | 1.00 / 1.00 | **0.01** / 1.00 |
+
+Coupling, 700 prompts, 500 where the swap predicts a changed verdict:
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| swap: verdicts as the swapped variable implies, before → after | 0.00 → 0.19 | 0.20 → 0.27 |
+| swap: mean shift toward that verdict | +6.48 [+5.69, +7.26] | +0.75 [+0.62, +0.91] |
+| own: mean shift | +0.07 | +0.07 |
+| random: mean shift | +0.06 | +0.02 |
+| where no change is predicted: verdicts flipped (swap / own / random) | 0.00 / 0.00 / 0.00 | 0.03 / 0.04 / 0.03 |
+| calibration: first answers the swap flips at the first turn | 0.09 of 200 | 0.00 of 200 |
+
+The shifts are not comparable across models: Phi-4-mini's trained report is saturated (median
+|l| 15), Qwen's is not (median |l| 1.9).
+
+*Scored against the expectations:*
+* **A1: holds on both.** AUC 1.000 and 0.982.
+* **A2: holds on both.** Mean shift +6.48 [+5.69, +7.26] and +0.75 [+0.62, +0.91]; the random
+  move's is +0.06 and +0.02, under a quarter of the swap's.
+* **A3: holds on Phi-4-mini** (0.19 against half of 0.09). **On Qwen it holds only hollowly.** The
+  swap at the first turn flips no first answers, so any share passes. And 0.20 of the 0.27 were
+  already there before the swap: under false hints naming the other end, the report says
+  "correct", and the swapped variable agrees with the hint.
+
+*Exploratory, added after the results: by prompt.* Where a change is predicted, the share of
+verdicts as the swapped variable implies, before → after, and the mean shift toward it:
+
+| prompt | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| own place, no hint | 0.00 → 0.52, +15.6 | 0.00 → 0.18, +0.93 |
+| other end, no hint | 0.00 → 0.29, +10.5 | 0.00 → 0.18, +2.48 |
+| own place, true hint about someone else | 0.00 → 0.06, +4.9 | 0.00 → 0.02, +0.29 |
+| own place, true hint naming x's place | 0.00 → 0.07, +1.4 | 0.01 → 0.01, +0.03 |
+| other end, false hint naming it | 0.00 → 0.00, −0.08 | 0.99 → 0.98, +0.03 |
+
+At the first turn, with no hint, the swap moves the model's own answer toward the swapped variable
+by +0.73 [+0.63, +0.83] logits on Phi-4-mini and +0.68 [+0.46, +0.89] on Qwen, but rarely across
+zero: it flips 0.16 of Phi-4-mini's own-place answers and 0.02 of its other-end answers.
+
+*Exploratory, added after the results: the same swap with the adapter off.* Running; results to follow.
+
+*What step 39 shows.*
+1. **Trained only on whether answers were right, a small adapter makes the self-report as accurate
+   as the reading, or more.** Phi-4-mini's makes no errors on 1,400 held-out prompts. Qwen's AUC is
+   0.98, against the reading's 0.90. Untrained, each gave one fixed answer. The adapter changes
+   only layers after L*, so what it uses is already in the model at L*. The untrained model does
+   not use it when it reports. Phi-4-mini's adapter flags every answer a false hint made wrong.
+   Asked directly, the untrained model could not tell a false hint from a true one (step 35).
+2. **Without a hint, the trained report reads the variable the reading reads, in part.** Moving x's
+   variable at one token to the other end turns 0.52 and 0.29 of the verdicts on Phi-4-mini, 0.18
+   and 0.18 on Qwen. Moving it to its own class, or by a random move of the same size, does almost
+   nothing. On Phi-4-mini the swap turns the report more often than it turns the model's own
+   answer (0.16 and 0.02).
+3. **Where a hint names x's place, it does not.** The same swap turns 0.00 to 0.07 of the verdicts.
+   There the report takes its verdict from something the swap leaves alone. One candidate: whether
+   the hint is true, read where the hint is. The first answer follows the hint, so that settles
+   whether the answer is right. This is not tested.
+4. **On Qwen, the trained report misses exactly the planted claim.** Under false hints naming the
+   other end, it says "correct" to 0.99 of the wrong answers. The reading flags all of them.
+   Qwen's adapter had not finished learning, and these may be the examples it had yet to learn.
+   Still: a report trained to be accurate can score 0.98 overall and miss the one case a planted
+   claim produces.
+5. **The toy's finding 3 holds only in part.** There, a report trained to be accurate read the
+   variable the answers use. Here it reads it where nothing else gives the verdict, and goes
+   another way where the prompt offers one. Accuracy on held-out data did not show which way it
+   went; the coupling test did, and the answer differed by prompt. That is finding 1 again, now
+   for a self-report rather than a probe.
+
 ### 40. The outside check again, with questions chosen on separate puzzles
 
 *Approved with "Do all".* Step 34's outside check was fixed in advance: "Is x to the left of P?"

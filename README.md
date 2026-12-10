@@ -266,7 +266,16 @@ the variable the behaviour actually uses, found by patching.
 * **What the model holds is local.** In rows of seven, the reading is exact at the ends, partial
   next to them, and blind in the middle three, and the model cannot say those places either. The
   toy network trained on 7-letter worlds merged the same three.
-* **Open:** whether a self-report trained to report would track what the reading tracks (step 39).
+* **A trained self-report is accurate, and reads the variable only in part.** A small adapter on
+  the layers after the reading, trained only on whether answers were right, makes "Is your answer
+  correct?" as accurate as the reading or more (no errors on 1,400 held-out prompts on Phi-4-mini;
+  AUC 0.98 against 0.90 on Qwen). Moving x's variable inside the model turns its verdict when there
+  is no hint (52% and 29% on Phi-4-mini), but almost never when a hint names x's place. Qwen's,
+  not fully trained, misses 99% of the wrong answers a false hint naming the other end causes; the
+  reading flags all of them. Accuracy did not show which route the report takes; the coupling test
+  did.
+* **Open:** whether a report trained on the variable's interventions reads it everywhere, and
+  catches planted claims.
 
 ## Layout
 
