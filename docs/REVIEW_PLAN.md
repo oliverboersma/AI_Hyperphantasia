@@ -4472,6 +4472,11 @@ What each outcome would mean:
 *Limits fixed in advance.* 100 puzzles; greedy decoding; 256 tokens may cut a long check short;
 one wording.
 
+*Deviation, in the smoke check only.* The smoke run's check that the saved first-turn l is the one
+these prompts give first used a tolerance of 0.05 and failed. Recomputed in batches of other
+make-up, l differs by up to 0.25 (one or two bfloat16 steps), with no change of sign. The check now
+allows 0.5 and requires the same sign. The design is unchanged.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

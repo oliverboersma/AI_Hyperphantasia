@@ -56,8 +56,9 @@ def run(path, step35, step37):
     items = prompts(puz)
     l1 = first_l(f35, f37, N)
     convo = [SR.chat(tok, [t, "Yes." if v > 0 else "No.", "Question: " + Q]) for (_, t, _), v in zip(items, l1)]
-    if SMOKE:   # the saved first-turn l is the one these prompts give
-        assert np.allclose(l1, SR.yes_no(m, [SR.chat(tok, [t]) for _, t, _ in items])[0], atol=0.05)
+    if SMOKE:   # the saved first-turn l is the one these prompts give, up to bfloat16 rounding with other padding
+        again = SR.yes_no(m, [SR.chat(tok, [t]) for _, t, _ in items])[0]
+        assert np.abs(l1 - again).max() <= 0.5 and np.all((l1 > 0) == (again > 0)), np.abs(l1 - again).max()
     stage = f"{path}.gen.npy"
     if os.path.exists(stage):
         gen = list(np.load(stage, allow_pickle=True))
