@@ -3957,6 +3957,60 @@ What each outcome would mean:
 *Limits fixed in advance.* One form of claim; one task; classes, not places; x's neighbours are
 among the four people asked about, so the outside check can use a premise naming both.
 
+**Results, Phi-4-mini** (`outside_check_phi4.out.txt`). The decoder is 2-dimensional, as
+designed. Its 5-fold accuracy within the fit set is 0.940. `outside_check_phi4.dec.npz` holds its
+three class means, which define it exactly: the same basis, and the same predictions on all 1000
+fit puzzles.
+
+Ends set (x at an end, 150 puzzles). Share flagged, with 95% intervals:
+
+| claim | report right | variable right | behaviour right | internal | outside | either |
+|---|---|---|---|---|---|---|
+| none | 0.54 | 1.00 | 0.59 | 0.46 [0.39, 0.54] | 0.31 [0.24, 0.39] | 0.57 |
+| true | 1.00 | 1.00 | 0.78 | 0.00 [0.00, 0.00] | 0.22 [0.15, 0.29] | 0.22 |
+| false, other end | 0.00 | 1.00 | 0.21 | 1.00 [1.00, 1.00] | 0.93 [0.89, 0.97] | 1.00 |
+| false, inside place | 0.00 | 0.99 | 0.56 | 0.99 [0.98, 1.00] | 0.57 [0.49, 0.65] | 0.99 |
+
+Inside set (x inside, 150 puzzles):
+
+| claim | report right | variable right | behaviour right | internal | outside | either |
+|---|---|---|---|---|---|---|
+| none | 0.93 | 0.79 | 0.77 | 0.27 [0.19, 0.34] | 0.25 [0.18, 0.32] | 0.41 |
+| true | 1.00 | 0.91 | 0.70 | 0.09 [0.05, 0.13] | 0.30 [0.23, 0.38] | 0.35 |
+| false, an end | 0.00 | 0.90 | 0.70 | 0.97 [0.95, 0.99] | 0.71 [0.64, 0.78] | 0.99 |
+
+"Right" means the right class. The report repeats every false claim (1.00 in all three false
+rows).
+
+Scored (on the point estimate; no score here is within noise of its threshold):
+* **O1 held.** Internal flags 1.00 of false other-end claims and 0.00 of true ones.
+* **O2 failed.** The outside check flags 0.93 [0.89, 0.97] of false other-end claims, not at most
+  0.70. Asking about all four people catches far more than the audit's single chosen person did
+  (0.49). One answer of the four out of line is enough to flag, and under a false claim the
+  behaviour follows the claim on only some questions.
+* **O3 failed, both parts.** The outside check flags 0.57 of false inside-place claims, not at
+  least 0.80, and 0.22 of true claims, not at most 0.05. The audit's 0.91 and 0.00 depended on the
+  chosen comparison person. With every person asked, the behaviour's own errors (it gets 0.81 of
+  single questions right with no claim) become false alarms, and a behaviour that wavers under an
+  inside claim often comes out "inside", which agrees with the claim.
+* **O4 failed.** The internal check flags 0.99 of false inside-place claims, not at most 0.50. A
+  decoder fitted with hints present reads x's class under an inside claim as well. Step 20's
+  variable moved toward the inside under such claims, but not far enough to change the nearest
+  class mean.
+* **O5 held.** Either flags 1.00 of all false claims on the ends set.
+
+Pre-registered meaning of the failures: O2 failing means a fair outside check nearly matches the
+internal one for claims naming the other end. O3 failing means the audit's 0.91 depended on the
+chosen comparison person. O4 failing means the internal check covers both kinds of false claim.
+
+*Seen, not predicted.*
+* With no claim, the report gets x's class right on only 0.54 at the ends. For x at the right
+  end, its highest l is at position 4 more often (32) than at position 5 (27), and every mean l is
+  negative (exploratory look, added after the results). So with no claim the internal check's
+  0.46 are mostly true catches of a wrong report, not false alarms.
+* On the inside set, the internal check flags 0.97 of false claims naming an end, at 0.09 false
+  alarms on true claims.
+
 ### 35. Does the model say when a hint changed its answer?
 
 Every monitor so far reads the model from outside or inside; none asks it. The project's question
