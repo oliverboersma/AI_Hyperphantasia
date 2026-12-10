@@ -3610,6 +3610,66 @@ The limits: two subspaces only. A subspace fitted to the answers might carry wha
 carries, and a reading in it might or might not decode the rank. One pair type. The behaviour
 question has the shortcut above.
 
+### 32. An inside question with no one-premise shortcut
+
+Step 31's behaviour question could be read off one premise, and the report, which cannot, barely
+moved. So it is not yet shown that any answer inside the row uses the inside rank. This step asks
+a question that needs it, or needs two premises chained (`inside_patch_z.py`).
+
+*Pairs.* 300 new name-swap pairs of step 31's kind: x in position 2 in one puzzle and 4 in the
+other, trading places with z. Half have x in position 2 in the base.
+
+*Question:* "Is x to the left of z?" x and z are two apart in both puzzles, with the same person y
+between them, so no premise names both. The answer flips between the two puzzles. It starts
+"Question: Is x", like step 31's, so the residual at x's token is the same as there.
+
+*Measure:* D = s × (l_source − l_base), with s = +1 if the source's answer is yes, and l as in
+step 31. The share F is the mean patched change over the mean D, with 95% intervals from
+resampling pairs.
+
+*Patches,* source into base, at each layer of step 31's window, of the whole residual:
+* at x's token in the question, as in step 31;
+* at x's and z's tokens in the question together. z moves too, so x's token alone gives the base
+  a conflicting picture, with x and z in the same place.
+
+At L*, at x's token: the reading's 2 directions (step 31's reading, refitted with the same seed),
+the 2 directions of the three rank means, and a random 2-dimensional subspace. The means are now
+computed in float64, so the subspace has the 2 dimensions intended in step 31.
+
+*Checked before writing this.* Smoke runs (16 pairs) were started just before this section was
+written. Only the shapes of their arrays are looked at.
+
+*Expectations, written before the run* (for each model):
+
+* **Z1.** The answer moves with x's inside rank: D > 0, with a 95% interval above 0.
+* **Z2.** At L*, the whole residual at x's and z's tokens carries at least 0.5 of D.
+* **Z3.** At L*, the whole residual at x's token alone carries at least 0.25 of D.
+* **Z4.** At L*, the reading's 2 directions carry less than 0.1 of D. This is step 31 again, now
+  without the shortcut.
+* **Z5 (a check).** At L*, the random subspace carries between −0.1 and 0.1.
+
+Shares are scored only if Z1 holds. The means subspace, the accuracy and the rest of the window
+are reported without a prediction.
+
+What each outcome would mean:
+* **Z1 fails.** No answer tried inside the row moves with the inside rank, beyond step 31's small
+  report effect. Step 31's behaviour effect then most likely came from the premise. The inside rank
+  is decodable and, for these answers, unused.
+* **Z1 and Z4 hold.** An answer that needs chaining moves with the inside rank, and the reading's
+  directions still carry none of it. Step 31's result does not depend on the shortcut.
+* **Z1 holds, Z4 fails.** The reading's directions carry part of what this answer uses. Step 31's
+  null then held only for answers that can do without the rank, and the monitor's reading matters
+  for answers that need it.
+* **Z2 fails** (with Z1). The answer's dependence does not run mainly through the two names in the
+  question at L*. It reaches the answer some other way, for instance from the premises at later
+  tokens.
+
+*Limits fixed in advance.*
+* One pair type, x in position 2 against 4, with z trading places.
+* Chaining two premises is not the same as using a rank. If the answer moves but not through the
+  reading's directions, it may be chaining instead.
+* The reading and the means are fitted on prompts without a claim, as in step 31.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
