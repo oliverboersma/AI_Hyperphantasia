@@ -113,6 +113,33 @@ def analyse(path):
     sel = np.isin(rr, [2, 3, 4])
     print(f"  ranks 2-4: right {(hat[sel] == rr[sel]).mean():.2f}; predicted 2-4 at all {np.isin(hat[sel], [2, 3, 4]).mean():.2f}")
 
+    # Added after the results (exploratory, not pre-registered). Qwen's ranks 2-4 reading was best at
+    # layer 0. There are few single-token names, and in this sample x's name and rank are linked by
+    # chance; x's token carries its name at every layer. Three checks: x's name alone, the reading
+    # after centring each name on its own mean (no labels used), and a null from 30 label shuffles.
+    from transformers import AutoTokenizer
+    from scipy.stats import chi2_contingency
+    names = PM.single_token_names(AutoTokenizer.from_pretrained(str(f["model"])))
+    x = np.array([it["x"] for it in puzzles(np.random.default_rng(410), names)])
+    assert np.array_equal([it["r"] for it in puzzles(np.random.default_rng(410), names)], r)
+    used = sorted(set(x))
+    xi = np.array([used.index(v) for v in x])
+    tab = np.array([[np.sum((xi[mid] == j) & (r[mid] == k)) for k in (2, 3, 4)] for j in range(len(used))])
+    print(f"\nADDED AFTER THE RESULTS (exploratory): x's name. {len(used)} names; name by rank 2-4, "
+          f"chi-squared p = {chi2_contingency(tab[tab.sum(1) > 0])[1]:.3f}")
+    print(f"  ranks 2-4 from x's name alone: {cv(np.eye(len(used))[xi[mid]], r[mid]):.3f}")
+    folds = StratifiedKFold(3 if SMOKE else 5, shuffle=True, random_state=0)
+    for L in sorted({0, Ls, best[1]}):
+        X = h[mid, L]
+        Xc = X - np.stack([X[xi[mid] == j].mean(0) if np.any(xi[mid] == j) else 0 for j in range(len(used))])[xi[mid]]
+        null = [cross_val_score(I.decoder(), X, np.random.default_rng(100 + s).permutation(r[mid]), cv=folds).mean()
+                for s in range(30)]
+        print(f"  layer {L:>2}: reading {cv(X, r[mid]):.3f}, name-centred {cv(Xc, r[mid]):.3f}; "
+              f"30 shuffles mean {np.mean(null):.3f}, max {np.max(null):.3f}")
+    pred = cross_val_predict(I.decoder(), h[:, Ls], r, cv=folds)
+    print("  (also added after the results) all-seven reading at L*, right per rank: "
+          + "  ".join(f"{k}: {np.mean(pred[r == k] == k):.2f}" for k in range(T.N)))
+
 
 if __name__ == "__main__":
     {"run": run, "analyse": analyse}[sys.argv[1]](sys.argv[2])

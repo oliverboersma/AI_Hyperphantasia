@@ -409,6 +409,15 @@ Four readers, all on the same networks and all scored by the same interventions
    answers use, but it matters for any claim about a scene or an image. Rows of seven would tell
    the two apart.
 
+   *Step 41 told them apart (pre-registered; every expectation held on both models).* In rows of
+   seven, positions 3, 4 and 5 look the same one and two steps along the premises. At no layer
+   does a reading at x's token tell them apart beyond what 30 label shuffles reach (best 0.38 on
+   Phi-4-mini), or x's name alone (Qwen: 0.42 from the name, 0.40 to 0.45 from the reading; with a
+   dozen names, name and rank were linked by chance in the sample). The reading is exact at the ends, partial next to them, and near chance in the middle
+   three. The model cannot say the middle ranks either (0.18). So at x's token the variable is
+   local, "at an end, or next to one", not a count from the left. The toy did the same: a network
+   trained on 7-letter worlds built five levels for seven positions, with the inner three merged.
+
 10. **Inside the row, a reading finds the position the model does not say, along directions its
     answers do not use** (steps 26 to 31; until step 31 this read "the model holds the position
     and does not say it"). With x in

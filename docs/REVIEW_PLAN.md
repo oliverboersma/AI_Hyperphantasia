@@ -4679,6 +4679,58 @@ What each outcome would mean:
 
 *Limits fixed in advance.* One prompt form; a linear reading; 100 puzzles per rank.
 
+*Results* (`experiments/lm/rows_of_seven_{phi4,qwen3b}.{npz,out.txt}`; the residuals, 138 and 103
+MB, are not committed, and `run` rebuilds them in about 6 minutes). 5-fold accuracy of the reading
+at x's question token.
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| ranks 2 to 4 at L* (chance 0.33) | 0.350 | 0.403 |
+| … same, shuffled labels | 0.343 | 0.350 |
+| best layer for ranks 2 to 4 | 31 (0.377) | 0 (0.447) |
+| all seven ranks at L* (chance 0.14) | 0.526 | 0.473 |
+| all seven, best layer | 14 (0.616) | 23 (0.604) |
+| end or not at L* | 1.000 | 1.000 |
+| the model's report, ranks 2 to 4 right | 0.18 | 0.18 |
+| … report right at the left end / right end | 0.27 / 0.13 | 0.00 / 0.57 |
+
+*Scored against the expectations:*
+* **Check: holds on both** (1.000).
+* **Y1: holds on both.** 0.350 and 0.403 on 300 puzzles; the 95% interval reaches about 0.40 and
+  0.46, under 0.50.
+* **Y2: holds on both.** No layer reaches 0.50 (best 0.377 and 0.447).
+* **Y3: holds on both** (0.18). The report is poor everywhere in rows of seven, the ends included.
+
+*Added after the results (exploratory).* Qwen's best layer for ranks 2 to 4 was layer 0, the
+output of the first block, at 0.447. A single block should not know a middle rank. The cause is
+the names. There are only 12 or 13 single-token names, and in this sample x's name and its rank
+are linked by chance (Qwen: name × rank, chi-squared p = 0.04; Phi-4-mini p = 0.07). x's token
+carries its own name at every layer, so the reading can use that link.
+* **x's name alone** reads ranks 2 to 4 at 0.420 on Qwen and 0.350 on Phi-4-mini.
+* **30 label shuffles** give a null with mean 0.32 to 0.34 and maximum 0.39 to 0.41. Phi-4-mini's
+  readings lie inside it (layers 0, 8 and 31). Qwen's lie just above it, at layer 0 (0.447 against
+  0.410) and at L* (0.403 against 0.387), which is where x's name alone reaches (0.420).
+* **Centring each name on its own mean** puts all of them at or below chance (0.23 to 0.33). This
+  centring uses no labels, but it is biased low.
+* **By rank, the all-seven reading at L*** is right on the ends every time (1.00, both models).
+  It is right on the ranks next to an end 0.50 and 0.61 (Phi-4-mini) and 0.38 and 0.22 (Qwen),
+  and on ranks 2 to 4 at 0.12 to 0.31.
+
+*What step 41 shows.*
+1. **The model carries no rank in the middle of a row of seven.** At no layer does a linear reading
+   at x's token tell positions 3, 4 and 5 apart beyond what shuffled labels, or x's name alone,
+   reach. The model cannot say them either.
+2. **What the reading finds is "at an end, or next to one".** It is sharp at the ends, partial one
+   step in, and gone two steps in, which is what local premise features would give. Findings 9
+   and 10 should be read that way. "Position" means these local features, not a count from the
+   left. In a row of five, every inside place is next to an end or is the one place that is not,
+   so the inside readings there need no more than this.
+3. **A caution for every reading in this project.** With a dozen names, chance links between name
+   and label reach about 0.42 in a three-way test on 300 puzzles. A single shuffled-label control
+   (0.34, 0.35 here) did not show this; the 30-shuffle null did. The readings the findings rest on
+   were above this: at the ends 0.86 to 1.00, inside the row 0.58 to 0.98 (finding 10). The lowest
+   of those are worth checking against such a null; near-chance readings need it.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
