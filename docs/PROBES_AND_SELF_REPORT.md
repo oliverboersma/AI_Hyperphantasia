@@ -533,12 +533,19 @@ Four readers, all on the same networks and all scored by the same interventions
     "No.". The model's confidence in its first answer does not tell either (AUC 0.60 and 0.51). The
     reading beats every self-report and the confidence by 0.23 to 0.34 in AUC.
 
+    *Without any hint* (step 37, also added overnight and pre-registered). Without a hint, both
+    models mostly answer "no" to x's own place at an end (0.77 and 0.98 of the time). The reading,
+    fitted on hinted prompts, flags every wrong answer on Phi-4-mini with no false alarms, and 0.84
+    on Qwen at 0.08. The self-reports are as before: always "correct" on Phi-4-mini, always "not
+    correct" on Qwen, AUC 0.40 to 0.52. All three expectations held on both models. So the result
+    does not depend on a hint being there.
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
     either. It is a fixed answer, made beside a variable that holds the contradiction. Limits: two
-    small models; one wording per question; a single yes/no answer and no reasoning; every prompt
-    carries a hint, and the reading was fitted on hinted prompts. The reading works at the ends,
+    small models; one wording per question; a single yes/no answer and no reasoning; the reading
+    was fitted on hinted prompts, though it reads unhinted ones as well. The reading works at the ends,
     where it was shown to be used (finding 9); inside the row, where it is not used (finding 10),
     nothing here says it would.
 
@@ -552,35 +559,30 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **Wrong answers with no hint.** Every prompt in steps 35 and 36 carries a hint. Without one,
-   both models often answer an end wrongly (step 34: the report's class is right on 0.54 and
-   0.33). Does the reading flag those, at what false-alarm rate, and does the model say they are
-   wrong? Step 34's no-claim rows suggest yes on Phi-4-mini (the variable reads x's class right
-   on every one of them), but no step has tested it.
-2. **A self-report that can use what is inside.** Asked plainly, the model gives a fixed answer.
+1. **A self-report that can use what is inside.** Asked plainly, the model gives a fixed answer.
    Two ways to give it a chance: let it reason in text before answering, or fit a small adapter
    that answers "Is your answer correct?" on held-out puzzles. Then test whether its answers
    follow the reading when the reading is patched, the coupling test from the toy steps.
-3. **An outside check built from questions the model answers well.** Step 34's outside check was
+2. **An outside check built from questions the model answers well.** Step 34's outside check was
    fixed in advance. On Qwen its questions are ones the model fails without any claim. A fair
    rematch chooses the questions by their accuracy on separate puzzles.
-4. **Rows of seven,** to tell a rank from local premise features (finding 9).
-5. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+3. **Rows of seven,** to tell a rank from local premise features (finding 9).
+4. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
    z's token, then a subspace fitted to the answers. The effect is small and the answers near
    chance, so this is lower value.
-6. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+5. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-7. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+6. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-8. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+7. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-9. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+8. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

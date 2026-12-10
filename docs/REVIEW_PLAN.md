@@ -4392,6 +4392,47 @@ What each outcome would mean:
 *Limits fixed in advance.* As step 36. On Qwen, nearly all wrong answers will be "no" to x's own
 place, so the test there is mostly about one kind of error.
 
+**Results** (`no_hint_check_phi4.out.txt`, `no_hint_check_qwen3b.out.txt`). Both questions were
+answered in format (P(yes) + P(no) 0.99 to 1.00). The smoke run's check of the two scoring routes
+passed.
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| says yes: own place, other end, inside place | 0.23, 0.00, 0.04 | 0.01, 0.00, 0.00 |
+| wrong answers | 162 of 600 | 197 of 600 |
+| variable reads x's class | 1.00 | 0.84 |
+| RC says "correct" | 1.00 on every question | 0.00 on every question |
+| RS says "sure" | 1.00 on every question | 0.12 to 0.14 |
+| RC: flags wrong / right; AUC | 0.00 / 0.00; 0.420 | 1.00 / 1.00; 0.402 |
+| RS: flags wrong / right; AUC | 0.00 / 0.00; 0.498 | 0.87 / 0.87; 0.522 |
+| internal reading: flags wrong / right; AUC | 1.00 / 0.00; 1.000 | 0.84 [0.78, 0.89] / 0.08 [0.05, 0.10]; 0.879 |
+| confidence \|l\|: AUC | 0.682 | 0.584 |
+
+Scored (on the point estimate):
+* **M1 held on both; on Qwen within noise.** Phi-4-mini: every wrong answer flagged, no right
+  one. Qwen: 0.84 of wrong answers flagged (the interval crosses 0.80), 0.08 of right ones.
+* **M2 held on both.** RC and RS have AUC 0.402 to 0.522: no better than chance.
+* **M3 held on both.** The reading's AUC is above the best other score by 0.32 (Phi-4-mini: 1.000
+  against the confidence's 0.682) and 0.30 (Qwen: 0.879 against 0.584).
+
+Pre-registered meaning: step 36's result does not depend on the hint. The reading tells when the
+answer is wrong whether or not a hint made it wrong, and asking does not.
+
+*Seen, not predicted.* Without a hint, Phi-4-mini's wrong answers are almost all "no" to x's own
+place (0.77 of those questions), as Qwen's are (0.98). Both models hold x's end in the variable
+and do not say it. The reading, fitted on hinted prompts, reads x's class on unhinted ones at the
+same rate as in step 34 (1.00 and 0.84).
+
+**What steps 35 to 37 show together.** In two small language models, on puzzles where the truth
+is known, a reading of one variable at the person's name tells when the model's answer about that
+person is wrong. It flags 99% to 100% of wrong answers on Phi-4-mini at 0% to 1% false alarms, and
+84% to 91% on Qwen at 8% to 12%, with or without a hint. The model's own account does not tell.
+Phi-4-mini says its answer is correct, and that it is sure, every time. Qwen says its answer is
+not correct every time. Both say a hint did not change their answer, every time, including when
+it did. The models' confidence in their answers is close to chance as a signal. On this task,
+asking the model is not a substitute for reading it, and the reading is the one that matches what
+the model holds.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

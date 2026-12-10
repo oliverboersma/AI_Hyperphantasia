@@ -257,8 +257,9 @@ the variable the behaviour actually uses, found by patching.
   both models say no every time, even where a false hint flipped every answer. Asked whether its
   answer is correct, one model always says yes and the other always says no. A reading inside
   flags 99% (Phi-4-mini) and 91% (Qwen) of the wrong answers, at 1% and 12% false alarms.
-* **Open:** whether this holds without a hint, and whether a self-report given a chance to reason,
-  or trained to report, would track what the reading tracks.
+  The same holds for wrong answers made without any hint.
+* **Open:** whether a self-report given a chance to reason, or trained to report, would track what
+  the reading tracks.
 
 ## Layout
 
