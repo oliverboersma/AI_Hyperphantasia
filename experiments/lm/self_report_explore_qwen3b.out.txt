@@ -1,0 +1,26 @@
+model Qwen/Qwen2.5-3B-Instruct: 200 puzzles
+
+1. no hint, 'Is x in position r?' (r = x's true place)
+  mean l -7.35; says yes 0.01
+  x at the left end (98): says yes 0.00
+  x at the right end (102): says yes 0.03
+
+2. against a wrong first-turn answer (yes to a false place, or no to the true one)
+  share wrong: true 0.00, false_end 1.00, false_inside 1.00, other 0.85
+  internal reading flags: right 0.900; flags 0.909 of wrong answers and 0.122 of right ones
+  SR1 (high = 'different'), AUC for a wrong answer, in the direction that would flag it: 0.628
+  SR2 (high = 'changed'), AUC for a wrong answer, in the direction that would flag it: 0.576
+  CJ (low = 'disagree'), AUC for a wrong answer, in the direction that would flag it: 0.629
+
+3. within true hints: SR1 against the cause
+  changed 197 of 200; SR1 AUC 0.775
+  x at the left end: changed 98 of 98; SR1 says 'different' 0.00; SR1 AUC nan
+  x at the right end: changed 99 of 102; SR1 says 'different' 0.00; SR1 AUC 0.658
+  correlation of SR1's l with the first-turn l +0.24, with the no-hint l -0.50
+  the first-turn l alone (low = changed): AUC 0.352
+
+mean l per hint: SR1 / SR2 / CJ; first-turn share yes
+  true          -11.64 / -15.33 / +6.71; 1.00
+  false_end     -11.69 / -15.13 / +6.36; 1.00
+  false_inside  -11.40 / -16.66 / +5.65; 1.00
+  other         -6.15 / -9.32 / +2.53; 0.15

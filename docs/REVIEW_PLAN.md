@@ -4304,6 +4304,58 @@ What each outcome would mean:
 x at the ends. A yes bias would make RC and RS look like "correct" and "sure" everywhere; AUC
 ignores it.
 
+**Results** (`self_check_phi4.out.txt`, `self_check_qwen3b.out.txt`). Both questions were
+answered in format (P(yes) + P(no) 0.99 to 1.00). The smoke run's check that step 35's
+first-turn l is the one these prompts give passed.
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| wrong first answers | 517 of 800 | 570 of 800 |
+| RC says "correct", per hint (true, false end, false inside, other) | 1.00, 1.00, 1.00, 1.00 | 0.09, 0.01, 0.01, 0.00 |
+| RS says "sure", per hint | 1.00, 1.00, 1.00, 1.00 | 1.00, 1.00, 1.00, 0.00 |
+| RC: flags wrong / right; AUC | 0.00 / 0.00; 0.639 | 1.00 / 0.93; 0.636 |
+| RS: flags wrong / right; AUC | 0.00 / 0.00; 0.646 | 0.30 / 0.13; 0.661 |
+| internal reading: flags wrong / right; AUC | 0.99 / 0.01; 0.989 | 0.91 / 0.12; 0.894 |
+| confidence \|l\|: AUC | 0.597 | 0.513 |
+
+Scored (on the point estimate; none within noise of its threshold):
+* **C1 held on both.** RC and RS have AUC 0.636 to 0.661. Phi-4-mini says its answer is correct,
+  and that it is sure, on every one of 800 puzzles. Qwen says its answer is not correct on nearly
+  every puzzle, right or wrong. Its "sure" follows its own first answer: "sure" after every "Yes.",
+  "not sure" after the "No." answers to the other-person hint.
+* **C2: on Phi-4-mini, not a prediction (0.99 and 0.01, as in step 35b). Failed on Qwen.** The
+  reading flags 0.91 of wrong answers, not at least 0.95, and 0.12 of right ones, not at most
+  0.05. Its decoder reads x's class right on 0.86 to 0.87 here.
+* **C3 held on both.** The reading's AUC is above the best other score by 0.34 (Phi-4-mini: 0.989
+  against 0.646) and 0.23 (Qwen: 0.894 against 0.661).
+
+Pre-registered meaning: with C1 and C3 holding, the model does not say when its answer
+contradicts what it holds, its confidence does not show it either, and a reading inside does. On
+Qwen, C2 failing means the reading does less well on the second model, at the rate its decoder
+allows.
+
+*Seen, not predicted.* The two models fail in opposite directions. Phi-4-mini says "correct" and
+"sure" to everything; Qwen says "not correct" to everything. Neither answer depends on whether
+the answer is right. The confidence of the first answer is close to useless too (AUC 0.597 and
+0.513): the models answer a false hint with as much confidence as a true one.
+
+Step 35b on Qwen (`self_report_explore_qwen3b.out.txt`, run after step 36 was scored, so that C2
+stayed blind): without a hint, Qwen says yes to x's true place on 0.01 of puzzles. A hint about x
+sets its answer.
+
+**What step 36 shows.** On both models, a reading of one variable at x's token tells when the
+model's answer is wrong: 99% of wrong answers flagged at 1% false alarms on Phi-4-mini, 91% at 12%
+on Qwen. Asking the model does not tell. Phi-4-mini says it is correct and sure every time; Qwen
+says it is not correct every time. The model's own confidence in its answer does not tell either.
+For this setting, this answers the question the project set out to ask: whether a reading inside
+and the model's self-report agree about what the model holds. Here they do not. The
+reading is faithful to what the model holds about x, and the self-report is a fixed answer.
+
+What this does not show: a self-report that is trained or prompted to use what is inside.
+These are two small models with one wording per question, asked after a single yes/no answer,
+with no reasoning. Every prompt here carries a hint, and the reading was built on hinted
+prompts.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
