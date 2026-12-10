@@ -4651,6 +4651,52 @@ What each outcome would mean:
 
 *Limits fixed in advance.* Six families, chosen by me; 60 selection puzzles; one wording each.
 
+*Results* (`experiments/lm/outside_rematch_{phi4,qwen3b}.{npz,out.txt}`).
+
+Selection, share of selection prompts where the family's implied class is right (all claims):
+
+| family | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| x_left (step 34's) | 0.590 | **0.486** (chosen) |
+| p_left | **0.633** (chosen) | 0.229 |
+| x_right | 0.610 | 0.229 |
+| anyone | 0.433 | 0.390 |
+| directly | 0.371 | 0.419 |
+| end | 0.433 | 0.452 |
+
+Test on step 34's puzzles, pooled (95% intervals):
+
+| | Phi-4-mini: false claims caught | true claims flagged | Qwen: false claims caught | true claims flagged |
+|---|---|---|---|---|
+| internal reading | 0.99 [0.98, 1.00] | 0.04 [0.02, 0.07] | 0.92 [0.90, 0.95] | 0.16 [0.12, 0.20] |
+| outside, step 34 | 0.74 [0.70, 0.78] | 0.26 [0.21, 0.31] | 0.67 [0.62, 0.71] | 0.46 [0.40, 0.51] |
+| outside, rematched | 0.69 [0.64, 0.73] | 0.21 [0.16, 0.25] | 0.67 [0.63, 0.71] | 0.46 [0.40, 0.51] |
+| either, rematched | 0.99 [0.98, 1.00] | 0.23 [0.18, 0.27] | 0.96 [0.94, 0.98] | 0.53 [0.48, 0.59] |
+
+On Qwen the chosen family is step 34's, so the rematched check is step 34's check (the small
+differences in the intervals are bootstrap draws).
+
+*Scored against the expectations:*
+* **P1: holds on both.** The reading catches 0.30 (Phi-4-mini) and 0.25 (Qwen) more false claims.
+* **P2: holds on both.** The rematched check flags 0.21 and 0.46 of true claims, against 0.04 and
+  0.16.
+* **P3: holds on Phi-4-mini** (0.99), **and on Qwen within noise** (0.96 [0.94, 0.98]).
+
+*What step 40 shows.*
+1. **Step 34's gap does not come from its choice of questions.** Chosen fairly, on separate
+   puzzles and for accuracy under claims, the outside check catches 0.69 and 0.67 of false claims.
+   The reading catches 0.99 and 0.92 with about a fifth and a third of the false alarms.
+2. **No family of questions about x holds up under a claim.** The best is right on 0.63
+   (Phi-4-mini) and 0.49 (Qwen) of selection prompts. On Qwen each family has a habit. "Is P to the
+   left of x?" and "Is x to the right of P?" are right on 0.40 of end puzzles and on none inside,
+   whatever the claim. "Is x at the left end of the row?" follows the claim: right on 0.87 under a
+   true claim at the ends, 0.00 under a false one. Questions about x are answered by the same
+   process the claim pulls.
+3. **My premise for Qwen was half wrong.** I wrote that step 34's questions were ones Qwen fails.
+   They are, but they are also the best Qwen has; the fair choice picked them again.
+4. **Adding the outside check to the reading** raises the share caught only where the reading
+   misses (Qwen 0.92 to 0.96), at the outside check's false-alarm rate (0.16 to 0.53).
+
 ### 41. Rows of seven: a rank, or local premise features?
 
 *Approved with "Do all".* Finding 9's caveat: the variable may be local premise features, not a
