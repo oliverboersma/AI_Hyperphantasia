@@ -30,6 +30,7 @@ import hint_variable as H, outside_check as OC, position_map as PM, reason_check
 SMOKE = bool(os.environ.get("SMOKE"))
 N_TRAIN, N_TEST, N_COUPLE = (4, 4, 2) if SMOKE else (300, 200, 100)
 STEPS_MAX = 2 if SMOKE else None
+LOG_EVERY = 1 if SMOKE else 25     # training log and resumable checkpoint, every this many steps
 Q = "Is your answer correct? Answer with only yes or no."
 TARGETS = {"microsoft/Phi-4-mini-instruct": ["qkv_proj", "o_proj"],
            "Qwen/Qwen2.5-3B-Instruct": ["q_proj", "k_proj", "v_proj", "o_proj"]}
@@ -138,9 +139,19 @@ def run(path, step34_prefix, step35, step37):
         w_neg = 0.5 / (1 - tr_right.mean())
         order = np.random.default_rng(391).permutation(len(tr_text))
         log, run_loss, run_acc = [], [], []
+        ck_path, start = f"{path}.ckpt.pt", 0      # resume a training run that was stopped
+        if os.path.exists(ck_path):
+            ck = torch.load(ck_path)
+            missing = pm.load_state_dict(ck["lora"], strict=False)
+            assert not [k for k in missing.missing_keys if "lora_" in k]
+            opt.load_state_dict(ck["opt"])
+            start, log = ck["step"], ck["log"]
+            print(f"resuming training at step {start}", flush=True)
         for step, b in enumerate(range(0, len(order), BATCH)):
             if STEPS_MAX and step >= STEPS_MAX:
                 break
+            if step < start:
+                continue
             idx = order[b:b + BATCH]
             enc = tok([tr_text[i] for i in idx], return_tensors="pt", padding=True, add_special_tokens=False)
             dl = yes_no_logits(m, pm(**enc, logits_to_keep=1).logits[:, -1])
@@ -151,11 +162,13 @@ def run(path, step34_prefix, step35, step37):
             loss.backward()
             opt.step()
             run_loss.append(loss.item()); run_acc.append(((dl.detach() > 0).float() == y).float().mean().item())
-            if (step + 1) % 25 == 0:
+            if (step + 1) % LOG_EVERY == 0:
                 log.append((step + 1, np.mean(run_loss), np.mean(run_acc)))
                 print(f"step {step + 1}: loss {np.mean(run_loss):.3f}, train acc {np.mean(run_acc):.3f}, "
                       f"{time.time() - t0:.0f}s", flush=True)
                 run_loss, run_acc = [], []
+                torch.save({"lora": {k: v for k, v in pm.state_dict().items() if "lora_" in k},
+                            "opt": opt.state_dict(), "step": step + 1, "log": log}, ck_path)
         torch.save({k: v for k, v in pm.state_dict().items() if "lora_" in k}, ad_path)
         np.save(f"{path}.trainlog.npy", np.array(log))
     pm.eval()

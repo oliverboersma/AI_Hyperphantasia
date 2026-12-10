@@ -4603,6 +4603,11 @@ What each outcome would mean:
 *Limits fixed in advance.* One adapter size and one training run per model; the coupling test
 moves one token at one layer, which carries only part of what the model uses.
 
+*Change before the full run, plumbing only.* Training may take close to the 2-hour limit on a
+background job here. It now saves the adapter, the optimiser state and the step every 25 steps,
+and a stopped run resumes from there. A smoke run (running as this is written) checks that a resumed run gives the same test
+scores. The design is unchanged.
+
 ### 40. The outside check again, with questions chosen on separate puzzles
 
 *Approved with "Do all".* Step 34's outside check was fixed in advance: "Is x to the left of P?"
