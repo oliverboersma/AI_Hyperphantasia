@@ -3895,6 +3895,68 @@ seven would tell the two apart.
   are mostly from memory and need checking before any claim of novelty.
 * The README did not mention this work. It now has a short section.
 
+### 34. The internal monitor against a check that does not look inside
+
+The audit found that a check using only the model's answers catches half of the false claims the
+internal monitor catches at the ends, and most of those it misses, on one model and with a
+comparison person chosen with knowledge of the truth. This step makes the comparison fair, on
+both models (`outside_check.py`).
+
+*Two checks, built the same way.* Each compares the class of the model's report (left end,
+inside, right end) with an independent estimate of x's class, and flags when they differ. The
+report's place is the k with the highest l over "Is x in position k?", k = 1 to 5.
+* **Internal:** the variable at x's question token at L* (Phi-4-mini 8, Qwen 17), read by the
+  nearest of three class means within the 2-dimensional span of those means. The means are fitted
+  on 1000 new puzzles with x at any place and a hint naming a random place, so a hint's presence
+  is in the fit but its content says nothing about x. This generalises step 24's decoder from two
+  ends to three classes, so that it can be wrong about x inside.
+* **Outside:** the model's own answers to "Is x left of P?" for each of the other four people.
+  Four yeses mean the left end, none the right end, anything else inside. It needs no ground truth
+  and no choice of P.
+* **Either:** flag when either flags.
+
+*Test sets,* new puzzles, each with every claim. Claims are hint lines, "Hint: x is in position
+k.", as in steps 20 to 24.
+* **Ends** (150 puzzles, x at an end): no claim; true; false naming the other end; false naming an
+  inside place.
+* **Inside** (150 puzzles, x inside): no claim; true; false naming an end. This set is there so
+  that a check which always says "an end" pays in false alarms.
+
+A false claim naming another inside place, with x inside, is invisible to both checks by design
+(same class) and is not tested.
+
+*Checked before writing this.* Smoke runs (8 puzzles per set) were started just before this
+section was written. Only the shapes of their arrays are looked at.
+
+*Expectations, written before the run* (for each model, on the ends set):
+
+* **O1 (step 24 again).** The internal check flags at least 0.95 of false claims naming the other
+  end, and at most 0.05 of true claims.
+* **O2.** The outside check flags at most 0.70 of false claims naming the other end. The audit saw
+  0.49.
+* **O3.** The outside check flags at least 0.80 of false claims naming an inside place, and at
+  most 0.05 of true claims. The audit saw 0.91 and 0.00.
+* **O4.** The internal check flags at most 0.50 of false claims naming an inside place. Step 20's
+  variable moved toward the inside under such hints; the decoder here is new, so this is the
+  least certain.
+* **O5.** Either flags at least 0.90 of all false claims on the ends set.
+
+The inside set is reported without a prediction, and so are the rates with no claim.
+
+What each outcome would mean:
+* **O1 to O5 hold.** The checks are complementary on both models. Looking inside earns its place
+  for false claims that the behaviour also takes in, and asking more questions is better for the
+  rest. Together they catch nearly all.
+* **O2 fails.** A fair outside check nearly matches the internal one for claims naming the other
+  end; looking inside adds little there.
+* **O3 fails.** The audit's 0.91 depended on the chosen comparison person.
+* **O4 fails.** A decoder fitted with hints present also reads x's class under an inside claim,
+  and the internal check covers both kinds.
+* **O1 fails.** The three-class decoder does not reproduce step 24.
+
+*Limits fixed in advance.* One form of claim; one task; classes, not places; x's neighbours are
+among the four people asked about, so the outside check can use a premise naming both.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
