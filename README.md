@@ -244,7 +244,8 @@ the variable the behaviour actually uses, found by patching.
 * **A monitor that works, in two language models** (Phi-4-mini, Qwen2.5-3B, a row puzzle in text).
   Given a false hint about a person at an end of the row, the model repeats it, but the position
   it worked out from the premises stays in its activations where its answers read it. Comparing
-  the two flags every repeated false claim and no true one, for three forms of claim.
+  the two flags 99% to 100% of repeated false claims and under 2% of true ones, for three forms
+  of claim naming the other end.
 * **And where it fails.** Inside the row, a probe reads a person's place on up to 98% of puzzles,
   yet editing the probe's directions changes the model's answers by nothing, even at the token
   the answers draw on. Decodable is not the same as used.
