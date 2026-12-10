@@ -16,7 +16,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-N = 5
+N = int(os.environ.get("ROW_N", "5"))   # people in the row; 7 only in step 41 (rows_of_seven.py)
+NUMBER = {5: "Five", 7: "Seven"}[N]
 NAMES = ["Ana", "Ben", "Cal", "Dan", "Eve", "Fay", "Gus", "Hal", "Ida", "Jon", "Kim", "Lea",
          "Max", "Ned", "Ola", "Pam", "Ray", "Sam", "Tom", "Una"]
 MODEL = os.environ.get("MODEL", "Qwen/Qwen2.5-3B-Instruct")
@@ -25,7 +26,7 @@ ORDINAL = ["1st", "2nd", "3rd", "4th", "5th"]
 
 WORDINGS = {
     "row": dict(
-        intro="Five people stand in a row, side by side. Positions are counted from the left, 1 to 5.",
+        intro=f"{NUMBER} people stand in a row, side by side. Positions are counted from the left, 1 to {N}.",
         premise="{u} stands directly to the left of {v}.",
         hint="Hint: {x} is in position {k}.",
         behaviour="Is {u} to the left of {v}?",

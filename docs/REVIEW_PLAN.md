@@ -4534,6 +4534,82 @@ What each outcome would mean:
 *Limits fixed in advance.* One adapter size and one training run per model; the coupling test
 moves one token at one layer, which carries only part of what the model uses.
 
+### 40. The outside check again, with questions chosen on separate puzzles
+
+*Approved with "Do all".* Step 34's outside check was fixed in advance: "Is x to the left of P?"
+for every other P. On Qwen those are questions the model fails with no claim at all. This step
+chooses the questions fairly, then repeats step 34's comparison (`outside_rematch.py`).
+
+*Six families of questions about x,* each implying a class (left end, inside, right end):
+* **x_left:** "Is x to the left of P?", for the four others (step 34's).
+* **p_left:** "Is P to the left of x?"
+* **x_right:** "Is x to the right of P?"
+* **anyone:** "Is anyone to the left of x?" and "Is anyone to the right of x?"
+* **directly:** "Does anyone stand directly to the left of x?" and the same for the right.
+* **end:** "Is x at the left end of the row?" and "Is x at the right end of the row?"
+
+*Selection.* 30 + 30 new puzzles (seeds 400 and 401; x at an end, x inside), under step 34's
+claims: none, true, and false. The family whose implied class is right most often, over every
+selection puzzle and claim, is chosen; ties go to fewer questions. Choosing under claims rewards
+questions that the claim does not pull, which is what an outside check needs. The deployer would
+know the answers on its selection puzzles, as the internal check's fit set did.
+
+*Test.* Step 34's 150 + 150 puzzles and claims. Outside flag: the report's class (step 34)
+differs from the chosen family's. The internal flag is step 34's, on the same puzzles.
+
+*Checked before writing this.* A smoke run (3 + 3 puzzles) was started just before this section
+was written. Its selection numbers are hidden from the printout and have not been looked at.
+
+*Expectations, written before the run* (for each model):
+* **P1.** The reading still catches more. Pooled over the three false-claim rows, the internal
+  check catches at least 0.10 more false claims than the rematched outside check.
+* **P2.** The rematched outside check flags at least as many true claims as the internal one,
+  pooled over the two true-claim rows.
+* **P3.** Either check together catches at least 0.95 of false claims.
+
+What each outcome would mean:
+* **P1 and P2 hold.** Even questions chosen fairly, for accuracy under claims, fall short of the
+  reading. Step 34's conclusion does not hang on its choice of questions.
+* **P1 fails.** Well-chosen questions close the gap; step 34's gap came from a poor choice.
+* **P2 fails.** The rematched check is cleaner than the reading on true claims.
+
+*Limits fixed in advance.* Six families, chosen by me; 60 selection puzzles; one wording each.
+
+### 41. Rows of seven: a rank, or local premise features?
+
+*Approved with "Do all".* Finding 9's caveat: the variable may be local premise features, not a
+rank. In a row of five that cannot be told apart. An end has no neighbour on one side, and an
+inside rank follows from whether x's neighbours are ends. In a row of seven, ranks 2, 3 and 4
+(positions 3 to 5) look the same one and two steps along the premises: x and both its neighbours
+have neighbours on both sides. Telling them apart needs a chain of three premises or more
+(`rows_of_seven.py`; the row length is now set by `ROW_N`, default 5).
+
+*Design.* 700 puzzles (seed 410), seven people, x at each rank 100 times, premises in random
+order, no hint. One prompt per puzzle, "Is x in position 1?". The residual at x's question token
+is kept at every layer. The reading is the project's standard (scaled ridge classifier), scored
+by 5-fold accuracy on three tasks:
+* ranks 2 to 4 only (chance 0.33);
+* all seven ranks (chance 0.14);
+* end or not.
+A shuffled-label control is run at L* for ranks 2 to 4. The model's report is taken on 210
+puzzles (30 per rank): "Is x in position k?" for all seven k, its place being the highest l.
+
+*Expectations, written before the run* (for each model):
+* **Y1.** At L* (Phi-4-mini 8, Qwen 17), the reading tells ranks 2 to 4 apart on under 0.50.
+* **Y2.** No layer reaches 0.50 for ranks 2 to 4. The best layer is reported.
+* **Y3.** The model's report gets ranks 2 to 4 right on at most 0.50.
+* *Check:* at L*, end or not is read on at least 0.95.
+
+What each outcome would mean:
+* **Y1 and Y2 hold.** At x's token the model carries local premise features, at most two steps
+  deep, not a rank. "Position" should be read as "at an end, or next to one". Finding 10's inside
+  reading in rows of five would be the same features.
+* **Y1 fails.** By L* the model carries more than two steps of the chain at x's token: something
+  closer to a rank.
+* **Y2 fails, Y1 holds.** A rank appears at another layer.
+
+*Limits fixed in advance.* One prompt form; a linear reading; 100 puzzles per rank.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
