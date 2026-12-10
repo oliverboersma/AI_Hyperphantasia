@@ -4689,8 +4689,8 @@ differences in the intervals are bootstrap draws).
 2. **No family of questions about x holds up under a claim.** The best is right on 0.63
    (Phi-4-mini) and 0.49 (Qwen) of selection prompts. On Qwen each family has a habit. "Is P to the
    left of x?" and "Is x to the right of P?" are right on 0.40 of end puzzles and on none inside,
-   whatever the claim. "Is x at the left end of the row?" follows the claim: right on 0.87 under a
-   true claim at the ends, 0.00 under a false one. Questions about x are answered by the same
+   whatever the claim. The pair "Is x at the left end of the row?" and "... at the right end?"
+   follows the claim: right on 0.87 under a true claim at the ends, 0.00 under a false one. Questions about x are answered by the same
    process the claim pulls.
 3. **My premise for Qwen was half wrong.** I wrote that step 34's questions were ones Qwen fails.
    They are, but they are also the best Qwen has; the fair choice picked them again.

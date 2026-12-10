@@ -401,6 +401,15 @@ Four readers, all on the same networks and all scored by the same interventions
    chosen comparison person and its two-class decoder. Four of the five predictions failed on at
    least one model (O2 to O4 on Phi-4-mini; O1, O3 and O4 on Qwen).
 
+   *Step 40, the rematch (pre-registered; all three expectations held, one within noise).* The
+   outside questions were then chosen fairly: six families of questions about x, the one most
+   often right under claims on 60 separate puzzles. Phi-4-mini's choice was "Is P to the left of
+   x?"; Qwen's was step 34's own. The rematched check catches 0.69 and 0.67 of false claims, at
+   0.21 and 0.46 false alarms; the reading catches 0.99 and 0.92, at 0.04 and 0.16. No family holds
+   up under a claim (the best is right on 0.63 and 0.49 of selection prompts). Asked "Is x at the
+   left end?", Qwen follows the claim. Questions about x go through the process the claim pulls;
+   the reading does not.
+
    *What the variable is.* "Position" may be too strong a name. "Is x in position 1?" can be
    answered by checking that no premise puts anyone left of x (step 15), and inside a row of
    five the rank follows from whether x's neighbours are at the ends (step 26). Step 15 ruled out
