@@ -163,7 +163,7 @@ def run(path, step34_prefix, step35, step37):
             opt.step()
             run_loss.append(loss.item()); run_acc.append(((dl.detach() > 0).float() == y).float().mean().item())
             if (step + 1) % LOG_EVERY == 0:
-                log.append((step + 1, np.mean(run_loss), np.mean(run_acc)))
+                log.append((step + 1, float(np.mean(run_loss)), float(np.mean(run_acc))))
                 print(f"step {step + 1}: loss {np.mean(run_loss):.3f}, train acc {np.mean(run_acc):.3f}, "
                       f"{time.time() - t0:.0f}s", flush=True)
                 run_loss, run_acc = [], []
