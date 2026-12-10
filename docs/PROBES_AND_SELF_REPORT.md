@@ -454,6 +454,14 @@ Four readers, all on the same networks and all scored by the same interventions
     needs a causal test of the "knows". Decoding alone cannot supply it. One caveat: the behaviour
     question here can be answered from a single premise (REVIEW_PLAN step 31).
 
+    *Without the shortcut, the same* (step 32). "Is x to the left of z?", with x and z two apart,
+    needs two premises chained or the ranks. Its answer moves with x's inside rank (0.82 logits
+    on Phi-4-mini, 0.57 on Qwen), and the reading's directions at x's token carry 0.00 and −0.01
+    of that. On Phi-4-mini the answer does take what it uses from the question's two names:
+    copying both tokens whole carries 0.78. It is not along the reading. On Qwen, which says "no"
+    to every pair, nothing at the names carries it reliably. For all five answers that move with
+    the inside rank, on both models, the reading's directions carry none of it.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -464,11 +472,12 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **An inside question with no shortcut.** In step 31, "Is x to the left of y?" could be read off
-   one premise, since x and y were neighbours. "Is x to the left of z?", with x and z two apart,
-   needs two premises chained, or the ranks. If its answer does not move with the inside rank
-   either, the answers do not use the inside rank for any question tried. If it moves, the same
-   patches say whether it goes through x's token and the reading's directions.
+1. **A reading of both ranks, at both names.** In step 32 the answer on Phi-4-mini uses the
+   question's two names together (0.78), and the reading was patched at x's token only. Fit a
+   reading of z's rank at z's token, patch both readings' directions at once, and compare with
+   0.78. If it carries a good part, the answer compares two rank codes and a monitor reading both
+   reads what it uses. If not, what the answers use at the names is not a rank a linear reading
+   finds.
 2. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it

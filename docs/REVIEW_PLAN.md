@@ -3670,6 +3670,67 @@ What each outcome would mean:
   reading's directions, it may be chaining instead.
 * The reading and the means are fitted on prompts without a claim, as in step 31.
 
+*Results* (`inside_patch_z_{phi4,qwen3b}.out.txt`; raw `.npz`). 300 pairs per model. No deviations
+from the design above.
+
+| | Phi-4-mini (L* = 8) | Qwen (L* = 17) |
+|---|---|---|
+| Clean D (logits) | **0.82** [0.67, 0.99], D > 0 on 0.72 | **0.57** [0.24, 0.91], D > 0 on 0.55 |
+| Right (base / source) | 0.54 / 0.61 | 0.50 / 0.50 |
+| Mean l | +0.65 | −6.9 |
+| At L*: x's and z's tokens | **0.78** [0.70, 0.86] | 0.26 [−0.44, 0.64] |
+| At L*: x's token alone | 0.245 [−0.00, 0.51] | −0.08 [−0.85, 0.28] |
+| At L*: the reading's 2 directions | **0.00** [−0.02, 0.02] | **−0.01** [−0.06, 0.03] |
+| At L*: the means' 2 directions | 0.03 [−0.03, 0.09] | −0.09 [−0.27, −0.02] |
+| At L*: random 2 directions | 0.02 [−0.00, 0.04] | −0.02 [−0.08, 0.02] |
+| The reading gives x's source rank: on the source / after the reading patch | 0.890 / 0.890 | 0.853 / 0.853 |
+
+Window, x's and z's tokens together: Phi-4-mini rises from 0.11 at layer 5 to 0.78 at 8 and 0.80
+at 9, then 0.70 by 11. Qwen is between −0.17 and 0.26 at every layer, with intervals about a unit
+wide. x's token alone stays at 0.25 or below on both.
+
+*Scoring, Phi-4-mini.*
+* **Z1 held.** 0.82 [0.67, 0.99].
+* **Z2 held.** x's and z's tokens carry 0.78.
+* **Z3 failed, narrowly.** x's token alone carries 0.245, under the 0.25 bar, with an interval
+  from 0.00 to 0.51.
+* **Z4 held.** The reading's directions carry 0.00.
+* **Z5 held.** Random: 0.02.
+* Outcome: **Z1 and Z4 hold.**
+
+*Scoring, Qwen.*
+* **Z1 held.** 0.57 [0.24, 0.91], though only on 0.55 of pairs is D above 0.
+* **Z2 failed.** 0.26, with an interval from −0.44 to 0.64.
+* **Z3 failed.** −0.08.
+* **Z4 held.** −0.01.
+* **Z5 held.** −0.02.
+* Outcome: **Z1 and Z4 hold, Z2 fails.**
+
+*Seen, not predicted.*
+* **On Phi-4-mini, what the answer uses is at the two names, and not along the reading.** The two
+  name tokens carry 0.78 of the answer's dependence; x's token alone carries a quarter. The answer
+  needs both, as a comparison would.
+* **Qwen says "no" to every pair.** Its mean l is −6.9, and it is right on exactly half in both
+  puzzles. The answer still moves a little with the inside rank, but nothing at the question's
+  names carries that reliably.
+* **The means subspace on Qwen moves the answer slightly the wrong way** (−0.09, interval −0.27 to
+  −0.02). The effect is 0.05 logits.
+
+*What step 32 shows.* Without the shortcut, step 31's result stands on both models. Asked "Is x
+to the left of z?", which needs two premises chained or the ranks, the answer moves with x's
+inside rank, by 0.82 logits on Phi-4-mini and 0.57 on Qwen. Copying the reading's two directions
+at x's token makes the reading give the other rank on 0.89 and 0.85 of pairs, and moves this answer
+by nothing. On Phi-4-mini the answer does take what it uses from the question's two names: copying
+the whole of those two tokens carries 0.78. It just does not take it along the reading's directions.
+
+For every answer that moves with the inside rank (five question and model pairs in steps 31 and
+32), the directions a 78% to 88% accurate reading uses at x's token carry none of what it uses. The answers do use something at the question's names,
+most clearly on Phi-4-mini, but it is not what the reading reads.
+
+The limits: the reading patch is at x's token only. The answer here needs z as well, and step 31's
+reading is of x's rank, not z's. A reading of z's rank at z's token, patched together with x's, is
+the fair test of whether the answer compares two rank codes. One pair type.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
