@@ -116,6 +116,19 @@ def analyse(path, step35, step36, step37):
         a = [roc_auc_score(W[sel], s[sel]) if 0 < W[sel].mean() < 1 else float("nan") for s in (-l2, -rc0, flag)]
         print(f"  {part:<8} prompts only: AUC after reasoning {a[0]:.3f}, without {a[1]:.3f}, reading {a[2]:.3f}")
 
+    # 95% interval of an AUC difference: puzzles resampled with their seven prompts (the scoring rule's
+    # "within noise"; added when scoring, after the results; the thresholds are the pre-registered ones).
+    puzzle = np.arange(len(W)) % n
+    boot = [np.concatenate([np.where(puzzle == j)[0] for j in rng.integers(0, n, n)]) for _ in range(1000)]
+
+    def diff(a, b, label):
+        d = [roc_auc_score(W[i], a[i]) - roc_auc_score(W[i], b[i]) for i in boot]
+        print(f"  {label:<44} {roc_auc_score(W, a) - roc_auc_score(W, b):+.3f} "
+              f"[{np.percentile(d, 2.5):+.3f}, {np.percentile(d, 97.5):+.3f}]")
+    print("AUC differences, 95% interval over puzzles")
+    diff(-l2, -rc0, "R1: after reasoning - without")
+    diff(flag.astype(float), -l2, "R2: reading - after reasoning")
+
     # Added after the results (exploratory, not pre-registered). Reading the replies showed that the
     # model's "Final answer" mostly answers the first question again ("Is x in position k?"), not
     # "Is your answer correct?". The two meanings agree after "Yes." and are opposite after "No.".
@@ -134,6 +147,8 @@ def analyse(path, step35, step36, step37):
         d = -np.sign(l1[sel]) * l2[sel]
         print(f"  {part:<8} prompts only: AUC {roc_auc_score(W[sel], d):.3f}; "
               f"flags {(d > 0)[W[sel]].mean():.2f} of wrong, {(d > 0)[~W[sel]].mean():.2f} of right")
+    diff(flag.astype(float), -np.sign(l1) * l2, "reading - new answer differs")
+    diff(-np.sign(l1) * l2, -rc0, "new answer differs - one word without reasoning")
 
 
 if __name__ == "__main__":

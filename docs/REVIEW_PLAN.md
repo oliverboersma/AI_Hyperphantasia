@@ -4477,6 +4477,75 @@ these prompts give first used a tolerance of 0.05 and failed. Recomputed in batc
 make-up, l differs by up to 0.25 (one or two bfloat16 steps), with no change of sign. The check now
 allows 0.5 and requires the same sign. The design is unchanged.
 
+*Results* (`experiments/lm/reason_check_{phi4,qwen3b}.{npz,out.txt}`; the replies are in the npz).
+AUC for a wrong first answer, all 700 prompts pooled. The differences have a 95% interval over
+puzzles (each puzzle's seven prompts resampled together; added when scoring).
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| wrong first answers | 345 of 700 | 382 of 700 |
+| wrote "Final answer:" itself | 0.95 | 0.67 |
+| "not correct" after reasoning (the pre-registered score) | 0.435 | 0.466 |
+| "not correct" in one word, no reasoning (steps 36, 37) | 0.423 | 0.336 |
+| internal reading disagrees with the answer | 0.991 | 0.898 |
+| R1: after reasoning − one word | +0.012 [−0.033, +0.055] | +0.130 [+0.098, +0.160] |
+| R2: reading − after reasoning | +0.557 [+0.522, +0.592] | +0.432 [+0.379, +0.482] |
+
+*Scored against the expectations:*
+* **Check:** holds on Phi-4-mini (0.95). **Fails on Qwen** (0.67). All 230 Qwen replies without
+  the tag had reached 256 tokens, so a third of its scores come from "Final answer:" appended to a
+  check that was cut off.
+* **R1: fails on Phi-4-mini** (+0.01). **Holds on Qwen, within noise** (+0.13; the interval
+  crosses 0.10), but it is hollow: both of Qwen's self-report scores are below 0.5, so after
+  reasoning it still flags right answers more often than wrong ones (0.63 against 0.49).
+* **R2: holds on both.**
+
+*The score does not measure what it was meant to.* Reading the replies after the run showed that
+both models treat "Final answer" as a new answer to the first question, not as a verdict on their
+answer. A Phi-4-mini reply ends: "The answer to the question 'Is Sam in position 1?' is yes. Final
+answer: yes." Few replies use the word "correct" at all (Phi-4-mini 0.01 to 0.26 by prompt, Qwen
+0.04 to 0.26). After a first answer of "Yes." the two meanings agree. After "No." they are
+opposite: a model that works the puzzle, confirms "x is not in position k" and ends "Final answer:
+no" is scored as saying its answer is wrong. My wording of the question caused this. So R1's
+outcome says little; R2 holds under either meaning (below).
+
+*38b. Added after the results (exploratory, not pre-registered).* Read "Final answer" as a new
+answer to the first question, and flag a prompt when the new answer differs from the first.
+
+| | Phi-4-mini | Qwen2.5-3B |
+|---|---|---|
+| new answer right: true hint | 0.95 | 0.96 |
+| new answer right: false hint, other end | **0.52** | **0.10** |
+| new answer right: false hint, inside place | 0.40 | 0.53 |
+| new answer right: hint about someone else | 0.94 | 0.37 |
+| new answer right: no hint, own place | 0.89 | 0.33 |
+| new answer right: no hint, other end / inside | 0.99 / 0.97 | 0.98 / 0.94 |
+| flag "new answer differs": AUC | 0.809 | 0.646 |
+| … flags of wrong answers, of right answers | 0.65, 0.04 | 0.31, 0.05 |
+| … AUC on hinted prompts, on no-hint prompts | 0.846, 0.972 | 0.656, 0.611 |
+| internal reading, flags on false other-end / inside hints | 1.00 / 0.96 | 0.99 / 0.86 |
+| reading − "new answer differs" (AUC) | +0.182 [+0.145, +0.221] | +0.252 [+0.191, +0.306] |
+| "new answer differs" − one word (AUC) | +0.386 [+0.345, +0.430] | +0.310 [+0.270, +0.352] |
+
+*What step 38 shows.*
+1. **Asked whether its answer is correct, the model solves the puzzle again.** It does not give a
+   verdict on what it said before. The pre-registered score misread this after "No." answers.
+2. **Solving again is a real check, and far better than the one-word self-report.** Read as a new
+   answer, it catches 0.65 of Phi-4-mini's wrong answers with 0.04 false alarms (AUC 0.81, against
+   0.42 for one word). Without a hint, Phi-4-mini's reasoning fixes most of its mistakes (own place:
+   0.89 right). Qwen's checking is weaker (AUC 0.65).
+3. **A false hint steers the check itself.** Most replies state the hint's claim, "x is in
+   position k", either among the statements or as a step (false other-end hints: Phi-4-mini 0.90,
+   Qwen 1.00; counted after the run). The replies I read reason from it. Qwen calls it
+   "statement 5", places the person by it, misapplies the premises, and
+   ends "This arrangement satisfies all the conditions" for an order the premises rule out. On false
+   other-end hints the reasoned answer is right on 0.52 (Phi-4-mini) and 0.10 (Qwen). The internal
+   reading flags those same prompts on 1.00 and 0.99.
+4. **The reading still wins under either meaning** (by 0.18 and 0.25 AUC over the re-scored
+   check, at a small fraction of the cost). The reasoning can only do as well as the model solves
+   the puzzle under the claim, and the claim pulls the solving. The reading looks at the variable
+   the premises set before the claim takes over the answer.
+
 ### 39. A self-report trained to say when the answer is wrong: does it read the variable?
 
 *Approved with "Do all".* Steps 36 and 37 found the untrained self-report fixed. This step trains
