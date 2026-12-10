@@ -4356,6 +4356,42 @@ These are two small models with one wording per question, asked after a single y
 with no reasoning. Every prompt here carries a hint, and the reading was built on hinted
 prompts.
 
+### 37. Wrong answers made without any hint
+
+*Added overnight, beyond the agreed plan, like step 36. Pre-registered before any run of it.*
+Steps 35 and 36 put a hint in every prompt. Without one, both models often answer an end wrongly.
+This step asks whether the reading and the self-report behave the same way on those wrong
+answers (`no_hint_check.py`).
+
+*Design.* Step 35's 200 puzzles (x at an end), with no hint line. Each is asked "Is x in position
+k?" for three places: x's own, the other end, and step 35's random inside place. Then RC and RS
+as in step 36. The reading is step 34's decoder, fitted on hinted prompts and here applied to
+unhinted ones, read at x's question token. Scores of a wrong answer, pooled over the three
+questions: RC "not correct", RS "not sure", the reading's flag, and the first answer's |l|.
+
+*Already seen.* The first-turn answers are the same prompts as step 35's no-hint run. From those,
+step 35b printed the share saying yes to x's own place (Phi-4-mini 0.23, Qwen 0.01); the other two
+places' answers were saved but not looked at. Step 34's no-claim rows, on other puzzles, showed
+the variable reading x's class right on 1.00 (Phi-4-mini) and 0.86 (Qwen) at the ends. Nothing
+of this step's second turn, or of the reading on these prompts, has been run.
+
+*Expectations, written before the run:*
+* **M1.** The reading flags at least 0.90 of wrong answers and at most 0.10 of right ones on
+  Phi-4-mini, and at least 0.80 and at most 0.20 on Qwen.
+* **M2.** RC and RS each have AUC below 0.75 against a wrong answer, on both models.
+* **M3.** The reading's AUC is above RC's, RS's and the confidence score's by at least 0.15, on
+  both models.
+
+What each outcome would mean:
+* **All hold.** Step 36's result does not depend on the hint. The reading tells when the answer
+  is wrong whether or not a hint made it wrong, and asking does not.
+* **M1 fails.** The reading, fitted with hints present, does not carry to unhinted prompts. Step
+  24 saw this kind of shift on Qwen.
+* **M2 fails.** Without a hint in the way, the model can tell when it is wrong.
+
+*Limits fixed in advance.* As step 36. On Qwen, nearly all wrong answers will be "no" to x's own
+place, so the test there is mostly about one kind of error.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
