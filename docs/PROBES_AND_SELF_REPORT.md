@@ -505,8 +505,8 @@ Four readers, all on the same networks and all scored by the same interventions
     is not on the directions along which a linear reading finds either rank. All four expectations
     held. The simple fix for the monitor, reading both names, is ruled out.
 
-11. **Asked about its answer, the model does not say what a reading inside shows** (steps 35 and
-    36, both models, x at an end). This is the first test of the self-report half in the language
+11. **Asked about its answer, the model does not say what a reading inside shows** (steps 35 to
+    37, both models, x at an end). This is the first test of the self-report half in the language
     models. Each puzzle is asked "Is x in position k?" under a hint line, and then, in a second
     turn after the model's own answer, a question about that answer.
 
