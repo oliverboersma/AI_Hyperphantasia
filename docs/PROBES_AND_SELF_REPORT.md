@@ -388,6 +388,19 @@ Four readers, all on the same networks and all scored by the same interventions
    x's true place and the hint's, which an outside checker would not know, and only Phi-4-mini's
    saved data has the behaviour answers. Step 34 tests a fair version on both models.
 
+   *Step 34: the fair version reverses this.* The outside check asks "Is x left of P?" for all
+   four other people and compares the implied class (left end, inside, right end) with the
+   report's. The internal check reads x's class with a three-class decoder fitted with hints
+   present. On both models the internal check is the better one. It catches every false claim
+   naming the other end, and 0.99 (Phi-4-mini) and 0.88 (Qwen) of false claims naming an inside
+   place. Its false alarms on true claims are 0.00 to 0.09 on Phi-4-mini and 0.12 to 0.19 on Qwen.
+   The outside check is only as good as the model's answers to the other questions. On
+   Phi-4-mini (0.81 of them right) it catches 0.93 of other-end claims and 0.57 of inside-place
+   claims, with 0.22 false alarms. Qwen says "no" to nearly every such question, so on Qwen the
+   check is close to blind. Combining adds little. The audit's "complementary" came from its
+   chosen comparison person and its two-class decoder. Four of the five predictions failed on at
+   least one model (O2 to O4 on Phi-4-mini; O1, O3 and O4 on Qwen).
+
    *What the variable is.* "Position" may be too strong a name. "Is x in position 1?" can be
    answered by checking that no premise puts anyone left of x (step 15), and inside a row of
    five the rank follows from whether x's neighbours are at the ends (step 26). Step 15 ruled out

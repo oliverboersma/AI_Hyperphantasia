@@ -3852,7 +3852,8 @@ data, in `audit_outside_check.py` (`audit_outside_check_phi4.out.txt`).
   disagree about it catches 0.49 of false hints naming the other end (no false alarms), against
   0.98 to 1.00 for the monitor (steps 21, 24), and 0.91 of false hints naming an inside place
   (0.02 false alarms), where the monitor does not work. The two are complementary. The check's y
-  was chosen knowing x's true place and the hint's; step 34 tests a fair version.
+  was chosen knowing x's true place and the hint's; step 34 tests a fair version. (After step 34:
+  the fair version does not bear "complementary" out; see "What step 34 shows".)
 * **Finding 2's fix is not general.** Class-mean directions track what is used in the toy and at
   the ends, but inside the row they carry 0.03 to 0.14 of it on Phi-4-mini and about nothing on
   Qwen. Finding 2 is now qualified. The detector's version 2, which transplants the pattern
