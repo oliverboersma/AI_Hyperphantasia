@@ -228,6 +228,30 @@ This writes `results/imagination_report.md`. Results from our run (one seed, CPU
 
   Claude's own report, that it had no memory of the string, was accurate.
 
+## Probes and self-reports: does a reader track what the model uses?
+
+The current work (`docs/PROBES_AND_SELF_REPORT.md`; every step, with expectations written before
+it ran, in `docs/REVIEW_PLAN.md`). A linear probe and a model's own report are both readers of its
+internal state, and both are proposed as safety monitors. Each step asks whether a reader tracks
+the variable the behaviour actually uses, found by patching.
+
+* **Accuracy does not certify a reader.** In the toy networks, readers of equal accuracy range
+  from fully coupled to the used variable to not at all. Class-mean readers are coupled; the usual
+  lightly regularised probe often is not.
+* **Reports fill gaps from context.** A report trained into a network tells what the network has
+  where it is sharp, and copies a cue from its context where it is coarse, true or false. The
+  standard coupling test passes it.
+* **A monitor that works, in two language models** (Phi-4-mini, Qwen2.5-3B, a row puzzle in text).
+  Given a false hint about a person at an end of the row, the model repeats it, but the position
+  it worked out from the premises stays in its activations where its answers read it. Comparing
+  the two flags every repeated false claim and no true one, for three forms of claim.
+* **And where it fails.** Inside the row, a probe reads a person's place on up to 98% of puzzles,
+  yet editing the probe's directions changes the model's answers by nothing, even at the token
+  the answers draw on. Decodable is not the same as used.
+* **Open:** whether looking inside beats checks on the model's answers alone (a first look says
+  it does for one kind of false claim and not the other), and whether the model's own account of
+  where its answer came from is true.
+
 ## Layout
 
 ```

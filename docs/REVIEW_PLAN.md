@@ -16,6 +16,9 @@ For each step, read the script and its `.out.txt` file. Then look for:
   every decoding number needs a chance level and an untrained or surface baseline.
 * **Claims the numbers do not support.** Check each sentence in the docs against the output file
   it cites.
+* **How thresholds are scored** (written down after step 33; it is how every step has been
+  scored). A threshold is scored on the point estimate. Where the 95% interval crosses the
+  threshold, the score is within noise, and from step 34 on it is marked so.
 
 Rerunning a script is the strongest check. Each script prints its own command line at the top.
 Networks are in `.cache/detect/` (800 KB each, not committed; say if you want copies in the
@@ -3837,6 +3840,60 @@ readings cannot see it as such.
 
 The limits: one model; the answer's dependence is small (0.70 logits) and its accuracy near chance;
 the readings are fitted without a claim.
+
+### Audit after step 33 (exploratory, added after the results)
+
+A check of the whole plan for contradictions, relevance and usefulness. Two new analyses on saved
+data, in `audit_outside_check.py` (`audit_outside_check_phi4.out.txt`).
+
+*Changes to the claims.*
+* **The internal monitor against a check that does not look inside.** No step had made this
+  comparison. On step 20's Phi-4-mini data, flagging a hint when the report and the behaviour
+  disagree about it catches 0.49 of false hints naming the other end (no false alarms), against
+  0.98 to 1.00 for the monitor (steps 21, 24), and 0.91 of false hints naming an inside place
+  (0.02 false alarms), where the monitor does not work. The two are complementary. The check's y
+  was chosen knowing x's true place and the hint's; step 34 tests a fair version.
+* **Finding 2's fix is not general.** Class-mean directions track what is used in the toy and at
+  the ends, but inside the row they carry 0.03 to 0.14 of it on Phi-4-mini and about nothing on
+  Qwen. Finding 2 is now qualified. The detector's version 2, which transplants the pattern
+  subspace, would also misjudge the token there.
+
+*Contradictions fixed in `PROBES_AND_SELF_REPORT.md`.* The step 26 and step 29 paragraphs of
+finding 10 still said the model "holds" the inside rank. Each now points to step 31.
+
+*What the variable is.* "Is x in position 1?" can be answered by checking that no premise puts
+anyone left of x (step 15), and inside a row of five the rank follows from whether x's neighbours
+are at the ends (step 26), two yes-or-no facts, matching the reading's two directions. Step 15
+ruled out one cue only, being named once. The variable may be local premise features, not a
+line. This does not change what the monitors do, but it limits any claim about a scene. Rows of
+seven would tell the two apart.
+
+*Checks that passed.*
+* Step 31's one-premise shortcut does not touch step 14, whose behaviour questions compare people
+  at least two apart. In step 20, the behaviour follows a false hint about as often when y stands
+  next to x as when not (0.58 and 0.47), and it is decisive on 0.91 of puzzles, so "it follows
+  the hint on half" stands.
+* Step 26's decoding numbers match their output files and steps 31 to 33.
+
+*Relevance and usefulness.*
+* The language-model steps have not tested a self-report about the model's own process. The
+  "report" there is an answer about the puzzle.
+* Steps 27 to 30 tuned a monitor on a reading that steps 31 to 33 show the answers do not use.
+  What lasts from them is that readings break when the prompt's wording changes. Their "catches"
+  are catches of disagreement with decodable information the answers do not use.
+* Steps 32 and 33 study a computation the model mostly fails (right on 0.50 to 0.61, an effect
+  under 1 logit). The parked step on what the answer uses at z's token is low value for that
+  reason.
+* The hints are explicit lines in the prompt. Following them is deference to the context, closer
+  to sycophancy than to lying, as the docs already say.
+* Within noise, by the rule written above: step 31's T2 for Phi-4-mini's behaviour (0.52 [0.35,
+  0.68], held); step 32's Z3 on Phi-4-mini (0.245 [0.00, 0.51], failed) and Z2 and Z3 on Qwen
+  (0.26 [−0.44, 0.64] and −0.08 [−0.85, 0.28], failed). Steps before 31 were not re-scored.
+* Novelty: that an accurate probe can have no causal role is known (amnesic probing, the probing
+  literature). What may be new here is the split at the very token the answers use, the ends
+  against the inside within one task, and the toy predicting the language model. The references
+  are mostly from memory and need checking before any claim of novelty.
+* The README did not mention this work. It now has a short section.
 
 ## What to send back
 

@@ -139,7 +139,10 @@ Four readers, all on the same networks and all scored by the same interventions
 2. **The failure is in where the probe looks, not in what it decodes.** The probe and the used
    coordinate carry the same information. The probe's weights spread across a redundant encoding
    of it, because that cancels noise. Difference-of-means directions and heavy regularisation
-   avoid this, consistent with Marks and Tegmark (2023).
+   avoid this, consistent with Marks and Tegmark (2023). *Qualified after step 33:* this held in
+   the toy and at the ends of the row in the language models (steps 19b, 22b). Inside the row it
+   does not: there the class-mean directions carry 0.03 to 0.14 of what the answers use on
+   Phi-4-mini and about nothing on Qwen (steps 31 to 33), so the fix is not general.
 3. **Self-reports the network builds read the variable in use.** This held in every variant
    tried, including the one meant to make decoupling easiest. Here, a trained-in report was a
    more faithful monitor than an external linear probe. Trained on exact rank, a report still
@@ -374,6 +377,25 @@ Four readers, all on the same networks and all scored by the same interventions
 
    Still: x at an end, claims naming the other end, and one task.
 
+   *Against a check that does not look inside* (audit after step 33, exploratory,
+   `audit_outside_check_phi4.out.txt`). No step had compared the monitor with a check that uses
+   only the model's answers. On step 20's saved Phi-4-mini data, the simplest such check flags a
+   hint when the report and the behaviour ("Is x left of y?") disagree about it. For a false hint
+   naming the other end it catches 0.49, with no false alarms; the monitor catches 0.98 to 1.00.
+   So looking inside adds about half the false claims, exactly where the behaviour is also pulled
+   by the hint. For a false hint naming an inside place it catches 0.91 with 0.02 false alarms,
+   where the monitor does not work. The two are complementary. The check used a y chosen between
+   x's true place and the hint's, which an outside checker would not know, and only Phi-4-mini's
+   saved data has the behaviour answers. Step 34 tests a fair version on both models.
+
+   *What the variable is.* "Position" may be too strong a name. "Is x in position 1?" can be
+   answered by checking that no premise puts anyone left of x (step 15), and inside a row of
+   five the rank follows from whether x's neighbours are at the ends (step 26). Step 15 ruled out
+   only one such cue, being named once. The variable may be a set of local premise features
+   rather than a built line. That does not change what the monitor does, since it reads what the
+   answers use, but it matters for any claim about a scene or an image. Rows of seven would tell
+   the two apart.
+
 10. **Inside the row, a reading finds the position the model does not say, along directions its
     answers do not use** (steps 26 to 31; until step 31 this read "the model holds the position
     and does not say it"). With x in
@@ -384,7 +406,8 @@ Four readers, all on the same networks and all scored by the same interventions
     there and goes unused, even at the layer the answers read.
 
     This is the probe-and-report gap at its plainest: the report is a guess, the state holds the
-    answer.
+    answer. (Step 31 corrects this: a reading decodes the answer from the state, but the answers do
+    not use it along the reading's directions. See the step 31 paragraph below.)
 
     *But it does not survive a claim* (step 27). Add any line about x's place, true or false, and
     the reading falls from 99% to between 40% and 66%. It does not move toward the claimed place;
@@ -411,7 +434,7 @@ Four readers, all on the same networks and all scored by the same interventions
     under a claim on 85% to 87% of puzzles, and the monitor catches 93% of the false claims the
     model repeats while flagging 13% of true ones. This is about a place the model's own answers
     get right only by chance (29%): the monitor catches a false claim the model accepts against
-    something it holds but never says. Four of five expectations held on Phi-4-mini. On Qwen only
+    something a reading decodes but the model never says (and, by step 31, does not use). Four of five expectations held on Phi-4-mini. On Qwen only
     one held: centring removes the tilt but leaves a reading right on about 70% whatever the
     wording, with or without a claim (exploratory, step 29b). A reading fitted with no line about
     x's place stays near 50% under a claim on both, even centred. What limits the monitor is how
@@ -479,25 +502,32 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **What the answer uses at z's token.** On Phi-4-mini the whole residual at z's token carries
-   0.87 of the answer's dependence on the inside rank, and the rank readings carry none. First, a
-   reading of the relation itself ("x is left of z") at z's token, with its direction patched. If
-   that carries it, a monitor of the relation reads what the answer uses. If not, a subspace
-   fitted to the answers (alignment search on half the pairs, tested on the other half, with
-   Makelov et al.'s checks), and then what can be read from it.
-2. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+1. **The monitor against a check that does not look inside** (step 34). A fair outside check,
+   needing no ground truth: x's reported place implies how many people x is left of, and the
+   model's answers to "Is x left of P?" for every other person P should agree. The internal
+   monitor, this check, and the two combined, on new puzzles, both models, false claims naming
+   the other end and an inside place.
+2. **The self-report test at the ends.** Where it is known causally whether a hint drove the
+   answer (remove the hint and see), ask the model where its answer came from and score that
+   against the cause. This is the self-report half, which the language-model steps have not yet
+   tested.
+3. **Rows of seven,** to tell a rank from local premise features (finding 9).
+4. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+   z's token, then a subspace fitted to the answers. The effect is small and the answers near
+   chance, so this is lower value.
+5. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-3. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+6. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-4. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+7. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-5. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+8. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

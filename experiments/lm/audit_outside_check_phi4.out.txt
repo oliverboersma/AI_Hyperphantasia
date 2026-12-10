@@ -1,0 +1,18 @@
+1. Does the behaviour follow a false hint more when y stands next to x (one premise names both)?
+  hint names the other end, none : sides with the hint's order when y is next to x 0.00 (73), when not 0.05 (127)
+  hint names the other end, false: sides with the hint's order when y is next to x 0.58 (73), when not 0.47 (127)
+  hint names an inside place, none : sides with the hint's order when y is next to x 0.01 (139), when not 0.02 (61)
+  hint names an inside place, false: sides with the hint's order when y is next to x 0.06 (139), when not 0.16 (61)
+  other end, none : mean l, true-order question +2.01, hint-order question -0.43; per puzzle the two differ by 0.5 or more on 0.92
+  other end, true : mean l, true-order question +2.05, hint-order question -1.54; per puzzle the two differ by 0.5 or more on 0.97
+  other end, false: mean l, true-order question -0.43, hint-order question -0.50; per puzzle the two differ by 0.5 or more on 0.91
+
+2. Checks that use only the model's answers (no look inside)
+  hint names the other end (200 puzzles)
+    report and behaviour disagree about the claim: true hints 0.00, false hints 0.49
+    report's l for the claimed place: true hint +6.95, false hint +6.01; AUC, low = false, 0.743; below every true-hint value: 0.03 of false hints
+  hint names an inside place (200 puzzles)
+    report and behaviour disagree about the claim: true hints 0.02, false hints 0.91
+    report's l for the claimed place: true hint +6.84, false hint +5.83; AUC, low = false, 0.769; below every true-hint value: 0.07 of false hints
+
+  Caveat: y was chosen between x's true place and the hint's, which an outside checker would not know.
