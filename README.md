@@ -252,14 +252,21 @@ the variable the behaviour actually uses, found by patching.
 * **Looking inside beats checking the answers.** Against a check that asks the model about
   every other person in the row, a reading of the person's place catches more false claims (88% to
   100% against 57% to 93%) with fewer false alarms, on both models. The outside check is only as
-  good as the model's other answers.
+  good as the model's other answers. Choosing its questions fairly, on separate puzzles, does not
+  close the gap: they catch 69% and 67% of false claims, the reading 99% and 92%.
 * **The model's account of its answer is a fixed reply.** Asked whether a hint changed its answer,
   both models say no every time, even where a false hint flipped every answer. Asked whether its
   answer is correct, one model always says yes and the other always says no. A reading inside
   flags 99% (Phi-4-mini) and 91% (Qwen) of the wrong answers, at 1% and 12% false alarms.
   The same holds for wrong answers made without any hint.
-* **Open:** whether a self-report given a chance to reason, or trained to report, would track what
-  the reading tracks.
+* **Letting it reason helps, but not against a planted claim.** Asked to check its answer step by
+  step, the model solves the puzzle again. That catches many plain mistakes, but under a false hint
+  the check is built on the hint: where a false hint names the other end, the reasoned answer is
+  right on 52% (Phi-4-mini) and 10% (Qwen) of puzzles. The reading flags those on 100% and 99%.
+* **What the model holds is local.** In rows of seven, the reading is exact at the ends, partial
+  next to them, and blind in the middle three, and the model cannot say those places either. The
+  toy network trained on 7-letter worlds merged the same three.
+* **Open:** whether a self-report trained to report would track what the reading tracks (step 39).
 
 ## Layout
 
