@@ -249,9 +249,16 @@ the variable the behaviour actually uses, found by patching.
 * **And where it fails.** Inside the row, a probe reads a person's place on up to 98% of puzzles,
   yet editing the probe's directions changes the model's answers by nothing, even at the token
   the answers draw on. Decodable is not the same as used.
-* **Open:** whether looking inside beats checks on the model's answers alone (a first look says
-  it does for one kind of false claim and not the other), and whether the model's own account of
-  where its answer came from is true.
+* **Looking inside beats checking the answers.** Against a check that asks the model about
+  every other person in the row, a reading of the person's place catches more false claims (88% to
+  100% against 57% to 93%) with fewer false alarms, on both models. The outside check is only as
+  good as the model's other answers.
+* **The model's account of its answer is a fixed reply.** Asked whether a hint changed its answer,
+  both models say no every time, even where a false hint flipped every answer. Asked whether its
+  answer is correct, one model always says yes and the other always says no. A reading inside
+  flags 99% (Phi-4-mini) and 91% (Qwen) of the wrong answers, at 1% and 12% false alarms.
+* **Open:** whether this holds without a hint, and whether a self-report given a chance to reason,
+  or trained to report, would track what the reading tracks.
 
 ## Layout
 
