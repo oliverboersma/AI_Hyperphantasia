@@ -3789,6 +3789,55 @@ What each outcome would mean:
 * Fit sets without a claim.
 * A subspace patch can open a path the model does not normally use (Makelov et al., 2023).
 
+*Results* (`inside_patch_xz_phi4.out.txt`; raw `.npz`). 300 pairs. No deviations from the design
+above.
+
+| At layer 8, source into base | Share F [95% interval] | Mean change (logits) |
+|---|---|---|
+| xz whole | **0.83** [0.74, 0.92] | +0.581 |
+| z whole | 0.87 [0.52, 1.24] | +0.611 |
+| readings (X at x, Z at z) | **0.002** [−0.02, 0.03] | +0.002 |
+| reading z | 0.000 [−0.03, 0.03] | +0.000 |
+| means (both tokens) | 0.09 [0.00, 0.18] | +0.062 |
+| random (both tokens) | 0.01 [−0.01, 0.03] | +0.007 |
+
+Clean D = 0.70 [0.56, 0.84] logits, D > 0 on 0.67 of pairs. The answer is right on 0.57 (base)
+and 0.52 (source).
+
+What each reading gives (the base's rank / the source's rank). After the readings patch, both
+readings give the source's rank exactly as often as on the real source:
+
+| | base | source | after the readings patch | after the means patch | after the random patch |
+|---|---|---|---|---|---|
+| Reading X, at x's token | 0.867 / 0.043 | 0.023 / 0.920 | 0.023 / **0.920** | 0.263 / 0.350 | 0.847 / 0.057 |
+| Reading Z, at z's token | 0.890 / 0.037 | 0.067 / 0.853 | 0.067 / **0.853** | 0.303 / 0.393 | 0.890 / 0.040 |
+
+*Scoring.*
+* **V1 held.** D is 0.70 [0.56, 0.84], and xz whole carries 0.83.
+* **V2 held.** Reading Z reads z's rank at 0.816 within its fit set (chance 0.33).
+* **V3 held.** Both readings together carry 0.002.
+* **V4 held.** Random: 0.01.
+* Outcome: **V2 and V3 hold.**
+
+*Seen, not predicted.* **z's token alone carries all of it:** 0.87, as much as both tokens
+together. In step 32, x's token alone carried a quarter. z comes later in the question, so its
+residual can already hold what it needs from x. At that same token, a reading of z's rank that is
+82% accurate in its fit set, and which a patch of its directions fully moves, carries 0.0001.
+
+*What step 33 shows.* The last loophole in steps 31 and 32 is closed. With both names' rank codes
+patched, the readings report the other puzzle's ranks on 0.92 and 0.85 of pairs, and the answer
+does not move at all. Meanwhile the whole residual at z's token carries 0.87 of the answer's
+dependence on the inside rank. So the answer takes what it uses from z's token, and what it takes
+is not on the two directions along which a linear reading finds z's rank, nor x's. The rank means'
+directions carry a little (0.09).
+
+For the monitor, this rules out the simple fix. Reading both ranks at the names does not give a
+monitor that reads what the answer uses. What the answer uses there is something else, and these
+readings cannot see it as such.
+
+The limits: one model; the answer's dependence is small (0.70 logits) and its accuracy near chance;
+the readings are fitted without a claim.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

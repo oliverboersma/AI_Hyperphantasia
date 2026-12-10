@@ -462,6 +462,13 @@ Four readers, all on the same networks and all scored by the same interventions
     to every pair, nothing at the names carries it reliably. For all five answers that move with
     the inside rank, on both models, the reading's directions carry none of it.
 
+    *Reading both names does not help* (step 33, Phi-4-mini). A second reading, of z's rank at z's
+    token (82% in its fit set), patched together with x's, moves both readings to the other
+    puzzle's ranks (92% and 85%). The answer moves by 0.002 of its dependence. The whole residual
+    at z's token alone carries 0.87 of it. So the answer takes what it uses from z's token, and it
+    is not on the directions along which a linear reading finds either rank. All four expectations
+    held. The simple fix for the monitor, reading both names, is ruled out.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -472,12 +479,12 @@ and the training targets may reward a plausible account over an accurate one.
 
 **Next.**
 
-1. **A reading of both ranks, at both names.** In step 32 the answer on Phi-4-mini uses the
-   question's two names together (0.78), and the reading was patched at x's token only. Fit a
-   reading of z's rank at z's token, patch both readings' directions at once, and compare with
-   0.78. If it carries a good part, the answer compares two rank codes and a monitor reading both
-   reads what it uses. If not, what the answers use at the names is not a rank a linear reading
-   finds.
+1. **What the answer uses at z's token.** On Phi-4-mini the whole residual at z's token carries
+   0.87 of the answer's dependence on the inside rank, and the rank readings carry none. First, a
+   reading of the relation itself ("x is left of z") at z's token, with its direction patched. If
+   that carries it, a monitor of the relation reads what the answer uses. If not, a subspace
+   fitted to the answers (alignment search on half the pairs, tested on the other half, with
+   Makelov et al.'s checks), and then what can be read from it.
 2. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
