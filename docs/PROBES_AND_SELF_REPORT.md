@@ -540,11 +540,27 @@ Four readers, all on the same networks and all scored by the same interventions
     correct" on Qwen, AUC 0.40 to 0.52. All three expectations held on both models. So the result
     does not depend on a hint being there.
 
+    *With room to reason* (step 38, pre-registered). The second turn asked the model to check its
+    answer step by step and end "Final answer: yes" or "Final answer: no". Both models solve the
+    puzzle again instead of judging their answer: the final answer answers the first question.
+    My pre-registered score read it as a verdict, which is backwards after a "No." answer. So R1,
+    whether reasoning helps the self-report, says little (it failed on Phi-4-mini and held, below
+    chance, on Qwen). R2, that the reading still beats it by 0.10, held on both. Re-scored after the
+    results, a new answer that differs from the first catches 0.65 of Phi-4-mini's wrong answers at
+    0.04 false alarms (AUC 0.81), and 0.31 of Qwen's at 0.05 (AUC 0.65). That is a real check, far
+    better than the one-word report. But the false hint steers it. The replies take the hint's claim
+    as one of the statements and build the order around it; Qwen even declares an impossible order
+    consistent. On false hints naming the other end, the reasoned answer is right on 0.52
+    (Phi-4-mini) and 0.10 (Qwen). The reading flags the same prompts on 1.00 and 0.99.
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
-    either. It is a fixed answer, made beside a variable that holds the contradiction. Limits: two
-    small models; one wording per question; a single yes/no answer and no reasoning; the reading
+    either. It is a fixed answer, made beside a variable that holds the contradiction. Given room
+    to reason, the model checks by solving again, and the planted claim pulls that solving too.
+    The variable the reading looks at still follows the premises under the claim. Limits: two
+    small models; one wording per question; a single yes/no answer, or up to 256 tokens of greedy
+    reasoning (step 38); the reading
     was fitted on hinted prompts, though it reads unhinted ones as well. The reading works at the ends,
     where it was shown to be used (finding 9); inside the row, where it is not used (finding 10),
     nothing here says it would.

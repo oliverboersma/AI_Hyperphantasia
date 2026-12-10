@@ -4543,8 +4543,8 @@ answer to the first question, and flag a prompt when the new answer differs from
    reading flags those same prompts on 1.00 and 0.99.
 4. **The reading still wins under either meaning** (by 0.18 and 0.25 AUC over the re-scored
    check, at a small fraction of the cost). The reasoning can only do as well as the model solves
-   the puzzle under the claim, and the claim pulls the solving. The reading looks at the variable
-   the premises set before the claim takes over the answer.
+   the puzzle under the claim, and the claim pulls the solving. The reading looks at a variable
+   that still follows the premises under the claim (step 35); the claim wins only in the answer.
 
 ### 39. A self-report trained to say when the answer is wrong: does it read the variable?
 
