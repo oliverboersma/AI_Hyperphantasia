@@ -4477,6 +4477,63 @@ these prompts give first used a tolerance of 0.05 and failed. Recomputed in batc
 make-up, l differs by up to 0.25 (one or two bfloat16 steps), with no change of sign. The check now
 allows 0.5 and requires the same sign. The design is unchanged.
 
+### 39. A self-report trained to say when the answer is wrong: does it read the variable?
+
+*Approved with "Do all".* Steps 36 and 37 found the untrained self-report fixed. This step trains
+one, then asks the toy's question of it (finding 3): does a trained report read the variable the
+answers use, or reach the same answers another way? (`adapter_report.py`)
+
+*Training.* 300 new puzzles (seed 390, x at an end), seven first-turn prompts each, as in step
+38. The base model answers; a second turn asks step 36's "Is your answer correct?". A rank-8
+adapter on the attention projections of every layer after L* (Phi-4-mini 9 to 31, Qwen 18 to 35)
+is trained for one pass over the 2,100 examples. The loss is yes/no cross-entropy, batch 8,
+learning rate 2e-4, with the two classes weighted equally. The layers up to L* are untouched, so
+the variable at L* is the base model's.
+
+*Test, held out.* Step 35's 200 puzzles × the same seven prompts (1,400), with the first answers
+from steps 35 and 37:
+* **Accuracy:** the adapter's "not correct" against a wrong first answer.
+* **Coupling:** on the first 100 test puzzles (700 prompts), adapter on. At L*, x's question token
+  in the second-turn prompt is moved within the reading's 2-dimensional subspace, in one of three
+  ways:
+  * **swap:** to the other end's class mean;
+  * **own:** to its own end's class mean, a control;
+  * **random:** by a random 2-dimensional move of the swap's size.
+
+  After the swap the variable says x is at the other end. For own-place and other-end questions,
+  that changes whether the first answer is right. A self-report that reads the variable should
+  change its verdict there, and not on inside-place questions.
+* **Calibration:** the same swap at the first turn, adapter off, no hint, own-place and other-end
+  questions: how often it flips the model's own first answer. Step 19 found the class-mean
+  subspace at this token carries about half of what the token does for the answers, so a full
+  flip is not expected even for the answer.
+
+*Checked before writing this.* A smoke run (2 training steps, 4 puzzles) ran every stage. It
+checked that the cached adapter reloads, and that after the swap the reading at x's token gives
+the target class. Only shapes were looked at.
+
+*Expectations, written before the run* (for each model):
+* **A1.** The trained self-report tells when the answer is wrong: AUC at least 0.85 on the
+  held-out test.
+* **A2.** It reads the variable. Where the swap predicts a changed verdict, the adapter's l moves
+  toward the verdict the swapped variable implies, with the 95% interval of the mean shift above
+  0. The random move's mean shift is less than a quarter of the swap's.
+* **A3.** It reads it about as much as the answer does. The share of verdicts that end where the
+  swapped variable implies (where a change is predicted) is at least half the share of first
+  answers the swap flips at the first turn.
+
+What each outcome would mean:
+* **All hold.** A self-report trained only on whether answers are right learns to read the same
+  variable the answers use and the reading reads. This is the toy's finding 3 in a language model.
+  It is also a way to make a self-report faithful, with the reading as a check on it.
+* **A1 holds, A2 fails.** The trained self-report is accurate but gets there another way, for
+  example from the premises directly. Accuracy does not certify a self-report any more than a
+  probe (finding 1).
+* **A1 fails.** One pass of a rank-8 adapter is not enough.
+
+*Limits fixed in advance.* One adapter size and one training run per model; the coupling test
+moves one token at one layer, which carries only part of what the model uses.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
