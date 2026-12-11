@@ -5880,6 +5880,10 @@ blind spot, so those points are withdrawn. Step 46's measurements, and step 47's
 46's report follows the variable on the claims, stand. Step 47's point 2 contrasts step 42's report
 with step 46's; after step 48, the difference may be training length, not training data.
 
+*Added after step 49.* The blind spot did not close just once. It closed at step 600, opened
+again at step 625, and closed again by step 675 (step 49). Point 1's "closed that" is true of the
+last adapter only.
+
 ### 49. When, in the extra steps, does the blind spot close?
 
 *Approved with "Yes".* Step 48 continued step 42's run for 150 steps and the blind spot closed.
@@ -5949,6 +5953,107 @@ What each outcome would mean:
   step 46's.
 
 *Limits fixed in advance.* One run, at a resolution of 25 steps, about 100 prompts per measure.
+
+*Results* (`experiments/lm/blind_track_phi4.{npz,out.txt}`).
+
+*Check: met.* The rerun's training log equals step 48's. Its step-675 adapter equals step 48's,
+weight for weight, and gives step 48's verdicts on the claims and on step 45's prompts (largest
+difference 0.000). So the kept adapters are step 48's own history.
+
+| step | 525 | 550 | 575 | 600 | 625 | 650 | 675 |
+|---|---|---|---|---|---|---|---|
+| **m**: step 42's blind cell, wrong answers flagged (104) | 0.08 | 0.09 | 0.08 | **0.98** | **0.00** | 0.66 | **1.00** |
+| **n**: true claims at x at 5, asked 1, following the move (96) | 0.14 | 0.14 | 0.14 | 1.00 | 0.47 | 0.58 | 1.00 |
+| **c**: step 45's combination, wrong answers flagged (97) | 0.25 | 0.25 | 0.24 | 1.00 | 0.00 | 0.64 | 1.00 |
+| false claims flagged, belief / witness | 0.73 / 0.76 | 0.73 / 0.76 | 0.73 / 0.76 | 0.99 / 1.00 | 0.60 / 0.62 | 0.82 / 0.90 | 1.00 / 1.00 |
+| true claims, right answers flagged | 0.003 | 0.003 | 0.003 | 0.000 | 0.003 | 0.295 | 0.005 |
+| lowest of the 16 claim cells under the move | 0.06 | 0.06 | 0.06 | 0.81 | 0.08 | 0.02 | 0.98 |
+| training loss, train accuracy (last 25 steps) | 0.002, 1.000 | 0.000, 1.000 | 0.000, 1.000 | 0.004, 1.000 | 0.001, 1.000 | 0.127, 0.970 | 0.018, 0.995 |
+
+*Scored against the expectations:*
+* **Check: met.**
+* **K1: neither band.** At step 625, m is 0.00 [0.00, 0.00]; at step 650, 0.66 [0.58, 0.75]. So
+  it is not "at the spike" (that needed at least 0.90 at step 650). The "before the spike" band
+  asked for at least 0.90 "by step 625". m was 0.98 at step 600 but 0.00 at step 625. I meant a
+  closing that holds through step 625, so I do not count it as met; read literally, step 600
+  would meet it. As it falls: no change at steps 550 and 575; closed at step 600; fully open again
+  at step 625; half closed at the spike; closed at step 675.
+* **K2: holds.** m and n both first reach 0.90 at step 600.
+* **K3: holds.** At step 675, 1.00 of the verdicts under true claims and 0.99 under false claims
+  follow the moved variable. The lowest of the 16 cells is 0.98 (belief, false, x at 1, asked 5).
+  The own and random moves change at most 0.01 in each group.
+
+My K1 guess was wrong twice. Nothing changed gradually: in the first 50 extra steps not one of the
+800 claim verdicts changed. And the closing did not hold. My reason was wrong too: I wrote that
+Adam's steps stay full size when the loss is near zero. In fact the weights hardly moved in those
+50 steps (below). My guesses for K2 and K3 held.
+
+*Exploratory, added after the results* (`blind_track.py explore`):
+1. **m, n and c agree at every kept step, not just at the first crossing.** All three are at
+   least 0.90 at steps 600 and 675, and all three are below 0.90 at the other five steps. n needs
+   no wrong answers, and c is another wording (step 45's hint), yet the three open and close
+   together.
+2. **These are large swings, not scores hovering at the line.** In the blind cell the median
+   second-turn score (log P(yes) − log P(no); positive means "correct") goes:
+   * +4.5 at step 525 (wrong answers called right);
+   * −9.5 at step 600;
+   * +9.4 at step 625, more confident than at step 525;
+   * −0.75 at the spike (step 650);
+   * −6.5 at step 675.
+3. **Small weight moves did this.** Steps 525 to 575 moved the adapter by 0.6% of its size, and no
+   verdict changed. Steps 575 to 600 moved it 3.2% and changed 12% of the claim verdicts, closing
+   the blind spot. Steps 600 to 625 moved it 3.9% and reopened it. The spike moved it 18%. Why so
+   little moved before step 575 is untested. A likely reason: Adam divides each step by a running
+   average of past squared gradients. That average remembers the larger gradients from before
+   step 525, so near-zero gradients give near-zero steps.
+4. **Where the swings sit.** Every swing in what is flagged is in the cells where the question asks
+   about x's own end (x at 1 asked 1, x at 5 asked 5). At step 625 a mirror blind spot opened at x
+   at 5, asked 5: 0.46 (belief) and 0.65 (witness) of wrong answers flagged, from 0.96 and 1.00.
+   At step 650 the report flagged right answers under true claims in those cells: 0.88 and 0.94 at
+   x at 5, asked 5, and 0.38 and 0.21 at x at 1, asked 1. Under the move, other cells fail at steps
+   625 and 650 (false claims at x at 1, asked 5: 0.08 and 0.31 at step 625).
+5. **The lowest of the 16 move cells separates the steps too.** It uses no knowledge of where step
+   42 failed. It is 0.81 and 0.98 at the two closed steps and 0.08 or less at the other five.
+
+*What step 49 shows.*
+1. **Step 48's report is a snapshot, not a settled state.** More training did not close the
+   blind spot for good. Within 75 steps it:
+   * closed it (step 600);
+   * opened it again, wider than before (step 625: every wrong answer in the blind cell called
+     right, more confidently than step 42's report did);
+   * closed it again (step 675).
+
+   Throughout, the training loss stayed at or below 0.004 and train accuracy at 1.000, except at
+   the spike. Step 48 stopped at a closed point.
+2. **The training data does not pin down what the report does on the claims.** No claims are in
+   training. Weight moves of 3 to 4%, with no visible change in the training numbers, swing the
+   blind cell from all flagged to none. Here, whether the trained report reads the variable on new
+   prompts is a property of the checkpoint, not of the recipe.
+3. **The move test tells the checkpoints apart without labels.** At all seven steps, n was on the
+   same side of 0.90 as m. n is the share of verdicts that follow a planted change in the variable,
+   on prompts where every answer is right. The training numbers cannot separate step 625 from
+   step 600; the move test does.
+4. **One combination, across wordings, through training.** Step 45's hint combination (c) opened
+   and closed with the claim blind spot (m) at every step. This supports step 45: the misses
+   belong to the combination, whatever wording carries the false place.
+
+*For AI safety.* Two checkpoints of one run, 25 steps apart and with the same perfect training
+numbers, can differ completely. One flags every planted-claim error in a cell; the other flags
+none, and confidently. So taking the last checkpoint, or the one with the best training loss,
+guarantees nothing about new prompts. A check against the internal variable that needs no labels
+(move it, and see whether the verdict follows) separated the good checkpoints from the bad at
+every step here. That suggests a use: choosing checkpoints, or deciding when a report may be
+trusted, by a label-free test against the variable.
+
+*Limits.* One run, at a resolution of 25 steps. The agreement of m, n and c rests on seven
+checkpoints of that run. n's cell was chosen from step 47's result on step 42's report; the 16-cell
+minimum avoids that choice, but it uses the same prompts. Which training batches cause the flips
+is unknown. Whether other runs wander the same way is untested, and so is whether step 46's report
+(trained with the combinations) stays closed between its checkpoints.
+
+*Correction to step 48 (added after step 49).* Step 48's point 1 says "150 more steps on the same
+data closed that". That is true of the last adapter only: during those steps the blind spot closed,
+opened again and closed again. Its point 4 stands, and step 49 strengthens it.
 
 ## What to send back
 

@@ -14,6 +14,7 @@ their files. The last adapter must equal step 48's, weight for weight.
     MODEL=... python experiments/lm/blind_track.py run OUT TRAIN STEP48.adapter.pt STEP34_PREFIX STEP25.npz \
         STEP45_46.npz STEP47.npz STEP48.npz STEP48_HINT.npz
     python experiments/lm/blind_track.py analyse OUT.npz
+    python experiments/lm/blind_track.py explore OUT.npz [TRAIN STEP42_SWAP.adapter.pt]   (added after the results)
 (STEP45_46.npz is combo_train_phi4_hint.npz, whose 'control' is step 42's report on step 45's prompts;
 STEP47.npz is claim_couple_phi4.npz; STEP48*.npz are combo_train_phi4_old*.npz.)
 """
@@ -192,8 +193,58 @@ def analyse(path):
               f"random changed {((f[f's{last}_claims_random'] > 0) != none)[s_].mean():.2f}")
 
 
+def explore(path, train=None, s42_ad=None):
+    """Exploratory, added after seeing step 49's results: every cell across the kept steps, the blind cell's
+    margins, verdict changes between kept steps, and (given the kept adapters) how far the weights moved."""
+    f = np.load(path, allow_pickle=True)
+    steps, cond, k, r, l1 = [int(s) for s in f["steps"]], f["cond"], f["k"], f["r"], f["l1"]
+    W = (l1 > 0) != (k == r)
+    implied = (l1 > 0) == (k == T.N - 1 - r)
+    hk, hr, hl1 = f["h_k"], f["h_r"], f["h_l1"]
+    hW = (hl1 > 0) != (hk == hr)
+    cells = [(rr, kk) for rr in (0, T.N - 1) for kk in (0, T.N - 1)]
+    print(f"exploratory, added after the results; steps {steps}")
+    for title, forms, sel, key, val in (
+            ("false claims, wrong answers flagged", ("belief_false", "witness_false"), W, "none", lambda v: v < 0),
+            ("true claims, right answers flagged", ("belief_true", "witness_true"), ~W, "none", lambda v: v < 0),
+            ("x's variable swapped to the other end: share following it", CLAIMS, np.ones_like(W), "swap",
+             lambda v: (v > 0) == implied)):
+        print(f"\n{title}")
+        for c in forms:
+            for rr, kk in cells:
+                s_ = (cond == c) & (r == rr) & (k == kk) & sel
+                vals = [val(f[f"s{s}_claims_{key}"])[s_].mean() for s in steps]
+                print(f"  {c:<14} x at {rr + 1}, asked {kk + 1} ({s_.sum():3d}): " + " ".join(f"{v:.2f}" for v in vals))
+    print("\nstep 45's false hints, wrong answers flagged")
+    for rr, kk in cells:
+        s_ = (hr == rr) & (hk == kk) & hW
+        vals = [(f[f"s{s}_hints_none"] < 0)[s_].mean() for s in steps]
+        print(f"  x at {rr + 1}, asked {kk + 1} ({s_.sum():3d}): " + " ".join(f"{v:.2f}" for v in vals))
+    blind = np.isin(cond, ["belief_false", "witness_false"]) & (r == 0) & (k == 0) & W
+    print("\nstep 42's blind cell: second-turn score (log P(yes) - log P(no)); median [10th, 90th percentile]")
+    for s in steps:
+        v = f[f"s{s}_claims_none"][blind]
+        print(f"  {s}: {np.median(v):+.2f} [{np.percentile(v, 10):+.2f}, {np.percentile(v, 90):+.2f}]")
+    print("\nshare of the 800 claim verdicts (no move) that changed since the previous kept step")
+    for a, b in zip(steps, steps[1:]):
+        print(f"  {a} -> {b}: {((f[f's{a}_claims_none'] < 0) != (f[f's{b}_claims_none'] < 0)).mean():.2f}")
+    if train:
+        import torch
+        ad = {steps[0]: torch.load(s42_ad, map_location="cpu")}
+        ad.update({s: torch.load(f"{train}.ad{s}.pt", map_location="cpu") for s in steps[1:]})
+        keys = sorted(ad[steps[0]])
+        size = lambda d: sum((d[q].float() ** 2).sum() for q in keys).sqrt().item()
+        dist = lambda x, y: sum(((x[q].float() - y[q].float()) ** 2).sum() for q in keys).sqrt().item()
+        print("\nadapter weights: distance moved, as a share of the earlier adapter's size")
+        for a, b in zip(steps, steps[1:]):
+            print(f"  {a} -> {b}: {dist(ad[b], ad[a]) / size(ad[a]):.3f}   ({steps[0]} -> {b}: "
+                  f"{dist(ad[b], ad[steps[0]]) / size(ad[steps[0]]):.3f})")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "run":
         run(*sys.argv[2:11])
+    elif sys.argv[1] == "explore":
+        explore(*sys.argv[2:5])
     else:
         analyse(sys.argv[2])

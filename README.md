@@ -296,22 +296,31 @@ the variable the behaviour actually uses, found by patching.
   training prompt had, gets the report's "correct" on 75% of the wrong answers; every trained
   combination is perfect. Held-out tests drawn from the trained combinations could not have shown
   it. The reading of the variable flags 98%.
-* **Longer training closes the blind spot, with or without that combination.** Retrained with
-  the combination added (and 150 more steps), the report flags 100% of the wrong answers under
-  both new claim wordings, up from 73% and 76%, with no new false alarms. But the original run,
-  simply continued for the same 150 steps on its own data, does the same, so the combination gets
-  no credit; I had predicted otherwise. At the earlier point the report already had perfect
-  training accuracy, near-zero loss and perfect held-out scores. Those numbers did not show that
-  a planted claim could still steer it; the internal reading did.
+* **Longer training closed the blind spot where it stopped, with or without that combination.**
+  Retrained with the combination added (and 150 more steps), the report flags 100% of the wrong
+  answers under both new claim wordings, up from 73% and 76%, with no new false alarms. But the
+  original run, simply continued for the same 150 steps on its own data, does the same, so the
+  combination gets no credit; I had predicted otherwise. At the earlier point the report already
+  had perfect training accuracy, near-zero loss and perfect held-out scores. Those numbers did not
+  show that a planted claim could still steer it; the internal reading did.
 * **On the new claims, the retrained report's verdict follows the variable alone.** Moving the
   variable on the claim prompts turns its verdict in every cell, even against a true claim and
   the premises together. The earlier report, which passed the same test on its training prompts,
   fails it in one cell of the claims, the same arrangement as its blind spot. Moving the variable
   found that blind spot on prompts where every answer was right: a report's blind spots can be
   found without waiting for errors.
-* **Open:** when in the extra training the blind spot closes, whether the report trained longer
-  without the combination also follows the variable on the claims, and whether other training
-  runs land with blind spots that longer training closes.
+* **The blind spot comes and goes while the training numbers stand still.** Keeping the report
+  every 25 steps through the extra training shows the blind spot closed, then wide open again
+  (every planted-claim error in that cell called correct, more confidently than before), then
+  closed again. All this happened within 75 steps, with training loss and accuracy perfect
+  throughout, except at one brief spike. Weight changes of 3 to 4% were enough. Which checkpoint
+  you stop at decides whether the report catches those claims. The training numbers cannot tell
+  you, but moving the variable can: at every kept checkpoint, whether the verdict followed the
+  moved variable (on prompts with no wrong answers) agreed with whether the blind spot was
+  closed.
+* **Open:** whether the move test picks out good checkpoints in fresh training runs, decided by a
+  rule fixed in advance; whether training the missing combination keeps the blind spot closed
+  between checkpoints; and which training examples flip it.
 
 ## Layout
 
