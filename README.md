@@ -281,8 +281,13 @@ the variable the behaviour actually uses, found by patching.
   training, while the reading flags 100%. Its misses sit in one cell where the variable it was
   trained to read holds the right answer. Qwen's version did not learn within the budget; Qwen's
   plain report, trained longer, catches every false hint, so its earlier miss was under-training.
-* **Open:** what the report uses where it misses, and whether training the swap across several
-  claim forms closes the blind spot in a form never seen.
+* **Where it misses, the planted claim outvotes the variable.** Copying internal states from the
+  same prompt with the claim made true (one token apart) shows the report reads the claim at the
+  claim's own tokens and at x's token in directions outside the variable. The variable itself
+  does not move with the claim. Moving the one variable you know about certifies that route, not
+  the absence of others.
+* **Open:** a reading of the claimed place beside the variable, and whether training the swap
+  across several claim forms closes the claim route in a form never seen.
 
 ## Layout
 

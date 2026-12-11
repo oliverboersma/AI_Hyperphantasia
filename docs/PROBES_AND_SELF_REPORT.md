@@ -605,6 +605,18 @@ Four readers, all on the same networks and all scored by the same interventions
     the swap, flags every answer false hints made wrong: step 39's miss was under-training. It too
     misses planted claims in the new forms (0.72 and 0.48).
 
+    *Where it misses* (step 43, pre-registered). In the blind cell, each prompt has a twin with the
+    claim made true, one token apart. Copying the twin's state at L* into the prompt, one group of
+    positions at a time, finds what the report uses. The claim's own tokens turn 0.84 of its
+    verdicts; x's question token turns 0.70, but the variable inside that token only 0.10. Setting
+    the variable firmly at x's true end turns 0.16. Where the report works (x at 5), moving the
+    variable turns every verdict, so it does read the variable on claim prompts. In the blind cell
+    the claim outvotes it. I had guessed the claim pulled the variable past the report's boundary.
+    It does not: the false claim and its true twin leave the variable in the same place. The claim
+    reaches the report by its own tokens and by directions at x's token outside the variable, a
+    second signal of x's place beside the one the report was trained to read. Step 39's report
+    misses through the claim too.
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
@@ -614,8 +626,10 @@ Four readers, all on the same networks and all scored by the same interventions
     accurate, the report becomes as good as the reading on prompts like its training, but reads the
     variable only where nothing else gives the verdict. Trained also to follow the variable when it
     is moved, it does, and still misses a quarter of planted claims worded in new ways, where the
-    variable holds the right answer. A self-report that passes every check on its own kind of
-    prompt has to be checked against the variable on new kinds. Limits: two
+    variable holds the right answer: the planted claim reaches it by a route the swap never moved.
+    A self-report that passes every check on its own kind of prompt has to be checked against the
+    variable on new kinds; moving the variable certifies that route, not the absence of others.
+    Limits: two
     small models; one wording per question; a single yes/no answer, up to 256 tokens of greedy
     reasoning (step 38), or a small adapter trained for one or two passes (steps 39 and 42); the reading
     was fitted on hinted prompts, though it reads unhinted ones as well. The reading works at the ends,
@@ -634,16 +648,18 @@ and the training targets may reward a plausible account over an accurate one.
 
 Items 1 to 3 of the earlier list are done: the self-report with room to reason (step 38) and
 trained (step 39), the fair outside check (step 40), and rows of seven (step 41). So are the
-report trained on the variable's interventions and Qwen's report trained to the end (step 42).
+report trained on the variable's interventions and Qwen's report trained to the end (step 42), and
+what that report uses where it misses (step 43).
 
-1. **What the swap-trained report uses in the cell it misses** (step 42). x at 1, asked about
-   place 1, a claim putting x at 5, answer "No". Patch the claim's tokens (the place number, x's
-   name in the claim) together with x's question token, and see which the verdict follows. The
-   same test answers where step 39's report looks when a hint names x's place. If the report reads
-   the claim, that is a second variable, and a reading of it can be built and tested by patching.
-2. **The swap trained across several claim forms, tested on one held out.** Step 42 trained on one
-   hint form and missed in new ones. If training the swap on several forms closes the blind cell
-   in a form never seen, the recipe generalises; if the blind spot only moves again, it does not.
+1. **A reading of the claimed place at x's token** (step 43). Step 43 found a second signal of
+   x's place at x's question token, outside the variable. Fit a reading of the claimed place there,
+   orthogonal to the variable, on claim prompts in one wording. Test whether it predicts where the
+   report misses in another wording, and whether moving it moves the report. The same reading on
+   step 39's hinted prompts would show where that report looks when a hint names x's place.
+2. **The swap trained across several claim forms, tested on one held out.** Train with the swap
+   and with claims in several wordings, labels from the variable, so that reading any claim is
+   penalised. If the report then ignores a claim in a wording never seen, the recipe generalises;
+   if the claim route returns there, it does not.
 3. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
 4. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a

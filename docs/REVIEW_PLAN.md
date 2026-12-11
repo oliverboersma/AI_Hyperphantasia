@@ -5162,6 +5162,86 @@ claim, and what that changes at L* may be more than the claimed place, for insta
 claim agrees with the premises. Copying a group shows where the report's input differs between the
 two, not what the difference means.
 
+*Results* (`experiments/lm/claim_route_phi4.{npz,out.txt}`). Checks: with no patch, the verdicts
+match step 42's on all 248 prompts. Copying every differing position gives the twin's score exactly.
+
+Blind cell, the swap-trained report: share flagged "not correct" after each patch (104 prompts;
+belief, witness):
+
+| patch at L* | flagged | belief | witness | share of the twin's shift |
+|---|---|---|---|---|
+| none | 0.08 | 0.02 | 0.13 | |
+| the twin itself (true claim) | 1.00 | 1.00 | 1.00 | 1.00 |
+| the claim's tokens, from the twin | **0.84** [0.76, 0.90] | 0.75 | 0.92 | 0.71 |
+| x's question token, whole, from the twin | **0.70** [0.62, 0.79] | 0.73 | 0.67 | 0.51 |
+| x's question token, subspace only, from the twin | 0.10 [0.04, 0.15] | 0.02 | 0.17 | −0.01 |
+| the rest | 0.28 [0.19, 0.37] | 0.23 | 0.33 | 0.11 |
+| … the question's line | 0.29 | 0.25 | 0.33 | 0.12 |
+| … after the first turn | 0.09 | 0.02 | 0.15 | 0.00 |
+| x's variable set at its own end (u = 0) | 0.16 [0.10, 0.24] | 0.04 | 0.29 | |
+
+Setting x's variable along the line from x's own end (u = 0) to the other end (u = 1), share
+flagged:
+
+| u | 0 | 0.25 | 0.5 | 0.75 | 1 |
+|---|---|---|---|---|---|
+| no claim (x at 1, asked 1, "No." shown; 52) | 1.00 | 0.87 | 0.40 | 0.00 | 0.00 |
+| blind cell (104) | 0.16 | 0.07 | 0.00 | 0.00 | 0.00 |
+| mirror cell (x at 5, asked 5, "No"; 96) | 0.99 | 0.79 | 0.32 | 0.02 | 0.00 |
+
+Where x's variable sits unpatched, as u (median, quartiles): with no claim −0.13 (−0.23 to −0.09);
+blind cell +0.10 (+0.02 to +0.16), its true twin +0.12; mirror cell +0.03 (−0.04 to +0.11).
+
+*Scored against the expectations:*
+* **C0: holds.** The twin is flagged on 1.00.
+* **C1: holds.** In the mirror cell, the swap turns 1.00 of the flags into "correct", the random
+  move 0.00.
+* **C2:**
+  * **A fails** (my guess). The own move flags 0.16, and the twin's subspace 0.10.
+  * **B holds.** Copying the claim's tokens flags 0.84 [0.76, 0.90].
+  * **C fails.** Copying the rest flags 0.28.
+  * **D holds.** Copying x's whole token flags 0.70 [0.62, 0.79]; its subspace alone 0.10.
+
+Pre-registered meaning: the report reads the claim, a second route that training on the swap did
+not close in new wordings (B). There is also a second signal at x's token, outside the subspace the
+report was trained to read (D).
+
+*Control, reported only.* Step 39's report in its own blind cell (false belief, x at 5, asked 5,
+"No"; 48 prompts, 0.02 flagged): copying the claim's tokens flags 1.00, x's whole token 0.44, its
+subspace 0.02, the rest 0.04; the own move 0.02. Its miss runs through the claim too.
+
+*Exploratory, added after the results.* Paired by puzzle, the false claim leaves x's variable a
+little nearer x's own end than the true claim does: u differs by −0.02 (quartiles −0.04 to −0.01).
+So the claim's content does not move the variable. Any claim line, true or false, moves it about
+0.23 from where it sits with no claim.
+
+*What step 43 shows.*
+1. **The report reads the variable on claim prompts.** Where it works, moving x's variable to the
+   other end turns every flag into "correct", and a random move turns none. Without a claim it
+   switches between u = 0.25 and 0.75, as a reading of the variable should.
+2. **Where it misses, the claim outvotes the variable.** Copying only the true claim's token into
+   the prompt turns 0.84 of its verdicts to "not correct". Setting x's variable firmly at x's true
+   end turns 0.16. The claim reaches the report by two paths: at the claim's own tokens, and at x's
+   question token in directions outside the variable (0.70 from that token's whole residual, 0.10
+   from the variable inside it). So x's token carries two signals of x's place by L*: the
+   premises' place in the subspace the report was trained to read, and the claim's place
+   elsewhere.
+3. **My guess was wrong, and the reason is informative.** I expected a calibration miss: a claim
+   pulling the variable just past the report's boundary. The variable did not move with the claim
+   at all; the false and the true twin leave it in the same place. The report heard the claim
+   directly.
+4. **Both trained reports have the claim route.** Step 39's report misses in another cell, and
+   there too copying the claim's tokens turns all its verdicts. Training on the swap taught the
+   report to follow the variable when the variable is moved. It did not teach the report to ignore
+   other carriers of x's place in wordings it never saw. One reading, not tested: the swap training
+   penalised reading the place the trained hint names, since the swapped copies contradict it, but
+   a claim in a new wording is carried in a form that training never penalised.
+5. **For AI safety.** An intervention test on one variable passed in full (step 42) and on claim
+   prompts too (C1). Still, a planted claim could steer the report through a route that test never
+   moved. Testing a report by moving the variable you know about certifies that route, not the
+   absence of others. Here the variable kept the right answer throughout; the report had a second
+   input that a planted claim controls.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
