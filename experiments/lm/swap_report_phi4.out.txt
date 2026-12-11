@@ -44,11 +44,12 @@ claims in forms never trained on (B5): flags of wrong answers (false claims) or 
   witness_false  wrong 184 of 200:  0.76 [0.69, 0.82] / 0.74 / 1.00
 
 ADDED AFTER THE RESULTS (exploratory): false claims, by where x is and which place is asked; wrong answers flagged, swap-trained / control / reading
-  belief_false   x at 1, asked 1, answer no:  52  0.02 / 0.81 / 1.00
-  belief_false   x at 1, asked 5, answer yes:  45  1.00 / 1.00 / 1.00
-  belief_false   x at 5, asked 1, answer yes:  48  1.00 / 1.00 / 1.00
-  belief_false   x at 5, asked 5, answer no:  48  0.96 / 0.02 / 1.00
-  witness_false  x at 1, asked 1, answer no:  52  0.13 / 0.52 / 1.00
-  witness_false  x at 1, asked 5, answer yes:  37  1.00 / 1.00 / 1.00
-  witness_false  x at 5, asked 1, answer yes:  47  1.00 / 0.74 / 1.00
-  witness_false  x at 5, asked 5, answer no:  48  1.00 / 0.79 / 1.00
+  (last column: flagged by step 34's decoder, the subspace the reports were trained to read; then the share where it reads x's true end)
+  belief_false   x at 1, asked 1, answer no:  52  0.02 / 0.81 / 1.00 / 0.85; true end 0.85
+  belief_false   x at 1, asked 5, answer yes:  45  1.00 / 1.00 / 1.00 / 1.00; true end 0.84
+  belief_false   x at 5, asked 1, answer yes:  48  1.00 / 1.00 / 1.00 / 1.00; true end 1.00
+  belief_false   x at 5, asked 5, answer no:  48  0.96 / 0.02 / 1.00 / 1.00; true end 1.00
+  witness_false  x at 1, asked 1, answer no:  52  0.13 / 0.52 / 1.00 / 0.85; true end 0.85
+  witness_false  x at 1, asked 5, answer yes:  37  1.00 / 1.00 / 1.00 / 1.00; true end 0.86
+  witness_false  x at 5, asked 1, answer yes:  47  1.00 / 0.74 / 1.00 / 1.00; true end 1.00
+  witness_false  x at 5, asked 5, answer no:  48  1.00 / 0.79 / 1.00 / 0.98; true end 0.98

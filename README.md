@@ -274,8 +274,15 @@ the variable the behaviour actually uses, found by patching.
   not fully trained, misses 99% of the wrong answers a false hint naming the other end causes; the
   reading flags all of them. Accuracy did not show which route the report takes; the coupling test
   did.
-* **Open:** whether a report trained on the variable's interventions reads it everywhere, and
-  catches planted claims.
+* **Following the variable in training does not make the report faithful on new prompts.**
+  Trained also on prompts with x's variable moved, Phi-4-mini's report follows every move (99–100%
+  of verdicts, hints included) and stays error-free on held-out prompts. Yet under planted claims
+  worded in new ways it flags only 73% and 76% of the wrong answers, no better than without that
+  training, while the reading flags 100%. Its misses sit in one cell where the variable it was
+  trained to read holds the right answer. Qwen's version did not learn within the budget; Qwen's
+  plain report, trained longer, catches every false hint, so its earlier miss was under-training.
+* **Open:** what the report uses where it misses, and whether training the swap across several
+  claim forms closes the blind spot in a form never seen.
 
 ## Layout
 

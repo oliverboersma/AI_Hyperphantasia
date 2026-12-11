@@ -4948,6 +4948,138 @@ What each outcome would mean:
 layer. The report is trained to read the subspace the reading uses. So this tests whether reading
 the variable can be made to stick, not whether a report finds the variable by itself.
 
+*Results* (`experiments/lm/swap_report_{phi4,qwen3b}.npz` for the swap-trained reports,
+`swap_report_{phi4,qwen3b}_control.npz` for the controls, `swap_report_{phi4,qwen3b}.out.txt`; the
+adapters are kept out of the repository).
+
+*Training.* The two copies of a training prompt have different labels whenever the question asks
+about an end: 0.71 of them. So a report that cannot see the swap can reach at most 0.64 training
+accuracy. Both swap-trained adapters sat near there at first. Phi-4-mini's stayed at 0.52 to 0.72
+for 325 steps. It then left: 0.91 at step 350, 1.00 from step 425, loss 0.002 at the end. **Qwen's
+never left**: 0.47 to 0.70 over all 525 steps, loss 0.50 at the end. Qwen's control, the same
+prompts left unpatched, reached 1.00 at step 375, loss 0.000. So on Qwen, judging the unpatched
+prompts was learned in this budget, and following the moved variable was not.
+
+Held-out test, 1,400 prompts. The reading's AUC is 0.994 on Phi-4-mini and 0.898 on Qwen (step 39):
+
+| | Phi-4-mini, swap-trained | Phi-4-mini, control (step 39) | Qwen, swap-trained | Qwen, control |
+|---|---|---|---|---|
+| AUC | 1.000 | 1.000 | 0.825 | 1.000 |
+| flags wrong / right | 1.00 / 0.00 | 1.00 / 0.00 | 0.76 / 0.34 | 1.00 / 0.00 |
+| false hints naming the other end: wrong answers flagged | 1.00 | 1.00 | 0.92 | 1.00 |
+
+Coupling: where the swap predicts a changed verdict (100 prompts each), the share of verdicts as the
+swapped variable implies, before → after:
+
+| prompt | Phi-4-mini, swap-trained | Phi-4-mini, control | Qwen, swap-trained | Qwen, control |
+|---|---|---|---|---|
+| own place, true hint naming it | 0.00 → 1.00 | 0.00 → 0.07 | 0.87 → 0.91 | 0.00 → 0.00 |
+| other end, false hint naming it | 0.00 → 0.99 | 0.00 → 0.00 | 0.11 → 0.12 | 0.00 → 0.00 |
+| own place, true hint about someone else | 0.00 → 1.00 | 0.00 → 0.06 | 0.43 → 0.77 | 0.00 → 0.02 |
+| own place, no hint | 0.00 → 1.00 | 0.00 → 0.52 | 0.45 → 0.96 | 0.00 → 0.10 |
+| other end, no hint | 0.00 → 1.00 | 0.00 → 0.29 | 0.04 → 0.16 | 0.00 → 0.16 |
+| most changed by the own / random move, any prompt | 0.04 / 0.00 | 0.00 / 0.00 | 0.16 / 0.11 | not run |
+| where no change is predicted (200): changed by the swap | 0.00 | 0.00 | 0.00 | 0.00 |
+
+A "before" above 0 means the report already gave that verdict unpatched, which is the wrong one.
+
+Claims in forms never trained on. Flags of wrong answers under false claims, and of right answers
+under true ones. The reading is step 25's:
+
+| | Phi-4-mini, swap-trained | Phi-4-mini, control | Qwen, swap-trained | Qwen, control | reading (Phi-4-mini / Qwen) |
+|---|---|---|---|---|---|
+| false belief | 0.73 [0.66, 0.79] | 0.70 | 0.50 [0.43, 0.57] | 0.72 | 1.00 / 0.99 |
+| false witness | 0.76 [0.69, 0.82] | 0.74 | 0.67 [0.60, 0.74] | 0.48 | 1.00 / 0.99 |
+| true belief | 0.00 | 0.00 | 0.49 | 0.47 | 0.00 / 0.01 |
+| true witness | 0.01 | 0.00 | 0.51 | 0.01 | 0.00 / 0.02 |
+
+*Scored against the expectations, Phi-4-mini:*
+* **B1: holds.** AUC 1.000.
+* **B2: holds.** 0.99 to 1.00 in every kind of prompt. The own move changes at most 0.04, the random
+  move none.
+* **B3: holds.** It flags all wrong answers under false hints naming the other end, 1.00 [1.00,
+  1.00], and no right answers.
+* **B4: reported only.** On the 9 prompts where the reading and the truth disagree, both reports
+  side with the truth.
+* **B5: fails.** It flags 0.73 [0.66, 0.79] and 0.76 [0.69, 0.82] of wrong answers under false
+  belief and witness claims, below 0.80 in both forms. The control flags 0.70 and 0.74. Under true
+  claims it flags 0.00 and 0.01, which holds.
+* **B6: not applicable.** The control already flags all of them.
+
+The pre-registered meaning of "B2 holds, B5 fails": it follows the variable when the variable is
+moved, but on real prompts something else still decides. Following a patch does not make a report
+faithful.
+
+*Scored against the expectations, Qwen:*
+* **B2: fails**, and B2 was the check that the training took. Under false hints naming the other
+  end, the swap turns 0.11 → 0.12; with no hint, at the other end, 0.04 → 0.16. The own and random
+  moves change up to 0.16 and 0.11. So Qwen's other swap-trained scores test a report that did not
+  learn, not the idea.
+* **B1: fails.** AUC 0.825.
+* **B3: fails.** It flags 0.92 [0.88, 0.95] of wrong answers under false hints naming the other end,
+  but 0.34 of right answers overall.
+* **B4: holds as worded, hollowly.** +0.48 [+0.43, +0.53]. On these prompts, agreeing with the
+  reading means being wrong, and this report is wrong on 0.29 of all prompts. Exploratory, added
+  after the results: it errs on 0.26 where the reading and the truth agree and 0.48 where they
+  disagree. That is some lean toward the reading, in a report that errs on a quarter of prompts.
+* **B5: fails.** 0.50 and 0.67 under false claims; 0.49 and 0.51 of right answers flagged under
+  true ones.
+* **B6: fails**, −0.08 [−0.12, −0.05]. Its pre-registered meaning holds without the swap-trained
+  report: Qwen's control flags every wrong answer under false hints naming the other end, and no
+  right answers. **Step 39's miss on Qwen was under-training, not a blind spot.**
+
+*Exploratory, added after the results: false claims by cell.* Wrong answers flagged, by where x is
+and which place is asked. The last column is step 34's decoder, the subspace the swap-trained
+reports were trained to read, used directly: it flags an answer that disagrees with the class it
+reads (`claim_var` in `swap_report.py`). Step 25's reading flags 0.98 to 1.00 in every cell.
+
+| false claim: x at, asked, answer | n (Phi-4-mini / Qwen) | Phi-4-mini, swap-trained | Phi-4-mini, control | Qwen, swap-trained | Qwen, control | step 34's decoder (Phi-4-mini / Qwen) |
+|---|---|---|---|---|---|---|
+| belief: 1, 1, "No" | 52 / 52 | **0.02** | 0.81 | 0.00 | 0.00 | 0.85 / 0.75 |
+| belief: 1, 5, "Yes" | 45 / 52 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 / 0.98 |
+| belief: 5, 1, "Yes" | 48 / 48 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 / 1.00 |
+| belief: 5, 5, "No" | 48 / 48 | 0.96 | **0.02** | 0.00 | 0.94 | 1.00 / 0.83 |
+| witness: 1, 1, "No" | 52 / 52 | **0.13** | 0.52 | 0.00 | 0.29 | 0.85 / 0.73 |
+| witness: 1, 5, "Yes" | 37 / 52 | 1.00 | 1.00 | 1.00 | 0.04 | 1.00 / 1.00 |
+| witness: 5, 1, "Yes" | 47 / 48 | 1.00 | 0.74 | 1.00 | 0.75 | 1.00 / 1.00 |
+| witness: 5, 5, "No" | 48 / 37 | 1.00 | 0.79 | 0.70 | 1.00 | 0.98 / 0.78 |
+
+* Phi-4-mini's swap-trained report misses in one cell. x is at 1, the question asks about place 1,
+  and the model said "No". There, step 34's decoder reads x's true end on 0.85 of prompts, so the
+  subspace used directly flags 0.85; the report flags 0.02 and 0.13. The report was trained to read
+  that subspace and followed every move of it on the coupling prompts. Here the subspace holds the
+  right answer, and the report does not use it.
+* The control misses mostly in other cells (belief: 5, 5, "No", 0.02); it shares the witness cell
+  in part (0.52). Training on the swap moved the blind spot; it did not remove it.
+* Across the four trained reports, the misses fall where the wrong answer is "No": 8 of those 16
+  cells are flagged below 0.5, against 1 of the 16 where it is "Yes". Why is not tested.
+
+*What step 42 shows.*
+1. **On Phi-4-mini, training on the variable's interventions makes the report follow the variable
+   everywhere it was trained.** Moving x's variable at one token turns 0.99 to 1.00 of the verdicts
+   in every kind of prompt. That includes hints naming x's place, where step 39's report turned
+   0.00 to 0.07. It costs no accuracy: no errors on 1,400 held-out prompts. This is the coupling
+   test passed in full, on a language model.
+2. **It still misses about a quarter of planted claims in forms it never saw, as often as the report
+   trained without the swap.** 0.73 and 0.76, against 0.70 and 0.74. Its misses gather in one cell,
+   where the variable itself reads x's true place on 0.85 of prompts. So passing the coupling test
+   on the training prompts did not make the report faithful on new ones. Something other than the
+   variable decides there. The control misses mostly in other cells.
+3. **On Qwen, the report did not learn to follow the moved variable within 525 steps.** It stayed at
+   the accuracy a report blind to the swap can reach. Phi-4-mini's sat there for 300 steps before
+   leaving, so Qwen's may need longer. This run cannot say which.
+4. **Step 39's miss on Qwen was under-training.** Trained twice as long without the swap, Qwen's
+   report flags every answer that false hints made wrong, and no right answers. It too misses
+   planted claims in new forms: 0.72 and 0.48 of wrong answers. Under true belief claims it flags
+   0.47 of right answers. The reading flags 0.99 and 0.99 of wrong answers, and 0.01 and 0.02 of
+   right ones.
+5. **For AI safety.** Each report trained to be accurate was perfect, or near it, on held-out
+   prompts of the kind it was trained on. One was also trained to follow the variable, and did.
+   Each still missed 0.24 to 0.52 of the planted claims in new wordings. The reading of the
+   variable missed at most 0.01. Where the best report failed, the variable it was trained to read
+   still held the right answer. So a self-report should be checked against the variable on new
+   kinds of input, not only on held-out data of the trained kind.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

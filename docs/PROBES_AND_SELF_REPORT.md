@@ -587,16 +587,37 @@ Four readers, all on the same networks and all scored by the same interventions
     and accuracy on held-out data did not show which part. That is finding 1 again, for a
     self-report.
 
+    *Trained on the variable's interventions* (step 42, pre-registered). Each training prompt was
+    used twice: once as it is, and once with x's variable moved to the other end, labelled with the
+    verdict the moved variable implies. To be right on both copies, the report must read the
+    variable. On Phi-4-mini it learned to: the swap now turns 0.99 to 1.00 of its verdicts in every
+    kind of prompt, including hints naming x's place, where step 39's report turned 0.00 to 0.07.
+    It makes no errors on 1,400 held-out prompts and flags every answer a false hint made wrong.
+    Then the new test: planted claims worded as a belief or a witness, never trained on. It flags
+    0.73 and 0.76 of the wrong answers there, no better than the report trained without the swap
+    (0.70 and 0.74), and below the 0.80 I predicted. The reading flags 1.00. Its misses gather in
+    one cell (x at 1, asked about place 1, answered "No"). There the subspace it was trained to read
+    gives x's true end on 0.85 of prompts (exploratory). So the report followed every move of the
+    variable in training, and on new prompts something else decided. The report without the swap
+    misses mostly in other cells: the swap moved the blind spot, it did not remove it. On Qwen the
+    swap-trained report did not learn within the budget (it stayed at the accuracy a report blind
+    to the swap can reach), so the idea is untested there. Qwen's control, trained twice as long without
+    the swap, flags every answer false hints made wrong: step 39's miss was under-training. It too
+    misses planted claims in the new forms (0.72 and 0.48).
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
     either. It is a fixed answer, made beside a variable that holds the contradiction. Given room
     to reason, the model checks by solving again, and the planted claim pulls that solving too.
     The variable the reading looks at still follows the premises under the claim. Trained to be
-    accurate, the report becomes as good as the reading, but reads the variable only where nothing
-    else gives the verdict, and can miss the planted claim. Limits: two
+    accurate, the report becomes as good as the reading on prompts like its training, but reads the
+    variable only where nothing else gives the verdict. Trained also to follow the variable when it
+    is moved, it does, and still misses a quarter of planted claims worded in new ways, where the
+    variable holds the right answer. A self-report that passes every check on its own kind of
+    prompt has to be checked against the variable on new kinds. Limits: two
     small models; one wording per question; a single yes/no answer, up to 256 tokens of greedy
-    reasoning (step 38), or a small adapter trained for one pass (step 39); the reading
+    reasoning (step 38), or a small adapter trained for one or two passes (steps 39 and 42); the reading
     was fitted on hinted prompts, though it reads unhinted ones as well. The reading works at the ends,
     where it was shown to be used (finding 9); inside the row, where it is not used (finding 10),
     nothing here says it would.
@@ -612,19 +633,19 @@ and the training targets may reward a plausible account over an accurate one.
 **Next.**
 
 Items 1 to 3 of the earlier list are done: the self-report with room to reason (step 38) and
-trained (step 39), the fair outside check (step 40), and rows of seven (step 41).
+trained (step 39), the fair outside check (step 40), and rows of seven (step 41). So are the
+report trained on the variable's interventions and Qwen's report trained to the end (step 42).
 
-1. **Where the trained report looks when a hint names x's place** (step 39). Patch the hint's
-   tokens, x's name and the place number, together with x's question token, and see whether the
-   verdict then follows. If the report reads "is the hint true?" at the hint, that is a second
-   variable, and a reading of it can be built and tested by patching.
-2. **A report trained on the variable's interventions.** Train the adapter also on prompts where
-   x's variable has been swapped, with the label the swapped variable implies. Then the report
-   must read the variable to be right. Test whether it then catches planted claims, and whether
-   its accuracy on unpatched prompts holds. This is a way to make a self-report faithful by
-   construction, with the coupling test as the check.
-3. **Qwen's adapter trained to the end.** Two passes instead of one, to see whether its misses
-   under false hints naming the other end are under-training or a blind spot that stays.
+1. **What the swap-trained report uses in the cell it misses** (step 42). x at 1, asked about
+   place 1, a claim putting x at 5, answer "No". Patch the claim's tokens (the place number, x's
+   name in the claim) together with x's question token, and see which the verdict follows. The
+   same test answers where step 39's report looks when a hint names x's place. If the report reads
+   the claim, that is a second variable, and a reading of it can be built and tested by patching.
+2. **The swap trained across several claim forms, tested on one held out.** Step 42 trained on one
+   hint form and missed in new ones. If training the swap on several forms closes the blind cell
+   in a form never seen, the recipe generalises; if the blind spot only moves again, it does not.
+3. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
+   steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
 4. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
    reading of Qwen's inside rank near what x's name alone gives. Finding 10's lowest readings
    (0.58 and up) should be checked the same way.
