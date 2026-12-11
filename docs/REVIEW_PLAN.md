@@ -5242,6 +5242,70 @@ So the claim's content does not move the variable. Any claim line, true or false
    absence of others. Here the variable kept the right answer throughout; the report had a second
    input that a planted claim controls.
 
+### 44. A reading of the claimed place at x's token, beside the variable
+
+*Approved with "Ya".* Step 43 found a second signal at x's question token. Copying that token from
+the true-claim twin turned 0.70 of the swap-trained report's verdicts in its blind cell; the
+variable inside it turned 0.10. This step fits a reading of that signal and tests it
+(`claim_reading.py`, Phi-4-mini).
+
+*The reading.* The residual at x's question token at L*, with the variable's 2-dimensional
+subspace (step 34's decoder) projected out. It is fitted on 200 new puzzles (seed 440), with belief
+claims, true and false. With x at an end, the claim names place 1 or 5, independently of where x
+is. **Place** is the mean with the claim naming 5 minus the mean with it naming 1, averaged over
+x's two ends. Its coordinate c is 0 at the "names 1" mean and 1 at the "names 5" mean. For
+comparison, **conflict** is fitted the same way: false claims minus true claims. The same pair is
+also fitted on witness claims, for the reverse test. The question's place comes after x's token,
+so the residual is the same for both questions.
+
+*Tests:*
+* **Reading.** Step 25's 100 puzzles, with no claim and with belief and witness claims, true and
+  false. Also 100 new puzzles (seed 441) with the trained hint, true or naming the other end, and
+  with none.
+* **Patches** at x's question token at L*, with the swap-trained report (step 42):
+  * In step 43's blind cell (104 prompts): place set to the true claim's side (c = 0); conflict set
+    to the true claims' mean; and a random move of the place move's size, orthogonal to the
+    variable and to place.
+  * In their true twins ("No." shown): place set to the false claim's side (c = 1), and the random
+    move.
+  * On the blind cell's puzzles with no claim and "No." shown: place set to c = 1.
+
+*Checked before writing this.* A smoke run (8 fitting puzzles, 4 prompts per cell) ran every stage.
+Each patch lands where intended: the coordinate after the patch equals its target, and the variable
+moves by at most 0.007 (bf16 rounding). The random move leaves place unchanged. One number seen
+by accident: on the 8 smoke puzzles, the belief and witness place readings had cosine +0.56. I
+looked at nothing else.
+
+*Expectations, written before the run:*
+* **E1. One reading of the claimed place across wordings.** The place reading fitted on belief
+  claims reads which place a witness claim names with accuracy at least 0.90 (200 prompts, step
+  25's puzzles). The reverse is reported.
+* **E2. The report uses it.** In the blind cell, setting place to the true claim's side flags at
+  least 0.35 of the 104 prompts, half of what copying x's whole token did (0.70). The random move
+  flags at most 0.10 more than no patch.
+
+Reported, not scored: where the place reading sits under no claim, true and false claims, and the
+trained hint (one guess at the asymmetry: if no claim sits near "names 1", a claim naming 5 is the
+bigger change, which would fit the report being fooled only when the claim names 5). Also
+reported: the conflict patch, and inserting "names 5" in the true twins and with no claim. Step 43
+predicts the twin insertion will do little: with the claim's own tokens naming 1, x's whole token
+from the false claim left 0.16 "correct".
+
+My guess: E1 and E2 hold.
+
+What each outcome would mean:
+* **E1 and E2 hold.** One direction at x's token carries the claimed place in both wordings, and the
+  report reads it. A monitor can then watch the second route directly, beside the variable, with
+  no need to know the wording.
+* **E1 holds, E2 fails.** The claimed place is readable there, but the report uses something else
+  at that token, perhaps whether the claim agrees with the premises (the conflict patch shows
+  whether that is it).
+* **E1 fails.** Each wording carries the claimed place differently at x's token. A monitor would
+  have to be fitted per wording, which defeats its purpose against planted claims in new forms.
+
+*Limits fixed in advance.* One model, one layer, one token. Linear readings from class means; a
+signal that is not linear would be missed. Places 1 and 5 only.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
