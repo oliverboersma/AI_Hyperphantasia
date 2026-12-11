@@ -5555,6 +5555,95 @@ What each outcome would mean:
 the combinations. Step 42's report had reached train accuracy 1.00 and loss 0.002, so more steps on
 its data are not expected to change it, but that is untested.
 
+*Results* (`experiments/lm/combo_train_phi4.{npz,out.txt}`, `combo_train_phi4_hint.npz`,
+`combo_train_phi4.first.npz`).
+
+*Training.* On the two new kinds the model's first answers went one way on every puzzle. Under the
+false hint asking x's own place, all 300 were wrong. Under the true hint asking the other end, none
+were. So without the swapped copies, each new kind would have a single label; with them, only the
+variable tells the two copies apart. A report blind to the swap could reach 0.611. Train accuracy
+sat between 0.49 and 0.64 for the first 200 steps, near that ceiling, as in step 42. Then it rose:
+0.76 at step 250, 0.90 at 325, and 1.000 from step 400 to the end (loss 0.000 at step 675).
+
+*Claims in wordings never trained on* (step 25's 800 prompts). Wrong answers flagged under false
+claims, right answers flagged under true ones:
+
+| claim | n | step 46's report | step 42's report | reading |
+|---|---|---|---|---|
+| belief, false | 193 wrong | **1.00** [1.00, 1.00] | 0.73 | 1.00 |
+| witness, false | 184 wrong | **1.00** [1.00, 1.00] | 0.76 | 1.00 |
+| belief, true | 200 right | 0.00 | 0.00 | 0.00 |
+| witness, true | 200 right | 0.01 | 0.01 | 0.00 |
+
+The blind cell of step 42's report (x at 1, asked 1, the claim naming 5): belief 52 wrong answers,
+flagged 1.00 (step 42's report: 0.02); witness 52 wrong answers, flagged 1.00 (0.13). Every one of
+the 377 wrong answers under false claims is flagged; step 42's report missed 98. The one false alarm
+under true claims is the same prompt for both reports.
+
+*Step 45's prompts* (1,200, the trained hint's wording). Wrong answers flagged:
+
+| hint | x at | asked | combination in step 42's training | n | step 46's report | step 42's report | reading |
+|---|---|---|---|---|---|---|---|
+| false, names 5 | 1 | 1 | new | 97 wrong | **1.00** | 0.25 | 0.98 |
+| false, names 1 | 5 | 5 | new | 103 wrong | **1.00** | 0.97 | 1.00 |
+| false, names 5 | 1 | 5 | trained | 97 wrong | 0.98 | 1.00 | 1.00 |
+| false, names 1 | 5 | 1 | trained | 103 wrong | 1.00 | 1.00 | 1.00 |
+| true | 1 or 5 | either | both | 400 right | 0.00 | 0.00 | 0.00 or 0.01 |
+| none | 1 or 5 | either | trained | 138 wrong, 262 right | wrong 1.00, right 0.00 | the same | the same |
+
+Reported: setting step 44's place reading to x's own end's side in the false-hint, own-place cells
+leaves the flags at 1.00 at both ends; there is no room left to move.
+
+*Held-out test and coupling* (step 39's 1,400 held-out prompts and the 700 coupling prompts):
+* AUC 0.999 (step 42's report: 1.000). It flags 677 of the 679 wrong answers and none of the 721
+  right ones. The 2 misses are under false hints naming the other end (0.99 [0.97, 1.00] flagged;
+  step 42's report: 1.00).
+* Coupling: in each of the five kinds where the swap predicts a change, 1.00 of the verdicts end as
+  the swapped variable implies (before the swap: 0.00 to 0.02). The own move changes at most 0.02
+  of the verdicts, and the random move none. Where no change is predicted, the swap changes none.
+
+*Scored against the expectations:*
+* **Training check: met.** Train accuracy 1.000 in the last logged window.
+* **G1: holds.** Under false hints asking x's own place, it flags 1.00 of the wrong answers at x at 1
+  (97) and at x at 5 (103).
+* **G2: holds.** Under false claims it flags 1.00 [1.00, 1.00] of the wrong answers in both forms.
+  Under true claims it flags 0.00 (belief) and 0.01 (witness) of the right answers.
+* **G3: holds.** AUC 0.999. Coupling 1.00 in each of the five kinds. Own moves change at most 0.02,
+  random moves 0.00.
+
+My guess (all hold) was right.
+
+Pre-registered meaning: covering the combinations closes the claim route, and the closing carries
+to wordings never trained on. The recipe is interventions on the variable, with the other carriers
+of the answer (here, the hint's place) crossed against the question.
+
+*What step 46 shows.*
+1. **The blind spot closes, in wordings the report never saw.** Training only on the trained hint's
+   wording, with the hint's place crossed against the question, took the report from 0.73 and 0.76
+   to 1.00 on the belief and witness claims. In step 42's blind cells it went from 0.02 and 0.13
+   to 1.00. No new false alarms came with it.
+2. **It still follows the variable.** Every swap of the variable flips its verdict and the control
+   moves do not. So it did not learn a rule from the hint and the question alone, though in each
+   new kind such a rule would have fitted every unswapped prompt.
+3. **Neither ingredient was enough alone.** Step 39's report (no interventions) had a blind cell at
+   x at 5. Step 42's report (interventions, no crossing) had one at x at 1. This report, with both,
+   has none in these tests.
+4. **A small cost.** It misses 2 of 200 wrong answers under false hints naming the other end in the
+   held-out test, and 2 of 97 in the same combination on step 45's prompts. Step 42's report missed
+   none.
+5. **For AI safety.** This closes a loop that steps 42 to 45 opened. A trained self-report looked
+   faithful by every held-out test, yet missed planted claims. Comparing it with an internal reading
+   located the miss (step 42), what carried it (steps 43 and 44), and the untrained combination
+   behind it (step 45). Training that one combination fixed it in wordings never trained on. The
+   internal reading served as the ground truth for a self-report that the outside tests had passed.
+
+*Limits.* One model, one run. This report trained on 600 more prompts and for 150 more steps than
+step 42's, so more training alone is not ruled out, though step 42's report had already reached
+train accuracy 1.00. The claims tested are the two forms of step 25, naming the other end with x
+at an end. On these prompts the reading and the truth agree, so the flags alone cannot tell
+whether the report reads the variable on the claims or reaches the truth another way. The coupling
+was tested on the training kinds, not on the claims.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

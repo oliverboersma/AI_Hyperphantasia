@@ -296,7 +296,15 @@ the variable the behaviour actually uses, found by patching.
   training prompt had, gets the report's "correct" on 75% of the wrong answers; every trained
   combination is perfect. Held-out tests drawn from the trained combinations could not have shown
   it. The reading of the variable flags 98%.
-* **Open:** whether training that combination closes the blind spot for claims in new wordings.
+* **Training that combination closes the blind spot, in wordings never trained on.** Retrained
+  with the hint's place crossed against the question (still only in the trained wording, still
+  with the variable moved in half the examples), the report flags 100% of the wrong answers under
+  both new claim wordings, up from 73% and 76%, with no new false alarms. It still follows every
+  move of the variable. The recipe: move the variable, and cross every other carrier of the
+  answer against the question. The internal reading found the blind spot in a report that passed
+  every held-out test, and showed what to train.
+* **Open:** whether the new report reads the variable on the claims themselves, and whether the
+  150 extra training steps, rather than the combination, did it.
 
 ## Layout
 
