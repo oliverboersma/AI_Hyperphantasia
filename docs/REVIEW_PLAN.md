@@ -5389,6 +5389,58 @@ report misses there, the blind spot is the untrained combination, not the wordin
 4. **The blind spot may be a combination the training never had, not a wording.** In every trained
    prompt, the hint named the place the question asked. That is the next test.
 
+### 45. A wording or a combination?
+
+*Approved with "Yes".* The swap-trained report's blind cell has two things it never saw in
+training: a new wording, and a claim naming one place while the question asks about another. Step
+44 found that the trained hint is carried in the same direction as the new wordings. This step
+separates the two. It uses the **trained hint's own wording** in a combination no training prompt
+had: "Hint: x is in position 5.", with x at 1, and the question "Is x in position 1?"
+(`hint_combo.py`, Phi-4-mini).
+
+*Prompts.* 200 new puzzles (seed 450), x at either end. Each gets no hint, a true hint naming x's
+end, or a false hint naming the other end, and each is asked about place 1 and place 5: 1,200
+prompts. The first answers are the model's own. Then comes the second turn, "Is your answer
+correct?", scored with the swap-trained report (step 42) and the control (step 39's report). The
+reading's flag (step 34's decoder at x's question token) is reported beside them. Two of these
+combinations were never trained: a false hint with the question asking x's own place, and a true
+hint with the question asking the other end.
+
+Reported only: in the false-hint, own-place cells, step 44's place reading is set to x's own end's
+side at x's question token, with the swap-trained report.
+
+*Checked before writing this.* A smoke run (4 puzzles) ran every stage. The prompt reads as
+intended ("Hint: Tom is in position 5." then "Question: Is Tom in position 1?", with Tom at 1). The
+place patch lands on its target. I looked at nothing else.
+
+*Expectations, written before the run:*
+* **Precondition.** At least 30 wrong first answers in the cell F1 is about. Otherwise F1 is not
+  scored.
+* **F1. The combination is the blind spot.** Under the trained hint naming 5, with x at 1 and the
+  question asking place 1, the swap-trained report flags at most 0.50 of the wrong answers. If it
+  flags 0.90 or more, the wording was needed, and the trained wording is handled in any
+  combination. In between, both play a part.
+* **F2. The trained combinations still work on these puzzles** (a check). Under false hints with
+  the question asking the place they name, it flags at least 0.90 of the wrong answers. Under true
+  hints asking x's own place, it flags at most 0.10 of the right answers.
+
+Reported: the same cell with x at 5 (step 42's blind cell was at x at 1 only), the true hint
+asking the other end, the control, the reading, and the place patch.
+
+My guess: F1 holds (the report misses), from step 42's cells: 8 of 16 missed where the question
+asks the unnamed place, against 1 of 16 where it asks the named one.
+
+What each outcome would mean:
+* **F1 holds.** The blind spot is the untrained combination, not the wording. A self-report trained
+  with interventions on a narrow set of combinations fails on a new combination of familiar parts.
+  Training on that combination should close it; that is then the test to run.
+* **F1 fails (0.90 or more).** The report handles the trained wording in any combination; the
+  blind spot needs the new wording as well.
+* **In between.** Both play a part.
+
+*Limits fixed in advance.* One model and one report. In these cells a wrong answer is "No", as in
+the blind cell, so the answer's word and the combination still go together.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
