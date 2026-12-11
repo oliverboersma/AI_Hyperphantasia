@@ -5644,6 +5644,104 @@ at an end. On these prompts the reading and the truth agree, so the flags alone 
 whether the report reads the variable on the claims or reaches the truth another way. The coupling
 was tested on the training kinds, not on the claims.
 
+### 47. Does step 46's report read the variable on the claims?
+
+*Approved with "Yes".* Step 46's report flags every wrong answer under the claims it never saw. On
+those prompts the variable and the truth agree, so the flags cannot say what it reads. Three things
+could give its verdict: the variable, x's place held elsewhere in the prompt (from the premises),
+or the place the claim names. This step moves the variable on the claim prompts, as training moved
+it, and sees which one the verdict follows (`claim_couple.py`, Phi-4-mini).
+
+*Prompts and moves.* Step 25's 800 claim prompts, as in steps 42 and 46: 100 puzzles, belief and
+witness forms, true and false, both questions, the model's own first answers. At x's question token
+at L*, the variable is moved as in training: to the other end's class mean in the 2-dim subspace
+(swap), to its own end's class mean (own), or by a random 2-dim move of the swap's size (random).
+Scored with step 46's report, and with step 42's for reference.
+
+*What separates the three.* For an answer that follows the claim, the verdict each source alone
+would give:
+
+| prompt | variable says | premises say | claim says | verdict from the variable / premises / claim |
+|---|---|---|---|---|
+| false claim, no move | x's end | x's end | other end | wrong / wrong / correct |
+| false claim, variable moved | other end | x's end | other end | correct / wrong / correct |
+| true claim, variable moved | other end | x's end | x's end | wrong / correct / correct |
+
+Step 46's flags (first row) already rule out the claim alone. The second row separates the variable
+from the premises; the third separates the variable from both.
+
+*Checked before writing this.* A smoke run (2 puzzles, 16 prompts) ran every stage with both
+reports. The swap and own moves give their target class at x's token. With no move, both reports'
+scores equal their saved claim scores (largest difference 0.000). The analysis ran on its output; I
+did not read it. I looked at no moved scores.
+
+*Expectations, written before the run:*
+* **Check.** With no move, each report gives the same verdict as its saved claim scores on every
+  prompt.
+* **H1. The variable decides against a true claim.** Under true claims, after the swap, step 46's
+  report gives the verdict the moved variable implies on at least 0.90 of the prompts, in each of
+  the 8 cells (form × x's end × question asked).
+* **H2. The variable, not the premises.** Under false claims, the same, in each of the 8 cells.
+* **H3. The control moves do little.** The own and random moves change at most 0.10 of step 46's
+  verdicts in each of the four groups (form × true or false).
+
+Reported: step 42's report on the same, and the verdicts before the move.
+
+My guess: all hold. For step 42's report (not scored), I guess it follows the move under true
+claims asking x's own place, and less often where the question asks the other end, the combination
+it never trained.
+
+What each outcome would mean:
+* **All hold.** On the claims it reads the variable, and the variable outvotes the claim and the
+  premises together. The claim's route no longer decides the verdict.
+* **H2 holds, H1 fails.** It reads the variable over the premises, but a claim that agrees with the
+  premises outvotes a moved variable: it weighs the claim with the variable. The route is closed only
+  where the claim is false.
+* **H2 fails.** On claim prompts it reads x's place from somewhere other than the variable.
+* **H3 fails.** The moves disturb the report by themselves; H1 and H2 are reported, not read.
+
+*Limits fixed in advance.* One model. The move is the one training used, so following it is what
+training rewarded; the test is whether that holds in new wordings. The cells hold about 50 prompts
+each.
+
+### 48. More training alone: step 42's report trained 150 steps longer
+
+*Approved with "Yes".* Step 46's report trained for 675 steps, step 42's for 525. This step trains
+step 42's report for those 150 extra steps on its own data, without the new kinds, then runs step
+46's tests (`combo_train.py` in "old" mode, Phi-4-mini).
+
+*Training.* It resumes from step 42's checkpoint at step 525: its adapter and optimizer state. It
+continues on step 42's 4,200 examples (2,100 prompts, each once as is and once swapped), in a second
+shuffled pass from step 42's order seed (421), for 150 steps of batch 8, which is 1,200 more
+examples. All else is as in step 42. So it is step 42's own run, continued to step 46's length.
+
+*Tests.* As in step 46: step 39's held-out and coupling prompts and step 25's claims
+(`swap_report.py`), and step 45's prompts (`hint_combo.py`, with step 42's report beside it).
+
+*Checked before writing this.* The checkpoint is at step 525, and its weights equal step 42's saved
+adapter. The training order's first 4,200 entries equal step 42's order, and the next 1,200 are a
+fresh shuffled pass. Step 46's order is unchanged by the new code. A smoke run (2 steps, 4 puzzles)
+of the "old" mode ran, and the training swap gives the target class. Nothing from it was tested.
+
+*Expectations, written before the run:*
+* **Training check.** Train accuracy is at least 0.95 in the last logged window.
+* **J1. More steps alone do not close the blind spot.** Under false belief and witness claims it
+  flags at most 0.85 of the wrong answers, in each form (step 42: 0.73 and 0.76; step 46: 1.00 and
+  1.00). If it flags 0.95 or more in both, 150 more steps alone close it, and step 46 does not show
+  that the combination did. In between, both play a part.
+* **J2.** On step 45's prompts, under the false hint naming 5 with x at 1 and the question asking
+  place 1, it flags at most 0.50 of the wrong answers (step 42: 0.25; step 46: 1.00).
+
+Reported: the rest of step 46's tests, beside steps 42 and 46.
+
+My guess: J1 and J2 hold. Step 42's report had reached loss 0.002, so there is little left to push
+it.
+
+*Limits fixed in advance.* One run of each report. Step 46 began afresh with another order, so it
+differs from this control in that too. A fresh run of step 42's recipe could land with its blind
+spot elsewhere, as step 39's did. This control rules out more steps on the same run, not run-to-run
+variation.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

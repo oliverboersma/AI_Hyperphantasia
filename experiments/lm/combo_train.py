@@ -15,6 +15,12 @@ Only the training is here. The tests reuse step 42's and step 45's code on the s
     MODEL=... python experiments/lm/hint_combo.py run OUT45 OUT.adapter.pt STEP42_SWAP.adapter.pt STEP34_PREFIX STEP44.npz
 (swap_report finds OUT.adapter.pt and only tests it; STEP39_FIRST is step 39's first answers on the
 training prompts, which swap_report also reads from OUT.train_first.npz.)
+
+Step 48, the control for more training alone: "old" mode leaves out the new kinds and uses step 42's
+order seed (421), extended with further shuffled passes to the same 675 steps. With step 42's
+checkpoint (step 525) copied to OUT.ckpt.pt, it continues step 42's own run for 150 more steps:
+    cp STEP42_SWAP.ckpt.pt OUT.ckpt.pt
+    MODEL=... python experiments/lm/combo_train.py OUT STEP34_PREFIX STEP42_SWAP.train_first.npz old
 """
 import os, shutil, sys, time
 from pathlib import Path
@@ -28,13 +34,26 @@ N_TRAIN = AR.N_TRAIN
 STEPS_MAX = 2 if SMOKE else None
 LOG_EVERY = AR.LOG_EVERY
 NEW = ["false_own", "true_other"]
+N_STEPS = 675                       # step 46's length: 5,400 examples of batch 8
+SEED = {"combo": 461, "old": 421}   # "old" uses step 42's order seed
 
 
 def other(r):
     return np.where(np.asarray(r) == 0, 2, 0)
 
 
-def run(path, step34_prefix, step39_first):
+def make_order(n, seed, steps):
+    """Shuffled passes over n examples from one generator, cut to steps batches. With n = 8 * steps
+    (step 46) it is one permutation; with step 42's n and seed its first n entries are step 42's order."""
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(n)
+    while len(order) < steps * AR.BATCH:
+        order = np.concatenate([order, rng.permutation(n)])
+    return order[:steps * AR.BATCH]
+
+
+def run(path, step34_prefix, step39_first, kinds="combo"):
+    assert kinds in SEED
     import torch
     from peft import LoraConfig, get_peft_model
     torch.manual_seed(0)
@@ -61,11 +80,13 @@ def run(path, step34_prefix, step39_first):
            for it in tr] + \
           [("true_other", T.text(it["p"], T.report_q(it["x"], T.N - 1 - it["r"]), hint=(it["x"], it["r"])),
             T.N - 1 - it["r"]) for it in tr]
+    if kinds == "old":
+        new = []
     stage = f"{path}.combo_first.npz"
-    if not os.path.exists(stage):
+    if new and not os.path.exists(stage):
         np.savez(stage, l1=SR.yes_no(m, [SR.chat(tok, [t]) for _, t, _ in new])[0])
     tr_items = items + new
-    tr_l1 = np.concatenate([l1_old, np.load(stage)["l1"]])
+    tr_l1 = np.concatenate([l1_old, np.load(stage)["l1"]]) if new else l1_old
     n = len(tr_items)
     tr_r = np.array([it["r"] for it in tr] * (n // len(tr)))
     tr_x = [tr[i % len(tr)]["x"] for i in range(n)]
@@ -81,7 +102,8 @@ def run(path, step34_prefix, step39_first):
           f"label 'correct' on {ex_y.mean():.2f}; {time.time() - t0:.0f}s", flush=True)
     for c in NEW:
         s = cond == c
-        print(f"  {c}: first answers wrong {(~right_now[s]).mean():.2f}", flush=True)
+        if s.any():
+            print(f"  {c}: first answers wrong {(~right_now[s]).mean():.2f}", flush=True)
     print(f"  a report blind to the swap can reach {np.mean(right_now == right_swap) + np.mean(right_now != right_swap) / 2:.3f}",
           flush=True)
 
@@ -93,7 +115,8 @@ def run(path, step34_prefix, step39_first):
     params = [p for p in pm.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=AR.LR, weight_decay=0.0)
     w_pos, w_neg = 0.5 / ex_y.mean(), 0.5 / (1 - ex_y.mean())
-    order = np.random.default_rng(461).permutation(len(ex_i))
+    order = make_order(len(ex_i), SEED[kinds], N_STEPS)
+    print(f"kinds {kinds}: {len(order) // AR.BATCH} steps, order seed {SEED[kinds]}", flush=True)
     log, run_loss, run_acc = [], [], []
     ck_path, start = f"{path}.ckpt.pt", 0
     if os.path.exists(ck_path):
@@ -152,4 +175,4 @@ def run(path, step34_prefix, step39_first):
 
 
 if __name__ == "__main__":
-    run(*sys.argv[1:4])
+    run(*sys.argv[1:5])
