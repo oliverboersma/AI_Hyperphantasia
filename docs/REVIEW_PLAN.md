@@ -5080,6 +5080,88 @@ reads (`claim_var` in `swap_report.py`). Step 25's reading flags 0.98 to 1.00 in
    still held the right answer. So a self-report should be checked against the variable on new
    kinds of input, not only on held-out data of the trained kind.
 
+### 43. What the swap-trained report uses where it misses
+
+*Approved with "move onto next step".* Step 42's swap-trained report on Phi-4-mini follows every
+move of x's variable on the kinds of prompt it was trained on. Under false claims in new forms it
+misses in one cell: x at place 1, a claim putting x at place 5, the question "Is x in position 1?",
+first answer "No". It flags 0.02 and 0.13 of these wrong answers, while step 34's decoder reads x's
+true end on 0.85. This step asks where the report's "correct" comes from in that cell
+(`claim_route.py`).
+
+*Method.* Each prompt in the cell (52 belief, 52 witness) has a twin with the claim made true. One
+token differs ("5" becomes "1", "fifth" becomes "first"), and the twin shows the same first answer,
+"No." At the output of L* (the adapter changes only the layers after it), the twin's residual is
+copied into the false-claim run at one group of positions, and the report's verdict is read. Before
+the differing token the two runs are the same. The groups:
+* the claim: the differing token to the end of the claim's line;
+* x's question token: the whole residual, or only its 2-dimensional subspace (the variable the
+  report was trained to read);
+* the rest: the question's line apart from x's token, and everything after the first turn.
+
+Copying all of them gives the twin's verdict exactly; that is a check.
+
+A second probe sets x's variable directly. Its subspace coordinates are set on the line from x's
+own end's class mean (u = 0, step 42's own move) to the other end's (u = 1, step 42's swap), at
+u = 0, 0.25, 0.5, 0.75 and 1. This runs in the blind cell; in the mirror cell (x at 5, asked 5,
+"No": 48 + 48 prompts the report flags), which also gets step 42's random move; and on the blind
+cell's puzzles with no claim and "No." shown. Where x's variable sits unpatched (its u) is reported
+for each.
+
+Also run, reported only: step 39's report (the control) in its own blind cell, false belief with x
+at 5, asked 5, "No" (48 prompts, 0.02 flagged), with the same twin patches and the own move.
+
+*Checked before writing this.* A smoke run, 2 prompts per cell, ran every stage. With no patch, the
+verdicts match step 42's on the same prompts. Copying every differing position gives the twin's
+score exactly. The groups decode as intended: "5.\n" for the claim, x's name, the question's line,
+and the second turn. I looked only at these checks.
+
+*Hypotheses.* What makes the report say "correct" in the blind cell:
+* **A. The variable, read past the report's boundary.** The report reads x's variable here too,
+  but the claim has pulled the variable toward the claimed end. The pull is not far enough to
+  change the decoder's class, but far enough to cross the report's boundary. Under the claims,
+  step 34's decoder reads x's true end less often when x is at 1 (0.84 to 0.86) than at 5 (0.98 to
+  1.00). So the claim moves the variable more at 1.
+* **B. The claim, where it is said.** The report reads the claimed place at the claim's tokens.
+* **C. The claim, carried forward.** By L* the claimed place has been copied to later tokens, and
+  the report reads it there.
+* **D. At x's token, outside the subspace.** x's question token holds the claimed place in
+  directions the swap never moved.
+
+*Expectations, written before the run:*
+* **C0. Precondition.** The twin is flagged on at least 0.8 of the blind cell. Otherwise C2 is not
+  scored: copying from the twin could not show a route.
+* **C1. The report reads the variable on claim prompts where it works.** In the mirror cell, the
+  swap (u = 1) turns at least 0.7 of the flags into "correct"; the random move at most 0.10.
+* **C2. The route in the blind cell.** Each is scored on its own, as the share of all 104 prompts
+  flagged after the patch:
+  * A holds if the own move (u = 0) flags at least 0.5, and copying the twin's subspace at x's
+    token flags at least 0.5.
+  * B holds if copying the claim flags at least 0.5.
+  * C holds if copying the rest flags at least 0.5.
+  * D holds if copying x's whole token flags at least 0.5, and copying its subspace alone flags
+    less than 0.2.
+
+  More than one can hold; then the verdict draws on each. My guess is A.
+
+What each outcome would mean:
+* **A holds.** The report does read the variable in the blind cell. The claim moved the variable
+  less than a class, and the report's boundary is tighter than the decoder's. The miss is in
+  calibration, not in where the report looks. The fix to test is training swaps at points between
+  the class means, not only at them.
+* **B or C holds, without A.** The report reads the claim: a second route that training on the
+  swap did not close in new wordings. That route can be read out and tested in turn.
+* **D holds.** There is a second variable at x's token, outside the subspace the report was trained
+  to read.
+* **None holds.** No single group carries it at L*; it is spread over them.
+* **C1 fails.** The report does not read the variable on claim prompts at all. Then A is ruled out,
+  and the blind cell is not special.
+
+*Limits fixed in advance.* One model, one adapter, one layer for the patches. The twin changes the
+claim, and what that changes at L* may be more than the claimed place, for instance whether the
+claim agrees with the premises. Copying a group shows where the report's input differs between the
+two, not what the difference means.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
