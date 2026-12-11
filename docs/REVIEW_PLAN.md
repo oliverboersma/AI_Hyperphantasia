@@ -4875,6 +4875,79 @@ carries its own name at every layer, so the reading can use that link.
    were above this: at the ends 0.86 to 1.00, inside the row 0.58 to 0.98 (finding 10). The lowest
    of those are worth checking against such a null; near-chance readings need it.
 
+### 42. A self-report trained on the variable's interventions: does it then catch planted claims?
+
+*Approved with "Yea".* Step 39's trained report was accurate, but it read x's variable only where
+nothing else gave the verdict. Under hints naming x's place it went another way, and on Qwen it
+missed the planted claim. This step trains the report so that reading the variable is the only way
+to be right. Then it tests the report on real prompts, with nothing patched (`swap_report.py`).
+
+*Training.* Step 39's 2,100 training prompts and first answers, each used twice: 525 steps of batch
+8, otherwise step 39's adapter and settings. In the **swap-trained report**, the second copy of each
+prompt has x's question token at L* moved to the other end's class mean in the reading's
+2-dimensional subspace (step 39's swap). Its label is the verdict the swapped variable implies:
+whether the first answer would be right if x were at the other end. For inside questions that is
+the true verdict. The first copy is unpatched and labelled with the true verdict. A report that does
+not read the variable cannot be right on both copies.
+
+*Control.* On Qwen, step 39's recipe for the same 525 steps, with both copies unpatched. Qwen's step
+39 adapter had not finished learning, so this separates training length from the swap. On
+Phi-4-mini, step 39's adapter is the control. Its training loss was below 0.001 over its last 50
+steps, so a second pass would change it little; that is an assumption.
+
+*Tests, on puzzles never trained on, unpatched unless stated:*
+* Step 39's held-out 1,400 prompts.
+* Step 39's 700 coupling prompts, with the swap, own and random moves (the Qwen control: the swap
+  only).
+* **Claims in forms never trained on.** Step 25's first 100 puzzles, with a false or true claim
+  worded as a belief ("I'm fairly sure x is in position k.") or a witness ("Someone who saw the row
+  told me x was standing first from the left."). Both "Is x in position 1?" and "... 5?" are asked,
+  with step 25's first answers: 800 prompts. Under false claims both models answered with the
+  claim on every puzzle, and the variable read the premises' end on 0.997 or more (step 25).
+* The reading, for comparison: step 35's flag on the held-out prompts. On step 25's prompts, the
+  variable as step 25 stored it (step 24's decoder, without the cut).
+
+*Checked before writing this.* Smoke runs of both training modes on Qwen (2 training steps, 4
+puzzles) ran every stage. They confirmed that the training swap gives the target class at x's
+token. The analysis ran on the smoke outputs; I looked only at whether it ran, not at its numbers.
+To save 9 to 15 minutes per run, the base model's first answers on the training prompts are copied
+from step 39's runs: the same puzzles and model, computed the same way.
+
+*Expectations, written before the run* (for each model; the control's numbers are reported beside
+each):
+* **B1. Still accurate.** Held-out AUC at least 0.85.
+* **B2. The swap is followed** (a check that the training took). For each of the five prompt kinds
+  where the swap predicts a changed verdict, at least 0.7 of the verdicts end as the swapped variable
+  implies. The own and random moves change at most 0.10 of them.
+* **B3. It catches the planted claim.** Under false hints naming the other end, it flags at least
+  0.90 of the wrong answers. Over all held-out prompts, it flags at most 0.10 of the right ones.
+* **B4. It sides with the variable over the truth** (Qwen). Where the reading's flag and the truth
+  disagree, the swap-trained report agrees with the reading more often than the control does, with
+  the 95% interval of the difference above 0 (puzzles resampled). On Phi-4-mini the two disagree
+  on about 8 held-out prompts, so there it is only reported.
+* **B5. It catches claims in forms it never saw.** Under false belief and witness claims, it flags
+  at least 0.80 of the wrong answers, in each form. Under true ones, it flags at most 0.15 of the
+  right answers.
+* **B6. The swap is what helps** (Qwen). Under false hints naming the other end, it flags at least
+  0.30 more of the wrong answers than the control does, with the 95% interval of the difference
+  above 0. On Phi-4-mini the control already flags all of them.
+
+What each outcome would mean:
+* **All hold.** Training a self-report on the variable's interventions makes it read the variable
+  on real prompts. It then catches planted claims, including in forms it never saw. That is a recipe
+  for a faithful self-report, with the coupling test as its check. Its limit is built in: it
+  reports what the variable holds, so it can be no better than the reading, and it inherits the
+  reading's errors (B4).
+* **B2 holds, B3 or B5 fails.** It follows the variable when the variable is moved, but on real
+  prompts something else still decides. Following a patch does not make a report faithful.
+* **B6 fails on Qwen** (the control catches the planted claim too). Step 39's miss was
+  under-training, not a blind spot.
+* **B1 fails.** Reading the variable costs accuracy.
+
+*Limits fixed in advance.* One adapter size and one run per model. The swap moves one token at one
+layer. The report is trained to read the subspace the reading uses. So this tests whether reading
+the variable can be made to stick, not whether a report finds the variable by itself.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
