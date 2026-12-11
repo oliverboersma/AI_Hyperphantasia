@@ -5704,6 +5704,72 @@ What each outcome would mean:
 training rewarded; the test is whether that holds in new wordings. The cells hold about 50 prompts
 each.
 
+*Results* (`experiments/lm/claim_couple_phi4.{npz,out.txt}`). The share of verdicts that end as the
+moved variable implies, after the swap. Each entry is belief, witness; each cell holds 48 or 52
+prompts:
+
+| x at | asked | true claims, step 46's report | true claims, step 42's report | false claims, step 46's report | false claims, step 42's report |
+|---|---|---|---|---|---|
+| 1 | 1 | 1.00, 1.00 | 1.00, 1.00 | 1.00, 1.00 | 1.00, 1.00 |
+| 1 | 5 | 1.00, 1.00 | 0.96, 1.00 | 1.00, 1.00 | 0.87, 0.83 |
+| 5 | 1 | 1.00, 1.00 | **0.21, 0.06** | 1.00, 1.00 | 0.96, **0.27** |
+| 5 | 5 | 1.00, 1.00 | 1.00, 1.00 | 1.00, 1.00 | 1.00, 1.00 |
+
+Before the move, step 46's report gave the moved-variable verdict on 0.00 of each cell's prompts
+(0.02 in one). Step 42's gave it on 0.00 to 0.04, except in its blind cell (x at 1, asked 1, false
+claims: 0.98 and 0.87), where it already said "correct". The own and random moves changed at most
+0.02 of step 46's verdicts in any cell. They changed at most 0.15 of step 42's, the most in its
+blind cell.
+
+*Scored against the expectations:*
+* **Check: met.** With no move, both reports give the same verdict as their saved scores on all
+  800 prompts (largest difference 0.000).
+* **H1: holds.** Under true claims, 1.00 [1.00, 1.00] of step 46's verdicts end as the moved
+  variable implies; the lowest cell is 1.00.
+* **H2: holds.** Under false claims, 1.00 [1.00, 1.00]; the lowest cell is 1.00.
+* **H3: holds.** The own and random moves change at most 0.01 of the verdicts in any group.
+
+My guess for step 46's report (all hold) was right. My guess for step 42's report was half right.
+It follows the move under true claims asking x's own place. Of the two cells where the question
+asks the other end, it fails in one (x at 5, asked 1: 0.21 and 0.06) and not the other (x at 1,
+asked 5: 0.96 and 1.00).
+
+Pre-registered meaning: on the claims, step 46's report reads the variable, and the variable
+outvotes the claim and the premises together. The claim's route no longer decides the verdict.
+
+*Exploratory, added after seeing the results.*
+1. **Step 42's failed cell is its blind spot in another guise.** Under true claims at x at 5,
+   asked 1, the move leaves the variable at end 1, the claim naming 5, the question asking 1, and
+   the answer "No". That is how its blind cell looks with no move at all (x at 1: variable at 1, a
+   false claim naming 5, asked 1, answer "No"), except that the premises put x at the other end.
+   It says "correct" to both: 0.79 and 0.94 of verdicts here, 0.98 and 0.87 there. So where step
+   42's report misses is set by the variable and the claim together, whichever of them is true.
+2. **The move found that blind spot on prompts with no wrong answers.** Under true claims every
+   first answer was right, so there was nothing for a report to miss. Moving the variable still
+   showed the cell where the claim outvotes it, and that cell matches the one where wrong answers
+   go unflagged. A coupling test needs no errors to find where a report would fail to catch them.
+3. **Step 42's report also reads something the move leaves alone.** Under false witness claims at
+   x at 5, asked 1, the move leaves the variable and the claim agreeing with the answer, yet it
+   still flags 0.73. There it takes x's end from somewhere outside the moved subspace. In the belief
+   form it flags 0.04. Step 46's report shows neither effect.
+
+*What step 47 shows.*
+1. **Step 46's report reads the variable on the claims, and the variable decides alone.** It wins
+   against the claim (false claims, no move), against the premises (false claims, moved), and
+   against both together (true claims, moved), in every cell of both new wordings. The control
+   moves do nothing.
+2. **Step 42's report passed the same test on its training kinds (0.99 to 1.00) and fails it
+   here.** In one cell a true claim outvotes the moved variable. So passing the coupling test on
+   the training kinds did not carry to new prompts for step 42's report; it did for step 46's. The
+   test has to be run on the prompts that matter.
+3. **For AI safety.** This is a stronger certificate than accuracy: on prompts it never trained
+   on, the report's verdict follows the internal variable against every other carrier of the
+   answer in the prompt. The move-the-variable test can be run where the model makes no mistakes,
+   and still find where a report would miss them (exploratory, point 2 above).
+
+*Limits.* One model, two wordings, and one move: the one training used. The cells hold about 50
+prompts each.
+
 ### 48. More training alone: step 42's report trained 150 steps longer
 
 *Approved with "Yes".* Step 46's report trained for 675 steps, step 42's for 525. This step trains

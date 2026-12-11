@@ -303,8 +303,14 @@ the variable the behaviour actually uses, found by patching.
   move of the variable. The recipe: move the variable, and cross every other carrier of the
   answer against the question. The internal reading found the blind spot in a report that passed
   every held-out test, and showed what to train.
-* **Open:** whether the new report reads the variable on the claims themselves, and whether the
-  150 extra training steps, rather than the combination, did it.
+* **On the new claims, the retrained report's verdict follows the variable alone.** Moving the
+  variable on the claim prompts turns its verdict in every cell, even against a true claim and
+  the premises together. The earlier report, which passed the same test on its training prompts,
+  fails it in one cell of the claims, the same arrangement as its blind spot. Moving the variable
+  found that blind spot on prompts where every answer was right: a report's blind spots can be
+  found without waiting for errors.
+* **Open:** whether the 150 extra training steps, rather than the combination, closed the blind
+  spot (running).
 
 ## Layout
 

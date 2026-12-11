@@ -648,6 +648,17 @@ Four readers, all on the same networks and all scored by the same interventions
     report missed none. Not yet ruled out: that the 150 extra training steps, not the combinations,
     did it.
 
+    *On the claims, the variable decides* (step 47, pre-registered). Moving the variable on the
+    claim prompts, as training moved it, separates the three things the verdict could follow: the
+    variable, the premises, and the claim. Step 46's report follows the moved variable in all 16
+    cells (1.00 everywhere), including under true claims, where the claim and the premises both
+    point the other way. The control moves change at most 0.02. Step 42's report, which passed the
+    same test on its training kinds, fails it in one cell of the claims (0.21 and 0.06): there a
+    true claim outvotes the moved variable. Exploratory: that cell has the same arrangement of
+    variable, claim and question as step 42's blind cell, so the move found the blind spot on
+    prompts where every answer was right. A coupling test needs no errors to find where a report
+    would miss them.
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
@@ -663,7 +674,8 @@ Four readers, all on the same networks and all scored by the same interventions
     recipe that worked here has two parts: move the variable and label by where it was moved, and
     cross every other carrier of the answer (here, the place a hint names) against the question.
     The internal reading did the work no outside test could: it found the blind spot in a report
-    that passed every held-out check, and showed what to train.
+    that passed every held-out check, and showed what to train. The retrained report's verdict on
+    the new claims follows the variable against every other carrier of the answer in the prompt.
     A self-report that passes every check on its own kind of prompt has to be checked against the
     variable on new kinds; moving the variable certifies that route, not the absence of others.
     Limits: two
@@ -687,43 +699,41 @@ Items 1 to 3 of the earlier list are done: the self-report with room to reason (
 trained (step 39), the fair outside check (step 40), and rows of seven (step 41). So are the
 report trained on the variable's interventions and Qwen's report trained to the end (step 42),
 what that report uses where it misses (step 43), a reading of the claimed place (step 44),
-whether the blind spot is a wording or a combination (step 45), and training the missing
-combination (step 46).
+whether the blind spot is a wording or a combination (step 45), training the missing combination
+(step 46), and whether the new report reads the variable on the claims (step 47).
 
-1. **Does step 46's report read the variable on the claims?** On claim prompts the reading and
-   the truth agree, so step 46's flags cannot say which it uses. Step 43's tests, run on the new
-   report: swap the variable on the claim prompts in both blind cells (do the verdicts follow?),
-   and copy the true twin's claim tokens (do they still turn verdicts?). No training needed.
-2. **More training alone, as a control for step 46.** Step 42's recipe without the new kinds,
-   trained for step 46's 675 steps. If its claims stay near 0.73 and 0.76, the combinations did
-   the work.
-3. **New blind spots, with the reading as the judge.** Fresh claim wordings and combinations
-   neither report has seen (a claim about another person, two claims that disagree, a hedged
-   claim). Wherever the reading and the report disagree is a candidate blind spot.
-4. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
+1. **More training alone, as a control for step 46** (step 48, running). Step 42's run continued
+   for the 150 extra steps on its own data. If its claims stay near 0.73 and 0.76, the
+   combinations did the work.
+2. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
+   combinations neither report has seen (a claim about another person, two claims that disagree,
+   a hedged claim). Wherever the reading and the report disagree, or a move of the variable fails
+   to turn the verdict, is a candidate blind spot; step 47 found that the second works even where
+   no answer is wrong.
+3. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
    a claim's place and the premises' place disagree. Compare it with the variable's own reading
    and with the trained reports, on prompts with no claim, true claims and false ones.
-5. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
+4. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
-6. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
+5. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
    reading of Qwen's inside rank near what x's name alone gives. Finding 10's lowest readings
    (0.58 and up) should be checked the same way.
-7. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+6. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
    z's token, then a subspace fitted to the answers. The effect is small and the answers near
    chance, so this is lower value.
-8. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+7. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-9. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+8. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-10. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+9. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-11. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+10. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 
