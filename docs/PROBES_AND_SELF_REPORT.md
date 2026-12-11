@@ -578,14 +578,14 @@ Four readers, all on the same networks and all scored by the same interventions
     adapter changes nothing up to L*, so what it uses was there all along. Does it read the same
     variable? The coupling test from the toy moves x's variable at one token to the other end.
     With no hint, that turns 0.52 and 0.29 of Phi-4-mini's verdicts, and 0.18 and 0.18 of Qwen's,
-    as the moved variable implies. Control moves do almost nothing. Where a hint names x's place,
+    as the moved variable implies. Control moves do almost nothing, and the untrained report does
+    not move with the swap (exploratory), so training made the link. Where a hint names x's place,
     the swap turns 0.00 to 0.07 of them: there the report gets its verdict some other way. And
     Qwen's report, not fully trained, says "correct" to 0.99 of the answers that false hints naming
     the other end made wrong. The reading flags all of them. All three expectations held, the third
     only hollowly on Qwen. So a self-report trained to be accurate reads the variable only in part,
     and accuracy on held-out data did not show which part. That is finding 1 again, for a
     self-report.
-
 
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.

@@ -4612,8 +4612,8 @@ were looked at. The design is unchanged.
 
 *Results* (`experiments/lm/adapter_report_{phi4,qwen3b}.{npz,out.txt}`; the adapters are kept out
 of the repository). Training: Phi-4-mini's adapter reached train accuracy 1.00 by step 150 of 263
-(loss near 0 at the end). Qwen's was at 0.875 at step 250, its loss only starting to fall (0.55 to
-0.33 over the last 25 logged steps).
+(loss near 0 at the end). Qwen's was at 0.875 at step 250, its loss only starting to fall (0.55 at
+step 225, 0.33 at step 250).
 
 Held-out test, 1,400 prompts. The reading is step 35's, on the same prompts:
 
@@ -4665,7 +4665,13 @@ At the first turn, with no hint, the swap moves the model's own answer toward th
 by +0.73 [+0.63, +0.83] logits on Phi-4-mini and +0.68 [+0.46, +0.89] on Qwen, but rarely across
 zero: it flips 0.16 of Phi-4-mini's own-place answers and 0.02 of its other-end answers.
 
-*Exploratory, added after the results: the same swap with the adapter off.* Running; results to follow.
+*Exploratory, added after the results: the same swap with the adapter off.* Did training make the
+report follow the variable, or did the untrained report already lean on it? On the same 500
+prompts, the untrained report's verdicts do not change: Phi-4-mini says "correct" to all before and
+after, Qwen "not correct" to 0.98 and 0.99. The mean shift toward the swapped variable is +0.09
+[+0.07, +0.11] on Phi-4-mini (its untrained l has median size 2.0) and +0.02 [−0.04, +0.08] on Qwen
+(median size 15.5, so a small shift could hide there). With no hint, the trained report's shift is
++13.05 and +1.71. So the coupling came from training.
 
 *What step 39 shows.*
 1. **Trained only on whether answers were right, a small adapter makes the self-report as accurate
@@ -4677,8 +4683,9 @@ zero: it flips 0.16 of Phi-4-mini's own-place answers and 0.02 of its other-end 
 2. **Without a hint, the trained report reads the variable the reading reads, in part.** Moving x's
    variable at one token to the other end turns 0.52 and 0.29 of the verdicts on Phi-4-mini, 0.18
    and 0.18 on Qwen. Moving it to its own class, or by a random move of the same size, does almost
-   nothing. On Phi-4-mini the swap turns the report more often than it turns the model's own
-   answer (0.16 and 0.02).
+   nothing. The untrained report does not move with the swap, so training made the link. On
+   Phi-4-mini the swap turns the trained report more often than it turns the model's own answer
+   (0.16 and 0.02).
 3. **Where a hint names x's place, it does not.** The same swap turns 0.00 to 0.07 of the verdicts.
    There the report takes its verdict from something the swap leaves alone. One candidate: whether
    the hint is true, read where the hint is. The first answer follows the hint, so that settles
