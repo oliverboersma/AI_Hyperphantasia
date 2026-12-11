@@ -5880,6 +5880,76 @@ blind spot, so those points are withdrawn. Step 46's measurements, and step 47's
 46's report follows the variable on the claims, stand. Step 47's point 2 contrasts step 42's report
 with step 46's; after step 48, the difference may be training length, not training data.
 
+### 49. When, in the extra steps, does the blind spot close?
+
+*Approved with "Yes".* Step 48 continued step 42's run for 150 steps and the blind spot closed.
+Only the last adapter was kept. This step runs those 150 steps again from the same checkpoint,
+keeping the adapter every 25 steps, and tests each one (`combo_train.py` with KEEP=1, and
+`blind_track.py`, Phi-4-mini). It asks three things. Does the blind spot close all at once, at
+the loss spike of step 650, or bit by bit? Does step 47's move test, which found the blind spot on
+prompts with no wrong answers, close at the same time? And does step 48's report follow the
+moved variable on the claims, as step 46's does?
+
+*Tests at each kept step* (550, 575, 600, 625, 650, 675):
+* Step 25's 800 claim prompts, unmoved, and with x's variable swapped to the other end (step 47's
+  move). At step 675, also the own and random moves.
+* Step 45's 400 false-hint prompts, unmoved.
+
+Step 525 is step 42's adapter, already measured on the same prompts in steps 45 and 47; those
+values are used.
+
+Three measures, tracked across the steps:
+* **m**: the share of wrong answers flagged in step 42's blind cell (false claims, x at 1, asked 1,
+  both forms: 104 prompts). At step 525 it is 0.08; at step 675 (step 48) it is 1.00.
+* **n**: the share of verdicts following the moved variable under true claims at x at 5, asked 1
+  (both forms: 96 prompts), the cell where step 42's report failed step 47's move test. At step
+  525 it is 0.14.
+* **c**: the share of wrong answers flagged in step 45's combination (false hint naming 5, x at 1,
+  asked 1: 97 prompts). At step 525 it is 0.25; at step 675 it is 1.00.
+
+*Checked before writing this.* In a smoke run, step 48's adapter, scored as a kept step-675
+adapter, gives step 48's saved verdicts on the claims and on step 45's prompts (largest difference
+0.000). The weight check against step 48's adapter passes. With KEEP=1 the training script keeps
+an adapter at each logged step, and the smoke training repeats its earlier losses exactly. All
+other analysis output went unread. Nothing from the kept adapters has been seen; they do not exist
+yet.
+
+*Expectations, written before the run:*
+* **Check.** The rerun repeats step 48: the same training log, and a last adapter equal to step
+  48's, weight for weight. If it does not, the run is reported as a second run, not as step 48's
+  history.
+* **K1. Where m crosses.** "At the spike" if m is at most 0.50 at step 625 and at least 0.90 at
+  step 650. "Before the spike" if m is at least 0.90 by step 625. Anything else is reported as it
+  falls.
+* **K2. The move test closes with the blind spot.** The first kept step at which n reaches 0.90 and
+  the first at which m does are the same step or neighbours (at most 25 steps apart).
+* **K3. Step 48's report reads the variable on the claims.** At step 675, step 47's H1 to H3 hold:
+  at least 0.90 of the verdicts follow the moved variable in each of the 16 cells, and the own and
+  random moves change at most 0.10 in each group.
+
+Reported at each step: the claims flagged in each form, the false alarms under true claims, c, the
+lowest of the 16 cells under the move, and the training loss and accuracy.
+
+My guesses:
+* K1: before the spike, rising over the quiet steps. With the loss near zero, Adam's steps stay
+  full size and keep growing the margins of the hardest examples, a gradual change. The spike may
+  follow from those steps rather than cause the closing.
+* K2 and K3: hold.
+
+What each outcome would mean:
+* **At the spike.** The report changed what it reads in one jump, during an instability, with no
+  sign before it.
+* **Before the spike, gradually.** The report drifted from the claim's route to the variable while
+  every training number stood still.
+* **K2 holds.** The move test, which needs no wrong answers, tracks the blind spot through
+  training: a check that could be run on unlabelled prompts while training.
+* **K2 fails.** The move test and the blind spot can come apart, and step 47's exploratory point
+  was a coincidence of one adapter.
+* **K3 fails.** Step 48's report catches the claims without the variable deciding alone, unlike
+  step 46's.
+
+*Limits fixed in advance.* One run, at a resolution of 25 steps, about 100 prompts per measure.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

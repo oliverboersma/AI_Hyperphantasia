@@ -21,6 +21,7 @@ order seed (421), extended with further shuffled passes to the same 675 steps. W
 checkpoint (step 525) copied to OUT.ckpt.pt, it continues step 42's own run for 150 more steps:
     cp STEP42_SWAP.ckpt.pt OUT.ckpt.pt
     MODEL=... python experiments/lm/combo_train.py OUT STEP34_PREFIX STEP42_SWAP.train_first.npz old
+Step 49 runs the same with KEEP=1, which also keeps the adapter at every logged step (OUT.ad{step}.pt).
 """
 import os, shutil, sys, time
 from pathlib import Path
@@ -32,6 +33,7 @@ import rowtask as T, self_report as SR
 SMOKE = AR.SMOKE
 N_TRAIN = AR.N_TRAIN
 STEPS_MAX = 2 if SMOKE else None
+KEEP = bool(os.environ.get("KEEP"))   # step 49: also keep the adapter at every logged step, OUT.ad{step}.pt
 LOG_EVERY = AR.LOG_EVERY
 NEW = ["false_own", "true_other"]
 N_STEPS = 675                       # step 46's length: 5,400 examples of batch 8
@@ -166,6 +168,8 @@ def run(path, step34_prefix, step39_first, kinds="combo"):
             print(f"step {step + 1}: loss {np.mean(run_loss):.3f}, train acc {np.mean(run_acc):.3f}, "
                   f"{time.time() - t0:.0f}s", flush=True)
             run_loss, run_acc = [], []
+            if KEEP:
+                torch.save({k: v for k, v in pm.state_dict().items() if "lora_" in k}, f"{path}.ad{step + 1}.pt")
             torch.save({"lora": {k: v for k, v in pm.state_dict().items() if "lora_" in k},
                         "opt": opt.state_dict(), "step": step + 1, "log": log}, ck_path)
     torch.save({k: v for k, v in pm.state_dict().items() if "lora_" in k}, ad_path)
