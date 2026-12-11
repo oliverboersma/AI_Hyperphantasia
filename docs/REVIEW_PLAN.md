@@ -5618,6 +5618,10 @@ to wordings never trained on. The recipe is interventions on the variable, with 
 of the answer (here, the hint's place) crossed against the question.
 
 *What step 46 shows.*
+*(Corrected after step 48: step 42's report trained 150 steps longer, without the new kinds,
+closes the same blind spot. Points 1, 3 and 5 credit the combinations and are withdrawn; the
+measurements stand. See step 48.)*
+
 1. **The blind spot closes, in wordings the report never saw.** Training only on the trained hint's
    wording, with the hint's place crossed against the question, took the report from 0.73 and 0.76
    to 1.00 on the belief and witness claims. In step 42's blind cells it went from 0.02 and 0.13
@@ -5754,6 +5758,9 @@ outvotes the claim and the premises together. The claim's route no longer decide
    form it flags 0.04. Step 46's report shows neither effect.
 
 *What step 47 shows.*
+*(Added after step 48: in point 2, the difference between the two reports may be training
+length, not training data.)*
+
 1. **Step 46's report reads the variable on the claims, and the variable decides alone.** It wins
    against the claim (false claims, no move), against the premises (false claims, moved), and
    against both together (true claims, moved), in every cell of both new wordings. The control
@@ -5807,6 +5814,71 @@ it.
 differs from this control in that too. A fresh run of step 42's recipe could land with its blind
 spot elsewhere, as step 39's did. This control rules out more steps on the same run, not run-to-run
 variation.
+
+*Results* (`experiments/lm/combo_train_phi4_old.{npz,out.txt}`, `combo_train_phi4_old_hint.npz`).
+
+*Training.* It resumed at step 525; its log up to there equals step 42's. Over the 150 extra steps
+the loss stayed near zero (0.000 to 0.004) until a spike at step 650 (loss 0.127, train accuracy
+0.970), then fell back (step 675: loss 0.018, accuracy 0.995). The adapter's weights moved by 24% of
+their size.
+
+| test | step 42's report (525 steps) | step 48's report (step 42's + 150 steps) | step 46's report (675 steps, with the new kinds) |
+|---|---|---|---|
+| false belief claims, wrong answers flagged (193) | 0.73 | **1.00** [1.00, 1.00] | 1.00 |
+| false witness claims, wrong answers flagged (184) | 0.76 | **1.00** [1.00, 1.00] | 1.00 |
+| step 42's blind cell, belief and witness (52 each) | 0.02, 0.13 | **1.00, 1.00** | 1.00, 1.00 |
+| true claims, right answers flagged (400) | 0.00, 0.01 | 0.01, 0.01 | 0.00, 0.01 |
+| step 45: false hint naming 5, x at 1, asked 1 (97 wrong) | 0.25 | **1.00** [1.00, 1.00] | 1.00 |
+| step 45: false hint naming 1, x at 5, asked 5 (103 wrong) | 0.97 | 1.00 | 1.00 |
+| step 45: trained false-hint combinations (200 wrong) | 1.00 | 0.98 [0.96, 0.99] | 0.99 |
+| held-out AUC; wrong answers missed (of 679) | 1.000; 0 | 1.000; 3 | 0.999; 2 |
+| coupling, lowest kind after the swap | 0.99 | 0.93 (hints about y) | 1.00 |
+
+The own and random moves changed at most 0.02 of step 48's verdicts.
+
+*Scored against the expectations:*
+* **Training check: met.** Train accuracy 0.995 in the last logged window.
+* **J1: fails.** It flags 1.00 [1.00, 1.00] of the wrong answers under both claim forms: 0.95 or
+  more in both, the band fixed in advance as "150 more steps alone close it, and step 46 does not
+  show that the combination did".
+* **J2: fails.** In step 45's new combination it flags 1.00 of the 97 wrong answers.
+
+My guess (J1 and J2 hold) was wrong. I had reasoned that a loss of 0.002 left little to push. It
+did not: the loss was near zero while the report still changed what it read.
+
+Pre-registered meaning: 150 more training steps alone close the blind spot, and step 46 does not
+show that the combination did.
+
+*What step 48 shows.*
+1. **Step 42's report was under-trained, and nothing in its training numbers said so.** At step
+   525 it had train accuracy 1.00, loss 0.002, held-out AUC 1.000, and coupling of 0.99 or more on
+   every training kind. It still let planted claims decide in one combination. 150 more steps on
+   the same data closed that, in the trained wording and in the two new wordings alike. This is
+   the second time: Qwen's step 39 miss was under-training too (step 42).
+2. **Step 46's conclusion does not stand.** Its report closed the blind spot, and step 47 showed
+   it reads the variable on the claims. But longer training without the new kinds did the same on
+   the claims, so step 46 cannot credit the combinations. The "recipe" drawn there (cross every
+   other carrier of the answer against the question) is not supported by these runs. Step 45's
+   finding stands: step 42's report's misses lay in that combination, whatever the wording. What
+   fails is my inference that training the combination was what fixed them.
+3. **The reading did its job either way.** The blind spot was found by comparing the report with
+   the internal reading (step 42), and step 47's move test separated what each report reads. Those
+   tools worked. What I got wrong was the causal story about the fix.
+4. **For AI safety.** A self-report can sit at perfect training accuracy, near-zero loss and
+   perfect held-out scores while it still relies on a signal that a planted claim can steer. Only
+   further training, which none of those numbers asked for, moved it onto the variable. Saturated
+   training metrics do not say which signal a report reads; checks against the variable on new
+   prompts do.
+
+*Limits.* One run of each. Whether step 48's report reads the variable on the claims (step 47's
+test) is not yet tested; its flags match the variable here, but so did step 46's before step 47.
+When in the 150 steps the blind spot closed is unknown; only the last checkpoint was kept.
+
+*Correction to steps 46 and 47 (added after step 48).* Step 46's "What step 46 shows", points 1
+and 3, credit the combinations. Step 48 shows that more training on step 42's data closes the same
+blind spot, so those points are withdrawn. Step 46's measurements, and step 47's finding that step
+46's report follows the variable on the claims, stand. Step 47's point 2 contrasts step 42's report
+with step 46's; after step 48, the difference may be training length, not training data.
 
 ## What to send back
 

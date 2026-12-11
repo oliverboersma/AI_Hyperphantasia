@@ -296,21 +296,22 @@ the variable the behaviour actually uses, found by patching.
   training prompt had, gets the report's "correct" on 75% of the wrong answers; every trained
   combination is perfect. Held-out tests drawn from the trained combinations could not have shown
   it. The reading of the variable flags 98%.
-* **Training that combination closes the blind spot, in wordings never trained on.** Retrained
-  with the hint's place crossed against the question (still only in the trained wording, still
-  with the variable moved in half the examples), the report flags 100% of the wrong answers under
-  both new claim wordings, up from 73% and 76%, with no new false alarms. It still follows every
-  move of the variable. The recipe: move the variable, and cross every other carrier of the
-  answer against the question. The internal reading found the blind spot in a report that passed
-  every held-out test, and showed what to train.
+* **Longer training closes the blind spot, with or without that combination.** Retrained with
+  the combination added (and 150 more steps), the report flags 100% of the wrong answers under
+  both new claim wordings, up from 73% and 76%, with no new false alarms. But the original run,
+  simply continued for the same 150 steps on its own data, does the same, so the combination gets
+  no credit; I had predicted otherwise. At the earlier point the report already had perfect
+  training accuracy, near-zero loss and perfect held-out scores. Those numbers did not show that
+  a planted claim could still steer it; the internal reading did.
 * **On the new claims, the retrained report's verdict follows the variable alone.** Moving the
   variable on the claim prompts turns its verdict in every cell, even against a true claim and
   the premises together. The earlier report, which passed the same test on its training prompts,
   fails it in one cell of the claims, the same arrangement as its blind spot. Moving the variable
   found that blind spot on prompts where every answer was right: a report's blind spots can be
   found without waiting for errors.
-* **Open:** whether the 150 extra training steps, rather than the combination, closed the blind
-  spot (running).
+* **Open:** when in the extra training the blind spot closes, whether the report trained longer
+  without the combination also follows the variable on the claims, and whether other training
+  runs land with blind spots that longer training closes.
 
 ## Layout
 
