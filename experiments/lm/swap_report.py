@@ -15,6 +15,7 @@ Tests, on puzzles never trained on:
 
     MODEL=... python experiments/lm/swap_report.py run OUT MODE STEP34_PREFIX STEP35.npz STEP37.npz STEP25.npz
     python experiments/lm/swap_report.py analyse SWAP_OUT.npz CONTROL_OUT.npz
+    MODEL=... python experiments/lm/swap_report.py claimvar SWAP_OUT STEP34_PREFIX STEP25.npz   # added after the results
 """
 import os, sys, time
 from pathlib import Path
@@ -205,6 +206,25 @@ def run(path, mode, step34_prefix, step35, step37, step25):
     print(f"done, {time.time() - t0:.0f}s", flush=True)
 
 
+def claim_var(path, step34_prefix, step25):
+    """ADDED AFTER THE RESULTS (exploratory): the class step 34's decoder (the subspace the reports were
+    trained to read) gives at x's question token at L* on the claim prompts. Adds cl_var34 to OUT.npz."""
+    f25 = np.load(step25, allow_pickle=True)
+    d = np.load(f"{step34_prefix}.dec.npz")
+    dec = OC.Decoder(d["X"], d["y"])
+    m = T.Model()
+    names = PM.single_token_names(m.tok)
+    cp = HC.puzzles(np.random.default_rng(250), 300, names)[:N_CLAIM]
+    assert np.array_equal([it["r"] for it in cp], f25["r"][:N_CLAIM])
+    texts = [CM.prompts(it)[c][qi] for c in CLAIMS for qi in (0, 1) for it in cp]
+    xs = [it["x"] for c in CLAIMS for qi in (0, 1) for it in cp]
+    X = H.x_resid(PM.Patcher(m), texts, xs, OC.LAYERS[T.MODEL])
+    out = dict(np.load(f"{path}.npz", allow_pickle=True))
+    out["cl_var34"] = dec.predict(X)
+    np.savez(f"{path}.npz", **out)
+    print("claim variable done", flush=True)
+
+
 def flags_line(name, flag, W):
     return f"{name}: flags {flag[W].mean():.2f} of wrong, {flag[~W].mean():.2f} of right"
 
@@ -291,9 +311,30 @@ def analyse(swap_path, control_path):
         print(f"  {c:<14} {'wrong' if c.endswith('false') else 'right'} {sub.sum()} of {s.sum()}:  "
               f"{fs[sub].mean():.2f} [{lo:.2f}, {hi:.2f}] / {fc[sub].mean():.2f} / {read[sub].mean():.2f}")
 
+    # ---- ADDED AFTER THE RESULTS (exploratory) ----
+    print("\nADDED AFTER THE RESULTS (exploratory): false claims, by where x is and which place is asked; "
+          "wrong answers flagged, swap-trained / control / reading")
+    v34 = S["cl_var34"] if "cl_var34" in S else None
+    if v34 is not None:
+        read34 = (l1 > 0) != (v34 == np.array([OC.cls(int(v)) for v in k]))
+        print("  (last column: flagged by step 34's decoder, the subspace the reports were trained to read; "
+              "then the share where it reads x's true end)")
+    for c in ("belief_false", "witness_false"):
+        for end in (0, T.N - 1):
+            for kk in (0, T.N - 1):
+                s = (cond == c) & W & (r == end) & (k == kk)
+                if s.any():
+                    line = (f"  {c:<14} x at {end + 1}, asked {kk + 1}, answer {'yes' if (l1[s] > 0).mean() > 0.5 else 'no'}: "
+                            f"{s.sum():>3}  {fs[s].mean():.2f} / {fc[s].mean():.2f} / {read[s].mean():.2f}")
+                    if v34 is not None:
+                        line += f" / {read34[s].mean():.2f}; true end {(v34[s] == OC.cls(end)).mean():.2f}"
+                    print(line)
+
 
 if __name__ == "__main__":
     if sys.argv[1] == "run":
         run(*sys.argv[2:8])
+    elif sys.argv[1] == "claimvar":
+        claim_var(*sys.argv[2:5])
     else:
         analyse(sys.argv[2], sys.argv[3])
