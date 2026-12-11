@@ -5492,6 +5492,69 @@ parts.
    live elsewhere. The direct test: train the report with false hints asking the unnamed place too,
    and see whether the claims in new wordings are then caught.
 
+### 46. Training the missing combination: are the claims then caught?
+
+*Approved with "Yes".* Step 45 found that the swap-trained report's blind spot is a combination it
+was never trained on: a hint about x naming one place while the question asks about another. This
+step trains the report again with that combination and its mirror. It then tests the report on the
+belief and witness claims of step 42, whose wordings it has never seen (`combo_train.py`,
+Phi-4-mini).
+
+*Training.* Step 39's 300 training puzzles and seven kinds of prompt, plus two more kinds on the
+same puzzles:
+* a false hint naming the other end, with the question asking x's own place;
+* a true hint naming x's place, with the question asking the other end.
+
+So the hint's place and the question's place are crossed. The first answers for the new kinds are
+the model's own. As in step 42, each prompt appears twice: once as it is, and once with x's variable
+swapped to the other end, labelled with the verdict the swapped variable implies. That gives 2,700
+prompts, 5,400 examples and 675 steps of batch 8, with step 42's settings and a new order (seed
+461).
+
+*Tests,* with step 42's and step 45's code on the saved adapter:
+* step 39's held-out 1,400 prompts;
+* the 700 coupling prompts, with the swap, own and random moves;
+* step 25's 800 claim prompts;
+* step 45's 1,200 prompts.
+
+The reference is step 42's swap-trained report.
+
+*Checked before writing this.* A smoke run (2 training steps, 4 puzzles) ran every stage, and the
+training swap gives the target class. Both analyses ran on its outputs. Seen in the smoke run: the
+model's first answers on the new kinds for those 4 puzzles. Under the false hint asking x's own
+place, all were wrong; under the true hint asking the other end, none were. Also seen: the
+blind-to-the-swap ceiling for those labels (0.61). I looked at nothing from the report.
+
+*Expectations, written before the run:*
+* **Training check.** Train accuracy is at least 0.95 in the last logged window. If not, the report
+  did not learn, and G1 to G3 are reported but not read as tests of the idea.
+* **G1. The combination is covered** (a check). On step 45's prompts, under false hints with the
+  question asking x's own place, it flags at least 0.90 of the wrong answers, at each end.
+* **G2. The claims are caught.** Under false belief and witness claims, it flags at least 0.80 of
+  the wrong answers in each form. Under true claims, it flags at most 0.15 of the right answers.
+  This is step 42's B5, which failed there (0.73 and 0.76).
+* **G3. It is still accurate and still follows the variable.** Held-out AUC is at least 0.85. On the
+  coupling prompts, at least 0.7 of the verdicts end as the swapped variable implies, in each of
+  the five kinds where a change is predicted. The own and random moves change at most 0.10.
+
+Reported: the claims cell by cell, beside step 42's report.
+
+My guess: all hold.
+
+What each outcome would mean:
+* **All hold.** Covering the combinations closes the claim route, and the closing carries to
+  wordings never trained on. The recipe is interventions on the variable, with the other carriers
+  of the answer (here, the hint's place) crossed against the question.
+* **G1 holds, G2 fails.** Training the combination fixed it in the trained wording, but new wordings
+  still get through. Then the wording carries a part. If the misses sit in new cells, the blind spot
+  moved again.
+* **G1 fails.** The combination could not be learned in this budget.
+
+*Limits fixed in advance.* One run, one model. Compared with step 42's report, this one trained on
+600 more prompts and for 150 more steps, so a gain could come from more training rather than from
+the combinations. Step 42's report had reached train accuracy 1.00 and loss 0.002, so more steps on
+its data are not expected to change it, but that is untested.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
