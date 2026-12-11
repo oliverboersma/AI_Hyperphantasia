@@ -628,6 +628,15 @@ Four readers, all on the same networks and all scored by the same interventions
     training missed. In every trained prompt a hint about x named the place the question asked; the
     blind cell asks about the other place.
 
+    *A combination, not a wording* (step 45, pre-registered). In the exact wording it was trained
+    on, a false hint naming 5 with x at 1 and the question asking place 1, a combination no
+    training prompt had, the swap-trained report flags only 0.25 of the wrong answers. On the same
+    puzzles the trained combinations are perfect (1.00 of wrong answers flagged, 0.00 of right).
+    Step 39's report misses in the mirror combination instead (x at 5: 0.30), the same cell where
+    it missed the belief claim. Each report's blind spot is fixed by what it learned, and carries
+    across wordings. Moving the place reading to x's own side makes it flag them all. The reading
+    of the variable flags 0.98.
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
@@ -638,6 +647,7 @@ Four readers, all on the same networks and all scored by the same interventions
     variable only where nothing else gives the verdict. Trained also to follow the variable when it
     is moved, it does, and still misses a quarter of planted claims worded in new ways, where the
     variable holds the right answer: the planted claim reaches it by a route the swap never moved.
+    The blind spot is a combination of familiar parts the training never had, not a new wording.
     A self-report that passes every check on its own kind of prompt has to be checked against the
     variable on new kinds; moving the variable certifies that route, not the absence of others.
     Limits: two
@@ -660,16 +670,17 @@ and the training targets may reward a plausible account over an accurate one.
 Items 1 to 3 of the earlier list are done: the self-report with room to reason (step 38) and
 trained (step 39), the fair outside check (step 40), and rows of seven (step 41). So are the
 report trained on the variable's interventions and Qwen's report trained to the end (step 42),
-what that report uses where it misses (step 43), and a reading of the claimed place (step 44).
+what that report uses where it misses (step 43), a reading of the claimed place (step 44), and
+whether the blind spot is a wording or a combination (step 45).
 
-1. **The untrained combination, in the trained wording** (step 44). The trained hint naming the
-   other end, with the question asking x's own place: a combination no training prompt had. If the
-   swap-trained report misses there, its blind spot is the combination, not the wording. Then
-   training with hints that name a place the question does not ask should close it.
-2. **The swap trained across several claim forms and combinations, tested on one held out.** Train
-   with the swap and with claims in several wordings and question combinations, labels from the
-   variable. If the report then ignores a claim in a wording never seen, the recipe generalises;
-   if the claim route returns there, it does not.
+1. **Train the missing combination, test the claims** (step 45). Retrain the swap-trained report
+   with false hints that name a place the question does not ask, labels from the variable. Then
+   test on the belief and witness claims of step 42, never trained on. If their blind cells close,
+   covering the combinations closes the route across wordings; if not, the wording carries a part
+   the combination does not.
+2. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
+   a claim's place and the premises' place disagree. Compare it with the variable's own reading
+   and with the trained reports, on prompts with no claim, true claims and false ones.
 3. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
 4. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a

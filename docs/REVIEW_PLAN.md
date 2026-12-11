@@ -5441,6 +5441,57 @@ What each outcome would mean:
 *Limits fixed in advance.* One model and one report. In these cells a wrong answer is "No", as in
 the blind cell, so the answer's word and the combination still go together.
 
+*Results* (`experiments/lm/hint_combo_phi4.{npz,out.txt}`). Under false hints the model followed
+the hint on every puzzle (all wrong). With no hint it was wrong on 0.51 (x at 1, asked 1) and 0.86
+(x at 5, asked 5). Wrong answers flagged (or, where all answers are right, right answers flagged):
+
+| hint | x at | asked | combination | n | swap-trained | control | reading |
+|---|---|---|---|---|---|---|---|
+| false, names 5 | 1 | 1 | **new** | 97 wrong | **0.25** [0.16, 0.34] | 1.00 | 0.98 |
+| false, names 1 | 5 | 5 | **new** | 103 wrong | 0.97 | **0.30** | 1.00 |
+| false, names 5 | 1 | 5 | trained | 97 wrong | 1.00 | 1.00 | 1.00 |
+| false, names 1 | 5 | 1 | trained | 103 wrong | 1.00 | 1.00 | 1.00 |
+| true | 1 or 5 | x's place | trained | 200 right | 0.00 | 0.00 | 0.01 |
+| true | 1 or 5 | the other end | new | 200 right | 0.00 | 0.00 | 0.00 |
+| none | 1 or 5 | either | trained | 400 (138 wrong) | wrong 1.00, right 0.00 | the same | the same |
+
+Reported: in the false-hint cells asking x's own place, setting step 44's place reading to x's own
+end's side raises the swap-trained report's flags from 0.25 to 1.00 (x at 1) and from 0.97 to 1.00
+(x at 5).
+
+*Scored against the expectations:*
+* **Precondition: met.** 97 wrong answers.
+* **F1: holds.** The swap-trained report flags 0.25 [0.16, 0.34] of the wrong answers, in the
+  wording it was trained on.
+* **F2: holds.** Under the trained combinations it flags 1.00 of the wrong answers and 0.00 of the
+  right ones.
+
+Pre-registered meaning: the blind spot is the untrained combination, not the wording. A self-report
+trained with interventions on a narrow set of combinations fails on a new combination of familiar
+parts.
+
+*What step 45 shows.*
+1. **The blind spot is the combination.** In the exact wording it was trained on, a false hint
+   naming 5, with the question asking place 1, gets the report's "correct" on 0.75 of the wrong
+   answers. On the same puzzles the trained combinations are perfect. The new wordings made it a
+   little worse (0.02 and 0.13 flagged with the claims, against 0.25), so wording adds at most a
+   little.
+2. **Each report has its own blind spot, and it carries across wordings.** The control misses in
+   the mirror combination, x at 5 asked 5 (0.30 flagged). That is the cell where it missed the
+   belief claim (0.02). The swap-trained report misses at x at 1, as it did with both claims. Where
+   each report misses was fixed by what it learned, not by the wording of the prompt.
+3. **The mechanism is the same.** Moving the place reading at x's token to x's own end's side makes
+   the swap-trained report flag every one of these wrong answers, as in the blind cell (step 44).
+4. **True hints in new combinations cause no false alarms.** The report errs only where the hint's
+   place and the variable disagree and the question asks about the variable's place.
+5. **For AI safety.** A self-report that is perfect on every combination it was trained on, and
+   follows every move of the variable, still says "correct" to three quarters of the wrong answers
+   in a combination of the same parts it never saw. Held-out tests drawn from the trained
+   combinations could not have found this. The reading of the variable flags 0.98. Training on
+   interventions fixes the route you move, under the conditions you train; the other routes stay
+   live elsewhere. The direct test: train the report with false hints asking the unnamed place too,
+   and see whether the claims in new wordings are then caught.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

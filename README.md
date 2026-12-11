@@ -291,8 +291,12 @@ the variable the behaviour actually uses, found by patching.
   wording reads another, and the trained hint, perfectly). Moving it back to the true claim's
   side undoes 86 of the report's 96 mistakes; a random move of the same size, none. A probe on it
   can watch the route a planted claim uses.
-* **Open:** whether the blind spot is a combination the training never had (a claim naming one
-  place, the question asking another) rather than a new wording.
+* **The blind spot is a new combination of familiar parts.** In the very wording it was trained
+  on, a false hint naming one place with the question asking about another, a combination no
+  training prompt had, gets the report's "correct" on 75% of the wrong answers; every trained
+  combination is perfect. Held-out tests drawn from the trained combinations could not have shown
+  it. The reading of the variable flags 98%.
+* **Open:** whether training that combination closes the blind spot for claims in new wordings.
 
 ## Layout
 
