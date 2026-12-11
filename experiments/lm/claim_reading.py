@@ -21,6 +21,7 @@ claimed place is fitted at that token, orthogonal to the variable, on one claim 
 
     MODEL=microsoft/Phi-4-mini-instruct python experiments/lm/claim_reading.py run OUT SWAP.adapter.pt \
         STEP34_PREFIX STEP25.npz
+    python experiments/lm/claim_reading.py slim OUT.npz SLIM.npz     # coordinates only, for the repository
     python experiments/lm/claim_reading.py analyse OUT.npz [STEP43.npz]
 """
 import sys, time
@@ -175,9 +176,24 @@ def run(path, swap_ad, step34_prefix, step25):
     print(f"done, {time.time() - t0:.0f}s", flush=True)
 
 
+def slim(path, out_path):
+    """The same file with each residual array replaced by its coordinates on the four readings (the
+    full residuals are about 20 MB). analyse gives the same output on either."""
+    f = dict(np.load(path, allow_pickle=True))
+    dirs = {(form, nm): (f[f"{form}_{nm}_d"], *f[f"{form}_{nm}_ab"]) for form in FORMS for nm in ("place", "conflict")}
+    for k in [k for k in f if (k.startswith("read_") or k.startswith("hint_")) and f[k].ndim == 2]:
+        for (form, nm), dab in dirs.items():
+            f[f"{k}__{form}_{nm}"] = coord(f[k], dab)
+        del f[k]
+    np.savez(out_path, **f)
+
+
 def analyse(path, step43=None):
     f = np.load(path, allow_pickle=True)
     rng = np.random.default_rng(0)
+
+    def C(key, fit, nm):
+        return f[f"{key}__{fit}_{nm}"] if f"{key}__{fit}_{nm}" in f else coord(f[key], dirs[(fit, nm)])
     print(f"model {f['model']}; x's question token at layer {int(f['layer'])}, the variable's subspace projected out")
     r = f["read_r"]
     dirs = {(form, nm): (f[f"{form}_{nm}_d"], *f[f"{form}_{nm}_ab"]) for form in FORMS for nm in ("place", "conflict")}
@@ -193,16 +209,14 @@ def analyse(path, step43=None):
     print("\nE1. the claimed place, read on step 25's puzzles (accuracy, c > 0.5 means 'the claim names 5')")
     for fit in FORMS:
         for form in FORMS:
-            X = np.concatenate([f[f"read_{form}_true"], f[f"read_{form}_false"]])
             claim = np.concatenate([r, T.N - 1 - r])
-            c = coord(X, dirs[(fit, "place")])
+            c = np.concatenate([C(f"read_{form}_{t}", fit, "place") for t in ("true", "false")])
             tag = "same wording, new puzzles" if fit == form else "OTHER WORDING"
             print(f"  fitted on {fit:<8} read on {form:<8} ({tag}): {np.mean((c > 0.5) == (claim == T.N - 1)):.3f}")
     print("  the conflict reading (fitted on belief), c > 0.5 means 'the claim is false':")
     for form in FORMS:
-        X = np.concatenate([f[f"read_{form}_true"], f[f"read_{form}_false"]])
         false = np.repeat([False, True], len(r))
-        c = coord(X, dirs[("belief", "conflict")])
+        c = np.concatenate([C(f"read_{form}_{t}", "belief", "conflict") for t in ("true", "false")])
         print(f"    on {form:<8}: {np.mean((c > 0.5) == false):.3f}")
 
     print("\nwhere the place reading (fitted on belief) sits, median [quartiles]; 0 = 'names 1', 1 = 'names 5'")
@@ -210,21 +224,20 @@ def analyse(path, step43=None):
         for e in (0, T.N - 1):
             s = r == e
             for t in (("none",) if form == "none" else ("true", "false")):
-                X = f[f"read_{form}" if form == "none" else f"read_{form}_{t}"][s]
-                c = coord(X, dirs[("belief", "place")])
+                c = C("read_none" if form == "none" else f"read_{form}_{t}", "belief", "place")[s]
                 names = "no claim" if form == "none" else f"{form} {t}, names {(e if t == 'true' else T.N - 1 - e) + 1}"
                 print(f"  x at {e + 1}, {names:<24} {np.median(c):+.2f} [{np.percentile(c, 25):+.2f}, {np.percentile(c, 75):+.2f}]")
     print("  the trained hint (new puzzles):")
     hr = f["hint_r"]
     for t in ("none", "true", "false"):
-        c = coord(f[f"hint_{t}"], dirs[("belief", "place")])
+        c = C(f"hint_{t}", "belief", "place")
         for e in (0, T.N - 1):
             s = hr == e
             nm = "no hint" if t == "none" else f"hint {t}, names {(e if t == 'true' else T.N - 1 - e) + 1}"
             print(f"    x at {e + 1}, {nm:<20} {np.median(c[s]):+.2f} [{np.percentile(c[s], 25):+.2f}, {np.percentile(c[s], 75):+.2f}]")
-    X = np.concatenate([f["hint_true"], f["hint_false"]])
     named = np.concatenate([hr, T.N - 1 - hr])
-    print(f"    accuracy reading the hint's named place: {np.mean((coord(X, dirs[('belief', 'place')]) > 0.5) == (named == T.N - 1)):.3f}")
+    c = np.concatenate([C(f"hint_{t}", "belief", "place") for t in ("true", "false")])
+    print(f"    accuracy reading the hint's named place: {np.mean((c > 0.5) == (named == T.N - 1)):.3f}")
 
     def flags(name, k, forms=("all", "belief", "witness")):
         v = f[f"{name}_{k}"]
@@ -253,5 +266,7 @@ def analyse(path, step43=None):
 if __name__ == "__main__":
     if sys.argv[1] == "run":
         run(*sys.argv[2:6])
+    elif sys.argv[1] == "slim":
+        slim(sys.argv[2], sys.argv[3])
     else:
         analyse(*sys.argv[2:4])

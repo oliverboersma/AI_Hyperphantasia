@@ -5306,6 +5306,89 @@ What each outcome would mean:
 *Limits fixed in advance.* One model, one layer, one token. Linear readings from class means; a
 signal that is not linear would be missed. Places 1 and 5 only.
 
+*Results* (`experiments/lm/claim_reading_phi4.{npz,out.txt}`; the file keeps each residual's
+coordinates on the four readings, not the residuals). Checks: with no patch, the blind cell and its
+twins give step 43's scores exactly.
+
+Reading the claimed place, step 25's puzzles (accuracy; 200 prompts each):
+
+| fitted on | read on belief claims | read on witness claims |
+|---|---|---|
+| belief claims (new puzzles) | 1.000 | **1.000** (other wording) |
+| witness claims (new puzzles) | 1.000 (other wording) | 1.000 |
+
+The two place readings have cosine +0.56: they share a direction that carries the place, plus
+parts of their own. The conflict reading (false minus true) reads whether the claim is false at
+chance: 0.485 and 0.495. The same place reading reads the place the *trained* hint names with
+accuracy 1.000 (new puzzles).
+
+Where the place reading (fitted on belief) sits, median; 0 = "names 1", 1 = "names 5":
+
+| x at | no claim | names 1 (belief / witness / trained hint) | names 5 (belief / witness / trained hint) |
+|---|---|---|---|
+| 1 | +0.70 | +0.06 / +0.17 / −0.07 (true) | +0.96 / +0.90 / +0.93 (false) |
+| 5 | +1.06 | −0.13 / +0.22 / −0.21 (false) | +1.09 / +1.06 / +1.02 (true) |
+
+Patches at x's question token, the swap-trained report, share flagged "not correct":
+
+| prompts | no patch | place to the true claim's side (c = 0) | place to the false claim's side (c = 1) | conflict to the true claims' mean | random move, the place move's size |
+|---|---|---|---|---|---|
+| blind cell (104; belief, witness) | 0.08 | **0.90** [0.85, 0.95] (0.85, 0.96) | | 0.14 | 0.07 |
+| their true twins (104) | 1.00 | | 0.78 | | 1.00 |
+| no claim, same puzzles (52) | 1.00 | | 1.00 | | |
+
+*Scored against the expectations:*
+* **E1: holds.** Fitted on belief claims, the place reading reads witness claims with accuracy
+  1.000. The reverse is also 1.000.
+* **E2: holds.** Setting place to the true claim's side flags 0.90 [0.85, 0.95] of the blind
+  cell, more than copying x's whole token did in step 43 (0.70). The random move flags 0.07, no
+  more than no patch (0.08).
+
+Pre-registered meaning: one direction at x's token carries the claimed place in both wordings, and
+the report reads it. A monitor can watch the second route directly, beside the variable, without
+knowing the wording.
+
+*Reported, as planned.*
+* **It is the place, not the conflict.** The conflict reading is at chance, and setting it undoes
+  0.07 of the report's mistakes.
+* **My guess at the asymmetry was wrong.** With no claim, the reading sits nearer "names 5" (+0.70
+  with x at 1), not "names 1". It also carries some of x's true end outside the variable's subspace
+  (+1.06 with x at 5). So a claim naming 5 is the smaller change, not the bigger one, and the
+  report's asymmetry is not explained by the size of the change.
+* **Needed, not enough by itself.** Taking the claimed place out of x's token undoes 0.90 of the
+  report's mistakes (86 of 96). Putting it in does much less. In the true twins, where the claim's own tokens
+  name 1, it turns 0.22 to "correct". With no claim at all, with nothing at the claim's tokens, it
+  turns none. The place at x's token steers the verdict together with the claim's own tokens
+  (step 43's first route), not alone.
+
+*Exploratory, added after the results: the trained hint uses the same direction.* So a new wording
+is not what the swap training missed; step 43's untested reading is wrong. What the training lacked
+is a combination. In every trained kind of prompt, a hint about x names the place the question
+asks (true hint: x's place, asked about it; false hints: the other end or an inside place, asked
+about that). The blind cell asks about the place the claim does *not* name. Across step 42's four
+trained reports, misses fall where the question asks a place the claim does not name: 8 of those 16
+cells are flagged below 0.5, against 1 of the 16 where the question asks the claimed place. In these
+cells that split is the same as "the wrong answer is No", so the two cannot be told apart here.
+Testable: the trained hint, naming the other end, with the question asking x's own place. If the
+report misses there, the blind spot is the untrained combination, not the wording.
+
+*What step 44 shows.*
+1. **A planted claim's place has one home at x's token, whatever the wording.** A reading fitted on
+   "I'm fairly sure x is in position k" reads "someone who saw the row told me x was standing
+   fifth" perfectly, and the trained hint too. It is separate from the variable that holds x's
+   place from the premises, and it says what the claim names, not whether it is true.
+2. **The report reads it.** Moving that one direction back to the true claim's side undoes 86 of
+   the report's 96 mistakes in its blind cell; a random move of the same size, none. So the self-report
+   has two inputs at the same token: where the premises put x (the variable) and where the claim
+   puts x. Where it misses, it went with the claim.
+3. **For AI safety: the second route can be monitored.** A probe on this direction says, without
+   knowing the wording, when the model holds a claim about x's place, and which place. Beside the
+   variable it shows the two disagreeing, the condition under which the report went wrong. Not
+   built here: with no claim the reading sits near "names 5" when x is at 1, so a monitor would
+   have to compare against that baseline.
+4. **The blind spot may be a combination the training never had, not a wording.** In every trained
+   prompt, the hint named the place the question asked. That is the next test.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

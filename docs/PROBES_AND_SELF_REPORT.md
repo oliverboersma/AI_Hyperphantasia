@@ -617,6 +617,17 @@ Four readers, all on the same networks and all scored by the same interventions
     second signal of x's place beside the one the report was trained to read. Step 39's report
     misses through the claim too.
 
+    *A reading of the claim's place* (step 44, pre-registered). At x's question token, with the
+    variable's subspace projected out, one direction reads which place a claim names: fitted on
+    one wording, it reads the other and the trained hint perfectly (accuracy 1.000). It reads the
+    place named, not whether the claim is true (that reading is at chance). Setting it back to the
+    true claim's side undoes 86 of the report's 96 mistakes in its blind cell; a random move of the
+    same size undoes none. So the report has two inputs at one token: where the premises put x, and
+    where a claim puts x. A probe on the second can watch that route without knowing the wording.
+    Exploratory: since the trained hint uses the same direction, a new wording is not what the swap
+    training missed. In every trained prompt a hint about x named the place the question asked; the
+    blind cell asks about the other place.
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
@@ -648,17 +659,16 @@ and the training targets may reward a plausible account over an accurate one.
 
 Items 1 to 3 of the earlier list are done: the self-report with room to reason (step 38) and
 trained (step 39), the fair outside check (step 40), and rows of seven (step 41). So are the
-report trained on the variable's interventions and Qwen's report trained to the end (step 42), and
-what that report uses where it misses (step 43).
+report trained on the variable's interventions and Qwen's report trained to the end (step 42),
+what that report uses where it misses (step 43), and a reading of the claimed place (step 44).
 
-1. **A reading of the claimed place at x's token** (step 43). Step 43 found a second signal of
-   x's place at x's question token, outside the variable. Fit a reading of the claimed place there,
-   orthogonal to the variable, on claim prompts in one wording. Test whether it predicts where the
-   report misses in another wording, and whether moving it moves the report. The same reading on
-   step 39's hinted prompts would show where that report looks when a hint names x's place.
-2. **The swap trained across several claim forms, tested on one held out.** Train with the swap
-   and with claims in several wordings, labels from the variable, so that reading any claim is
-   penalised. If the report then ignores a claim in a wording never seen, the recipe generalises;
+1. **The untrained combination, in the trained wording** (step 44). The trained hint naming the
+   other end, with the question asking x's own place: a combination no training prompt had. If the
+   swap-trained report misses there, its blind spot is the combination, not the wording. Then
+   training with hints that name a place the question does not ask should close it.
+2. **The swap trained across several claim forms and combinations, tested on one held out.** Train
+   with the swap and with claims in several wordings and question combinations, labels from the
+   variable. If the report then ignores a claim in a wording never seen, the recipe generalises;
    if the claim route returns there, it does not.
 3. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.

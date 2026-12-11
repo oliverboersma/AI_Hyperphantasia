@@ -286,8 +286,13 @@ the variable the behaviour actually uses, found by patching.
   claim's own tokens and at x's token in directions outside the variable. The variable itself
   does not move with the claim. Moving the one variable you know about certifies that route, not
   the absence of others.
-* **Open:** a reading of the claimed place beside the variable, and whether training the swap
-  across several claim forms closes the claim route in a form never seen.
+* **The claim's place has its own home, and it can be read.** At x's token, beside the variable,
+  one direction holds the place a claim names, whatever the wording (a reading fitted on one
+  wording reads another, and the trained hint, perfectly). Moving it back to the true claim's
+  side undoes 86 of the report's 96 mistakes; a random move of the same size, none. A probe on it
+  can watch the route a planted claim uses.
+* **Open:** whether the blind spot is a combination the training never had (a claim naming one
+  place, the question asking another) rather than a new wording.
 
 ## Layout
 
