@@ -7060,6 +7060,91 @@ So a monitor should be chosen by the move test, not by accuracy. This is the sam
 * The read_swap of pc64 breaks many answers as well as redirecting some, as the whole move does.
 * The agreement check is exploratory, and has only 8 wrong-object answers.
 
+### 54. Say vs See on a second model: steps 52 and 53 on Qwen2.5-3B-Instruct
+
+*Approved with "Next step".* Steps 52 and 53 found, on one model:
+* The accuracy-tuned decoders read a part of the state holding about a tenth of the objects'
+  differences. Moving that part never steered the answer; moving the part they ignore did.
+* A decoder on the 64 largest principal directions read the part the answer uses, while decoding
+  worse.
+
+This step repeats both on a second, larger model, Qwen2.5-3B-Instruct (36 layers, 2,048
+dimensions), with predictions fixed from those results.
+
+*What is the same:*
+* step 51's photos, split and CLIP embeddings;
+* the 50 objects, the 100 riddles and the short question;
+* B (seed 5101), the 12-token greedy answers and step 52's parser;
+* the code: `say_see_last.py`, then `say_see_raw.py`.
+
+*What changes:*
+* **Layers.** The state is read at layers 24, 28, 31 and 33, between two thirds and eleven
+  twelfths of the depth. Step 52 found power only at layer 24 of 28 (six sevenths), so this scan
+  sits late; layer 31 is at the same relative depth.
+* **The layer is chosen as in step 52:** the largest gain of full_swap over read_own in naming
+  the target, the earliest on ties.
+* **Batch size.** The caption readings are batched 32 at a time, for speed (16 before).
+* **Decoders at the chosen layer** (step 53's script):
+  * std: step 52's standardised ridge;
+  * raw;
+  * pc64.
+
+  The state has 2,048 dimensions. So a random part of 768 dimensions holds about 0.375 of any
+  difference, and a random 64 about 0.03.
+
+*Checked before writing this.*
+* **A smoke run on the 3B model** (60 photos, 4 riddles, layers 24 and 33) runs every stage. The
+  move checks pass. I saw these outputs from it:
+  * The decoders' scores among 10 photos.
+  * The shares of the objects' differences in each decoder's part: std 0.31, raw 0.33, pc64 0.93.
+    With 40 fitting photos, raw and pc64 read only 39 dimensions there.
+
+  I did not look at its move tables. None of this is read as a result.
+* **Speed:** 0.2 s per caption at batch 32, so about 85 minutes for the readings.
+* **The caption readings started before this was committed.** They print nothing about
+  decoding, riddles or moves.
+
+*Expectations, written before the run:*
+* **Checks.**
+  * C1: every move check passes (asserted).
+  * C0: step 53's repeat of full_swap is identical on at least 95 of 100 riddles.
+  * D1: every decoder's test top-1 among 500 is at least 0.05, and its shuffled control's 0.01 or
+    less.
+  * C3: the named control's top-1 is at least 0.8 at the chosen layer.
+* **P0 (power).** At the chosen layer, full_swap names the target at least 0.2 more often than
+  read_own. If not, the move tests are void.
+* **R1.** The share S of the objects' differences in the decoder's part:
+  * for std and raw, below a random part of the same size;
+  * for pc64, at least 0.5.
+* **R2 (step 52's split).** For std and raw, ignored_swap names the target more often than
+  read_swap (McNemar, one-sided, p < 0.05).
+* **R3 (step 53's result).** For pc64, M1, M2 and M3 hold, as defined in step 53.
+* **R4.** std and raw decode the test photos better than pc64 (top-1).
+* **The main result replicates if R2 and R3 hold.**
+
+My guesses:
+* All checks hold.
+* The unmoved short answer is right on about 80 of the 100 riddles.
+* P0 holds, with layer 31 or 33 chosen.
+* R1 to R4 hold.
+
+What each outcome would mean:
+* **R2 and R3 hold.** The split replicates on a second, larger model. Decoders tuned for accuracy
+  watch a channel the answer does not use. A decoder on the largest directions watches the one
+  it uses.
+* **R2 holds, R3 fails.** On this model too the accurate decoders miss the used channel. But the
+  64 largest directions are not where its answer lives, so that part of the story is
+  model-specific.
+* **R2 fails.** On this model the accurate decoders read a part the answer uses, so step 52's
+  split is model-specific.
+* **P0 fails.** No layer tested here can steer the answer from the last token, and the move tests
+  are void.
+
+*Limits fixed in advance.*
+* One question wording, the same 100 riddles and 50 objects.
+* Four layers, chosen by depth, not by any result on this model.
+* 64 directions, chosen on the smaller model.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

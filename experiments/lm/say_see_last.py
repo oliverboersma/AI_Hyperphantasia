@@ -21,6 +21,8 @@ The averages are over fitting captions that name the object, read the same way.
     python experiments/lm/say_see_last.py slim OUT SMALL.npz
     python experiments/lm/say_see_last.py explore OUT|SMALL.npz  exploratory, added after seeing the results
 OUT.clip.npz is step 51's CLIP stage output (say_see.py clip). COCO, MODEL and SMOKE as in say_see.py.
+LAYERS (comma-separated) overrides the layers; step 54 runs MODEL=Qwen/Qwen2.5-3B-Instruct LAYERS=24,28,31,33
+BATCH=32 (the caption readings' batch size; 16 by default).
 """
 import os, re, sys, time
 import numpy as np
@@ -29,7 +31,8 @@ from say_see import (LM, Ridge, ident, cos, names_in, targets, rank_scores, RIDD
                      LAMBDAS, MOVE_SEED)
 
 SMOKE = ss.SMOKE
-LAYERS = [12, 24] if SMOKE else [12, 16, 20, 24]
+LAYERS = ([int(x) for x in os.environ["LAYERS"].split(",")] if os.environ.get("LAYERS")
+          else [12, 24] if SMOKE else [12, 16, 20, 24])   # step 54 sets LAYERS for the 3B model
 MAX_NEW = 12
 RAND_SEED, SHUF_SEED = 5201, 5202
 MOVES = ("read_swap", "read_own", "ignored_swap", "random_swap", "full_swap", "patch")
@@ -102,7 +105,7 @@ def feats(out):
         f = f"{out}.last{k // chunk:03d}.npz"
         if os.path.exists(f):
             continue
-        _, last = lm.readings(captions[k:k + chunk], ASK_NAME, LAYERS)
+        _, last = lm.readings(captions[k:k + chunk], ASK_NAME, LAYERS, batch=int(os.environ.get("BATCH", 16)))
         np.savez(f, last=last.astype(np.float16))
         print(f"captions {min(k + chunk, len(captions))}/{len(captions)}, {time.time() - t0:.0f}s", flush=True)
     parts = [np.load(f"{out}.last{k // chunk:03d}.npz") for k in range(0, len(captions), chunk)]

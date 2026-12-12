@@ -837,7 +837,7 @@ choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), its move test at the last token (step 52), and a decoder on the state's large directions
 (step 53).
 
-1. **Say vs See on a second model** (proposed as step 54). Repeat steps 52 and 53 on
+1. **Say vs See on a second model** (step 54, approved). Repeat steps 52 and 53 on
    Qwen2.5-3B-Instruct, with predictions fixed from them:
    * the accuracy-tuned decoder's part holds little of the objects' differences, and moving it
      never steers the answer;

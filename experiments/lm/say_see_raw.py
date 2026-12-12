@@ -15,7 +15,8 @@ ignored_swap's size).
     python experiments/lm/say_see_raw.py run OUT52 OUT       the moves (the model)
     python experiments/lm/say_see_raw.py analyse OUT|SMALL.npz
     python experiments/lm/say_see_raw.py slim OUT SMALL.npz
-    python experiments/lm/say_see_raw.py explore OUT|SMALL.npz   exploratory, added after seeing the results
+    python experiments/lm/say_see_raw.py explore OUT|SMALL.npz [SMALL52.npz]   exploratory, added after the results
+The layer is the one step 52's test chose on OUT52 (24 for Qwen2.5-1.5B). MODEL as in say_see.py.
 OUT52 is step 52's prefix (its .clip, .last, .fit and .run files). SMOKE as in say_see.py.
 """
 import os, sys, time
@@ -25,7 +26,6 @@ import say_see_last as sl
 from say_see import LM, ident, cos, names_in, targets, RIDDLES, ASK_NAME, MOVE_SEED
 
 SMOKE = ss.SMOKE
-L = 24
 LAMS = [10.0 ** k for k in range(9)]           # 1 to 1e8: raw features need a wider range than step 52's
 K_PC = 64
 RAND_SEED, SHUF_SEED = 5301, 5302
@@ -58,6 +58,7 @@ def object_means(c, X, objs):
 
 def fit(out52, out):
     t0 = time.time()
+    L = sl.chosen_layer(dict(np.load(out52 + ".run.npz")))   # the layer step 52's test chose (24 on 1.5B)
     c, f, fz = np.load(out52 + ".clip.npz"), np.load(out52 + ".last.npz"), np.load(out52 + ".fit.npz")
     li = list(f["layers"]).index(L)
     X = f["last"][:, li].astype(np.float64)
@@ -109,7 +110,7 @@ def fit(out52, out):
         lines.append(f"  {name:5s} reads {B.shape[1]:4d} dimensions: {share(D, B).mean():.3f} (random part "
                      f"{share(D, Br).mean():.3f})")
         save[f"share_{name}"] = share(D, B)
-    np.savez(out + ".fit.npz", lines=np.array(lines), mx=mx, my=my, **save)
+    np.savez(out + ".fit.npz", lines=np.array(lines), mx=mx, my=my, layer=L, **save)
     print("\n".join(lines))
     print(f"fit done, {time.time() - t0:.0f}s")
 
@@ -119,6 +120,7 @@ def run(out52, out):
     ss.check_riddles()
     c, f, r52, fz = (np.load(out52 + s) for s in (".clip.npz", ".last.npz", ".run.npz", ".fit.npz"))
     f3 = np.load(out + ".fit.npz")
+    L = int(f3["layer"])
     li = list(f["layers"]).index(L)
     objs, T, _ = targets(c)
     assert list(r52["objs"]) == objs
@@ -162,7 +164,7 @@ def run(out52, out):
         print(f"{name} moves, {time.time() - t0:.0f}s", flush=True)
     np.savez(out + ".run.npz", objs=np.array(objs), truth=truth, other=other, riddles=r52["riddles"],
              base=r52["base"], full52=r52[f"ans_{L}_full_swap"], read_own52=r52[f"ans_{L}_read_own"],
-             fit_lines=f3["lines"], same_read=same_read, same_full=same_full,
+             fit_lines=f3["lines"], same_read=same_read, same_full=same_full, layer=L,
              **{f"share_{n}": f3[f"share_{n}"] for n in ("std",) + NEW}, **save)
     print(f"run done, {time.time() - t0:.0f}s")
 
@@ -176,6 +178,7 @@ def analyse(out):
     print("\n".join(str(x) for x in r["fit_lines"]))
     objs, truth, other = list(r["objs"]), r["truth"], r["other"]
     n = len(truth)
+    L = int(r["layer"]) if "layer" in r else 24   # step 53's files predate the key
     fn = lambda a: sl.first_named(a, objs)
     nb = fn(r["base"])
     print(f"\nrepeat of step 52: riddle readings differ by at most {float(r['same_read']):.2g}; full_swap answers "
@@ -211,13 +214,14 @@ def analyse(out):
                                                     r["ans_pc64_ignored_swap"][i])))
 
 
-def explore(out):
+def explore(out, f52=None):
     """Exploratory, added after seeing step 53's results: which decoder agrees with what the model says,
     where it says something other than the riddle's object. Step 52's decoder ("std") is read from
     step 52's small results file in this folder."""
     from sklearn.metrics import roc_auc_score
     r = dict(np.load(out)) if out.endswith(".npz") else dict(np.load(out + ".run.npz"))
-    r52 = dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "say_see_last_qwen1.5b.npz")))
+    r52 = dict(np.load(f52 or os.path.join(os.path.dirname(os.path.abspath(__file__)), "say_see_last_qwen1.5b.npz")))
+    L = int(r["layer"]) if "layer" in r else 24
     objs, truth = list(r["objs"]), r["truth"]
     assert list(r52["objs"]) == objs and (r52["truth"] == truth).all()
     nb = sl.first_named(r["base"], objs)
@@ -246,6 +250,6 @@ if __name__ == "__main__":
     elif cmd == "slim":
         slim(sys.argv[2], sys.argv[3])
     elif cmd == "explore":
-        explore(sys.argv[2])
+        explore(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     else:
         analyse(sys.argv[2])
