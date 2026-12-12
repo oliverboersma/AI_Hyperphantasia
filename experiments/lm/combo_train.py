@@ -22,6 +22,9 @@ checkpoint (step 525) copied to OUT.ckpt.pt, it continues step 42's own run for 
     cp STEP42_SWAP.ckpt.pt OUT.ckpt.pt
     MODEL=... python experiments/lm/combo_train.py OUT STEP34_PREFIX STEP42_SWAP.train_first.npz old
 Step 49 runs the same with KEEP=1, which also keeps the adapter at every logged step (OUT.ad{step}.pt).
+Step 50 trains step 42's recipe afresh ("old" mode, no checkpoint) with a new seed, which sets both the
+order and the adapter's starting weights, keeping the adapter from step KEEP_FROM on:
+    KEEP=1 KEEP_FROM=400 MODEL=... python experiments/lm/combo_train.py OUT STEP34_PREFIX STEP42_SWAP.train_first.npz old SEED
 """
 import os, shutil, sys, time
 from pathlib import Path
@@ -34,6 +37,7 @@ SMOKE = AR.SMOKE
 N_TRAIN = AR.N_TRAIN
 STEPS_MAX = 2 if SMOKE else None
 KEEP = bool(os.environ.get("KEEP"))   # step 49: also keep the adapter at every logged step, OUT.ad{step}.pt
+KEEP_FROM = int(os.environ.get("KEEP_FROM", 0))   # step 50: only from this step on
 LOG_EVERY = AR.LOG_EVERY
 NEW = ["false_own", "true_other"]
 N_STEPS = 675                       # step 46's length: 5,400 examples of batch 8
@@ -54,11 +58,12 @@ def make_order(n, seed, steps):
     return order[:steps * AR.BATCH]
 
 
-def run(path, step34_prefix, step39_first, kinds="combo"):
+def run(path, step34_prefix, step39_first, kinds="combo", seed=None):
     assert kinds in SEED
     import torch
     from peft import LoraConfig, get_peft_model
-    torch.manual_seed(0)
+    order_seed = SEED[kinds] if seed is None else int(seed)   # step 50: a fresh run's seed
+    torch.manual_seed(0 if seed is None else int(seed))       # ... also sets the adapter's starting weights
     L = OC.LAYERS[T.MODEL]
     d = np.load(f"{step34_prefix}.dec.npz")
     dec = OC.Decoder(d["X"], d["y"])
@@ -117,8 +122,9 @@ def run(path, step34_prefix, step39_first, kinds="combo"):
     params = [p for p in pm.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=AR.LR, weight_decay=0.0)
     w_pos, w_neg = 0.5 / ex_y.mean(), 0.5 / (1 - ex_y.mean())
-    order = make_order(len(ex_i), SEED[kinds], N_STEPS)
-    print(f"kinds {kinds}: {len(order) // AR.BATCH} steps, order seed {SEED[kinds]}", flush=True)
+    order = make_order(len(ex_i), order_seed, N_STEPS)
+    print(f"kinds {kinds}: {len(order) // AR.BATCH} steps, order seed {order_seed}"
+          + ("" if seed is None else f", torch seed {seed}"), flush=True)
     log, run_loss, run_acc = [], [], []
     ck_path, start = f"{path}.ckpt.pt", 0
     if os.path.exists(ck_path):
@@ -168,7 +174,7 @@ def run(path, step34_prefix, step39_first, kinds="combo"):
             print(f"step {step + 1}: loss {np.mean(run_loss):.3f}, train acc {np.mean(run_acc):.3f}, "
                   f"{time.time() - t0:.0f}s", flush=True)
             run_loss, run_acc = [], []
-            if KEEP:
+            if KEEP and step + 1 >= KEEP_FROM:
                 torch.save({k: v for k, v in pm.state_dict().items() if "lora_" in k}, f"{path}.ad{step + 1}.pt")
             torch.save({"lora": {k: v for k, v in pm.state_dict().items() if "lora_" in k},
                         "opt": opt.state_dict(), "step": step + 1, "log": log}, ck_path)
@@ -179,4 +185,4 @@ def run(path, step34_prefix, step39_first, kinds="combo"):
 
 
 if __name__ == "__main__":
-    run(*sys.argv[1:5])
+    run(*sys.argv[1:6])
