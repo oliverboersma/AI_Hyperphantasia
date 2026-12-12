@@ -791,7 +791,7 @@ alone as the control (step 48), when in those extra steps the blind spot closes 
 choosing checkpoints by the move test in fresh runs (step 50), and a first
 Say vs See pilot with pictures (step 51).
 
-1. **Say vs See: a move test with power** (proposed as step 52). Step 51's move set the mean over
+1. **Say vs See: a move test with power** (step 52, approved). Step 51's move set the mean over
    the riddle's tokens and barely reached the answer. Read and move instead where the answer is
    computed: the last token of the short question. The last-token reading decodes as well as the
    mean (0.41 at layer 24). First require that replacing the whole last-token state with another

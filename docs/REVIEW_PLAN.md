@@ -6618,6 +6618,120 @@ move, at a place where the model uses the variable.
 * The AUCs, bits and sizes are exploratory.
 * One layer was moved, with one kind of move, the mean over the riddle's tokens.
 
+### 52. Say vs See: the move test at the last token
+
+*Approved with "Next step".* Step 51's move test had no power. Its move set the mean over the
+riddle's tokens, and even moving that whole mean redirected the answer only 5 times in 100. Each
+token kept its own content, and the model reads tokens, not their average.
+
+This step reads and moves where the answer is computed: the last prompt token of the short
+question ("What object is it? Answer with one or two words."). The first word of the answer is
+predicted from that token. The question stays step 51's: does the answer use the part of the
+state that the decoder reads? (`say_see_last.py`, Qwen2.5-1.5B-Instruct.)
+
+*The decoder.*
+* **Data:** step 51's photos, split, CLIP image embeddings and objects. The CLIP stage file is
+  reused.
+* **Reading:** the model reads each caption with the short question. The reading is the last
+  prompt token's state at layers 12, 16, 20 and 24.
+* **Decoder:** ridge, as in step 51, fitted separately at each layer. The penalty is chosen on the
+  tuning photos.
+* **Controls:**
+  * a shuffled-pairs control at each layer;
+  * the named control ("a photo of a giraffe", read the same way).
+
+*The moves.* Notation:
+* h is the riddle's last-token state at layer L.
+* μ_X is the mean last-token state over fitting captions that name object X, read the same way.
+* A is the right object.
+* B is step 51's other object for each riddle (the same draw, seed 5101).
+* P projects onto the 768-dimensional part of the state that the decoder at layer L reads.
+* R projects onto a random 768-dimensional part (seed 5201 + L).
+
+The moves act only at the last token, while the prompt is read:
+* **read_swap:** P(μ_B − h).
+* **read_own:** P(μ_A − h). The control for disturbing the state at all.
+* **ignored_swap:** (1 − P)(μ_B − h).
+* **random_swap:** R(μ_B − h). Is the decoder's part special, or would any part of that size do?
+* **full_swap:** μ_B − h. The power check.
+* **patch** (reported): the whole state replaced by that of the riddle about B of the same kind
+  (look or fact).
+
+The model then gives its short answer, greedy, up to 12 tokens. The answer "names the target" if
+the first of the 50 objects it names is B.
+
+*Choosing the layer.* The layer is chosen where full_swap gains most over read_own in naming the
+target, the earliest on ties. All four layers are reported. This choice uses the same riddles as
+the tests below. That is fair to M2 and M3, because the layer is chosen on the whole move, not on
+either part. It may favour M1 slightly.
+
+*The parser.* It is step 51's, with two fixes decided before this run. Chinese, Japanese and
+Korean characters count as word breaks: step 51 missed "Toilet冲水阀", and this step's smoke run
+missed "Train犬". "Automobile" names the car, which step 51 missed.
+
+*Checked before writing this.*
+* **A smoke run** (60 photos, 4 riddles, layers 12 and 24) runs every stage. Its outputs, which
+  I saw:
+  * At layer 24, full_swap turned "Dog" into "Train犬" and "Train".
+  * read_swap did the same on one riddle.
+  * At layer 12, nothing changed an answer.
+
+  These are four riddles and are not read as results.
+* **The move lands.** The first smoke check failed: its error was 24% of the move's largest entry.
+  So I compared, with a random move, the moved state with the intended one rounded to bf16. They
+  are identical. The last token holds entries up to about 30. Rounding those to bf16 errs by
+  about 0.1, which is large next to a small move's largest entry, but it is the model's own
+  precision.
+
+  So the check now asserts four things:
+  * the moved last token equals the intended state in bf16, exactly;
+  * no other token changes;
+  * the next layer changes;
+  * the recorded states are the block's output.
+
+  The rounding, as a share of the move's size, is reported: 0.004 to 0.04 in the smoke run.
+* **The caption readings started before this was committed.** They print nothing about decoding,
+  riddles or moves.
+
+*Expectations, written before the run:*
+* **C1.** The move check passes at every layer (asserted).
+* **D1.** At every layer, the decoder's test top-1 among 500 photos is at least 0.05, and the
+  shuffled control's is 0.01 or less.
+* **C3.** The named control's top-1 among 50 is at least 0.8, at the chosen layer.
+* **P0 (power).** At the chosen layer, the answer names the target under full_swap at least 0.2
+  more often than under read_own. If it fails, the move tests are void, as in step 51.
+* **M1.** read_swap names the target more often than read_own. The difference is at least 0.2,
+  with a one-sided exact McNemar test at p < 0.05.
+* **M2.** read_swap names the target more often than ignored_swap, McNemar p < 0.05.
+* **M3.** read_swap names the target more often than random_swap, McNemar p < 0.05.
+* **Reported:** patch; the unmoved answers; see at the last token on the riddles; all layers.
+
+My guesses:
+* C1, D1 and C3 hold. The decoder is best at layer 24, with test top-1 about 0.4.
+* P0 holds, with layer 24 chosen. There, full_swap names the target 0.3 to 0.6 more often than
+  read_own. At layer 12 it barely moves answers, because later layers read the riddle's tokens
+  again.
+* M1 and M2 hold. M3 holds narrowly: a random half also carries much of the object.
+* patch names the target in at least half the riddles at layer 24.
+
+What each outcome would mean:
+* **P0 fails at every layer.** The last token alone does not decide the answer at these layers.
+  The test still has no power, and a move at several tokens or layers is next.
+* **M1, M2 and M3 hold.** The part of the last token's state that the decoder reads carries what
+  the answer uses, more than the rest or a random part of the same size. At this site, say reads
+  see.
+* **M1 holds but M3 fails.** Moving any half of the state toward B moves the answer, so the
+  decoder's part is not special. The object dominates the state, and every large part carries it.
+* **M1 fails while P0 holds.** The answer uses the state, but not through the decoder's part.
+
+*Limits fixed in advance.*
+* One model, one question wording, greedy answers, 100 riddles.
+* The layer is chosen on the same riddles.
+* The decoder's part is half the state. That is a coarse split, which is why the random half is
+  there.
+* The averages μ come from captions, not riddles.
+* One move site, the last token.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
