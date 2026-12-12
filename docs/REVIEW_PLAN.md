@@ -6425,6 +6425,199 @@ What each outcome would mean:
   that the model sees anything.
 * The moves are large. read_own is there to show how much any large move disturbs the model.
 
+*Results* (`experiments/lm/say_see_qwen1.5b.out.txt`, `say_see_qwen1.5b.npz`). The full readings
+are 57 MB, so the repo keeps a small file instead. It holds each channel's scores against the 50
+objects and every answer. `analyse` gives the same output from it as from the full files (checked
+with `diff`).
+
+**Decoding.** Each caption's photo is picked among the 500 test photos. Chance is 0.002. The
+penalty is chosen on the tuning photos.
+
+| reading | layer 0 | 4 | 8 | 12 | 16 | 20 | 24 | 28 |
+|---|---|---|---|---|---|---|---|---|
+| mean over the caption's tokens | 0.362 | 0.374 | **0.404** | 0.394 | 0.385 | 0.400 | 0.392 | 0.389 |
+| last prompt token | 0.002 | 0.312 | 0.324 | 0.340 | 0.342 | 0.328 | 0.412 | 0.405 |
+
+* CLIP's text encoder with the same ridge: 0.448.
+* Shuffled pairs, at layer 8: 0.003.
+* The tuning photos chose layer 8 for see (0.440 on tuning).
+* The last token at layer 0 is the same token in every prompt, so it carries nothing.
+
+**Riddles.** 50 objects, 100 riddles; see reads layer 8. The named control ("a photo of a giraffe")
+picks the right object for all 50.
+
+The one-or-two-word answer:
+* names the right object in 68 of 100;
+* names another of the 50 objects in 8;
+* names none of them in 24.
+
+| channel, among 50 objects | top-1 | bits | mean rank score | p |
+|---|---|---|---|---|
+| **see** (layer 8, before any answer) | 0.79 | 3.72 | 0.986 | 0.0001 |
+| see, layer 0 (word embeddings only) | 0.62 | 2.55 | 0.959 | 0.0001 |
+| CLIP text of the riddle | 0.87 | 4.36 | 0.991 | 0.0001 |
+| say, the sentence decoded | 0.84 | 4.11 | 0.968 | 0.0001 |
+| say, three words decoded | 0.78 | 3.65 | 0.960 | 0.0001 |
+
+* See minus layer 0, paired: +0.028, p 0.001.
+* The look riddles (50): see 0.998, layer 0 0.993, short answer right 0.78.
+* The fact riddles (50): see 0.975, layer 0 0.924, short answer right 0.58.
+
+**The wrong-answer test.** It covers 32 riddles whose short answer does not name the right object.
+The mean rank score of the right object, by channel:
+* see 0.964 (p 0.0001);
+* layer 0: 0.939;
+* CLIP text: 0.981;
+* the sentence: 0.942.
+
+Paired differences:
+* see minus the sentence: +0.022, p 0.15;
+* see minus layer 0: +0.025, p 0.16.
+
+In the 8 riddles where the answer names another object, see ranks the right object above the
+named one in 6 (p 0.14).
+
+**The move test.** At layer 8, the decoder reads a 768-dimensional part of the 1536-dimensional
+state.
+
+| move | size | see's top object: target | own | answer names: target | own | none | sentence decodes to target |
+|---|---|---|---|---|---|---|---|
+| none | – | 0.00 | 0.79 | 0.00 | 0.68 | 0.24 | 0.00 |
+| read_swap | 8.7 | 1.00 | 0.00 | 0.00 | 0.66 | 0.26 | 0.01 |
+| read_own | 7.1 | 0.00 | 1.00 | 0.00 | 0.71 | 0.23 | 0.00 |
+| ignored_swap | 16.4 | 0.00 | 0.79 | 0.01 | 0.64 | 0.25 | 0.00 |
+| full_swap | 18.5 | 1.00 | 0.00 | 0.05 | 0.52 | 0.35 | 0.02 |
+
+* read_swap against read_own: 0 against 0 riddles where only one of them names the target.
+* read_swap against ignored_swap: 0 against 1.
+* full_swap against read_own: 5 against 0, p 0.03.
+
+*Scored against the expectations:*
+* **C1 holds.** The moved mean is within 2.9% of the intended one.
+* **C2 holds.** Under read_swap, see lands on the target for all 100 riddles. Under ignored_swap,
+  see's top object is unchanged for all 100. But see under a move is computed from the intended
+  moved reading, not read back from the moved model. So C2 checks the projection's arithmetic and
+  could hardly fail. C1 is the check that the moved model holds that reading. I should have said
+  this in the pre-registration.
+* **C3 holds.** The named control is 1.00.
+* **D1 holds.** Test top-1 is 0.404, 200 times chance. The shuffled control is 0.003.
+* **D2 (reported).** CLIP's text encoder beats see on both:
+  * the test photos: 0.448 against 0.404;
+  * the riddles: top-1 0.87 against 0.79.
+
+  By the rule fixed in advance, see's content is semantic, and I do not call it imagery.
+* **R1 holds.** 0.986, p 0.0001.
+* **R2 holds.** +0.028, p 0.001.
+* **The wrong-answer test was run.** 32 wrong answers, at least the 10 needed.
+  * W1 holds: 0.964, p 0.0001.
+  * W2 fails: +0.022, p 0.15.
+  * W3 fails: +0.025, p 0.16.
+* **M1 fails.** No riddle's answer names the target under read_swap, and none under read_own.
+* **The power check fails.** full_swap names the target 0.05 more often than read_own, against the
+  0.2 needed. By the rule fixed in advance, a move at this layer is too weak, and the failed M1
+  says nothing.
+* **M2 (reported).** read_swap 0.00, ignored_swap 0.01.
+
+My guesses:
+* C1 to C3 and D1 hold, and CLIP's text beats the decoder: right.
+* The short answer is right on 60 to 85%: right (68%).
+* R1 holds, R2 holds narrowly, and layer 0 is above chance: right (layer 0 scores 0.959).
+* W1 holds: right. W2 holds: **wrong.** W3 fails: right.
+* M1 holds: **wrong**, and the test had no power.
+* full_swap moves answers more than read_swap, and read_swap more than ignored_swap: **wrong** in
+  the second half. read_swap moved none, and ignored_swap moved one.
+
+*Exploratory, added after the results* (`say_see.py explore`):
+1. **Half the wrong short answers are said in the sentence.** In 16 of the 32, the model's own
+   sentence names the right object. Examples:
+   * The Trojan horse riddle: the short answer is "Ajax"; the sentence is "I envision the Trojan
+     Horse, an ancient wooden sculpture…".
+   * The elephant riddle: "Axe"; the sentence is "I envision an elephant…".
+
+   On right answers, the sentence names the object in 52 of 68.
+2. **Four "wrong" answers are parser misses.** Judged by eye, these name the right object:
+   * "automobile": a synonym missing from the word list;
+   * "花瓶": "vase" in Chinese;
+   * "Toilet冲水阀": Chinese characters straight after the word, so it fails the word-boundary
+     match;
+   * "Homer's favorite snack is a don": cut off by the 8-token limit.
+
+   Without them (28 riddles), the conclusions do not change:
+   * see minus the sentence: +0.026, p 0.14;
+   * see minus layer 0: +0.005, p 0.40.
+3. **Where neither the short answer nor the sentence names it** (16 riddles), the top object is
+   the right one:
+   * for see in 6;
+   * for layer 0 in 6;
+   * for CLIP's text of the riddle in 12.
+
+   A text encoder that sees only the riddle beats the model's own state on the model's misses.
+4. **Whether a channel predicts a right short answer** (AUC of its rank score for the right
+   object):
+   * see 0.64;
+   * layer 0: 0.62;
+   * the sentence: 0.63;
+   * CLIP text: 0.54.
+5. **Bits depend on which "say".** Wolpaw's formula on the shares above:
+   * see: 3.72 bits per riddle;
+   * the short answer (right 0.68): 2.94;
+   * the sentence: 4.11.
+
+   So the plan's "unspoken information", see minus say, is +0.78 bits against the short answer
+   and −0.39 against the sentence.
+6. **full_swap disturbs more than it redirects.** It changed the object the short answer names on
+   34 of 100 riddles. Only 5 of those changed to the target. In 20, a right answer became none or
+   another object, often a near neighbour: "cat" became "Dog"; "Broccoli" became "Cauliflower".
+7. **Why the moves are weak.** This was measured with the model, at layer 8, as means over
+   riddles:
+   * a riddle token's state has norm 46.7;
+   * the mean over the riddle's tokens has norm 30.3;
+   * a token's distance from that mean is 35.6, of which 16.5 lies in the read part.
+
+   read_swap moves the read part's mean by 8.7, about half a token's own spread there. The move
+   sets the average over the tokens, and each token keeps its own content. The pre-registration
+   called these moves large. Against each token's own state, they are not.
+
+*What step 51 shows.*
+1. **The decoder reads pictures from a text model, mostly from the words.**
+   * It picks a caption's photo out of 500 in 40% of tries.
+   * Word embeddings averaged, with no computation by the model, reach 36%.
+   * CLIP's text encoder reaches 45%.
+2. **Before it answers, the model's state at layer 8 points to the object a riddle never names.**
+   It finds the right object out of 50 for 79 of the 100 riddles. Its first 8 layers add to what
+   the words give, most on the fact riddles, where the object must be recalled rather than
+   described: 0.975 against 0.924. But CLIP's text encoder, reading the riddle alone, does better
+   still. So this is meaning that any good text encoder gets, not evidence of imagery.
+3. **No unspoken information was found.**
+   * Against a one-or-two-word answer, see seems to know more.
+   * Against the model's own sentence, it knows less.
+   * Half the wrong short answers are said in the sentence.
+   * Where the model says the object nowhere, see does no better than the word embeddings.
+4. **The move test had no power.** Setting the mean reading at layer 8 to another object's average
+   puts the decoder's output on that object every time, but it changes no answer to it. Even
+   moving the whole mean does so only 5 times in 100. The mean over a riddle's tokens is a summary
+   that the decoder reads. It is not a variable the model uses in one place.
+
+*For AI safety.* A decoder that reads striking content out of a model's activations can be reading
+the input's words. Before it counts as the model's own computation, it must beat a reading of the
+input alone. Here that means layer 0 and an outside text encoder, and it barely beat one and lost
+to the other. This is step 43's lesson in a new setting: agreement can come from a shared input.
+
+A claim that a model "knows more than it says" depends on what counts as saying. With a terse
+answer, the reading looked like hidden knowledge. Against the model's own sentence, that knowledge
+was gone. So a monitor should be compared with the model's best report, not its shortest one.
+
+As in step 31, decoding well does not make a reading a handle on behaviour. Testing that needs a
+move, at a place where the model uses the variable.
+
+*Limits.*
+* The limits fixed in advance.
+* C2 was arithmetic.
+* The parser missed 4 of the 32 wrong answers; scoring them did not change W2 or W3.
+* The answer limit of 8 tokens cut one answer.
+* The AUCs, bits and sizes are exploratory.
+* One layer was moved, with one kind of move, the mean over the riddle's tokens.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

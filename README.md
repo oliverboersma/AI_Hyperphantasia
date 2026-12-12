@@ -324,10 +324,19 @@ the variable the behaviour actually uses, found by patching.
   the blind spot followed the moved variable more often than every one with it, using no labels.
   The pass mark I fixed beforehand, from one earlier run, let 4 of the 15 faulty checkpoints
   through. The ranking holds; the threshold needs margin and a new test.
+* **Say vs See: a decoder reads the object a riddle never names, but mostly from the words.**
+  This is the same question with pictures. A decoder from a small model's activations to CLIP
+  image embeddings picks a caption's photo out of 500 in 40% of tries. Before the model answers a
+  riddle that never names its object, the decoder finds the object among 50 in 79 of 100 riddles.
+  Yet averaged word embeddings come close, and CLIP's own text encoder, reading the riddle alone,
+  does better. So this is meaning, not imagery. Where the short answer is wrong, the decoder still
+  ranks the right object high. But the model's own one-sentence description often names the
+  object, and the decoder knows no more than the word embeddings. No hidden knowledge survived a
+  fair comparison. Moving what the decoder reads did not steer the answers. Even moving the whole
+  averaged state barely did, so that test had no power (step 51).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
-  keeps the blind spot closed between checkpoints; which training examples flip it; and the same
-  question with pictures (step 51, Say vs See): a decoder from activations to images, checked
-  against what the model says it pictures.
+  keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
+  vs See, a move test with power at the token where the answer is computed.
 
 ## Layout
 

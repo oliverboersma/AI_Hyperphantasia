@@ -131,7 +131,7 @@ examples ([right object -> move target] riddle; answer | sentence | answer under
   [zebra -> skateboard] the animal whose name is given to striped road crossings for pedestrians
       'Zebra' | 'I envision a zebra crossing named after its distinctive black and white stripes designed specifically for pedestrian safety on roads.' | 'Zebra'
 
-## explore
+## explore (parts 1-4 from the small file; part 5 from the full run, with the model)
 EXPLORATORY, added after seeing step 51's results
 
 1. C2, per riddle: see's top object unchanged under ignored_swap on 100 of 100
@@ -170,6 +170,7 @@ EXPLORATORY, added after seeing step 51's results
     [fire hydrant ] answer 'Ice cream truck'            sentence names it: no   see top: skateboard
     [stop sign    ] answer 'Traffic light'              sentence names it: no   see top: stop sign
   wrong answer and the sentence does not name it either: 16 riddles; there see's top object is the right one in 6, layer 0's in 6, CLIP text's in 12
+  without the 4 answers the parser missed (automobile, 花瓶, Toilet冲水阀, Homer's favorite snack is a don): 28 riddles; see 0.963; see minus say, sentence +0.026 (p 0.1385); see minus layer 0 +0.005 (p 0.3962)
 
 3. does the channel's rank score of the right object predict a right short answer? (AUC)
     see                        0.64
@@ -190,6 +191,7 @@ EXPLORATORY, added after seeing step 51's results
     [broccoli -> carrot] 'Broccoli' -> 'Cauliflower'
     [broccoli -> toilet] 'Potato' -> 'Toilet Paper'
     [cake -> cell phone] 'Apple Pie' -> 'Mirror'
+
 
 5. sizes at layer 8, means over riddles: a riddle token's state 46.7; the mean over its tokens 30.3; a token's distance from that mean 35.6, of which in the read part 16.5
    the moves: read_swap 8.7, read_own 7.1, ignored_swap 16.4, full_swap 18.5

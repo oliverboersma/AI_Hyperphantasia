@@ -735,6 +735,42 @@ Four readers, all on the same networks and all scored by the same interventions
     where it was shown to be used (finding 9); inside the row, where it is not used (finding 10),
     nothing here says it would.
 
+
+12. **A decoder that reads pictures from a text model reads mostly its words, and the model says
+    what the decoder sees** (step 51, Say vs See, Qwen2.5-1.5B-Instruct). A ridge decoder from the
+    model's activations to CLIP image embeddings was fitted on 4,000 COCO photos and their
+    captions.
+    * **Decoding works.** It picks a held-out caption's photo out of 500 in 40% of tries.
+    * **Mostly from the words.** Averaged word embeddings, with no computation by the model,
+      reach 36%, and CLIP's own text encoder 45%.
+    * **Riddles.** The riddles never name their object. Read at layer 8, before the model answers,
+      the decoder finds the object among 50 in 79 of 100. The model's own layers add to the words,
+      most on riddles that need recall: mean rank score 0.975 against 0.924 for the word
+      embeddings. But CLIP's text encoder, reading the riddle alone, does better (0.87 top-1). So
+      by the plan's own rule this is meaning, not imagery.
+    * **The wrong-answer test.** It was the test fixed in advance for "the model holds what it does
+      not say". The decoder still ranks the right object high where the short answer is wrong
+      (0.964). It does no better than the model's own decoded sentence (+0.022, p 0.15), or than
+      the word embeddings (+0.025, p 0.16).
+
+      Half the wrong one-or-two-word answers are said in the sentence: "Ajax" for the Trojan horse,
+      with "I envision the Trojan Horse…" in the sentence. Where the model names the object
+      nowhere, the decoder's top object is right in 6 of 16, the word embeddings' in 6, and CLIP
+      text's in 12. Measured in bits, the decoder carries more than the short answer but less than
+      the sentence. So whether there is "unspoken information" depends on which answer counts as
+      said.
+    * **The move test had no power.** Setting the part of the riddle's mean state that the decoder
+      reads to another object's average moved the decoder's output every time, and the answer
+      never. Even moving the whole mean redirected the answer only 5 times in 100, below the 0.2
+      the test needed. The move shifts the average over the riddle's tokens by about half of each
+      token's own spread; each token keeps its content, and the model reads tokens, not their
+      average.
+
+    For AI safety: an impressive readout of content from activations has to beat a readout of the
+    input alone before it says anything about the model's own computation. A claim that a model
+    knows more than it says has to be made against its best report, not its tersest. Here, both
+    checks removed the effect.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -752,50 +788,55 @@ what that report uses where it misses (step 43), a reading of the claimed place 
 whether the blind spot is a wording or a combination (step 45), training the missing combination
 (step 46), whether the new report reads the variable on the claims (step 47), more training
 alone as the control (step 48), when in those extra steps the blind spot closes (step 49), and
-choosing checkpoints by the move test in fresh runs (step 50).
+choosing checkpoints by the move test in fresh runs (step 50), and a first
+Say vs See pilot with pictures (step 51).
 
-1. **Say vs See: the same question with pictures** (step 51, approved). A decoder from a language
-   model's activations to image embeddings, fitted on captioned photos, is a reading with a known
-   right answer. Riddles that never name an object test whether the decoded picture lands on it
-   before the model answers; where the model answers wrong, does the reading still point to the
-   right object; and moving what the decoder reads, does the model's answer follow?
+1. **Say vs See: a move test with power** (proposed as step 52). Step 51's move set the mean over
+   the riddle's tokens and barely reached the answer. Read and move instead where the answer is
+   computed: the last token of the short question. The last-token reading decodes as well as the
+   mean (0.41 at layer 24). First require that replacing the whole last-token state with another
+   riddle's moves the answer to that riddle's object, at least 0.2 more often than the control
+   move. Only then ask whether moving the part the decoder reads does.
 2. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.
-3. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
+3. **Say vs See: unspoken information against the best report.** Use more and harder riddles,
+   so that the model misses more often. Take say as the better of the short answer and the
+   sentence, and add synonyms, other languages and a longer answer limit to the parser.
+4. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
    its blind spot stays closed between checkpoints while step 42's run wanders, the combinations
    help after all: they make the closed state stable.
-4. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
+5. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
    training batches, that flip the blind cell. Which training examples push the report onto the
    variable, and which push it off?
-5. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
+6. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
    combinations neither report has seen (a claim about another person, two claims that disagree,
    a hedged claim). Wherever the reading and the report disagree, or a move of the variable fails
    to turn the verdict, is a candidate blind spot; step 47 found that the second works even where
    no answer is wrong.
-6. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
+7. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
    a claim's place and the premises' place disagree. Compare it with the variable's own reading
    and with the trained reports, on prompts with no claim, true claims and false ones.
-7. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
+8. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
-8. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
+9. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
    reading of Qwen's inside rank near what x's name alone gives. Finding 10's lowest readings
    (0.58 and up) should be checked the same way.
-9. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+10. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
    z's token, then a subspace fitted to the answers. The effect is small and the answers near
    chance, so this is lower value.
-10. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+11. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-11. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+12. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-12. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+13. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-13. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+14. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

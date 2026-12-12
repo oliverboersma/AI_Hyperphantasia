@@ -741,6 +741,17 @@ def explore(out):
           f"object is the right one in {(base == truth)[held].sum()}, layer 0's in "
           f"{(sims['see, layer 0'].argmax(1) == truth)[held].sum()}, CLIP text's in "
           f"{(sims['CLIP text of the riddle'].argmax(1) == truth)[held].sum()}")
+    # 2b. answers judged by eye, after the results, to name the right object although the parser missed
+    # them: a synonym not in the word list, two answers partly or wholly in Chinese, one cut off by the
+    # 8-token limit
+    by_eye = ("automobile", "花瓶", "Toilet冲水阀", "Homer's favorite snack is a don")
+    W2 = W & ~np.isin([str(x) for x in r["say_name"]], by_eye)
+    rng = np.random.default_rng(PERM_SEED)
+    rs = {k: rank_scores(s, truth) for k, s in sims.items()}
+    print(f"  without the {W.sum() - W2.sum()} answers the parser missed ({', '.join(by_eye)}): {W2.sum()} riddles; "
+          f"see {rs['see'][W2].mean():.3f}; see minus say, sentence {(rs['see'] - rs['say, sentence'])[W2].mean():+.3f} "
+          f"(p {flip_p((rs['see'] - rs['say, sentence'])[W2], rng):.4f}); see minus layer 0 "
+          f"{(rs['see'] - rs['see, layer 0'])[W2].mean():+.3f} (p {flip_p((rs['see'] - rs['see, layer 0'])[W2], rng):.4f})")
     # 3. does the reading predict whether the answer is right?
     print("\n3. does the channel's rank score of the right object predict a right short answer? (AUC)")
     for k, s in sims.items():
