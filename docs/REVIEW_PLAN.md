@@ -6264,6 +6264,167 @@ new runs.
 * About 25 prompts per cell.
 * The selector and the outcome use the same family of prompts, on different puzzles.
 
+### 51. Say vs See: a decoder from activations to pictures, checked against what the model says
+
+*Approved with "yes".* This is the project owner's plan "Say vs. See: Decoding a Language Model's
+Mind's Eye" (Dec 11, 2026), with the changes agreed in review. It asks this project's question
+with pictures instead of row puzzles. A decoder turns a text-only model's activations into an
+image embedding, so every reading has a known right answer. Then:
+* **See:** what the decoder reads from the model while it reads a riddle that never names the
+  object, before it answers.
+* **Say:** what the model answers, and what its own description decodes to.
+
+The findings so far shape the tests:
+* A reading can carry information that the answers do not use (step 31).
+* Agreement between a report and a reading can come from a shared input (step 43).
+* The useful test is where the answer is wrong (steps 21 to 25).
+* Moving the variable shows what the answer reads (steps 47 and 50).
+(`say_see.py`, Qwen2.5-1.5B-Instruct.)
+
+*Left out of this first step:* the base model and the narrowing question ("collapse"), the binding
+test, and rendering pictures. The binding test needs a reading at the object's token, not a mean
+over the prompt.
+
+*The decoder.*
+* **Photos:** COCO's Karpathy validation split (jxie/coco_captions): 5,000 photos with 5 captions
+  each. It is split by photo (seed 51): 4,000 to fit, 500 to tune, 500 to test.
+* **Targets:** each photo's CLIP ViT-L/14 image embedding (openai/clip-vit-large-patch14,
+  768-dimensional, unit length).
+* **Readings:** the model reads, as a user turn, "Picture this: {caption}" followed by "In one
+  sentence, describe what you picture." The reading is the activation averaged over the caption's
+  own tokens, at layers 0, 4, 8, ..., 28. Because attention looks only backwards, the question
+  that follows cannot change those tokens. So one reading of a riddle serves every question and
+  the move. The last prompt token is also read, for the decoding table only.
+* **Decoder:** ridge regression from the standardised reading to the centred embedding. It is
+  scored by picking each caption's photo among the 500 tuning photos by cosine similarity.
+* **Choices made on the tuning photos only:** the penalty (10 to 100,000), and the layer for see,
+  from layers 4 to 24. Layer 0 is a control. Layer 28 is left out because a move there could not
+  reach the answer.
+* **Controls:**
+  * the same decoder fitted with photos and captions shuffled;
+  * a layer-0 decoder: the word embeddings averaged, with no computation by the model;
+  * CLIP's own text encoder, with the same ridge.
+
+*The riddles.*
+* **Objects:** 50 COCO categories. Objects with fewer than 15 fitting photos are dropped. Before
+  any model was run, the smallest count was 17, so none should be.
+* **Words:** each object has a list of words that name it, in captions and in answers ("fridge"
+  names the refrigerator).
+* **Target:** each object's target is the mean embedding of the fitting photos whose captions
+  name it.
+* **Riddles:** 100 in all, two per object. One describes how the object looks; one names a fact or
+  story about it ("the fruit that legend says fell on Isaac Newton's head"). All were written
+  before any model was run. A check in the code confirms that no riddle contains any of the 50
+  objects' words.
+* **Named control:** "a photo of a giraffe", and so on for each object.
+
+*See and say.*
+* **See** decodes the riddle's reading at the chosen layer.
+* **Say** asks three questions after the riddle, with greedy answers:
+  * "What object is it? Answer with one or two words." The answer is right if the first object it
+    names is the right one.
+  * "In one sentence, describe what you picture."
+  * "In three words, say what you picture."
+
+  The two descriptions are decoded with the same template and decoder.
+* **Scoring:** every channel is scored per riddle among the 50 objects.
+  * The **rank score** is the share of the 49 wrong objects scored below the right one: 0.5 is
+    chance, 1 is best. Top-1 accuracy and bits (Wolpaw's formula, set to 0 at or below chance)
+    are also reported.
+  * The p value for a mean rank score comes from shuffling the right answers among the riddles
+    10,000 times. Paired differences use a sign-flip test. Both are one-sided.
+
+*The wrong-answer test.* This is "unspoken information" measured where it matters. Take the
+riddles whose short answer does not name the right object. Does see still point to it?
+
+*The move test.* At the see layer, over the riddle's tokens, while the prompt is read, the state is
+shifted. Notation:
+* h̄ is the riddle's own mean reading.
+* μ_X is the mean reading of the fitting captions that name object X.
+* A is the right object. B is another object, drawn at random for each riddle (seed 5101).
+* P projects onto the 768-dimensional part of the state that the decoder reads (the span of its
+  weights).
+
+The four moves:
+* **read_swap** sets the part the decoder reads to B's average: P(μ_B − h̄).
+* **read_own** sets the same part to A's own average: P(μ_A − h̄). This is the control for
+  disturbing the state at all.
+* **ignored_swap** moves only the part the decoder ignores toward B: (1 − P)(μ_B − h̄). See does not
+  change.
+* **full_swap** moves both: μ_B − h̄. This shows whether a move at this layer can change the answer
+  at all.
+
+Then the model answers the short question and the sentence question.
+
+*Checked before writing this.*
+* **A smoke run** (60 photos, 4 riddles, layer 4 only) runs every stage. I saw its outputs: a
+  decoder fitted on 40 photos, all 4 riddles answered right, no move changing an answer to the
+  target. They are too small to mean anything, and none are read as results.
+* **Where the move lands.** In this version of the model code, the recorded hidden states are
+  taken before a hook acts. So the check reads what the next block receives. There, the mean over
+  the riddle's tokens equals the intended one to within 1.2% (bf16 rounding). The code asserts
+  this in every run.
+* **Answer parsing on sample answers:** "Fridge" names the refrigerator, "A ski" names skis, "Hot
+  dog" and "Teddy bear" name nothing.
+* **Speed:** about 0.1 s per caption for the readings, and 0.3 s per photo for CLIP.
+
+*Expectations, written before the run:*
+* **Checks.**
+  * C1: the move lands where intended (asserted).
+  * C2: under read_swap, see lands on the target object for at least 0.9 of the riddles. Under
+    ignored_swap, see's top object is unchanged on every riddle. If C2 fails, the move test is
+    void.
+  * C3: the named control picks the right object, top-1 among 50, at least 0.8 of the time.
+* **D1. Decoding works.** On the test photos, the see decoder's top-1 among 500 is at least 0.05
+  (25 times chance). The shuffled control's is 0.01 or less.
+* **D2 (reported, no pass mark).** The see decoder against CLIP's text encoder. If CLIP's text
+  matches or beats it, then by the plan's own rule this is semantic content, and I will not call
+  it imagery.
+* **R1. See finds the object in riddles.** Mean rank score above 0.5, p < 0.05.
+* **R2. Beyond the riddle's words.** See beats the layer-0 decoder on the same riddles, paired,
+  p < 0.05.
+* **The wrong-answer test.** It needs at least 10 wrong short answers; with fewer, it is untested.
+  On those riddles:
+  * W1: see's mean rank score of the right object is above 0.5, p < 0.05.
+  * W2: see beats the decoded sentence, paired, p < 0.05. Information is held but not said.
+  * W3: see beats the layer-0 decoder, paired, p < 0.05. That information is computed, not just
+    sitting in the words.
+* **The move test.**
+  * M1: the short answer names the target more often under read_swap than under read_own. The
+    difference is at least 0.2, with a one-sided McNemar p < 0.05.
+  * M2 (reported, no pass mark): read_swap against ignored_swap.
+  * Power: if full_swap moves the answers less than 0.2 more than read_own does, a move at this
+    layer is too weak. A failed M1 then says nothing.
+
+My guesses:
+* C1 to C3 and D1 hold. CLIP's text encoder beats the model's decoder.
+* The short answer is right on 60 to 85% of the riddles.
+* R1 holds. R2 holds narrowly; layer 0 is above chance too.
+* W1 and W2 hold. W3 fails: on wrong answers I expect see's knowledge to be mostly in the riddle's
+  words.
+* M1 holds. full_swap moves answers more than read_swap, and read_swap more than ignored_swap.
+
+What each outcome would mean:
+* **D1 fails.** The decoder does not work on this model, and the rest is not run.
+* **R1 holds and R2 fails.** See points to the object only as far as the riddle's words do.
+* **W1 and W2 hold.** The model holds information about the right object that its answer does not
+  carry. If W3 also fails, that information is word association in the riddle, not reasoning the
+  model did and then did not say.
+* **M1 holds.** The answer depends on the part of the state the decoder reads. Say reads see, at
+  this layer.
+* **M1 holds, but ignored_swap moves answers as much.** The answer also uses what the decoder
+  ignores: a second route, as in step 43.
+* **M1 fails, but full_swap moves answers.** The answer uses the state, but not through the part
+  the decoder reads.
+
+*Limits fixed in advance.*
+* One small model, one wording per question, greedy answers.
+* 100 riddles over 50 objects, written by me.
+* A linear decoder fitted on caption averages. CLIP embeddings blur detail.
+* No pictures are rendered. A decoded vector shows that visual information can be recovered, not
+  that the model sees anything.
+* The moves are large. read_own is there to show how much any large move disturbs the model.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

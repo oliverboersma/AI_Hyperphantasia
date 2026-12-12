@@ -239,7 +239,7 @@ def clip(out):
         ims = [Image.open(io.BytesIO(imgs[c])).convert("RGB") for c in photos[i:i + 32]]
         with torch.no_grad():
             e = model.get_image_features(**proc(images=ims, return_tensors="pt"))
-        e = getattr(e, "image_embeds", e)
+        e = getattr(e, "pooler_output", e)     # the projected embedding (equals CLIPModel's image_embeds)
         img.append(torch.nn.functional.normalize(e, dim=-1).numpy())
         if i % 640 == 0:
             print(f"images {i + len(ims)}/{len(photos)}, {time.time() - t0:.0f}s", flush=True)
@@ -251,7 +251,7 @@ def clip(out):
             with torch.no_grad():
                 e = model.get_text_features(**proc(text=ts[i:i + 256], return_tensors="pt", padding=True,
                                                     truncation=True))
-            e = getattr(e, "text_embeds", e)
+            e = getattr(e, "pooler_output", e)
             out_.append(torch.nn.functional.normalize(e, dim=-1).numpy())
         return np.concatenate(out_)
     np.savez(out + ".clip.npz", photos=np.array(photos), split=np.array([N_FIT, N_TUNE, N_TEST]),
@@ -304,34 +304,64 @@ class LM:
             last.append(np.stack([hs[l][:, -1].float().numpy() for l in layers], 1))
         return np.concatenate(mean), np.concatenate(last)
 
+    def hook(self, layer, mask, deltas):
+        """Add one vector per prompt to the residual stream after `layer` (hidden_states[layer]) at the
+        masked tokens, while the prompt is read (not at generated tokens)."""
+        torch = self.torch
+        add = torch.tensor(mask, dtype=torch.float32)[:, :, None] * torch.tensor(deltas, dtype=torch.float32)[:, None]
+        n_prompt = mask.shape[1]
+
+        def fn(mod, inp, outp):
+            h = outp[0] if isinstance(outp, tuple) else outp
+            if h.shape[1] != n_prompt:          # generated tokens: leave alone
+                return outp
+            h = (h.float() + add).to(h.dtype)
+            return (h,) + tuple(outp[1:]) if isinstance(outp, tuple) else h
+        return self.layers[layer - 1].register_forward_hook(fn)
+
     def generate(self, texts, ask, max_new, layer=None, deltas=None, batch=16):
-        """Greedy replies. With a layer and one vector per text, the vector is added to the residual
-        stream after that layer (hidden_states[layer]) at the text's tokens, while the prompt is read."""
+        """Greedy replies, optionally with the move (see hook) applied at the text's tokens."""
         torch, out = self.torch, []
         for i in range(0, len(texts), batch):
             enc, mask = self.encode(self.prompts(texts[i:i + batch], ask))
-            hook = None
-            if deltas is not None:
-                add = torch.tensor(mask, dtype=torch.float32)[:, :, None] * torch.tensor(deltas[i:i + batch],
-                                                                                         dtype=torch.float32)[:, None]
-                n_prompt = mask.shape[1]
-
-                def fn(mod, inp, outp):
-                    h = outp[0] if isinstance(outp, tuple) else outp
-                    if h.shape[1] != n_prompt:          # generated tokens: leave alone
-                        return outp
-                    h = (h.float() + add).to(h.dtype)
-                    return (h,) + tuple(outp[1:]) if isinstance(outp, tuple) else h
-                hook = self.layers[layer - 1].register_forward_hook(fn)
+            h = self.hook(layer, mask, deltas[i:i + batch]) if deltas is not None else None
             try:
                 with torch.no_grad():
                     g = self.model.generate(**enc, max_new_tokens=max_new, do_sample=False,
                                             pad_token_id=self.tok.pad_token_id)
             finally:
-                if hook:
-                    hook.remove()
+                if h:
+                    h.remove()
             out += [s.strip() for s in self.tok.batch_decode(g[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)]
         return out
+
+    def check_move(self, texts, ask, layer, deltas):
+        """The move lands where intended: hidden_states[layer] is the output of block layer-1, and with
+        the hook on, the stream that block `layer` receives has, over the text's tokens, the unmoved
+        mean plus the vector. (output_hidden_states records the block's output before the hook acts.)"""
+        torch = self.torch
+        enc, mask = self.encode(self.prompts(texts, ask))
+        seen = []
+        h0 = self.layers[layer - 1].register_forward_hook(lambda m, i, o: seen.append((o[0] if isinstance(o, tuple) else o).clone()))
+        with torch.no_grad():
+            hs = self.model(**enc, output_hidden_states=True).hidden_states
+        h0.remove()
+        same = float((seen[0].float() - hs[layer].float()).abs().max())
+        m = torch.tensor(mask, dtype=torch.float32)[:, :, None]
+        base = ((hs[layer].float() * m).sum(1) / m.sum(1)).numpy()
+        got = []
+
+        def pre(mod, args, kwargs):            # what block `layer` receives: the moved stream
+            got.append((args[0] if args else kwargs["hidden_states"]).clone())
+        h1 = self.hook(layer, mask, deltas)
+        h2 = self.layers[layer].register_forward_pre_hook(pre, with_kwargs=True)
+        with torch.no_grad():
+            hs2 = self.model(**enc, output_hidden_states=True).hidden_states
+        h1.remove(); h2.remove()
+        moved = ((got[0].float() * m).sum(1) / m.sum(1)).numpy()
+        err = np.abs(moved - (base + deltas)).max() / np.abs(deltas).max()
+        later = float((hs2[layer + 1].float() - hs[layer + 1].float()).abs().max())
+        return same, err, later
 
 
 def feats(out):
@@ -374,8 +404,8 @@ class Ridge:
 
 
 def cos(a, b):
-    a = a / np.linalg.norm(a, axis=-1, keepdims=True)
-    b = b / np.linalg.norm(b, axis=-1, keepdims=True)
+    a = a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
+    b = b / (np.linalg.norm(b, axis=-1, keepdims=True) + 1e-12)
     return a @ b.T
 
 
@@ -518,7 +548,11 @@ def run(out):
     other = np.array([rng.choice([j for j in range(len(objs)) if j != t]) for t in truth])
     h = r_mean[:, li]
     moves = {"read_swap": (mu[other] - h) @ P, "read_own": (mu[truth] - h) @ P,
-             "ignored_swap": (mu[other] - h) - (mu[other] - h) @ P}
+             "ignored_swap": (mu[other] - h) - (mu[other] - h) @ P, "full_swap": mu[other] - h}
+    same, err, later = lm.check_move(texts[:4], ASK_NAME, L, moves["read_swap"][:4])
+    print(f"move check: hidden_states[{L}] vs block output, largest difference {same:.2g}; moved mean vs "
+          f"intended, largest error {err:.3f} of the move's largest entry; next layer changed by up to {later:.3g}")
+    assert same == 0 and err < 0.05 and later > 0
     moved = {}
     for k, d in moves.items():
         moved[k] = {"name": lm.generate(texts, ASK_NAME, 8, L, d),
@@ -624,7 +658,7 @@ def analyse(out):
           f"{(nb == other).mean():5.2f}  {(nb == truth).mean():4.2f}  {(nb < 0).mean():4.2f}   "
           f"{(sims['say, sentence'].argmax(1) == other).mean():5.2f}")
     to_b = {}
-    for k in ("read_swap", "read_own", "ignored_swap"):
+    for k in ("read_swap", "read_own", "ignored_swap", "full_swap"):
         dlt = r[f"move_{k}"]
         sm = cos(see(r["r_mean"][:, li] + dlt), Tc["see"]).argmax(1)
         a = [names_in(x) for x in r[f"moved_{k}_name"]]
@@ -634,16 +668,16 @@ def analyse(out):
         print(f"  {k:13s}  {(sm == other).mean():5.2f}  {(sm == truth).mean():4.2f}   {(nm == other).mean():5.2f}  "
               f"{(nm == truth).mean():4.2f}  {(nm < 0).mean():4.2f}   {(sd == other).mean():5.2f}"
               f"              {np.linalg.norm(dlt, axis=1).mean():.1f}")
-    for a_, b_ in (("read_swap", "read_own"), ("read_swap", "ignored_swap")):
+    for a_, b_ in (("read_swap", "read_own"), ("read_swap", "ignored_swap"), ("full_swap", "read_own")):
         x, y = to_b[a_], to_b[b_]
         k1, k2 = int((x & ~y).sum()), int((~x & y).sum())
         p = binomtest(k1, k1 + k2, 0.5, "greater").pvalue if k1 + k2 else 1.0
         print(f"  answer names the target: {a_} {x.mean():.2f} vs {b_} {y.mean():.2f}; discordant {k1} vs {k2}, "
               f"one-sided p {p:.4f}")
-    print("\nexamples (riddle -> answer | sentence | under read_swap toward the target)")
+    print("\nexamples ([right object -> move target] riddle; answer | sentence | answer under read_swap)")
     for i in range(min(n, 8 if SMOKE else 12)):
-        print(f"  [{objs[truth[i]]} -> {objs[other[i]]}] {r['riddles'][i, 2]}\n      {r['say_name'][i]!r} | "
-              f"{r['say_sentence'][i]!r} | {r['moved_read_swap_name'][i]!r}")
+        print(f"  [{objs[truth[i]]} -> {objs[other[i]]}] {r['riddles'][i, 2]}\n      {str(r['say_name'][i])!r} | "
+              f"{str(r['say_sentence'][i])!r} | {str(r['moved_read_swap_name'][i])!r}")
 
 
 if __name__ == "__main__":
