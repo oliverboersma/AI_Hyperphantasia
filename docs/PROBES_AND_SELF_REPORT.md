@@ -798,6 +798,24 @@ Four readers, all on the same networks and all scored by the same interventions
     decoder's output exactly as it was. Accuracy did not reveal which channel the decoder watches;
     moving what it reads did.
 
+    **Step 53: the channel the answer uses is the state's largest directions.** Ridge without
+    standardising, tuned for accuracy, behaves exactly like step 52's decoder:
+    * test top-1 0.42;
+    * its part holds 0.10 of the differences;
+    * moving that part never moves the answer;
+    * moving the rest moves it in 30 of 100.
+
+    A decoder built only on the 64 largest principal directions (4% of the dimensions) differs:
+    * it decodes worse, 0.27;
+    * its part holds 93% of the differences;
+    * moving it makes the answer name the other object in 22 of 100;
+    * moving the other 1,472 dimensions, or a random 64, never does.
+
+    Observed alone, the decoders cannot be told apart. Their top object matches the answer's in
+    75–81% of riddles, and they predict right answers equally (AUC 0.62–0.63; found after the
+    results). For AI safety: chosen by accuracy, the monitor would watch the channel the behaviour
+    ignores. Chosen by the move test, it watches the one the behaviour uses.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -816,53 +834,57 @@ whether the blind spot is a wording or a combination (step 45), training the mis
 (step 46), whether the new report reads the variable on the claims (step 47), more training
 alone as the control (step 48), when in those extra steps the blind spot closes (step 49), and
 choosing checkpoints by the move test in fresh runs (step 50), a first
-Say vs See pilot with pictures (step 51), and its move test at the last token (step 52).
+Say vs See pilot with pictures (step 51), its move test at the last token (step 52), and a decoder on the state's large directions
+(step 53).
 
-1. **Say vs See: a decoder that watches the channel the answer uses** (step 53, approved). Fit
-   the last-token decoder at layer 24 without standardising the features, so that it weighs the
-   state's large directions. Measure how much of the objects' differences its part holds, then
-   repeat step 52's moves. If its read part now redirects the answer, the choice of how a monitor
-   is fitted decides which channel it watches, and the move test can tell.
-2. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
+1. **Say vs See on a second model** (proposed as step 54). Repeat steps 52 and 53 on
+   Qwen2.5-3B-Instruct, with predictions fixed from them:
+   * the accuracy-tuned decoder's part holds little of the objects' differences, and moving it
+     never steers the answer;
+   * the decoder on the 64 largest principal directions steers it.
+2. **How many large directions?** On this model, repeat step 53's moves for decoders on the 8,
+   16, 32, 128 and 256 largest principal directions. Find how the steering share and the decoding
+   accuracy trade off, and whether a monitor can be both accurate and on the used channel.
+3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.
-3. **Say vs See: unspoken information against the best report.** Use more and harder riddles,
+4. **Say vs See: unspoken information against the best report.** Use more and harder riddles,
    so that the model misses more often. Take say as the better of the short answer and the
    sentence, and add synonyms, other languages and a longer answer limit to the parser.
-4. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
+5. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
    its blind spot stays closed between checkpoints while step 42's run wanders, the combinations
    help after all: they make the closed state stable.
-5. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
+6. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
    training batches, that flip the blind cell. Which training examples push the report onto the
    variable, and which push it off?
-6. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
+7. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
    combinations neither report has seen (a claim about another person, two claims that disagree,
    a hedged claim). Wherever the reading and the report disagree, or a move of the variable fails
    to turn the verdict, is a candidate blind spot; step 47 found that the second works even where
    no answer is wrong.
-7. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
+8. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
    a claim's place and the premises' place disagree. Compare it with the variable's own reading
    and with the trained reports, on prompts with no claim, true claims and false ones.
-8. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
+9. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
-9. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
+10. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
    reading of Qwen's inside rank near what x's name alone gives. Finding 10's lowest readings
    (0.58 and up) should be checked the same way.
-10. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+11. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
    z's token, then a subspace fitted to the answers. The effect is small and the answers near
    chance, so this is lower value.
-11. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+12. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-12. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+13. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-13. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+14. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-14. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+15. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

@@ -6942,6 +6942,124 @@ What each outcome would mean:
 * The pc64 decoder's part is small (64 of 1,536 dimensions), so M2 compares a small part with a
   large one. That is why M3, against a random part of the same size, is there.
 
+*Results* (`experiments/lm/say_see_raw.py`, `say_see_raw_qwen1.5b.out.txt`,
+`say_see_raw_qwen1.5b.npz`). `analyse` and `explore` give the same output from the small file as
+from the full files (checked with `diff`).
+
+**Decoders at layer 24, last token** (each caption's photo among the 500 test photos; chance
+0.002):
+
+| decoder | penalty | test top-1 | shuffled | dimensions read | S: objects' differences in its part | random part, same size |
+|---|---|---|---|---|---|---|
+| std (step 52) | 100 | 0.414 | 0.002 | 768 | 0.114 | 0.501 |
+| raw | 100 | **0.417** | 0.003 | 768 | **0.104** | 0.501 |
+| pc64 | 1 | 0.268 | 0.003 | 64 | **0.931** | 0.040 |
+
+The 64 largest principal components hold 0.774 of the fitting captions' variance.
+
+**Repeat of step 52.** The riddle readings were identical, and full_swap's answers were identical
+on 100 of 100 riddles.
+
+**The moves.** The answer names the target, out of 100 riddles:
+
+| move | raw: size | raw: names target | pc64: size | pc64: names target |
+|---|---|---|---|---|
+| read_swap | 34.0 | **0** | 80.6 | **22** |
+| read_own | 28.3 | 0 | 56.0 | 0 |
+| ignored_swap | 93.6 | **30** | 57.1 | **0** |
+| random_swap | 70.1 | 3 | 20.6 | 0 |
+| read_swap_big, matched to ignored_swap's size | 93.6 | 0 | 57.1 | 8 |
+
+For comparison, full_swap (step 52) names the target in 30.
+
+Under pc64's read_swap, the decoder's top object is the target in 97 riddles. Answers that do not
+become the target are mostly broken rather than kept:
+* the right object in 14;
+* none of the 50 in 56.
+
+Under pc64's ignored_swap, the answers barely change: 64 right, against 71 unmoved.
+
+Examples under pc64's read_swap:
+* dog → donut, "the animal often called man's best friend": "Cake".
+* horse → airplane: "Airplane".
+* The raw decoder's read_swap left both as "Dog" and "Horse".
+
+*Scored against the expectations:*
+* **C0 holds:** identical readings; full_swap identical on 100 of 100.
+* **C1 holds** for both decoders.
+* **D1 holds:** raw 0.417 and pc64 0.268, both shuffled controls 0.003.
+* **raw:**
+  * M1 fails: 0 against 0.
+  * M2 fails, reversed: ignored_swap names the target in 30 riddles and read_swap in none. Each of
+    the 30 that differ goes the other way.
+  * M3 fails: 0 against 3.
+  * S is 0.104.
+* **pc64:**
+  * M1 holds: +0.22. Each of the 22 riddles that differ favours read_swap (22 against 0, p 2×10⁻⁷).
+  * M2 holds: 22 against 0, p 2×10⁻⁷.
+  * M3 holds: 22 against 0, p 2×10⁻⁷.
+  * S is 0.931.
+  * Reported: read_swap_big against ignored_swap, 8 against 0, p 0.004.
+
+My guesses:
+* C0, C1 and D1 hold: right.
+* raw decodes at 0.35 to 0.42: right (0.417).
+* raw's S lies between 0.3 and 0.7: **wrong** (0.104).
+* raw passes M1 and M3: **wrong.** raw fails M2: right; it fails in the opposite direction.
+* pc64 decodes at 0.15 to 0.35: right (0.268).
+* pc64's S is at least 0.5: right (0.931).
+* pc64 passes M1 and M3: right.
+* pc64 passes M2 narrowly: it passes, but not narrowly (22 against 0).
+
+By the outcomes written in advance:
+* **raw's S stays low.** Standardising was not the cause. Tuned for accuracy, the decoder chose a
+  small penalty and leaned on small directions anyway.
+* **pc64 passes M1 and M3.** That decoder reads a part of the state that the answer uses: for it,
+  say reads see. It decodes worse than step 52's decoder (0.27 against 0.41 top-1). So accuracy
+  would have picked the wrong monitor.
+
+*Exploratory, added after the results* (`say_see_raw.py explore`): **observed alone, the three
+decoders look the same.**
+* **Agreement with the answer.** Of the 79 riddles whose short answer names one of the 50 objects,
+  the decoder's top object is that object in 80% (std), 81% (raw) and 75% (pc64).
+* **Predicting a right answer.** The rank score of the right object does so with AUC 0.62, 0.63
+  and 0.63.
+* **When the answer names another object** (8 riddles), each decoder mostly points to the right
+  object: 7, 7 and 5 of 8. Each points to the object named in 1 of 8. For example, on the giraffe
+  riddle answered "Zebra", all three say giraffe.
+
+So nothing observed distinguishes the decoder that reads the used channel from the one that does
+not. Only moving what each reads does. Even the decoder whose part steers the answer does not
+predict the model's wrong answers. Its 50 targets are coarse, and 8 riddles are few.
+
+*What step 53 shows.*
+1. **The answer's channel is the state's largest directions.** At layer 24 at the last token, the
+   64 largest principal directions (4% of the dimensions) hold 93% of the objects' differences.
+   * Moving them toward another object does most of what moving the whole state does: 22 against
+     30 riddles.
+   * Moving all of the other 1,472 dimensions does nothing.
+2. **The most accurate decoders read elsewhere.** Ridge tuned for accuracy, with or without
+   standardising, reads a 768-dimensional part holding a tenth of the differences, and never
+   steers the answer.
+3. **Accuracy and observation do not reveal this; the move test does.** Picked by accuracy, the
+   monitor would be the wrong one. By agreement with the answers, and by predicting right answers,
+   the two cannot be told apart.
+
+*For AI safety.* This turns step 52's warning into a method:
+* Fitting a probe for accuracy can give one that watches a channel the behaviour ignores, and no
+  observational check shows it.
+* A probe built on the state's large directions, less accurate, watches the channel the behaviour
+  uses, and moving what it reads proves it.
+
+So a monitor should be chosen by the move test, not by accuracy. This is the same lesson as step
+50, where the move test ranked checkpoints and the training numbers could not.
+
+*Limits.*
+* One model, one layer, one question wording, 100 riddles.
+* 64 was my choice. How the result depends on it is untested.
+* The read_swap of pc64 breaks many answers as well as redirecting some, as the whole move does.
+* The agreement check is exploratory, and has only 8 wrong-object answers.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

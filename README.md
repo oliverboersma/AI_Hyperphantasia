@@ -342,9 +342,16 @@ the variable the behaviour actually uses, found by patching.
   small, consistent directions; the answer is driven by the large ones. A monitor this accurate
   can still be blind to the channel the behaviour runs on, and only moving what it reads shows
   this (step 52).
+* **A less accurate decoder watches the right channel, and only moving what it reads shows it.**
+  The most accurate decoders, with or without standardising, read a part of the state holding a
+  tenth of the differences between objects, and moving it never steers the answer. A decoder built
+  on the state's 64 largest directions decodes worse (27% against 42% of photos picked out of
+  500). But its part holds 93% of the differences, and moving it makes the answer name the other
+  object in 22 of 100 riddles; moving everything else never does. By accuracy, by agreement with
+  the answers, or by predicting right answers, you would pick the wrong one (step 53).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, whether a decoder fitted without standardising watches the channel the answer uses.
+  vs See, a second model and how many large directions a monitor needs.
 
 ## Layout
 
