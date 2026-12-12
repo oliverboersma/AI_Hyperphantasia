@@ -19,6 +19,7 @@ The averages are over fitting captions that name the object, read the same way.
     python experiments/lm/say_see_last.py run OUT     riddles, answers and the moves
     python experiments/lm/say_see_last.py analyse OUT|SMALL.npz
     python experiments/lm/say_see_last.py slim OUT SMALL.npz
+    python experiments/lm/say_see_last.py explore OUT|SMALL.npz  exploratory, added after seeing the results
 OUT.clip.npz is step 51's CLIP stage output (say_see.py clip). COCO, MODEL and SMOKE as in say_see.py.
 """
 import os, re, sys, time
@@ -207,11 +208,96 @@ def slim(out, dst):
     r = dict(np.load(out + ".run.npz"))
     for k in ("r_last", "n_last"):
         del r[k]
+    if os.path.exists(out + ".explore.npz"):
+        r.update(dict(np.load(out + ".explore.npz")))
     np.savez_compressed(dst, **r)
 
 
+def chosen_layer(r):
+    objs, other = list(r["objs"]), r["other"]
+    layers = [int(x) for x in r["layers"]]
+    gain = {L: (first_named(r[f"ans_{L}_full_swap"], objs) == other).mean()
+               - (first_named(r[f"ans_{L}_read_own"], objs) == other).mean() for L in layers}
+    return max(layers, key=lambda L: (gain[L], -L))
+
+
+def explore(out):
+    """Exploratory, added after seeing step 52's results: at the chosen layer, where the objects'
+    differences lie, and moves matched in size. With OUT it runs the model and saves OUT.explore.npz;
+    with the small file (slim includes those arrays) it prints from them."""
+    from scipy.stats import binomtest
+    small = out.endswith(".npz")
+    r = dict(np.load(out)) if small else dict(np.load(out + ".run.npz"))
+    objs, truth, other = list(r["objs"]), r["truth"], r["other"]
+    L = chosen_layer(r)
+    if not small:
+        c, f, fz = np.load(out + ".clip.npz"), np.load(out + ".last.npz"), np.load(out + ".fit.npz")
+        li = LAYERS.index(L)
+        nf = int(c["split"][0])
+        X = f["last"][:, li].astype(np.float32)
+        mu = np.array([X[np.array([c["cap_photo"][i] < nf and o in names_in(s)
+                                   for i, s in enumerate(c["captions"])])].mean(0) for o in objs])
+        Q, _ = np.linalg.qr(fz[f"W{L}"] / fz[f"sx{L}"][:, None])
+        P = Q @ Q.T
+        Qr, _ = np.linalg.qr(np.random.default_rng(RAND_SEED + L).standard_normal((X.shape[1], Q.shape[1])))
+        R = Qr @ Qr.T
+        h = r["r_last"][:, li]
+        share = lambda D, M: (np.linalg.norm(D @ M, axis=1) ** 2 / np.linalg.norm(D, axis=1) ** 2)
+        i, j = np.triu_indices(len(objs), 1)
+        Dp = mu[j] - mu[i]
+        Dm = mu[other] - h
+        x = {"x_layer": L, "x_pair_P": share(Dp, P), "x_pair_R": share(Dp, R), "x_move_P": share(Dm, P),
+             "x_move_R": share(Dm, R), "x_sx": fz[f"sx{L}"], "x_absmu": np.abs(mu).mean(0)}
+        rd, rn, ro = Dm @ P, Dm @ R, (mu[truth] - h) @ P
+        ig = Dm - rd
+        nr, ni, nn = (np.linalg.norm(v, axis=1)[:, None] for v in (rd, ig, rn))
+        moves = {"read_swap_big": rd * ni / nr, "read_own_big": ro * ni / nr, "ignored_swap_small": ig * nr / ni,
+                 "random_swap_big": rn * ni / nn}
+        lm = LM()
+        texts = [str(t) for t in r["riddles"][:, 2]]
+        for k, dl in moves.items():
+            x[f"x_ans_{k}"] = np.array(generate_last(lm, texts, L, dl))
+            x[f"x_norm_{k}"] = np.linalg.norm(dl, axis=1)
+            print(f"  {k} done", flush=True)
+        np.savez(out + ".explore.npz", **x)
+        r.update(x)
+    print(f"EXPLORATORY, added after seeing step 52's results (layer {L})")
+    print("\n1. how much of the objects' differences lies in the part the decoder reads (share of squared size;"
+          " a random part of the same size holds 0.5 on average)")
+    print(f"    between the 50 objects' averages, all pairs: read part {r['x_pair_P'].mean():.3f}, random part "
+          f"{r['x_pair_R'].mean():.3f}")
+    print(f"    in the swap moves (B's average minus the riddle's state): read part {r['x_move_P'].mean():.3f}, random "
+          f"part {r['x_move_R'].mean():.3f}")
+    print("\n2. moves matched in size (each riddle's move rescaled)")
+    print("    move                          size   answer names: target  own   none")
+    nb = first_named(r["base"], objs)
+    rows = [("read_swap", r[f"ans_{L}_read_swap"], r[f"norm_{L}_read_swap"]),
+            ("read_swap_big (to ignored's size)", r["x_ans_read_swap_big"], r["x_norm_read_swap_big"]),
+            ("read_own_big (same scaling)", r["x_ans_read_own_big"], r["x_norm_read_own_big"]),
+            ("ignored_swap", r[f"ans_{L}_ignored_swap"], r[f"norm_{L}_ignored_swap"]),
+            ("ignored_swap_small (to read's)", r["x_ans_ignored_swap_small"], r["x_norm_ignored_swap_small"]),
+            ("random_swap_big (to ignored's)", r["x_ans_random_swap_big"], r["x_norm_random_swap_big"])]
+    hit = {}
+    for name, ans, nrm in rows:
+        a = first_named(ans, objs)
+        hit[name.split(" ")[0]] = a == other
+        print(f"    {name:33s} {nrm.mean():5.1f}                 {(a == other).mean():4.2f}  {(a == truth).mean():4.2f}  "
+              f"{(a < 0).mean():4.2f}")
+    for a_, b_ in (("ignored_swap", "read_swap"), ("ignored_swap_small", "read_swap"),
+                   ("ignored_swap", "read_swap_big"), ("ignored_swap", "random_swap_big"),
+                   ("read_swap_big", "read_own_big")):
+        k1, k2, p = mcnemar(hit[a_], hit[b_])
+        print(f"    {a_} vs {b_}: names the target {hit[a_].mean():.2f} vs {hit[b_].mean():.2f}; discordant {k1} vs "
+              f"{k2}, one-sided p {p:.2g}")
+    print("\n3. does read_own repair or break the unmoved answer? (answer names the right object)")
+    own = first_named(r[f"ans_{L}_read_own"], objs) == truth
+    k1, k2 = int((own & (nb != truth)).sum()), int((~own & (nb == truth)).sum())
+    print(f"    repaired {k1}, broken {k2} (two-sided p {binomtest(k1, k1 + k2, 0.5).pvalue:.2f})")
+
+
+
 # ---------------------------------------------------------------- analysis
-CJK = re.compile(r"([　-鿿가-힯＀-￯])")
+CJK = re.compile("([\u3000-\u9fff\uac00-\ud7af\uff00-\uffef])")
 
 
 def parse(text):
@@ -290,4 +376,4 @@ if __name__ == "__main__":
     if cmd == "slim":
         slim(out, sys.argv[3])
     else:
-        {"feats": feats, "fit": fit, "run": run, "analyse": analyse}[cmd](out)
+        {"feats": feats, "fit": fit, "run": run, "analyse": analyse, "explore": explore}[cmd](out)
