@@ -1,0 +1,7 @@
+composed questions with both letters in the middle, 7-letter worlds: accuracy by the pair of ranks
+  ranks 1 and 3 (gap 2)  0.674  (1900)
+  ranks 1 and 4 (gap 3)  0.648  (1864)
+  ranks 1 and 5 (gap 4)  0.780  (1923)
+  ranks 2 and 4 (gap 2)  0.496  (1880)
+  ranks 2 and 5 (gap 3)  0.648  (1940)
+  ranks 3 and 5 (gap 2)  0.656  (1957)

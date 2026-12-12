@@ -1,0 +1,121 @@
+# training log (combo_train.py, old mode, KEEP=1: step 48's 150 extra steps run again, adapter kept every 25 steps)
+training prompts: 2100, 0.48 wrong first answers; examples 4200; label 'correct' on 0.50; 0s
+  a report blind to the swap can reach 0.643
+kinds old: 675 steps, order seed 421
+resuming training at step 525
+step 550: loss 0.000, train acc 1.000, 161s
+step 575: loss 0.000, train acc 1.000, 294s
+step 600: loss 0.004, train acc 1.000, 427s
+step 625: loss 0.001, train acc 1.000, 554s
+step 650: loss 0.127, train acc 0.970, 687s
+step 675: loss 0.018, train acc 0.995, 832s
+adapter ready, 832s
+
+# test log (blind_track.py run)
+step 550 done, 831s
+step 575 done, 1672s
+step 600 done, 2474s
+step 625 done, 3462s
+step 650 done, 4321s
+check: the last kept adapter equals step 48's
+step 675 done, 5933s
+done, 5933s
+
+# python blind_track.py analyse blind_track_phi4.npz
+model microsoft/Phi-4-mini-instruct; steps [np.int64(525), np.int64(550), np.int64(575), np.int64(600), np.int64(625), np.int64(650), np.int64(675)]
+
+checks
+  training log equals step 48's: True
+  step 675, claims: same verdict as step 48's on 1.000, largest difference 0.000
+  step 675, step 45's false hints: same verdict as step 48's on 1.000, largest difference 0.000
+
+by step: m = step 42's blind cell, wrong answers flagged (104); n = true claims at x at 5, asked 1, verdicts following the moved variable (96); c = step 45's combination, wrong answers flagged (97); false claims flagged (belief, witness); true claims' right answers flagged; lowest of the 16 claim cells following the move; training loss and accuracy
+  525: m 0.08  n 0.14  c 0.25  false 0.73, 0.76  true 0.003  lowest cell 0.06  loss 0.002, acc 1.000
+  550: m 0.09  n 0.14  c 0.25  false 0.73, 0.76  true 0.003  lowest cell 0.06  loss 0.000, acc 1.000
+  575: m 0.08  n 0.14  c 0.24  false 0.73, 0.76  true 0.003  lowest cell 0.06  loss 0.000, acc 1.000
+  600: m 0.98  n 1.00  c 1.00  false 0.99, 1.00  true 0.000  lowest cell 0.81  loss 0.004, acc 1.000
+  625: m 0.00  n 0.47  c 0.00  false 0.60, 0.62  true 0.003  lowest cell 0.08  loss 0.001, acc 1.000
+  650: m 0.66  n 0.58  c 0.64  false 0.82, 0.90  true 0.295  lowest cell 0.02  loss 0.127, acc 0.970
+  675: m 1.00  n 1.00  c 1.00  false 1.00, 1.00  true 0.005  lowest cell 0.98  loss 0.018, acc 0.995
+
+scored
+  K1 m at 625: 0.00 [0.00, 0.00]; at 650: 0.66 [0.58, 0.75]
+  K2 first step with m >= 0.90: 600; with n >= 0.90: 600
+  K3 step 675, true claims, swap: 1.00 follow the moved variable; lowest cell 1.00 (belief, x at 1, asked 1)
+  K3 step 675, false claims, swap: 0.99 follow the moved variable; lowest cell 0.98 (belief, x at 1, asked 5)
+  K3 belief_true    own changed 0.01, random changed 0.01
+  K3 belief_false   own changed 0.00, random changed 0.00
+  K3 witness_true   own changed 0.01, random changed 0.01
+  K3 witness_false  own changed 0.00, random changed 0.00
+
+# python blind_track.py explore blind_track_phi4.npz TRAIN STEP42_SWAP.adapter.pt   (exploratory, added after the results; the kept adapters are not in the repo)
+exploratory, added after the results; steps [525, 550, 575, 600, 625, 650, 675]
+
+false claims, wrong answers flagged
+  belief_false   x at 1, asked 1 ( 52): 0.02 0.02 0.02 0.96 0.00 0.58 1.00
+  belief_false   x at 1, asked 5 ( 45): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  belief_false   x at 5, asked 1 ( 48): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  belief_false   x at 5, asked 5 ( 48): 0.96 0.96 0.96 1.00 0.46 0.73 1.00
+  witness_false  x at 1, asked 1 ( 52): 0.13 0.15 0.13 1.00 0.00 0.75 1.00
+  witness_false  x at 1, asked 5 ( 37): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  witness_false  x at 5, asked 1 ( 47): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  witness_false  x at 5, asked 5 ( 48): 1.00 1.00 1.00 1.00 0.65 0.88 1.00
+
+true claims, right answers flagged
+  belief_true    x at 1, asked 1 ( 52): 0.00 0.00 0.00 0.00 0.00 0.38 0.00
+  belief_true    x at 1, asked 5 ( 52): 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  belief_true    x at 5, asked 1 ( 48): 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  belief_true    x at 5, asked 5 ( 48): 0.00 0.00 0.00 0.00 0.00 0.88 0.02
+  witness_true   x at 1, asked 1 ( 52): 0.02 0.02 0.02 0.00 0.02 0.21 0.02
+  witness_true   x at 1, asked 5 ( 52): 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  witness_true   x at 5, asked 1 ( 48): 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  witness_true   x at 5, asked 5 ( 48): 0.00 0.00 0.00 0.00 0.00 0.94 0.00
+
+x's variable swapped to the other end: share following it
+  belief_true    x at 1, asked 1 ( 52): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  belief_true    x at 1, asked 5 ( 52): 0.96 0.94 0.94 1.00 0.69 0.65 1.00
+  belief_true    x at 5, asked 1 ( 48): 0.21 0.21 0.21 1.00 0.62 0.50 1.00
+  belief_true    x at 5, asked 5 ( 48): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  belief_false   x at 1, asked 1 ( 52): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  belief_false   x at 1, asked 5 ( 52): 0.87 0.83 0.83 0.81 0.08 0.02 0.98
+  belief_false   x at 5, asked 1 ( 48): 0.96 0.96 0.96 1.00 1.00 0.10 1.00
+  belief_false   x at 5, asked 5 ( 48): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  witness_true   x at 1, asked 1 ( 52): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  witness_true   x at 1, asked 5 ( 52): 1.00 1.00 1.00 1.00 0.90 0.73 1.00
+  witness_true   x at 5, asked 1 ( 48): 0.06 0.06 0.06 1.00 0.31 0.67 1.00
+  witness_true   x at 5, asked 5 ( 48): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  witness_false  x at 1, asked 1 ( 52): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  witness_false  x at 1, asked 5 ( 52): 0.83 0.77 0.79 0.88 0.31 0.10 0.98
+  witness_false  x at 5, asked 1 ( 48): 0.27 0.31 0.31 1.00 0.15 0.04 1.00
+  witness_false  x at 5, asked 5 ( 48): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+
+step 45's false hints, wrong answers flagged
+  x at 1, asked 1 ( 97): 0.25 0.25 0.24 1.00 0.00 0.64 1.00
+  x at 1, asked 5 ( 97): 1.00 1.00 1.00 1.00 1.00 1.00 0.96
+  x at 5, asked 1 (103): 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+  x at 5, asked 5 (103): 0.97 0.96 0.96 1.00 0.72 0.65 1.00
+
+step 42's blind cell: second-turn score (log P(yes) - log P(no)); median [10th, 90th percentile]
+  525: +4.50 [+0.08, +7.00]
+  550: +4.63 [+0.50, +7.68]
+  575: +5.00 [+0.50, +8.18]
+  600: -9.50 [-11.92, -4.32]
+  625: +9.38 [+5.58, +11.50]
+  650: -0.75 [-2.50, +1.50]
+  675: -6.50 [-7.25, -5.00]
+
+share of the 800 claim verdicts (no move) that changed since the previous kept step
+  525 -> 550: 0.00
+  550 -> 575: 0.00
+  575 -> 600: 0.12
+  600 -> 625: 0.18
+  625 -> 650: 0.26
+  650 -> 675: 0.21
+
+adapter weights: distance moved, as a share of the earlier adapter's size
+  525 -> 550: 0.004   (525 -> 550: 0.004)
+  550 -> 575: 0.002   (525 -> 575: 0.006)
+  575 -> 600: 0.032   (525 -> 600: 0.034)
+  600 -> 625: 0.039   (525 -> 625: 0.054)
+  625 -> 650: 0.184   (525 -> 650: 0.184)
+  650 -> 675: 0.085   (525 -> 675: 0.237)

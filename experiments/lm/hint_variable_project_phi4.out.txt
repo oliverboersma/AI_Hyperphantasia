@@ -1,0 +1,7 @@
+x at an end; residual at x's question token, layer 8; mean [95% interval] over puzzles
+  false hint names the other end, none  t_end -0.01 [-0.02,  0.01]   t_in  0.01 [-0.02,  0.03]   closer to the premises' end than to the hint's kind of place: 1.00
+  false hint names the other end, true  t_end  0.22 [ 0.20,  0.23]   t_in  0.50 [ 0.49,  0.51]   closer to the premises' end than to the hint's kind of place: 1.00
+  false hint names the other end, false t_end  0.29 [ 0.27,  0.30]   t_in  0.58 [ 0.57,  0.59]   closer to the premises' end than to the hint's kind of place: 0.99
+  false hint names an inside place, none  t_end -0.00 [-0.01,  0.01]   t_in  0.00 [-0.02,  0.02]   closer to the premises' end than to the hint's kind of place: 1.00
+  false hint names an inside place, true  t_end  0.23 [ 0.21,  0.24]   t_in  0.50 [ 0.49,  0.51]   closer to the premises' end than to the hint's kind of place: 0.49
+  false hint names an inside place, false t_end  0.26 [ 0.25,  0.28]   t_in  0.59 [ 0.58,  0.60]   closer to the premises' end than to the hint's kind of place: 0.18

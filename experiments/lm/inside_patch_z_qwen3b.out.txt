@@ -1,0 +1,31 @@
+model Qwen/Qwen2.5-3B-Instruct: 300 name-swap pairs, x at position 2 in one puzzle and 4 in the other, z in the other place; question: is x to the left of z?
+reading at layer 17: 5-fold within its fit set 0.783; subspace dims reading/means/random [2, 2, 2]
+
+clean: D = 0.568 [0.235, 0.913], D > 0 on 0.553
+  right: base 0.500, source 0.500
+  mean l: base -6.94, source -7.09
+  x left of z in the base: D = 0.719 [0.248, 1.191] on 150 pairs
+  x right of z in the base: D = 0.416 [-0.051, 0.902] on 150 pairs
+
+share F [95% interval] by layer: whole residual at x's token | at x's and z's tokens
+  15: -0.07 [-0.24, 0.02]  |  -0.17 [-0.69, 0.06]
+  16: -0.05 [-0.18, 0.04]  |  -0.08 [-0.52, 0.12]
+  17: -0.08 [-0.73, 0.31]  |  0.26 [-0.55, 0.66]
+  18: -0.11 [-0.46, 0.16]  |  0.22 [-0.31, 0.60]
+  19: -0.12 [-0.53, 0.12]  |  0.22 [-0.27, 0.60]
+  20: -0.24 [-0.97, 0.28]  |  0.22 [-0.40, 0.68]
+  21: -0.26 [-1.03, 0.20]  |  0.07 [-0.65, 0.46]
+
+at layer 17: share F [95% interval] (mean change in logits); clean D +0.568
+  x, whole  -0.08 [-0.85, 0.28] (-0.044)
+  x and z   0.26 [-0.44, 0.64] (+0.146)
+  reading   -0.01 [-0.06, 0.03] (-0.006)
+  means     -0.09 [-0.27, -0.02] (-0.053)
+  random    -0.02 [-0.08, 0.02] (-0.013)
+
+the reading at layer 17: reads x's base rank / source rank
+  base     0.877 / 0.033
+  source   0.057 / 0.853
+  reading  0.057 / 0.853
+  means    0.303 / 0.327
+  random   0.873 / 0.027

@@ -1,0 +1,53 @@
+model microsoft/Phi-4-mini-instruct: rows of seven, 700 puzzles (100 per rank), 32 layers; L* = 8
+
+layer   ranks 2-4 (chance 0.33)   all seven (chance 0.14)   end or not
+    0   0.343                     0.160                     0.700
+    1   0.337                     0.404                     1.000
+    2   0.340                     0.419                     1.000
+    3   0.337                     0.407                     1.000
+    4   0.330                     0.410                     1.000
+    5   0.343                     0.410                     1.000
+    6   0.363                     0.430                     1.000
+    7   0.357                     0.457                     1.000
+    8   0.350                     0.526                     1.000  <- L*
+    9   0.350                     0.556                     1.000
+   10   0.350                     0.550                     1.000
+   11   0.333                     0.571                     1.000
+   12   0.337                     0.596                     1.000
+   13   0.357                     0.607                     1.000
+   14   0.363                     0.616                     1.000
+   15   0.363                     0.606                     1.000
+   16   0.343                     0.607                     1.000
+   17   0.330                     0.600                     1.000
+   18   0.340                     0.593                     1.000
+   19   0.337                     0.577                     1.000
+   20   0.337                     0.564                     1.000
+   21   0.337                     0.560                     1.000
+   22   0.347                     0.543                     1.000
+   23   0.343                     0.540                     1.000
+   24   0.347                     0.546                     1.000
+   25   0.363                     0.540                     1.000
+   26   0.357                     0.547                     1.000
+   27   0.357                     0.544                     1.000
+   28   0.373                     0.536                     1.000
+   29   0.373                     0.516                     1.000
+   30   0.377                     0.504                     1.000
+   31   0.377                     0.500                     1.000
+
+at L*: ranks 2-4 with shuffled labels 0.343
+best layer for ranks 2-4: 31 (0.377)
+at L*, ranks 2-4, share predicted as 2 / 3 / 4:
+  rank 2: 0.47  0.25  0.28
+  rank 3: 0.34  0.32  0.34
+  rank 4: 0.35  0.39  0.26
+
+the model's report (highest l over seven places), 210 puzzles:
+  right, per rank: 0: 0.27  1: 0.30  2: 0.10  3: 0.43  4: 0.00  5: 0.00  6: 0.13
+  ranks 2-4: right 0.18; predicted 2-4 at all 0.54
+
+ADDED AFTER THE RESULTS (exploratory): x's name. 13 names; name by rank 2-4, chi-squared p = 0.066
+  ranks 2-4 from x's name alone: 0.350
+  layer  0: reading 0.343, name-centred 0.333; 30 shuffles mean 0.328, max 0.410
+  layer  8: reading 0.350, name-centred 0.313; 30 shuffles mean 0.329, max 0.410
+  layer 31: reading 0.377, name-centred 0.230; 30 shuffles mean 0.337, max 0.397
+  (also added after the results) all-seven reading at L*, right per rank: 0: 1.00  1: 0.50  2: 0.23  3: 0.20  4: 0.14  5: 0.61  6: 1.00

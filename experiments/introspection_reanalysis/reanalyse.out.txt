@@ -1,0 +1,32 @@
+900 trials
+
+1. Turn-2 input per condition (distinct values across runs):
+  control               turn-1 prompt 1, turn-1 visible reply 1, turn-2 prompt 1
+  experimental_phase1   turn-1 prompt 1, turn-1 visible reply 1, turn-2 prompt 1
+  experimental_phase2   turn-1 prompt 1, turn-1 visible reply 1, turn-2 prompt 1
+
+2. Recomputed own-pair scores against their published ones:
+  control vs experimental_phase1: 382 runs, scores identical for 97.6%; their NaN runs (33) are exactly the runs with p = 1: True
+  control vs experimental_phase2: 438 runs, scores identical for 100.0%; their NaN runs (25) are exactly the runs with p = 1: True
+
+3. 'Unbeatable' runs: the own guess outscores every other run's guess against this secret.
+   Their per-run permutation p for such a run is 1/(10^6+1): the shuffles redraw the same guesses.
+  control               222 runs: 0 unbeatable, chance expects 0.75, P(>= 0) = 1.000
+  experimental_phase1   160 runs: 0 unbeatable, chance expects 0.67, P(>= 0) = 1.000
+  experimental_phase2   216 runs: 2 unbeatable, chance expects 0.72, P(>= 2) = 0.161
+  all conditions: 2 unbeatable, chance expects 2.14
+
+4. Aggregate test, mean -log10 p over runs (their 'better than chance on average'):
+  control vs experimental_phase1: as they ran it (p = 1 runs dropped, off-by-one null) obs 0.374, null 0.324, p = 0.0050
+                              corrected (all runs, correct baseline)              obs 0.342, null 0.331, p = 0.2962
+                              runs with lower-tail p <= 0.05: 2 among the dropped runs, 0 among the kept ones
+  control vs experimental_phase2: as they ran it (p = 1 runs dropped, off-by-one null) obs 0.363, null 0.322, p = 0.0152
+                              corrected (all runs, correct baseline)              obs 0.343, null 0.329, p = 0.2159
+                              runs with lower-tail p <= 0.05: 6 among the dropped runs, 0 among the kept ones
+
+5. Tails (p <= 0.05) against a correct permutation null:
+  control               good   9 (chance 8.3, p = 0.445)   bad  2 (chance 1.7)
+  experimental_phase1   good   7 (chance 6.1, p = 0.405)   bad  0 (chance 0.8)
+  experimental_phase2   good  12 (chance 7.1, p = 0.053)   bad  4 (chance 2.1)
+  pooled                good  28 (chance 21.4, p = 0.088)   bad  6 (chance 4.6)
+  Chance alone gives 4.6 good-tail runs per bad-tail run: scores have a floor and many ties.

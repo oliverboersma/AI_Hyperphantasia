@@ -1,0 +1,20 @@
+model Qwen/Qwen2.5-3B-Instruct
+
+1. The whole residual at x's token, by layer: F [95% interval]
+  report     17: 0.67 [0.50, 0.81]   18: 0.58 [0.42, 0.76]   19: 0.57 [0.44, 0.74]   20: 0.52 [0.37, 0.69]   21: 0.43 [0.29, 0.58]   22: 0.44 [0.24, 0.63]   23: 0.06 [-0.05, 0.16]
+  behaviour  17: 0.64 [0.27, 1.14]   18: 0.19 [-0.14, 0.49]   19: 0.03 [-0.35, 0.27]   20: 0.29 [-0.03, 0.59]   21: 0.18 [-0.15, 0.43]   22: 0.17 [-0.25, 0.44]   23: -0.23 [-0.60, -0.09]
+  L* = 17
+
+2. x's rank from the residual at x's token, nearest rank mean in the 4-d subspace, held out
+  layer 17: 0.56   layer 18: 0.57   layer 19: 0.59   layer 20: 0.61   layer 21: 0.62   layer 22: 0.63   layer 23: 0.63   (chance 0.20)
+  at L*: singular values of the rank means [11.6 10.3  2.7  1.8]
+  confusion at L* (rows: true rank, columns: decoded)
+    0   101    0    0    0    0
+    1     0   37   37   14    3
+    2     1   43   41   18    2
+    3     1   40   43   16    1
+    4     0    7    7    2   86
+
+3. Patching at x's token at layer 17: F [95% interval]
+  report     U1: 0.37 [0.27, 0.48]   U2: 0.38 [0.27, 0.49]   U4: 0.38 [0.28, 0.50]   random4: 0.00 [-0.01, 0.02]   whole: 0.63 [0.51, 0.77]
+  behaviour  U1: 0.46 [0.22, 0.89]   U2: 0.31 [-0.08, 0.62]   U4: 0.35 [0.02, 0.69]   random4: -0.01 [-0.05, 0.03]   whole: 0.79 [0.51, 1.31]

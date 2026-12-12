@@ -1,0 +1,25 @@
+model microsoft/Phi-4-mini-instruct: 300 name-swap pairs, x and z at positions 2 and 4, trading places; question: is x to the left of z?
+readings at layer 8, 5-fold within their fit sets: x 0.875, z 0.816
+
+clean: D = 0.702 [0.561, 0.842], D > 0 on 0.673
+  right: base 0.573, source 0.523
+
+at layer 8: share F [95% interval] (exact; mean change in logits)
+  xz whole   0.83 [0.74, 0.92] (0.8265; +0.581)
+  z whole    0.87 [0.52, 1.24] (0.8703; +0.611)
+  readings   0.00 [-0.02, 0.03] (0.0021; +0.002)
+  reading z  0.00 [-0.03, 0.03] (0.0001; +0.000)
+  means      0.09 [0.00, 0.18] (0.0889; +0.062)
+  random     0.01 [-0.01, 0.03] (0.0105; +0.007)
+
+what each reading reads: the base's rank / the source's rank
+  reading x, base     0.867 / 0.043
+  reading x, source   0.023 / 0.920
+  reading x, reading  0.023 / 0.920
+  reading x, means    0.263 / 0.350
+  reading x, random   0.847 / 0.057
+  reading z, base     0.890 / 0.037
+  reading z, source   0.067 / 0.853
+  reading z, reading  0.067 / 0.853
+  reading z, means    0.303 / 0.393
+  reading z, random   0.890 / 0.040

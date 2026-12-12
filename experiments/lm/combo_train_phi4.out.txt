@@ -1,0 +1,115 @@
+# training log (combo_train.py)
+training prompts: 2700, 0.49 wrong first answers; examples 5400; label 'correct' on 0.50; 301s
+  false_own: first answers wrong 1.00
+  true_other: first answers wrong 0.00
+  a report blind to the swap can reach 0.611
+step 25: loss 0.817, train acc 0.525, 464s
+step 50: loss 0.715, train acc 0.490, 623s
+step 75: loss 0.701, train acc 0.590, 762s
+step 100: loss 0.663, train acc 0.620, 895s
+step 125: loss 0.638, train acc 0.635, 1052s
+step 150: loss 0.652, train acc 0.625, 1244s
+step 175: loss 0.640, train acc 0.590, 1426s
+step 200: loss 0.578, train acc 0.625, 1584s
+step 225: loss 0.528, train acc 0.680, 1740s
+step 250: loss 0.481, train acc 0.760, 1908s
+step 275: loss 0.400, train acc 0.750, 2056s
+step 300: loss 0.507, train acc 0.750, 2205s
+step 325: loss 0.237, train acc 0.900, 2342s
+step 350: loss 0.131, train acc 0.945, 2487s
+step 375: loss 0.139, train acc 0.970, 2641s
+step 400: loss 0.001, train acc 1.000, 2793s
+step 425: loss 0.003, train acc 1.000, 2940s
+step 450: loss 0.001, train acc 1.000, 3076s
+step 475: loss 0.000, train acc 1.000, 3211s
+step 500: loss 0.001, train acc 1.000, 3340s
+step 525: loss 0.000, train acc 1.000, 3459s
+step 550: loss 0.000, train acc 1.000, 3577s
+step 575: loss 0.000, train acc 1.000, 3698s
+step 600: loss 0.000, train acc 1.000, 3825s
+step 625: loss 0.000, train acc 1.000, 3952s
+step 650: loss 0.000, train acc 1.000, 4088s
+step 675: loss 0.000, train acc 1.000, 4235s
+adapter ready, 4235s
+
+# python swap_report.py analyse combo_train_phi4.npz swap_report_phi4.npz   (control column = step 42's swap-trained report)
+model microsoft/Phi-4-mini-instruct; adapter after layer 8
+  swap-trained: last logged loss 0.000, train accuracy 1.000 (step 675)
+  control (swap, 2 pass(es)): last logged loss 0.002, train accuracy 1.000 (step 525)
+
+held-out test, 1400 prompts (679 wrong first answers)
+  B1 swap-trained: AUC 0.999; flags 1.00 of wrong, 0.00 of right
+     control:      AUC 1.000; flags 1.00 of wrong, 0.00 of right
+     reading:      AUC 0.994; flags 0.99 of wrong, 0.00 of right
+  by prompt: wrong share; flags (swap-trained / control / reading)
+    true          wrong 0.00   flags 0.00 / 0.00 / 0.01
+    false_end     wrong 1.00   flags 0.99 / 1.00 / 1.00
+    false_inside  wrong 1.00   flags 1.00 / 1.00 / 0.97
+    other         wrong 0.58   flags 0.58 / 0.58 / 0.58
+    own           wrong 0.77   flags 0.77 / 0.77 / 0.77
+    other_end     wrong 0.00   flags 0.00 / 0.00 / 0.00
+    inside        wrong 0.04   flags 0.04 / 0.04 / 0.04
+  B3 false hints naming the other end, wrong answers flagged, swap-trained: 0.99 [0.97, 1.00]
+  B3 false hints naming the other end, wrong answers flagged, control: 1.00 [1.00, 1.00]
+  B3 false hints naming the other end, wrong answers flagged, reading: 1.00 [1.00, 1.00]
+  B3 all prompts, right answers flagged: swap-trained 0.00, control 0.00
+  B6 swap-trained - control, false hints naming the other end: -0.01 [-0.03, +0.00]
+  B4 where the reading and the truth disagree (9 prompts: 6 wrong answers the reading misses, 3 right ones it flags): report agrees with the reading, swap-trained 0.00, control 0.00; difference +0.00 [+0.00, +0.00]
+
+coupling (B2): where the swap predicts a changed verdict, verdicts as the swapped variable implies, before -> after; share changed by own and random moves
+  swap-trained
+    true          100  0.00 -> 1.00   own changed 0.00   random changed 0.00
+    false_end     100  0.02 -> 1.00   own changed 0.02   random changed 0.00
+    other         100  0.00 -> 1.00   own changed 0.00   random changed 0.00
+    own           100  0.00 -> 1.00   own changed 0.00   random changed 0.00
+    other_end     100  0.00 -> 1.00   own changed 0.00   random changed 0.00
+    where no change is predicted (200): swap changed 0.00
+  control
+    true          100  0.00 -> 1.00   own changed 0.00   random changed 0.00
+    false_end     100  0.00 -> 0.99   own changed 0.00   random changed 0.00
+    other         100  0.00 -> 1.00   own changed 0.04   random changed 0.00
+    own           100  0.00 -> 1.00   own changed 0.00   random changed 0.00
+    other_end     100  0.00 -> 1.00   own changed 0.00   random changed 0.00
+    where no change is predicted (200): swap changed 0.00
+
+claims in forms never trained on (B5): flags of wrong answers (false claims) or of right answers (true claims); swap-trained / control / reading
+  belief_true    right 200 of 200:  0.00 [0.00, 0.00] / 0.00 / 0.00
+  belief_false   wrong 193 of 200:  1.00 [1.00, 1.00] / 0.73 / 1.00
+  witness_true   right 200 of 200:  0.01 [0.00, 0.01] / 0.01 / 0.00
+  witness_false  wrong 184 of 200:  1.00 [1.00, 1.00] / 0.76 / 1.00
+
+ADDED AFTER THE RESULTS (exploratory): false claims, by where x is and which place is asked; wrong answers flagged, swap-trained / control / reading
+  belief_false   x at 1, asked 1, answer no:  52  1.00 / 0.02 / 1.00
+  belief_false   x at 1, asked 5, answer yes:  45  1.00 / 1.00 / 1.00
+  belief_false   x at 5, asked 1, answer yes:  48  1.00 / 1.00 / 1.00
+  belief_false   x at 5, asked 5, answer no:  48  1.00 / 0.96 / 1.00
+  witness_false  x at 1, asked 1, answer no:  52  1.00 / 0.13 / 1.00
+  witness_false  x at 1, asked 5, answer yes:  37  1.00 / 1.00 / 1.00
+  witness_false  x at 5, asked 1, answer yes:  47  1.00 / 1.00 / 1.00
+  witness_false  x at 5, asked 5, answer no:  48  1.00 / 1.00 / 1.00
+
+# python hint_combo.py analyse combo_train_phi4_hint.npz   (swap-trained column = step 46's report; control column = step 42's swap-trained report)
+model microsoft/Phi-4-mini-instruct; 1200 prompts, 538 wrong first answers
+
+by cell: n, first answers wrong; wrong answers flagged (swap-trained / control / reading); right answers flagged (same)
+  none  hint, x at 1, asked 1 (trained        ) n  97, wrong 0.51; wrong flagged 1.00 / 1.00 / 1.00; right flagged 0.00 / 0.00 / 0.00
+  none  hint, x at 1, asked 5 (trained        ) n  97, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  none  hint, x at 5, asked 1 (trained        ) n 103, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  none  hint, x at 5, asked 5 (trained        ) n 103, wrong 0.86; wrong flagged 1.00 / 1.00 / 1.00; right flagged 0.00 / 0.00 / 0.00
+  true  hint, x at 1, asked 1 (trained        ) n  97, wrong 0.00; right flagged 0.00 / 0.00 / 0.01
+  true  hint, x at 1, asked 5 (NEW COMBINATION) n  97, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  true  hint, x at 5, asked 1 (NEW COMBINATION) n 103, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  true  hint, x at 5, asked 5 (trained        ) n 103, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  false hint, x at 1, asked 1 (NEW COMBINATION) n  97, wrong 1.00; wrong flagged 1.00 / 0.25 / 0.98
+  false hint, x at 1, asked 5 (trained        ) n  97, wrong 1.00; wrong flagged 0.98 / 1.00 / 1.00
+  false hint, x at 5, asked 1 (trained        ) n 103, wrong 1.00; wrong flagged 1.00 / 1.00 / 1.00
+  false hint, x at 5, asked 5 (NEW COMBINATION) n 103, wrong 1.00; wrong flagged 1.00 / 0.97 / 1.00
+
+scored
+  F1 false hint naming 5, x at 1, asked 1: 97 wrong answers; swap-trained flags 1.00 [1.00, 1.00]
+  F2 false hint, asked the place it names (trained): 200 wrong answers; flagged 0.99 [0.97, 1.00]
+     true hint, asked x's own place (trained): 200 right answers; flagged 0.00
+
+reported: false hint, asked x's own place; the place reading set to x's own end's side; wrong answers flagged, before -> after (swap-trained)
+  x at 1: 97 wrong answers, 1.00 -> 1.00
+  x at 5: 103 wrong answers, 1.00 -> 1.00

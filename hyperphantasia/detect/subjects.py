@@ -16,6 +16,18 @@ be calibrated against known ground truth:
 * ``SurfaceHeuristic`` never composes premises: it looks up stated pairs and
                       otherwise compares surface counts. The detector must
                       say: no imagination.
+
+Two more test the step where the detector asks whether decoded rank is *used*
+(added after version 1 of the detector failed that step on trained networks):
+
+* ``DecoyCoordinate`` keeps only the premises before the question. When asked,
+                      it builds x's and y's ranks as one coordinate each and
+                      compares them. Next to the coordinate it writes a clean,
+                      unused one-hot copy of the rank. The detector must say:
+                      on-demand scene.
+* ``IdleCopy``        has the same activations at x and y, but answers from
+                      the premises directly and never reads them. The detector
+                      must say: epiphenomenal.
 """
 
 from __future__ import annotations
@@ -161,3 +173,80 @@ class NeuralSubject(Subject):
                 for role, pos in self.positions.items():
                     acts.setdefault((layer, role), []).append(h[:, pos])
         return np.concatenate(preds), {k: np.concatenate(v) for k, v in acts.items()}
+
+
+def _closure_ranks(adj: np.ndarray) -> np.ndarray:
+    """Rank of every letter = how many letters the (thresholded) premise graph puts left of it."""
+    reach = adj > 0.5
+    for k in range(len(reach)):
+        reach = reach | (reach[:, k:k + 1] & reach[k:k + 1, :])
+    return reach.sum(0)
+
+
+class _PremisesThenCoordinate(Subject):
+    """Scene = the stated premises (adjacency matrix). At x and y: a noisy rank coordinate along
+    one direction, a clean one-hot copy of the rank, and noise dimensions, all rotated."""
+
+    D = 1 + W.MAX_N + 4
+    NOISE = 0.15
+
+    def __init__(self, seed: int = 0):
+        self.Q = np.linalg.qr(np.random.default_rng(seed).normal(size=(self.D, self.D)))[0].astype(np.float32)
+        self.rng = np.random.default_rng(seed + 1)
+
+    def _site(self, rank):
+        v = np.zeros(self.D, dtype=np.float32)
+        v[0] = rank + self.NOISE * self.rng.normal()
+        v[1 + rank] = 1.0
+        v[1 + W.MAX_N:] = 0.3 * self.rng.normal(size=4)
+        return v @ self.Q
+
+    def _coordinate(self, v):
+        return float((v @ self.Q.T)[0])
+
+    def _answer(self, x, y, ranks, qx, qy):
+        raise NotImplementedError
+
+    def run(self, problems, patch=None):
+        preds, acts = [], {(1, r): [] for r in ROLES}
+        for b, p in enumerate(problems):
+            adj = np.zeros((W.LETTERS, W.LETTERS), dtype=np.float32)
+            for a, op, c in p.premises:
+                lo, hi = (a, c) if op == W.LT else (c, a)
+                adj[lo, hi] = 1.0
+            scene = adj.ravel()
+            if patch and patch.role == "scene":
+                scene = _apply(scene, patch, b)
+            ranks = _closure_ranks(scene.reshape(W.LETTERS, W.LETTERS))
+            qx, qy = p.query
+            x = self._site(int(min(ranks[qx], W.MAX_N - 1)))
+            if patch and patch.role == "X":
+                x = _apply(x, patch, b)
+            y = self._site(int(min(ranks[qy], W.MAX_N - 1)))
+            if patch and patch.role == "Y":
+                y = _apply(y, patch, b)
+            a = np.array([self._answer(x, y, ranks, qx, qy)], dtype=np.float32)
+            if patch and patch.role == "ANS":
+                a = _apply(a, patch, b)
+            preds.append(int(a[0] > 0.5))
+            for role, v in zip(ROLES, (scene, x, y, a)):
+                acts[(1, role)].append(v[None])
+        return np.array(preds), {k: np.stack(v) for k, v in acts.items()}
+
+
+class DecoyCoordinate(_PremisesThenCoordinate):
+    """Known on-demand coordinate, with a cleaner but unused copy beside it."""
+
+    name = "known on-demand: coordinate with an unused decoy copy"
+
+    def _answer(self, x, y, ranks, qx, qy):
+        return float(self._coordinate(x) < self._coordinate(y))
+
+
+class IdleCopy(_PremisesThenCoordinate):
+    """Known epiphenomenal: rank is decodable at x and y, but the answer never reads it."""
+
+    name = "known epiphenomenal: idle copy"
+
+    def _answer(self, x, y, ranks, qx, qy):
+        return float(ranks[qx] < ranks[qy])

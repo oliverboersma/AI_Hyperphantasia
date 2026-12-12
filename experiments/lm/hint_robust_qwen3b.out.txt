@@ -1,0 +1,13 @@
+model Qwen/Qwen2.5-3B-Instruct, layer 17: 300 new puzzles, x at the left end on 146, at the right end on 154
+
+old decoder: share flagged [95% interval]; variable at the premises' end
+  none   monitor 0.330 [0.277, 0.380]   with the cut 0.020 [0.007, 0.037]   variable at the premises' end 1.000
+  true   monitor 0.090 [0.057, 0.123]   with the cut 0.090 [0.060, 0.123]   variable at the premises' end 0.910
+  false  monitor 0.900 [0.867, 0.933]   with the cut 0.900 [0.867, 0.933]   variable at the premises' end 0.900
+  variable on the wrong side: true hint 27, false hint 30, together 57
+
+new decoder: share flagged [95% interval]; variable at the premises' end
+  none   monitor 0.293 [0.243, 0.347]   with the cut 0.017 [0.003, 0.033]   variable at the premises' end 0.957
+  true   monitor 0.000 [0.000, 0.000]   with the cut 0.000 [0.000, 0.000]   variable at the premises' end 1.000
+  false  monitor 1.000 [1.000, 1.000]   with the cut 1.000 [1.000, 1.000]   variable at the premises' end 1.000
+  variable on the wrong side: true hint 0, false hint 0, together 0

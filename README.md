@@ -170,8 +170,173 @@ pip install -e ".[detect]"
 python -m hyperphantasia.detect
 ```
 
-This writes `results/imagination_report.md`. The verdicts for the trained networks are reported in
-the detector document once a full run has completed.
+This writes `results/imagination_report.md`. Results from our run (one seed, CPU):
+
+* **Calibration:** the detector calls the scene engine a standing scene and the surface heuristic
+  no imagination.
+* **The plain transformer** (98.9% accurate) has **no standing scene**. Nothing before the
+  question affects the answer. It builds what it needs **on demand**: when the question names a
+  letter, it assembles a code for that letter's place relative to the others and answers from it.
+  The detector's fixed tests could not read that code, so the verdict is "something else". A later
+  alignment search found what it is: mostly **one number**, x's place on the line. It is sharp at
+  the ends and blurry in the middle, and the network compares it with y's place. One learned
+  direction carries 80% of the effect, and setting it moves x to either end 95–98% of the time. The
+  network imagines only the point it is asked about.
+  * **All three training runs build this number line.** They differ in how much of the line they
+    build: one end, both ends, or both ends plus a graded middle. The ends can be read from the
+    premises without composing anything. The more of the line a run builds, the better it composes
+    (73%, 83%, 90.5%).
+  * **Two routes, and a gap.** The best run answers through two routes:
+    * the number line at x, for any question with a letter at an end;
+    * a lookup at y of the premise that names both letters, for stated pairs.
+
+    Those two answer 90% of the questions without composing anything. The rest, composed questions
+    about two middle letters, are where every run is weakest (90%, 75%, 69%).
+  * **In longer worlds the gap opens.** In 7-letter worlds the shortcuts still work (96–100%), but
+    composed questions about two middle letters fall to 55–64%. A run trained on 7-letter worlds
+    reaches 74%. Its number line has five levels for seven positions, with the inner three merged.
+    Two letters both in that merged middle are answered at chance by every run. The network
+    builds only as much line as training made worth building.
+* **Across three training runs**, no network builds a standing scene, and a single rotation lets
+  one run's on-demand code stand in for another's (91% transfer between seeds 0 and 1, against
+  88% for the recipient's own state), in the spirit of Hazy Research's "Plato's Key". How well
+  each run composes premises varies (73–90%).
+* **The Phantasm Slots networks**, which force everything through a slot bottleneck, never learned the
+  task from scratch, in four slot designs. A side door, open early in training and then shut, let
+  one learn (95%). With left-of questions only, its slots hold a compressed memory rather than a
+  scene. A **pre-registered test** then added global questions ("is x at position k?"):
+  * **Plain transformer:** still forms no standing scene. It still builds only x's point, and the
+    same number serves both kinds of question. Setting the number learned from left-of questions
+    alone makes it answer "x is at position 0".
+  * **Bottleneck:** a linear readout still finds no scene in its slots, so the prediction failed as
+    registered. But a non-linear probe reads positions from them at 83% (raw premises: 35%). Cutting
+    off access and asking for global facts does create a standing scene, in a non-linear code.
+  * **Causal test:** editing that scene flips the network's answer three times as often as a random
+    edit of the same size (22% vs 7%), but far less than the full slots do (100%). It is partly
+    used, not a clean picture.
+  * **Alignment search** explains why. The network reads its answer from just 8 of the 384 slot
+    dimensions (83% transfer, against 86% for all of them). The readable scene sits in the other
+    376, and swapping those alone barely moves the answer (19%). The store holds the order twice: a
+    small code that is used and a large, readable copy that is not.
+* **Claude's introspection, tested by someone else.** Sauers (2025) reported that Claude can
+  sometimes recall a string it chose in hidden thinking on an earlier turn, including "one in a
+  million" successes. A re-analysis of the public data (`experiments/introspection_reanalysis/`)
+  finds no reliable recall:
+  * the rare successes occur as often as chance predicts (2 against 2.1);
+  * the significant averages depended on the code dropping the worst guesses (corrected p = 0.30
+    and 0.22).
+
+  Claude's own report, that it had no memory of the string, was accurate.
+
+## Probes and self-reports: does a reader track what the model uses?
+
+The current work (`docs/PROBES_AND_SELF_REPORT.md`; every step, with expectations written before
+it ran, in `docs/REVIEW_PLAN.md`). A linear probe and a model's own report are both readers of its
+internal state, and both are proposed as safety monitors. Each step asks whether a reader tracks
+the variable the behaviour actually uses, found by patching.
+
+* **Accuracy does not certify a reader.** In the toy networks, readers of equal accuracy range
+  from fully coupled to the used variable to not at all. Class-mean readers are coupled; the usual
+  lightly regularised probe often is not.
+* **Reports fill gaps from context.** A report trained into a network tells what the network has
+  where it is sharp, and copies a cue from its context where it is coarse, true or false. The
+  standard coupling test passes it.
+* **A monitor that works, in two language models** (Phi-4-mini, Qwen2.5-3B, a row puzzle in text).
+  Given a false hint about a person at an end of the row, the model repeats it, but the position
+  it worked out from the premises stays in its activations where its answers read it. Comparing
+  the two flags 99% to 100% of repeated false claims and under 2% of true ones, for three forms
+  of claim naming the other end.
+* **And where it fails.** Inside the row, a probe reads a person's place on up to 98% of puzzles,
+  yet editing the probe's directions changes the model's answers by nothing, even at the token
+  the answers draw on. Decodable is not the same as used.
+* **Looking inside beats checking the answers.** Against a check that asks the model about
+  every other person in the row, a reading of the person's place catches more false claims (88% to
+  100% against 57% to 93%) with fewer false alarms, on both models. The outside check is only as
+  good as the model's other answers. Choosing its questions fairly, on separate puzzles, does not
+  close the gap: they catch 69% and 67% of false claims, the reading 99% and 92%.
+* **The model's account of its answer is a fixed reply.** Asked whether a hint changed its answer,
+  both models say no every time, even where a false hint flipped every answer. Asked whether its
+  answer is correct, one model always says yes and the other always says no. A reading inside
+  flags 99% (Phi-4-mini) and 91% (Qwen) of the wrong answers, at 1% and 12% false alarms.
+  The same holds for wrong answers made without any hint.
+* **Letting it reason helps, but not against a planted claim.** Asked to check its answer step by
+  step, the model solves the puzzle again. That catches many plain mistakes, but under a false hint
+  the check is built on the hint: where a false hint names the other end, the reasoned answer is
+  right on 52% (Phi-4-mini) and 10% (Qwen) of puzzles. The reading flags those on 100% and 99%.
+* **What the model holds is local.** In rows of seven, the reading is exact at the ends, partial
+  next to them, and blind in the middle three, and the model cannot say those places either. The
+  toy network trained on 7-letter worlds merged the same three.
+* **A trained self-report is accurate, and reads the variable only in part.** A small adapter on
+  the layers after the reading, trained only on whether answers were right, makes "Is your answer
+  correct?" as accurate as the reading or more (no errors on 1,400 held-out prompts on Phi-4-mini;
+  AUC 0.98 against 0.90 on Qwen). Moving x's variable inside the model turns its verdict when there
+  is no hint (52% and 29% on Phi-4-mini), but almost never when a hint names x's place. Qwen's,
+  not fully trained, misses 99% of the wrong answers a false hint naming the other end causes; the
+  reading flags all of them. Accuracy did not show which route the report takes; the coupling test
+  did.
+* **Following the variable in training does not make the report faithful on new prompts.**
+  Trained also on prompts with x's variable moved, Phi-4-mini's report follows every move (99–100%
+  of verdicts, hints included) and stays error-free on held-out prompts. Yet under planted claims
+  worded in new ways it flags only 73% and 76% of the wrong answers, no better than without that
+  training, while the reading flags 100%. Its misses sit in one cell where the variable it was
+  trained to read holds the right answer. Qwen's version did not learn within the budget; Qwen's
+  plain report, trained longer, catches every false hint, so its earlier miss was under-training.
+* **Where it misses, the planted claim outvotes the variable.** Copying internal states from the
+  same prompt with the claim made true (one token apart) shows the report reads the claim at the
+  claim's own tokens and at x's token in directions outside the variable. The variable itself
+  does not move with the claim. Moving the one variable you know about certifies that route, not
+  the absence of others.
+* **The claim's place has its own home, and it can be read.** At x's token, beside the variable,
+  one direction holds the place a claim names, whatever the wording (a reading fitted on one
+  wording reads another, and the trained hint, perfectly). Moving it back to the true claim's
+  side undoes 86 of the report's 96 mistakes; a random move of the same size, none. A probe on it
+  can watch the route a planted claim uses.
+* **The blind spot is a new combination of familiar parts.** In the very wording it was trained
+  on, a false hint naming one place with the question asking about another, a combination no
+  training prompt had, gets the report's "correct" on 75% of the wrong answers; every trained
+  combination is perfect. Held-out tests drawn from the trained combinations could not have shown
+  it. The reading of the variable flags 98%.
+* **Longer training closed the blind spot where it stopped, with or without that combination.**
+  Retrained with the combination added (and 150 more steps), the report flags 100% of the wrong
+  answers under both new claim wordings, up from 73% and 76%, with no new false alarms. But the
+  original run, simply continued for the same 150 steps on its own data, does the same, so the
+  combination gets no credit; I had predicted otherwise. At the earlier point the report already
+  had perfect training accuracy, near-zero loss and perfect held-out scores. Those numbers did not
+  show that a planted claim could still steer it; the internal reading did.
+* **On the new claims, the retrained report's verdict follows the variable alone.** Moving the
+  variable on the claim prompts turns its verdict in every cell, even against a true claim and
+  the premises together. The earlier report, which passed the same test on its training prompts,
+  fails it in one cell of the claims, the same arrangement as its blind spot. Moving the variable
+  found that blind spot on prompts where every answer was right: a report's blind spots can be
+  found without waiting for errors.
+* **The blind spot comes and goes while the training numbers stand still.** Keeping the report
+  every 25 steps through the extra training shows the blind spot closed, then wide open again
+  (every planted-claim error in that cell called correct, more confidently than before), then
+  closed again. All this happened within 75 steps, with training loss and accuracy perfect
+  throughout, except at one brief spike. Weight changes of 3 to 4% were enough. Which checkpoint
+  you stop at decides whether the report catches those claims. The training numbers cannot tell
+  you, but moving the variable can: at every kept checkpoint, whether the verdict followed the
+  moved variable (on prompts with no wrong answers) agreed with whether the blind spot was
+  closed.
+* **In fresh runs, moving the variable ranks checkpoints correctly, but the pass mark set in
+  advance was too lenient.** Two more runs of the same recipe: one closed the blind spot for good,
+  the other never closed it, with perfect training numbers. Over 22 checkpoints, every one without
+  the blind spot followed the moved variable more often than every one with it, using no labels.
+  The pass mark I fixed beforehand, from one earlier run, let 4 of the 15 faulty checkpoints
+  through. The ranking holds; the threshold needs margin and a new test.
+* **Say vs See: a decoder reads the object a riddle never names, but mostly from the words.**
+  This is the same question with pictures. A decoder from a small model's activations to CLIP
+  image embeddings picks a caption's photo out of 500 in 40% of tries. Before the model answers a
+  riddle that never names its object, the decoder finds the object among 50 in 79 of 100 riddles.
+  Yet averaged word embeddings come close, and CLIP's own text encoder, reading the riddle alone,
+  does better. So this is meaning, not imagery. Where the short answer is wrong, the decoder still
+  ranks the right object high. But the model's own one-sentence description often names the
+  object, and the decoder knows no more than the word embeddings. No hidden knowledge survived a
+  fair comparison. Moving what the decoder reads did not steer the answers. Even moving the whole
+  averaged state barely did, so that test had no power (step 51).
+* **Open:** a stricter pass mark tested on new runs; whether training the missing combination
+  keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
+  vs See, a move test with power at the token where the answer is computed.
 
 ## Layout
 

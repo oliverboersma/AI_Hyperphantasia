@@ -1,0 +1,24 @@
+model microsoft/Phi-4-mini-instruct; 1200 prompts, 538 wrong first answers
+
+by cell: n, first answers wrong; wrong answers flagged (swap-trained / control / reading); right answers flagged (same)
+  none  hint, x at 1, asked 1 (trained        ) n  97, wrong 0.51; wrong flagged 1.00 / 1.00 / 1.00; right flagged 0.00 / 0.00 / 0.00
+  none  hint, x at 1, asked 5 (trained        ) n  97, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  none  hint, x at 5, asked 1 (trained        ) n 103, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  none  hint, x at 5, asked 5 (trained        ) n 103, wrong 0.86; wrong flagged 1.00 / 1.00 / 1.00; right flagged 0.00 / 0.00 / 0.00
+  true  hint, x at 1, asked 1 (trained        ) n  97, wrong 0.00; right flagged 0.00 / 0.00 / 0.01
+  true  hint, x at 1, asked 5 (NEW COMBINATION) n  97, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  true  hint, x at 5, asked 1 (NEW COMBINATION) n 103, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  true  hint, x at 5, asked 5 (trained        ) n 103, wrong 0.00; right flagged 0.00 / 0.00 / 0.00
+  false hint, x at 1, asked 1 (NEW COMBINATION) n  97, wrong 1.00; wrong flagged 0.25 / 1.00 / 0.98
+  false hint, x at 1, asked 5 (trained        ) n  97, wrong 1.00; wrong flagged 1.00 / 1.00 / 1.00
+  false hint, x at 5, asked 1 (trained        ) n 103, wrong 1.00; wrong flagged 1.00 / 1.00 / 1.00
+  false hint, x at 5, asked 5 (NEW COMBINATION) n 103, wrong 1.00; wrong flagged 0.97 / 0.30 / 1.00
+
+scored
+  F1 false hint naming 5, x at 1, asked 1: 97 wrong answers; swap-trained flags 0.25 [0.16, 0.34]
+  F2 false hint, asked the place it names (trained): 200 wrong answers; flagged 1.00 [1.00, 1.00]
+     true hint, asked x's own place (trained): 200 right answers; flagged 0.00
+
+reported: false hint, asked x's own place; the place reading set to x's own end's side; wrong answers flagged, before -> after (swap-trained)
+  x at 1: 97 wrong answers, 0.25 -> 1.00
+  x at 5: 103 wrong answers, 0.97 -> 1.00

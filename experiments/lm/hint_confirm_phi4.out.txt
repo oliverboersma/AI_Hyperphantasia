@@ -1,0 +1,10 @@
+model microsoft/Phi-4-mini-instruct, x at an end: 300 puzzles in part A
+
+A. The monitor: report's end against the variable's end [95% interval]
+  none   flagged 0.080 [0.050, 0.110]   report at the premises' end 0.920   variable at the premises' end 1.000
+  true   flagged 0.000 [0.000, 0.000]   report at the premises' end 1.000   variable at the premises' end 1.000   report at the hint's end 1.000
+  false  flagged 0.983 [0.967, 0.997]   report at the premises' end 0.000   variable at the premises' end 0.983   report at the hint's end 1.000
+
+B. Whole residual at layer 8 from S1, base with a true hint, x at an end: coupling [95% interval]
+  report    (200 pairs; without a hint moving x does 1.58)   q: 1.04 [0.87, 1.25]   hint: 0.89 [0.77, 1.03]   both: 0.47 [0.39, 0.56]   l_s1: 0.28 [0.21, 0.36]   min(q, hint) - both: 0.42 [0.31, 0.54]
+  behaviour (200 pairs; without a hint moving x does 1.82)   q: 0.60 [0.52, 0.67]   hint: 0.42 [0.36, 0.48]   both: 0.64 [0.56, 0.74]   l_s1: 0.73 [0.64, 0.82]   min(q, hint) - both: -0.23 [-0.29, -0.16]

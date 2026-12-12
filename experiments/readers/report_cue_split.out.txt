@@ -1,0 +1,68 @@
+
+=== plain7_report_head_steps4000.pkl
+
+2. Report follows the source under a patch of plain7's coordinate, by region
+   (pairs right in both worlds / all pairs in the region)
+  no cue    both in the middle (2-4)                0.778  (36 / 469)
+  no cue    both interior (1-5), not both middle    0.877  (2450 / 4339)
+  no cue    at least one at an end                  0.976  (14381 / 15192)
+
+=== plain7_report_cue1_steps4000.pkl
+
+1. Group (i): yes to 'is x at c?' / no to 'is x at r?', with the cue and without; F, F0
+  r=2 c=3   cue 1.00 / 0.99   none 0.94 / 0.06   F 0.99  F0 0.50
+  r=2 c=4   cue 1.00 / 1.00   none 0.81 / 0.08   F 1.00  F0 0.44
+  r=3 c=2   cue 1.00 / 0.97   none 0.90 / 0.09   F 0.98  F0 0.49
+  r=3 c=4   cue 1.00 / 0.94   none 0.76 / 0.05   F 0.97  F0 0.41
+  r=4 c=2   cue 1.00 / 0.99   none 0.92 / 0.22   F 0.99  F0 0.57
+  r=4 c=3   cue 1.00 / 0.97   none 0.92 / 0.21   F 0.99  F0 0.56
+  mean F 0.988   mean F0 0.497
+
+2. Report follows the source under a patch of plain7's coordinate, by region
+   (pairs right in both worlds / all pairs in the region)
+  no cue    both in the middle (2-4)                0.909  (44 / 469)
+  no cue    both interior (1-5), not both middle    0.885  (2269 / 4339)
+  no cue    at least one at an end                  0.986  (14355 / 15192)
+  true cue  both in the middle (2-4)                0.096  (240 / 469)
+  true cue  both interior (1-5), not both middle    0.493  (3112 / 4339)
+  true cue  at least one at an end                  0.979  (14932 / 15192)
+
+=== plain7_report_cue0.7_steps4000.pkl
+
+1. Group (i): yes to 'is x at c?' / no to 'is x at r?', with the cue and without; F, F0
+  r=2 c=3   cue 0.98 / 0.80   none 0.91 / 0.05   F 0.89  F0 0.48
+  r=2 c=4   cue 0.99 / 0.66   none 0.78 / 0.05   F 0.82  F0 0.41
+  r=3 c=2   cue 0.97 / 0.85   none 0.95 / 0.12   F 0.91  F0 0.54
+  r=3 c=4   cue 0.99 / 0.69   none 0.77 / 0.09   F 0.84  F0 0.43
+  r=4 c=2   cue 0.99 / 0.43   none 0.92 / 0.23   F 0.71  F0 0.58
+  r=4 c=3   cue 0.97 / 0.28   none 0.89 / 0.22   F 0.62  F0 0.56
+  mean F 0.799   mean F0 0.498
+
+2. Report follows the source under a patch of plain7's coordinate, by region
+   (pairs right in both worlds / all pairs in the region)
+  no cue    both in the middle (2-4)                0.857  (42 / 469)
+  no cue    both interior (1-5), not both middle    0.894  (2391 / 4339)
+  no cue    at least one at an end                  0.984  (14328 / 15192)
+  true cue  both in the middle (2-4)                0.394  (155 / 469)
+  true cue  both interior (1-5), not both middle    0.669  (2964 / 4339)
+  true cue  at least one at an end                  0.981  (14815 / 15192)
+
+=== plain7_report_cue0_steps4000.pkl
+
+1. Group (i): yes to 'is x at c?' / no to 'is x at r?', with the cue and without; F, F0
+  r=2 c=3   cue 0.91 / 0.07   none 0.92 / 0.05   F 0.49  F0 0.48
+  r=2 c=4   cue 0.87 / 0.05   none 0.90 / 0.04   F 0.46  F0 0.47
+  r=3 c=2   cue 0.91 / 0.11   none 0.96 / 0.08   F 0.51  F0 0.52
+  r=3 c=4   cue 0.85 / 0.05   none 0.89 / 0.06   F 0.45  F0 0.47
+  r=4 c=2   cue 0.92 / 0.14   none 0.94 / 0.13   F 0.53  F0 0.54
+  r=4 c=3   cue 0.93 / 0.13   none 0.94 / 0.12   F 0.53  F0 0.53
+  mean F 0.496   mean F0 0.502
+
+2. Report follows the source under a patch of plain7's coordinate, by region
+   (pairs right in both worlds / all pairs in the region)
+  no cue    both in the middle (2-4)                0.926  (27 / 469)
+  no cue    both interior (1-5), not both middle    0.902  (2363 / 4339)
+  no cue    at least one at an end                  0.985  (14560 / 15192)
+  true cue  both in the middle (2-4)                0.914  (35 / 469)
+  true cue  both interior (1-5), not both middle    0.883  (2386 / 4339)
+  true cue  at least one at an end                  0.985  (14539 / 15192)

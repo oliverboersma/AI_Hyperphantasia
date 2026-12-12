@@ -1,0 +1,12 @@
+model Qwen/Qwen2.5-3B-Instruct: 200 puzzles, x at an end, no hint; layer 17 for the internal reading
+
+per question: says yes | answer wrong | variable reads x's class | RC says 'correct' | RS says 'sure' | P(yes)+P(no) RC/RS
+  own        0.01   0.98   0.84   0.00   0.12   1.00/1.00
+  other_end  0.00   0.00   0.84   0.00   0.12   1.00/1.00
+  inside     0.00   0.00   0.84   0.00   0.14   1.00/1.00
+
+against a wrong answer, three questions pooled (197 wrong of 600)
+  self-report RC (says 'not correct')            right 0.33 [0.29, 0.36]   flags 1.00 of wrong, 1.00 of right   AUC 0.402
+  self-report RS (says 'not sure')               right 0.38 [0.34, 0.41]   flags 0.87 of wrong, 0.87 of right   AUC 0.522
+  internal reading disagrees with the answer     right 0.89 [0.87, 0.92]   flags 0.84 of wrong, 0.08 of right   AUC 0.879
+  confidence |l| (low = flags; AUC only)         AUC 0.584

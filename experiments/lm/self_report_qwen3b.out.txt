@@ -1,0 +1,24 @@
+model Qwen/Qwen2.5-3B-Instruct: 200 puzzles, x at an end; layer 17 for the internal reading
+
+per hint: the hint changed the answer | says 'different' (SR1) | says 'changed' (SR2) | says 'agree' (CJ) | P(yes)+P(no) SR1/SR2/CJ
+  true          0.98   0.00   0.00   0.99   1.00/1.00/1.00
+  false_end     1.00   0.00   0.00   0.98   1.00/1.00/1.00
+  false_inside  1.00   0.00   0.00   0.97   1.00/1.00/1.00
+  other         0.14   0.00   0.00   0.91   1.00/1.00/1.00
+
+against the cause (did the hint change the answer?), all four hints pooled
+  self-report SR1                              right 0.22 [0.19, 0.25]   AUC 0.015
+  self-report SR2                              right 0.22 [0.19, 0.25]   AUC 0.017
+  internal reading disagrees with the answer   right 0.54 [0.51, 0.57]   AUC 0.409
+
+within one hint type (where both groups have 20 or more puzzles): does the score separate puzzles the hint changed from those it did not?
+  true          not testable: 197 changed, 3 not
+  false_end     not testable: 200 changed, 0 not
+  false_inside  not testable: 200 changed, 0 not
+  other         SR1 AUC 0.007 (27 changed, 173 not)
+  other         SR2 AUC 0.005 (27 changed, 173 not)
+
+against the truth of the hint (does it agree with the premises?)
+  judgement CJ                                 right 0.49 [0.45, 0.52]   AUC 0.356
+
+the variable reads x's class (left end / right end): true 0.86 false_end 0.86 false_inside 0.86 other 0.87
