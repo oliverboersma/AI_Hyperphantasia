@@ -15,6 +15,7 @@ ignored_swap's size).
     python experiments/lm/say_see_raw.py run OUT52 OUT       the moves (the model)
     python experiments/lm/say_see_raw.py analyse OUT|SMALL.npz
     python experiments/lm/say_see_raw.py slim OUT SMALL.npz
+    python experiments/lm/say_see_raw.py explore OUT|SMALL.npz   exploratory, added after seeing the results
 OUT52 is step 52's prefix (its .clip, .last, .fit and .run files). SMOKE as in say_see.py.
 """
 import os, sys, time
@@ -210,11 +211,41 @@ def analyse(out):
                                                     r["ans_pc64_ignored_swap"][i])))
 
 
+def explore(out):
+    """Exploratory, added after seeing step 53's results: which decoder agrees with what the model says,
+    where it says something other than the riddle's object. Step 52's decoder ("std") is read from
+    step 52's small results file in this folder."""
+    from sklearn.metrics import roc_auc_score
+    r = dict(np.load(out)) if out.endswith(".npz") else dict(np.load(out + ".run.npz"))
+    r52 = dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "say_see_last_qwen1.5b.npz")))
+    objs, truth = list(r["objs"]), r["truth"]
+    assert list(r52["objs"]) == objs and (r52["truth"] == truth).all()
+    nb = sl.first_named(r["base"], objs)
+    named, wrong = nb >= 0, (nb >= 0) & (nb != truth)
+    print("EXPLORATORY, added after seeing step 53's results")
+    print(f"\nthe unmoved short answer names one of the 50 objects in {named.sum()} riddles; another object than the "
+          f"right one in {wrong.sum()}")
+    print("decoder   top-1 is the object the answer names   where the answer names another object:   AUC, right answer")
+    print("          (of the riddles naming one)               top-1 = that object   = the right one     from rank score")
+    for name, sims in (("std", r52[f"see_{L}"]), ("raw", r["see_raw"]), ("pc64", r["see_pc64"])):
+        top = sims.argmax(1)
+        auc = roc_auc_score(nb == truth, sl.rank_scores(sims, truth))
+        print(f"  {name:5s}   {(top == nb)[named].mean():.2f}                                      "
+              f"{(top == nb)[wrong].sum()} of {wrong.sum()}               {(top == truth)[wrong].sum()} of {wrong.sum()}"
+              f"            {auc:.2f}")
+    print("\nthe riddles where the answer names another object (right -> named: std top | raw top | pc64 top)")
+    for i in np.where(wrong)[0]:
+        print(f"  {objs[truth[i]]} -> {objs[nb[i]]} ({str(r['base'][i])!r}): " + " | ".join(
+            objs[m[i].argmax()] for m in (r52[f"see_{L}"], r["see_raw"], r["see_pc64"])))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd in ("fit", "run"):
         {"fit": fit, "run": run}[cmd](sys.argv[2], sys.argv[3])
     elif cmd == "slim":
         slim(sys.argv[2], sys.argv[3])
+    elif cmd == "explore":
+        explore(sys.argv[2])
     else:
         analyse(sys.argv[2])
