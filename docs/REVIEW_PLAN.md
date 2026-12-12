@@ -6732,6 +6732,139 @@ What each outcome would mean:
 * The averages μ come from captions, not riddles.
 * One move site, the last token.
 
+*Results* (`experiments/lm/say_see_last_qwen1.5b.out.txt`, `say_see_last_qwen1.5b.npz`).
+* The small file holds the decoder's scores and every answer. `analyse` and `explore` give the same
+  output from it as from the full files (checked with `diff`).
+* The container restarted twice:
+  * during the caption readings, which started again from the beginning;
+  * before the exploratory moves.
+
+**Decoding from the last token** (each caption's photo among the 500 test photos; chance 0.002):
+
+| layer | 12 | 16 | 20 | 24 |
+|---|---|---|---|---|
+| test top-1 | 0.355 | 0.350 | 0.344 | **0.414** |
+| shuffled pairs | 0.001 | 0.002 | 0.002 | 0.002 |
+| see on the riddles, top-1 among 50 | 0.53 | 0.51 | 0.34 | 0.81 |
+| named control, top-1 among 50 | 0.94 | 0.94 | 0.96 | 1.00 |
+| move check: rounding as a share of the move | 0.117 | 0.069 | 0.036 | 0.014 |
+
+The unmoved short answer (up to 12 tokens, with the fixed parser):
+* names the right object in 71 of 100;
+* names another object in 8;
+* names none in 21.
+
+**The moves.** At layers 12, 16 and 20, no move of any kind changed a single answer to the target.
+The moves there are small:
+* the whole move's size is 3.6, 7.5 and 20.6;
+* at layer 24 it is 99.6.
+
+The last token at those layers is much the same for every prompt.
+
+At layer 24, the chosen layer:
+
+| move | size | see's top: target | own | answer names: target | own | none |
+|---|---|---|---|---|---|---|
+| none | – | 0.01 | 0.81 | 0.00 | 0.71 | 0.21 |
+| read_swap | 35.0 | **1.00** | 0.00 | **0.00** | 0.68 | 0.26 |
+| read_own | 29.0 | 0.00 | 1.00 | 0.00 | 0.75 | 0.18 |
+| ignored_swap | 93.2 | **0.01** | 0.81 | **0.29** | 0.11 | 0.51 |
+| random_swap | 70.7 | 0.37 | 0.27 | 0.02 | 0.52 | 0.34 |
+| full_swap | 99.6 | 1.00 | 0.00 | 0.30 | 0.10 | 0.49 |
+| patch | 117.9 | 0.79 | 0.00 | 0.23 | 0.09 | 0.60 |
+
+Examples at layer 24 (unmoved | read_swap | ignored_swap):
+* dog → donut, "the animal often called man's best friend": "Dog" | "Dog" | "Cake".
+* horse → airplane: "Horse" | "Horse" | "Airplane".
+* cat → sheep: "cat" | "cat" | "Sheepdog".
+
+*Scored against the expectations:*
+* **C1 holds** at every layer. At each one:
+  * the moved last token equals the intended state in bf16, exactly;
+  * no other token changes;
+  * the next layer changes.
+* **D1 holds** at every layer: test top-1 is 0.344 to 0.414, and shuffled pairs 0.002 or less.
+* **C3 holds:** 1.00 at layer 24.
+* **P0 holds at layer 24.** full_swap names the target 0.30 more often than read_own (30 against
+  0 riddles). At the other three layers the gain is 0. Layer 24 is chosen.
+* **M1 fails.** read_swap names the target in 0 riddles, and read_own in 0.
+* **M2 fails, in the opposite direction.** ignored_swap names the target in 29 riddles; read_swap
+  in none. Each of the 29 riddles that differ goes the other way.
+* **M3 fails.** read_swap names the target in 0 riddles, and random_swap in 2.
+* **patch (reported):** 0.23.
+
+My guesses:
+* C1, D1 and C3 hold, with the decoder best at layer 24 at about 0.4: right (0.414).
+* P0 holds, with layer 24 chosen and a gain of 0.3 to 0.6: right (0.30, the bottom of the range).
+* Layer 12 barely moves answers: right. No move at layers 12 to 20 moved any answer to the
+  target.
+* M1 and M2 hold: **wrong.**
+* M3 holds narrowly: **wrong.**
+* patch names the target in at least half: **wrong** (0.23).
+
+By the outcomes written in advance, "M1 fails while P0 holds": the answer uses the state, but not
+through the decoder's part. The reversed M2 says more: the answer uses the part the decoder
+ignores.
+
+*Exploratory, added after the results* (`say_see_last.py explore`, at layer 24):
+1. **The decoder reads where the objects barely differ.** Of the squared differences between the
+   50 objects' average states, the decoder's part holds 0.114. A random part of the same size
+   holds 0.506. The swap moves are split the same way: 0.125 against 0.504. The decoder is
+   fitted on standardised features. So it can rely on directions of small spread, which are
+   consistent from caption to caption, and the large differences between objects lie mostly
+   elsewhere.
+2. **Matched in size, the read part still never moves the answer.** Each riddle's move was
+   rescaled:
+
+   | move | size | answer names: target | own | none |
+   |---|---|---|---|---|
+   | read_swap, scaled up to ignored_swap's size | 93.2 | **0.00** | 0.47 | 0.42 |
+   | read_own, with the same scaling | 76.4 | 0.00 | 0.71 | 0.22 |
+   | ignored_swap, scaled down to read_swap's size | 35.0 | 0.01 | 0.68 | 0.21 |
+   | random_swap, scaled up to ignored_swap's size | 93.2 | 0.17 | 0.29 | 0.44 |
+
+   * Scaled up, the read move breaks answers (right answers drop from 0.68 to 0.47) but never
+     names the target.
+   * At the same size, the ignored part names the target more often than a random part: 29
+     against 17 riddles (14 against 2 among those that differ, p 0.002).
+   * Scaled down to the read move's size, the ignored part names the target in only 1 riddle. So
+     size matters as well as direction. But the read part does not redirect the answer at any
+     size tried.
+3. **read_own does not reliably repair wrong answers.** It made 7 wrong answers right and 3 right
+   answers wrong (p 0.34).
+
+*What step 52 shows.*
+1. **Where the move had power, it showed a double dissociation.** At layer 24, at the token that
+   predicts the answer:
+   * Moving the part the decoder reads changes what the decoder sees every time, and what the
+     model says never.
+   * Moving the part the decoder ignores changes what the model says, in 29 of 100 riddles, and
+     what the decoder sees never.
+2. **The reason is simple.** The decoder reads a part of the state that is consistent but small:
+   about a ninth of the differences between objects. The model's answer is driven by the large
+   part.
+3. **The decoder is still a good reader.** It names the riddle's object in 81 of 100 riddles at
+   this token, and every named control. Accuracy did not tell us which part it reads.
+
+*For AI safety.* This is the sharpest case yet of a reading that is accurate and unused (step 31,
+finding 10), in a new setting. A decoder can read the right content, from the token where the
+answer is formed, with high accuracy, and still watch a channel the model's behaviour does not
+use. Here, a change along the ignored directions altered what the model said while the decoder's
+output stayed exactly the same. A monitor built this way would be blind to it.
+
+Standardising the features is a routine choice in fitting probes, and here it decided which
+channel the decoder watched. So a monitor must show, by moving what it reads, that the model's
+behaviour follows. Accuracy cannot show it.
+
+*Limits.*
+* One model, one question wording, 100 riddles.
+* Only layer 24 had power. Earlier layers had moves too small to test anything.
+* The averages come from captions.
+* The size-matched moves and the share of differences are exploratory.
+* Scaling the read move up extrapolates past the target's average.
+* Whether a decoder fitted without standardising, or on the state's large directions, reads the
+  part the answer uses is not tested here.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

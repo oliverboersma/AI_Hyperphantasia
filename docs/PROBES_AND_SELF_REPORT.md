@@ -771,6 +771,33 @@ Four readers, all on the same networks and all scored by the same interventions
     knows more than it says has to be made against its best report, not its tersest. Here, both
     checks removed the effect.
 
+13. **At the token where the answer forms, the decoder and the answer use different parts of the
+    state** (step 52, Qwen2.5-1.5B-Instruct). The same kind of decoder was fitted at the last
+    token of the short question, which predicts the answer's first word. There it names the
+    riddle's object in 81 of 100 riddles at layer 24, and every named control.
+
+    The move test now had power. Moving the whole last-token state at layer 24 to another object's
+    average made the answer name that object in 30 of 100 riddles. At layers 12 to 20, no move
+    changed any answer.
+
+    At layer 24 the move split cleanly in two:
+    * **The part the decoder reads.** Moved to the other object, it sent the decoder's output
+      there in all 100 riddles, and the answer in none.
+    * **The part it ignores.** Moved, it left the decoder's output unchanged in every riddle, and
+      the answer named the other object in 29.
+
+    Found after the results: the decoder's part holds only about a ninth (0.11) of the differences
+    between objects' average states; a random part of the same size holds half. Scaled up to the
+    same size as the ignored move, the read move still never redirected an answer; it only broke
+    some. The ignored part beat a random part of equal size (29 against 17, p 0.002). The decoder
+    was fitted on standardised features, so it relies on small, consistent directions. The model's
+    answer is driven by the large ones.
+
+    For AI safety: this is finding 10's "decodable but unused" with an image decoder at the very
+    token where the answer forms. A behaviour change along the ignored directions left the
+    decoder's output exactly as it was. Accuracy did not reveal which channel the decoder watches;
+    moving what it reads did.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -788,15 +815,14 @@ what that report uses where it misses (step 43), a reading of the claimed place 
 whether the blind spot is a wording or a combination (step 45), training the missing combination
 (step 46), whether the new report reads the variable on the claims (step 47), more training
 alone as the control (step 48), when in those extra steps the blind spot closes (step 49), and
-choosing checkpoints by the move test in fresh runs (step 50), and a first
-Say vs See pilot with pictures (step 51).
+choosing checkpoints by the move test in fresh runs (step 50), a first
+Say vs See pilot with pictures (step 51), and its move test at the last token (step 52).
 
-1. **Say vs See: a move test with power** (step 52, approved). Step 51's move set the mean over
-   the riddle's tokens and barely reached the answer. Read and move instead where the answer is
-   computed: the last token of the short question. The last-token reading decodes as well as the
-   mean (0.41 at layer 24). First require that replacing the whole last-token state with another
-   riddle's moves the answer to that riddle's object, at least 0.2 more often than the control
-   move. Only then ask whether moving the part the decoder reads does.
+1. **Say vs See: a decoder that watches the channel the answer uses** (proposed as step 53). Fit
+   the last-token decoder at layer 24 without standardising the features, so that it weighs the
+   state's large directions. Measure how much of the objects' differences its part holds, then
+   repeat step 52's moves. If its read part now redirects the answer, the choice of how a monitor
+   is fitted decides which channel it watches, and the move test can tell.
 2. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.
 3. **Say vs See: unspoken information against the best report.** Use more and harder riddles,

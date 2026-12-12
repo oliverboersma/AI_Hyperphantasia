@@ -334,9 +334,17 @@ the variable the behaviour actually uses, found by patching.
   object, and the decoder knows no more than the word embeddings. No hidden knowledge survived a
   fair comparison. Moving what the decoder reads did not steer the answers. Even moving the whole
   averaged state barely did, so that test had no power (step 51).
+* **At the token where the answer forms, the decoder and the answer use different parts of the
+  state.** The decoder, moved to read the last token of the question, names the riddle's object
+  in 81 of 100 riddles. Moving the part of the state it reads sent its own output to another
+  object every time, and the model's answer never. Moving the part it ignores left its output
+  unchanged every time, and made the answer name the other object in 29 of 100. The decoder reads
+  small, consistent directions; the answer is driven by the large ones. A monitor this accurate
+  can still be blind to the channel the behaviour runs on, and only moving what it reads shows
+  this (step 52).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, a move test with power at the token where the answer is computed.
+  vs See, whether a decoder fitted without standardising watches the channel the answer uses.
 
 ## Layout
 
