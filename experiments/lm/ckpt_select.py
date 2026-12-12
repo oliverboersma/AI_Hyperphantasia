@@ -215,7 +215,7 @@ def explore(*paths):
     """Exploratory, added after seeing step 50's results: which cells fail, which thresholds would have
     separated clean from faulty, and whether a cell's move-test score goes with the same cell's outcome."""
     name = lambda i: "{} x@{} ask{}".format(cells()[i][0], cells()[i][1] + 1, cells()[i][2] + 1)
-    rows, per_cell = [], []
+    rows, per_cell, mn = [], [], []
     for p in paths:
         f = np.load(p, allow_pickle=True)
         log = {int(s): (lo, ac) for s, lo, ac in f["trainlog"]}
@@ -225,6 +225,12 @@ def explore(*paths):
             a, b = cell_scores(f["cond"], f["k"], f["r"], f["l1"], f["A"], f["B"], f[f"s{s}_a_swap"],
                                f[f"s{s}_b_none"])
             ia, ib = int(np.argmin(a)), int(np.argmin(b))
+            cl = cells()
+            m = np.mean([b[cl.index((c, 0, 0))] for c in ("belief_false", "witness_false")])
+            n = np.mean([a[cl.index((c, T.N - 1, 0))] for c in ("belief_true", "witness_true")])
+            mn.append((m, n))
+            print(f"  {s}: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) {m:.2f}; "
+                  f"n (true claims, x at 5, asked 1: following the move, set A) {n:.2f}")
             print(f"  {s}: A {a[ia]:.2f} {name(ia):<24} B {b[ib]:.2f} {name(ib):<24} "
                   f"A cells < 0.9: {(a < 0.9).sum():2d}  B cells < 0.8: {(b < 0.8).sum():2d}  mean A {a.mean():.2f}")
             if log[s][1] >= CANDIDATE_ACC:
@@ -232,6 +238,9 @@ def explore(*paths):
                                           f[f"s{s}_b_none"])
                 rows.append((Path(p).name, s, sel, a.mean(), catch >= CATCH and alarm <= ALARM))
                 per_cell.append((a, b))
+    mn = np.array(mn)
+    print(f"\nall kept steps ({len(mn)}): correlation of m with n {np.corrcoef(mn[:, 0], mn[:, 1])[0, 1]:.2f}; "
+          f"largest gap |m - n| {np.abs(mn[:, 0] - mn[:, 1]).max():.2f}")
     sel = np.array([r[2] for r in rows]); mean_a = np.array([r[3] for r in rows])
     clean = np.array([r[4] for r in rows], bool)
     print(f"\ncandidates over all runs: {len(rows)}, clean {clean.sum()}")
@@ -245,7 +254,8 @@ def explore(*paths):
         print(f"  mean over the 16 set-A cells instead of the lowest: AUC {auc(mean_a, clean):.2f}")
     a = np.concatenate([x[0] for x in per_cell]); b = np.concatenate([x[1] for x in per_cell])
     from scipy.stats import spearmanr
-    print(f"  cell level, candidates x 16 cells ({len(a)}): Spearman of move-test share with outcome share "
+    print(f"  cell level, candidates x 16 cells ({len(a)}), same cell (the wrong pairing, looked at first; see the "
+          f"mirror lines below): Spearman of move-test share with outcome share "
           f"{spearmanr(a, b)[0]:.2f}")
     for lab, m in (("cells with outcome < 0.8", b < 0.8), ("cells with outcome >= 0.8", b >= 0.8)):
         print(f"    {lab}: {m.sum()}, of them move-test share < 0.9 in the same cell: {(a[m] < 0.9).sum()}")
@@ -254,6 +264,19 @@ def explore(*paths):
         a, b = np.stack([per_cell[i][0] for i in bad]), np.stack([per_cell[i][1] for i in bad])
         print(f"  faulty candidates only ({len(bad)} x 16 cells): Spearman {spearmanr(a.ravel(), b.ravel())[0]:.2f}; "
               f"weakest set-A cell is the weakest set-B cell at {(a.argmin(1) == b.argmin(1)).sum()} of {len(bad)}")
+        # The move puts x's variable at the other end, so a set-A cell (claim true or false, x at r, asked k)
+        # becomes the situation of the set-B cell with the opposite truth, x at the other end, asked k
+        # (step 49's n and m). Match the cells that way.
+        cl = cells()
+        mirror = [cl.index((c.replace("true", "#").replace("false", "true").replace("#", "false"),
+                            T.N - 1 - rr, kk)) for c, rr, kk in cl]
+        bm = b[:, mirror]
+        print(f"  matched to the mirror cell (opposite truth, x at the other end, same place asked): Spearman "
+              f"{spearmanr(a.ravel(), bm.ravel())[0]:.2f}; weakest set-A cell's mirror is the weakest set-B cell "
+              f"at {(a.argmin(1) == bm.argmin(1)).sum()} of {len(bad)}")
+        a_all = np.concatenate([x[0] for x in per_cell]); b_all = np.concatenate([x[1][mirror] for x in per_cell])
+        print(f"  all candidates, mirror cells: Spearman {spearmanr(a_all, b_all)[0]:.2f}; of {int((b_all < 0.8).sum())} "
+              f"mirror cells with outcome < 0.8, move-test share < 0.9 at {int(((b_all < 0.8) & (a_all < 0.9)).sum())}")
 
 
 def dev(path):

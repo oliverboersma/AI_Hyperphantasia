@@ -688,6 +688,20 @@ Four readers, all on the same networks and all scored by the same interventions
     So the move test, which needs no labels, told the good checkpoints from the bad, which the
     training numbers could not.
 
+    *Choosing checkpoints by the move test, in fresh runs* (step 50, pre-registered). Step 42's
+    recipe was trained twice more from new seeds, keeping 12 adapters per run. The move test ran
+    on half the claim puzzles; the blind spots were measured on the other half.
+    * **Ranking: perfect.** Every one of the 7 checkpoints with no blind spot scored at least 0.93
+      on the move test. Every one of the 15 with a blind spot scored 0.74 or less.
+    * **The pass mark, fixed in advance at 0.50 from step 49's run, was too lenient.** It passed 4
+      of the faulty checkpoints, so the pre-registered Q1 failed.
+    * **The runs differ.** One run closed the blind spot by step 550 and kept it closed. The other
+      never closed it in 675 steps, with perfect training numbers. Its lowest-loss checkpoints
+      are blind.
+    * **Where the blind spot is.** Matched to its mirror cell (the moved variable lands at the
+      other end), the move test also showed which cell fails: Spearman 0.72 over 352 cells. This
+      was found after the results.
+
     For AI safety: in this setting, a reading of one variable inside the model and the model's own
     account of its answer disagree, and the reading is the one that tracks what the model holds.
     The self-report is not a hidden judgement: asked directly, the model cannot judge the hint
@@ -701,12 +715,15 @@ Four readers, all on the same networks and all scored by the same interventions
     The blind spot is a combination of familiar parts the training never had, not a new wording.
     Longer training closed it, with or without that combination, long after training accuracy,
     loss and held-out scores had become perfect. But it did not stay closed. Within 75 steps of one
-    run, with the training numbers unchanged, it closed, opened fully and closed again. So
+    run, with the training numbers unchanged, it closed, opened fully and closed again; of two
+    fresh runs of the same recipe, one closed it for good and the other never did. So
     saturated training numbers say neither which signal a report reads nor whether a given
     checkpoint has the blind spot. The internal reading did the work no outside test could: it
     found the blind spot in a report that passed every held-out check. Moving the variable on the
     new prompts showed what each report reads. It found the blind spot even on prompts with no
-    wrong answers. Across one run's checkpoints, it agreed with the blind spot at every one. Both
+    wrong answers. Across one run's checkpoints, it agreed with the blind spot at every one; across
+    two fresh runs it ranked all 22 checkpoints correctly, though the pass mark fixed in advance was
+    too lenient and let 4 faulty ones through (step 50). Both
     longer-trained reports, step 46's and step 48's, follow the variable on the new claims against
     every other carrier of the answer in the prompt (steps 47 and 49).
     A self-report that passes every check on its own kind of prompt has to be checked against the
@@ -734,48 +751,51 @@ report trained on the variable's interventions and Qwen's report trained to the 
 what that report uses where it misses (step 43), a reading of the claimed place (step 44),
 whether the blind spot is a wording or a combination (step 45), training the missing combination
 (step 46), whether the new report reads the variable on the claims (step 47), more training
-alone as the control (step 48), and when in those extra steps the blind spot closes (step 49).
+alone as the control (step 48), when in those extra steps the blind spot closes (step 49), and
+choosing checkpoints by the move test in fresh runs (step 50).
 
-1. **Choose checkpoints by the move test, in fresh runs.** Train step 42's recipe again from other
-   order seeds, keeping the adapter every 25 steps in the second half of training. At each kept
-   step, run the move test on half the claim puzzles (no labels used), and measure the blind spots
-   on the other half. The rule is fixed in advance. Does it pick out the checkpoints with no blind
-   spot? This also shows whether a wandering blind spot, and an under-trained one, are the rule.
-2. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
+1. **Say vs See: the same question with pictures** (step 51, approved). A decoder from a language
+   model's activations to image embeddings, fitted on captioned photos, is a reading with a known
+   right answer. Riddles that never name an object test whether the decoded picture lands on it
+   before the model answers; where the model answers wrong, does the reading still point to the
+   right object; and moving what the decoder reads, does the model's answer follow?
+2. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
+   50's band, and score it on two more seeds of step 42's recipe.
+3. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
    its blind spot stays closed between checkpoints while step 42's run wanders, the combinations
    help after all: they make the closed state stable.
-3. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
+4. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
    training batches, that flip the blind cell. Which training examples push the report onto the
    variable, and which push it off?
-4. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
+5. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
    combinations neither report has seen (a claim about another person, two claims that disagree,
    a hedged claim). Wherever the reading and the report disagree, or a move of the variable fails
    to turn the verdict, is a candidate blind spot; step 47 found that the second works even where
    no answer is wrong.
-5. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
+6. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
    a claim's place and the premises' place disagree. Compare it with the variable's own reading
    and with the trained reports, on prompts with no claim, true claims and false ones.
-6. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
+7. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
-7. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
+8. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
    reading of Qwen's inside rank near what x's name alone gives. Finding 10's lowest readings
    (0.58 and up) should be checked the same way.
-8. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+9. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
    z's token, then a subspace fitted to the answers. The effect is small and the answers near
    chance, so this is lower value.
-9. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+10. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-10. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+11. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-11. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+12. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-12. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+13. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

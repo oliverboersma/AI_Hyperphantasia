@@ -318,9 +318,16 @@ the variable the behaviour actually uses, found by patching.
   you, but moving the variable can: at every kept checkpoint, whether the verdict followed the
   moved variable (on prompts with no wrong answers) agreed with whether the blind spot was
   closed.
-* **Open:** whether the move test picks out good checkpoints in fresh training runs, decided by a
-  rule fixed in advance; whether training the missing combination keeps the blind spot closed
-  between checkpoints; and which training examples flip it.
+* **In fresh runs, moving the variable ranks checkpoints correctly, but the pass mark set in
+  advance was too lenient.** Two more runs of the same recipe: one closed the blind spot for good,
+  the other never closed it, with perfect training numbers. Over 22 checkpoints, every one without
+  the blind spot followed the moved variable more often than every one with it, using no labels.
+  The pass mark I fixed beforehand, from one earlier run, let 4 of the 15 faulty checkpoints
+  through. The ranking holds; the threshold needs margin and a new test.
+* **Open:** a stricter pass mark tested on new runs; whether training the missing combination
+  keeps the blind spot closed between checkpoints; which training examples flip it; and the same
+  question with pictures (step 51, Say vs See): a decoder from activations to images, checked
+  against what the model says it pictures.
 
 ## Layout
 
