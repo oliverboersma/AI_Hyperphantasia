@@ -17,7 +17,10 @@ Three tests:
     MODEL=... python experiments/lm/say_see.py feats OUT  the model's readings of every caption
     python experiments/lm/say_see.py fit OUT             ridge decoders, chosen on the tuning photos
     MODEL=... python experiments/lm/say_see.py run OUT    riddles: see, say, and the move test
-    python experiments/lm/say_see.py analyse OUT
+    python experiments/lm/say_see.py analyse OUT          the pre-registered scoring
+    python experiments/lm/say_see.py slim OUT SMALL.npz   the scores and answers the analysis reads
+    python experiments/lm/say_see.py analyse SMALL.npz    the same scoring from the small file
+    python experiments/lm/say_see.py explore OUT|SMALL.npz  exploratory, added after seeing the results
 COCO is a folder holding jxie/coco_captions' validation parquet files (the Karpathy validation split).
 MODEL defaults to Qwen/Qwen2.5-1.5B-Instruct. SMOKE=1 runs a tiny version end to end.
 """
@@ -591,24 +594,52 @@ def flip_p(diff, rng, draws=10000):
     return float((1 + (null >= obs).sum()) / (1 + draws))
 
 
-def analyse(out):
-    from scipy.stats import binomtest
+CHANNELS = ("see", "see, layer 0", "CLIP text of the riddle", "say, sentence", "say, three words")
+MOVES = ("read_swap", "read_own", "ignored_swap", "full_swap")
+
+
+def small(out):
+    """Everything the analysis reads, from the full stage files: each channel's cosine to the 50 object
+    targets, the answers, and the moves' sizes. Saved to the repo in place of the 57 MB of readings."""
     fz, r = np.load(out + ".fit.npz"), np.load(out + ".run.npz")
-    rng = np.random.default_rng(PERM_SEED)
-    print("\n".join(fz["lines"]))
-    objs, T, truth, other = list(r["objs"]), r["T"], r["truth"], r["other"]
-    n, N, L = len(truth), len(objs), int(r["see_layer"])
+    L = int(r["see_layer"])
     li = LAYERS.index(L)
     see, l0, ct = decoder(fz, "see"), decoder(fz, "l0"), decoder(fz, "ct")
-    Tc = {k: T - fz[f"{k}_my"] for k in ("see", "l0", "ct")}
-    sims = {
-        "see": cos(see(r["r_mean"][:, li]), Tc["see"]),
-        "see, layer 0": cos(l0(r["r_mean"][:, 0]), Tc["l0"]),
-        "CLIP text of the riddle": cos(ct(r["riddle_text"]), Tc["ct"]),
-        "say, sentence": cos(see(r["s_mean_sentence"][:, li]), Tc["see"]),
-        "say, three words": cos(see(r["s_mean_words"][:, li]), Tc["see"]),
-    }
-    named = cos(see(r["n_mean"][:, li]), Tc["see"])
+    Tc = {k: r["T"] - fz[f"{k}_my"] for k in ("see", "l0", "ct")}
+    sims = [cos(see(r["r_mean"][:, li]), Tc["see"]), cos(l0(r["r_mean"][:, 0]), Tc["l0"]),
+            cos(ct(r["riddle_text"]), Tc["ct"]), cos(see(r["s_mean_sentence"][:, li]), Tc["see"]),
+            cos(see(r["s_mean_words"][:, li]), Tc["see"])]
+    d = {"lines": fz["lines"], "objs": r["objs"], "truth": r["truth"], "other": r["other"], "see_layer": L,
+         "riddles": r["riddles"], "P_rank": r["P_rank"], "sims": np.array(sims),
+         "named": cos(see(r["n_mean"][:, li]), Tc["see"])}
+    for k in ("name", "sentence", "words"):
+        d[f"say_{k}"] = r[f"say_{k}"]
+    for k in MOVES:
+        d[f"sim_move_{k}"] = cos(see(r["r_mean"][:, li] + r[f"move_{k}"]), Tc["see"])
+        d[f"sim_msent_{k}"] = cos(see(r[f"m_mean_{k}"][:, li]), Tc["see"])
+        d[f"norm_move_{k}"] = np.linalg.norm(r[f"move_{k}"], axis=1)
+        for j in ("name", "sentence"):
+            d[f"moved_{k}_{j}"] = r[f"moved_{k}_{j}"]
+    return d
+
+
+def load_small(out):
+    return dict(np.load(out)) if out.endswith(".npz") else small(out)
+
+
+def slim(out, dst):
+    np.savez_compressed(dst, **small(out))
+
+
+def analyse(out):
+    from scipy.stats import binomtest
+    r = load_small(out)
+    rng = np.random.default_rng(PERM_SEED)
+    print("\n".join(str(x) for x in r["lines"]))
+    objs, truth, other = list(r["objs"]), r["truth"], r["other"]
+    n, N, L = len(truth), len(objs), int(r["see_layer"])
+    sims = dict(zip(CHANNELS, r["sims"]))
+    named = r["named"]
     print(f"\n{N} objects (chance top-1 {1 / N:.3f}), {n} riddles; see at layer {L}")
     print(f"named control ('a photo of a ...', {N} prompts): top-1 {(named.argmax(1) == np.arange(N)).mean():.2f}, "
           f"mean rank score {rank_scores(named, np.arange(N)).mean():.3f}")
@@ -650,7 +681,7 @@ def analyse(out):
                   f"layer 0 in {wins0.sum()}")
     # the move test
     print(f"\nmove test at layer {L} (the decoder reads a {int(r['P_rank'])}-dimensional part of the state)")
-    base_s = cos(see(r["r_mean"][:, li]), Tc["see"]).argmax(1)
+    base_s = sims["see"].argmax(1)
     print("  move           see lands on   answer names        sentence decodes   norm of the move")
     print("                 target  own    target  own  none   to target          (mean)")
     nb = np.array([objs.index(a[0]) if a and a[0] in objs else -1 for a in ans])
@@ -658,16 +689,15 @@ def analyse(out):
           f"{(nb == other).mean():5.2f}  {(nb == truth).mean():4.2f}  {(nb < 0).mean():4.2f}   "
           f"{(sims['say, sentence'].argmax(1) == other).mean():5.2f}")
     to_b = {}
-    for k in ("read_swap", "read_own", "ignored_swap", "full_swap"):
-        dlt = r[f"move_{k}"]
-        sm = cos(see(r["r_mean"][:, li] + dlt), Tc["see"]).argmax(1)
-        a = [names_in(x) for x in r[f"moved_{k}_name"]]
+    for k in MOVES:
+        sm = r[f"sim_move_{k}"].argmax(1)
+        a = [names_in(str(x)) for x in r[f"moved_{k}_name"]]
         nm = np.array([objs.index(x[0]) if x and x[0] in objs else -1 for x in a])
-        sd = cos(see(r[f"m_mean_{k}"][:, li]), Tc["see"]).argmax(1)
+        sd = r[f"sim_msent_{k}"].argmax(1)
         to_b[k] = nm == other
         print(f"  {k:13s}  {(sm == other).mean():5.2f}  {(sm == truth).mean():4.2f}   {(nm == other).mean():5.2f}  "
               f"{(nm == truth).mean():4.2f}  {(nm < 0).mean():4.2f}   {(sd == other).mean():5.2f}"
-              f"              {np.linalg.norm(dlt, axis=1).mean():.1f}")
+              f"              {r[f'norm_move_{k}'].mean():.1f}")
     for a_, b_ in (("read_swap", "read_own"), ("read_swap", "ignored_swap"), ("full_swap", "read_own")):
         x, y = to_b[a_], to_b[b_]
         k1, k2 = int((x & ~y).sum()), int((~x & y).sum())
@@ -680,6 +710,85 @@ def analyse(out):
               f"{str(r['say_sentence'][i])!r} | {str(r['moved_read_swap_name'][i])!r}")
 
 
+def explore(out):
+    """Exploratory, added after seeing step 51's results: why the wrong-answer and move tests came out as
+    they did. Nothing here was pre-registered."""
+    from sklearn.metrics import roc_auc_score
+    r = load_small(out)
+    objs, truth, other = list(r["objs"]), r["truth"], r["other"]
+    n, L = len(truth), int(r["see_layer"])
+    sims = dict(zip(CHANNELS, r["sims"]))
+    del sims["say, three words"]
+    first = lambda xs: np.array([objs.index(a[0]) if a and a[0] in objs else -1
+                                 for a in (names_in(str(x)) for x in xs)])
+    nb = first(r["say_name"])
+    right = nb == truth
+    base = sims["see"].argmax(1)
+    print("EXPLORATORY, added after seeing step 51's results")
+    ig = r["sim_move_ignored_swap"].argmax(1)
+    print(f"\n1. C2, per riddle: see's top object unchanged under ignored_swap on {(ig == base).sum()} of {n}")
+    # 2. what the short answer misses, and whether the sentence says it
+    W = ~right
+    in_sent = np.array([objs[t] in names_in(str(s)) for t, s in zip(truth, r["say_sentence"])])
+    print(f"\n2. the {W.sum()} wrong short answers: the sentence names the right object in {in_sent[W].sum()}; "
+          f"see's top object is the right one in {(base == truth)[W].sum()}; on right answers the sentence "
+          f"names it in {in_sent[right].sum()} of {right.sum()}")
+    for i in np.where(W)[0]:
+        print(f"    [{objs[truth[i]]:13s}] answer {str(r['say_name'][i])!r:28s} sentence names it: "
+              f"{'yes' if in_sent[i] else 'no ':3s}  see top: {objs[base[i]]}")
+    held = W & ~in_sent
+    print(f"  wrong answer and the sentence does not name it either: {held.sum()} riddles; there see's top "
+          f"object is the right one in {(base == truth)[held].sum()}, layer 0's in "
+          f"{(sims['see, layer 0'].argmax(1) == truth)[held].sum()}, CLIP text's in "
+          f"{(sims['CLIP text of the riddle'].argmax(1) == truth)[held].sum()}")
+    # 3. does the reading predict whether the answer is right?
+    print("\n3. does the channel's rank score of the right object predict a right short answer? (AUC)")
+    for k, s in sims.items():
+        rk = rank_scores(s, truth)
+        print(f"    {k:26s} {roc_auc_score(right, rk):.2f}")
+    # 4. what full_swap did to the answers
+    fs = first(r["moved_full_swap_name"])
+    ch = np.where(fs != nb)[0]
+    print(f"\n4. full_swap changed the object the short answer names on {len(ch)} of {n} riddles "
+          f"(to the target: {(fs == other).sum()}; from right to none or another: {((nb == truth) & (fs != truth)).sum()})")
+    for i in ch[:12]:
+        print(f"    [{objs[truth[i]]} -> {objs[other[i]]}] {str(r['say_name'][i])!r} -> "
+              f"{str(r['moved_full_swap_name'][i])!r}")
+    # 5. the move against each token's own state: the move sets the mean over the riddle's tokens, but
+    # each token keeps its own deviation from that mean. Needs the full stage files and the model.
+    if out.endswith(".npz"):
+        print("\n5. (needs the full stage files and the model; not run from the small file)")
+        return
+    fz = np.load(out + ".fit.npz")
+    lm = LM()
+    texts = [str(x) for x in r["riddles"][:, 2]]
+    enc, mask = lm.encode(lm.prompts(texts, ASK_NAME))
+    with lm.torch.no_grad():
+        hs = lm.model(**enc, output_hidden_states=True).hidden_states[L].float().numpy()
+    fzP = fz["see_W"] / fz["see_sx"][:, None]
+    Q, _ = np.linalg.qr(fzP)
+    tok_norm, dev, dev_read, mean_norm = [], [], [], []
+    for i in range(n):
+        H = hs[i][mask[i]]
+        hb = H.mean(0)
+        D = H - hb
+        tok_norm.append(np.linalg.norm(H, axis=1).mean())
+        dev.append(np.linalg.norm(D, axis=1).mean())
+        dev_read.append(np.linalg.norm(D @ Q, axis=1).mean())
+        mean_norm.append(np.linalg.norm(hb))
+    mv = {k: r[f"norm_move_{k}"].mean() for k in MOVES}
+    print(f"\n5. sizes at layer {L}, means over riddles: a riddle token's state {np.mean(tok_norm):.1f}; the mean "
+          f"over its tokens {np.mean(mean_norm):.1f}; a token's distance from that mean {np.mean(dev):.1f}, of "
+          f"which in the read part {np.mean(dev_read):.1f}")
+    print("   the moves: " + ", ".join(f"{k} {v:.1f}" for k, v in mv.items()))
+    print(f"   so read_swap moves the read part's mean by {mv['read_swap'] / np.mean(dev_read):.2f} of a token's own "
+          f"spread in the read part, and full_swap moves the state by {mv['full_swap'] / np.mean(dev):.2f} of a "
+          f"token's own spread")
+
+
 if __name__ == "__main__":
     cmd, out = sys.argv[1], sys.argv[2]
-    {"clip": clip, "feats": feats, "fit": fit, "run": run, "analyse": analyse}[cmd](out)
+    if cmd == "slim":
+        slim(out, sys.argv[3])
+    else:
+        {"clip": clip, "feats": feats, "fit": fit, "run": run, "analyse": analyse, "explore": explore}[cmd](out)

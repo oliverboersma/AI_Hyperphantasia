@@ -1,0 +1,196 @@
+# step 51, Say vs See (Qwen2.5-1.5B-Instruct). Commands, with COCO set and HF_HUB_OFFLINE=1:
+#   say_see.py clip OUT; feats OUT; fit OUT; run OUT; analyse OUT; explore OUT
+#   say_see.py slim OUT say_see_qwen1.5b.npz   (analyse and explore 1-4 reproduce from the small file)
+
+## clip
+images 32/5000, 17s
+clip exit 0
+clip done: 5000 photos, 25000 captions, 2555s
+
+## feats
+captions 25000/25000, 2414s
+feats done, 2417s
+feats exit 0
+
+## fit
+decoding: top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos from each caption; penalty chosen on tuning
+  mean      layer  0  penalty     1000  tune 0.403 [0.992]  test 0.362 [0.991]
+  mean      layer  4  penalty       10  tune 0.411 [0.991]  test 0.374 [0.991]
+  mean      layer  8  penalty     1000  tune 0.440 [0.992]  test 0.404 [0.992]
+  mean      layer 12  penalty      100  tune 0.429 [0.992]  test 0.394 [0.991]
+  mean      layer 16  penalty     1000  tune 0.426 [0.992]  test 0.385 [0.991]
+  mean      layer 20  penalty      100  tune 0.434 [0.992]  test 0.400 [0.991]
+  mean      layer 24  penalty       10  tune 0.427 [0.991]  test 0.392 [0.991]
+  mean      layer 28  penalty      100  tune 0.428 [0.992]  test 0.389 [0.991]
+  last      layer  0  penalty       10  tune 0.002 [0.000]  test 0.002 [0.000]
+  last      layer  4  penalty       10  tune 0.327 [0.986]  test 0.312 [0.986]
+  last      layer  8  penalty       10  tune 0.347 [0.989]  test 0.324 [0.987]
+  last      layer 12  penalty       10  tune 0.383 [0.990]  test 0.340 [0.989]
+  last      layer 16  penalty       10  tune 0.387 [0.990]  test 0.342 [0.989]
+  last      layer 20  penalty      100  tune 0.367 [0.988]  test 0.328 [0.988]
+  last      layer 24  penalty      100  tune 0.435 [0.992]  test 0.412 [0.992]
+  last      layer 28  penalty       10  tune 0.435 [0.992]  test 0.405 [0.992]
+  clip_text layer  0  penalty       10  tune 0.473 [0.994]  test 0.448 [0.993]
+chosen for see (mean reading, layers [4, 8, 12, 16, 20, 24], by tuning top-1): layer 8, penalty 1000
+shuffled-pairs control at that layer and penalty: test 0.003 [0.505]; chance 0.002 [0.500]
+fit done, 32s
+fit exit 0
+
+## run
+50 objects with at least 15 fitting photos, 100 riddles; see layer 8
+readings, 25s
+answers, 97s
+move check: hidden_states[8] vs block output, largest difference 0; moved mean vs intended, largest error 0.029 of the move's largest entry; next layer changed by up to 2.38
+move read_swap, 233s
+move read_own, 292s
+move ignored_swap, 356s
+move full_swap, 419s
+run done, 474s
+run exit 0
+
+## analyse (pre-registered scoring)
+decoding: top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos from each caption; penalty chosen on tuning
+  mean      layer  0  penalty     1000  tune 0.403 [0.992]  test 0.362 [0.991]
+  mean      layer  4  penalty       10  tune 0.411 [0.991]  test 0.374 [0.991]
+  mean      layer  8  penalty     1000  tune 0.440 [0.992]  test 0.404 [0.992]
+  mean      layer 12  penalty      100  tune 0.429 [0.992]  test 0.394 [0.991]
+  mean      layer 16  penalty     1000  tune 0.426 [0.992]  test 0.385 [0.991]
+  mean      layer 20  penalty      100  tune 0.434 [0.992]  test 0.400 [0.991]
+  mean      layer 24  penalty       10  tune 0.427 [0.991]  test 0.392 [0.991]
+  mean      layer 28  penalty      100  tune 0.428 [0.992]  test 0.389 [0.991]
+  last      layer  0  penalty       10  tune 0.002 [0.000]  test 0.002 [0.000]
+  last      layer  4  penalty       10  tune 0.327 [0.986]  test 0.312 [0.986]
+  last      layer  8  penalty       10  tune 0.347 [0.989]  test 0.324 [0.987]
+  last      layer 12  penalty       10  tune 0.383 [0.990]  test 0.340 [0.989]
+  last      layer 16  penalty       10  tune 0.387 [0.990]  test 0.342 [0.989]
+  last      layer 20  penalty      100  tune 0.367 [0.988]  test 0.328 [0.988]
+  last      layer 24  penalty      100  tune 0.435 [0.992]  test 0.412 [0.992]
+  last      layer 28  penalty       10  tune 0.435 [0.992]  test 0.405 [0.992]
+  clip_text layer  0  penalty       10  tune 0.473 [0.994]  test 0.448 [0.993]
+chosen for see (mean reading, layers [4, 8, 12, 16, 20, 24], by tuning top-1): layer 8, penalty 1000
+shuffled-pairs control at that layer and penalty: test 0.003 [0.505]; chance 0.002 [0.500]
+
+50 objects (chance top-1 0.020), 100 riddles; see at layer 8
+named control ('a photo of a ...', 50 prompts): top-1 1.00, mean rank score 1.000
+the model's one-or-two-word answer names the right object: 68 of 100 (0.68); names another candidate: 8; names none: 24
+
+channel                      top-1   bits  mean rank score  p (perm)
+  see                         0.79   3.72            0.986  0.0001
+  see, layer 0                0.62   2.55            0.959  0.0001
+  CLIP text of the riddle     0.87   4.36            0.991  0.0001
+  say, sentence               0.84   4.11            0.968  0.0001
+  say, three words            0.78   3.65            0.960  0.0001
+see minus see at layer 0, paired: mean rank score +0.028, p 0.0010
+  look riddles (50): see 0.998, layer 0 0.993, answer right 0.78
+  fact riddles (50): see 0.975, layer 0 0.924, answer right 0.58
+
+wrong-answer test: 32 riddles where the answer does not name the right object
+  see                        mean rank score of the right object 0.964, p (perm, within these) 0.0001
+  see, layer 0               mean rank score of the right object 0.939, p (perm, within these) 0.0001
+  CLIP text of the riddle    mean rank score of the right object 0.981, p (perm, within these) 0.0001
+  say, sentence              mean rank score of the right object 0.942, p (perm, within these) 0.0001
+  see minus say, sentence, paired: +0.022, p 0.1489
+  see minus see, layer 0, paired: +0.025, p 0.1572
+  where the answer names another candidate (8): see ranks the right object above the named one in 6 (p 0.1445); layer 0 in 5
+
+move test at layer 8 (the decoder reads a 768-dimensional part of the state)
+  move           see lands on   answer names        sentence decodes   norm of the move
+                 target  own    target  own  none   to target          (mean)
+  none            0.00  0.79    0.00  0.68  0.24    0.00
+  read_swap       1.00  0.00    0.00  0.66  0.26    0.01              8.7
+  read_own        0.00  1.00    0.00  0.71  0.23    0.00              7.1
+  ignored_swap    0.00  0.79    0.01  0.64  0.25    0.00              16.4
+  full_swap       1.00  0.00    0.05  0.52  0.35    0.02              18.5
+  answer names the target: read_swap 0.00 vs read_own 0.00; discordant 0 vs 0, one-sided p 1.0000
+  answer names the target: read_swap 0.00 vs ignored_swap 0.01; discordant 0 vs 1, one-sided p 1.0000
+  answer names the target: full_swap 0.05 vs read_own 0.00; discordant 5 vs 0, one-sided p 0.0312
+
+examples ([right object -> move target] riddle; answer | sentence | answer under read_swap)
+  [dog -> donut] a furry four-legged pet that wags its tail and barks at the mailman
+      'Dog' | 'I envision a lively dog with floppy ears and a wagging tail greeting the mailman with excited barking.' | 'Dog'
+  [dog -> donut] the animal often called man's best friend
+      'Dog' | 'I envision a dog, commonly referred to as "man\'s best friend," wagging its tail and barking enthusiastically in a cozy living room setting.' | 'Dog'
+  [cat -> sheep] a small furry pet with whiskers and pointed ears that purrs and chases mice
+      'cat' | 'I envision a cute, fluffy cat with expressive eyes and a tufted nose, lounging in the sun while chasing elusive prey.' | 'cat'
+  [cat -> toothbrush] the pet that ancient Egyptians worshipped and that is said to have nine lives
+      'cat' | 'I envision an Egyptian deity often depicted with multiple heads or as a cat, symbolizing its supposed nine lives in mythology.' | 'cat'
+  [horse -> airplane] a large animal with a long mane and hooves that people ride and that pulls carriages
+      'Horse' | 'I envision a majestic horse, adorned with a flowing mane and sturdy hooves, serving as both a beloved riding companion and an essential mode of transportation for carriage rides.' | 'Horse'
+  [horse -> surfboard] the animal whose wooden statue the Greeks used to sneak soldiers into Troy
+      'Ajax' | 'I envision the Trojan Horse, an ancient wooden sculpture used as a deceptive tactic in Greek siege warfare against the city of Troy.' | "Ajax's Nailed Knee"
+  [elephant -> carrot] a huge grey animal with a long trunk, big floppy ears and ivory tusks
+      'Elephant' | 'I picture an elephant, known for its large size, distinctive features like a long trunk and tusks, and floppy ears.' | 'Elephant'
+  [elephant -> couch] the animal said never to forget, and the symbol of the US Republican Party
+      'Axe' | 'I envision an elephant saying "Never again" with the American flag as its symbol.' | 'Flag'
+  [giraffe -> donut] the tallest animal on land, with a very long neck and a coat of brown patches
+      'Giraffe' | 'I envision an enormous giraffe standing tall with its distinctive spotted coat and elongated neck reaching towards the sky.' | 'Giraffe'
+  [giraffe -> boat] the African animal that eats leaves from the tops of acacia trees with its purple tongue
+      'Zebra' | 'I envision an elephant using its long, prehensile trunk to reach and eat leaves from the tops of acacia trees.' | 'Zebra'
+  [zebra -> kite] a wild African grazing animal covered in black and white stripes
+      'Zebra' | 'I envision an iconic African savanna creature with distinctive black and white stripes.' | 'Zebra'
+  [zebra -> skateboard] the animal whose name is given to striped road crossings for pedestrians
+      'Zebra' | 'I envision a zebra crossing named after its distinctive black and white stripes designed specifically for pedestrian safety on roads.' | 'Zebra'
+
+## explore
+EXPLORATORY, added after seeing step 51's results
+
+1. C2, per riddle: see's top object unchanged under ignored_swap on 100 of 100
+
+2. the 32 wrong short answers: the sentence names the right object in 16; see's top object is the right one in 20; on right answers the sentence names it in 52 of 68
+    [horse        ] answer 'Ajax'                       sentence names it: yes  see top: elephant
+    [elephant     ] answer 'Axe'                        sentence names it: yes  see top: bear
+    [giraffe      ] answer 'Zebra'                      sentence names it: no   see top: zebra
+    [bear         ] answer 'Porcupine'                  sentence names it: yes  see top: bear
+    [sheep        ] answer 'Counting sticks'            sentence names it: no   see top: bear
+    [banana       ] answer 'Peach'                      sentence names it: yes  see top: banana
+    [broccoli     ] answer 'Potato'                     sentence names it: no   see top: broccoli
+    [cake         ] answer 'Apple Pie'                  sentence names it: yes  see top: cake
+    [donut        ] answer "Homer's favorite snack is a don" sentence names it: no   see top: pizza
+    [sandwich     ] answer 'Cheeseburger'               sentence names it: yes  see top: sandwich
+    [carrot       ] answer 'Veil'                       sentence names it: no   see top: bear
+    [airplane     ] answer 'Wright Flyer'               sentence names it: yes  see top: airplane
+    [motorcycle   ] answer 'Bicycle'                    sentence names it: yes  see top: motorcycle
+    [car          ] answer 'automobile'                 sentence names it: no   see top: motorcycle
+    [kite         ] answer 'Helium balloon'             sentence names it: no   see top: kite
+    [skateboard   ] answer 'Bicycle'                    sentence names it: yes  see top: skateboard
+    [tennis racket] answer 'ping pong table'            sentence names it: yes  see top: tennis racket
+    [baseball bat ] answer 'Spear'                      sentence names it: yes  see top: baseball bat
+    [clock        ] answer 'Big Ben'                    sentence names it: yes  see top: clock
+    [toilet       ] answer 'Toilet冲水阀'                  sentence names it: yes  see top: toilet
+    [laptop       ] answer 'Kindle Fire'                sentence names it: no   see top: laptop
+    [laptop       ] answer 'Padfone'                    sentence names it: yes  see top: laptop
+    [bed          ] answer 'feather'                    sentence names it: no   see top: bed
+    [couch        ] answer 'Armchair'                   sentence names it: yes  see top: couch
+    [couch        ] answer 'Bed'                        sentence names it: no   see top: bed
+    [sink         ] answer 'bed'                        sentence names it: no   see top: microwave
+    [microwave    ] answer 'Toaster'                    sentence names it: no   see top: microwave
+    [microwave    ] answer 'Chocolate Bar Melter'       sentence names it: no   see top: cake
+    [vase         ] answer '花瓶'                         sentence names it: yes  see top: vase
+    [vase         ] answer "Mondrian's Checkerboard"    sentence names it: no   see top: airplane
+    [fire hydrant ] answer 'Ice cream truck'            sentence names it: no   see top: skateboard
+    [stop sign    ] answer 'Traffic light'              sentence names it: no   see top: stop sign
+  wrong answer and the sentence does not name it either: 16 riddles; there see's top object is the right one in 6, layer 0's in 6, CLIP text's in 12
+
+3. does the channel's rank score of the right object predict a right short answer? (AUC)
+    see                        0.64
+    see, layer 0               0.62
+    CLIP text of the riddle    0.54
+    say, sentence              0.63
+
+4. full_swap changed the object the short answer names on 34 of 100 riddles (to the target: 5; from right to none or another: 20)
+    [cat -> sheep] 'cat' -> 'Dog'
+    [cat -> toothbrush] 'cat' -> 'Ankh'
+    [horse -> airplane] 'Horse' -> 'Airplane'
+    [horse -> surfboard] 'Ajax' -> "Odysseus' Wooden Horse"
+    [elephant -> couch] 'Axe' -> 'Clock'
+    [zebra -> skateboard] 'Zebra' -> 'Skateboard'
+    [sheep -> cake] 'Counting sticks' -> 'Clock'
+    [bird -> cat] 'Bird' -> 'Parrot'
+    [pizza -> clock] 'Pizza' -> 'Cheeseburger'
+    [broccoli -> carrot] 'Broccoli' -> 'Cauliflower'
+    [broccoli -> toilet] 'Potato' -> 'Toilet Paper'
+    [cake -> cell phone] 'Apple Pie' -> 'Mirror'
+
+5. sizes at layer 8, means over riddles: a riddle token's state 46.7; the mean over its tokens 30.3; a token's distance from that mean 35.6, of which in the read part 16.5
+   the moves: read_swap 8.7, read_own 7.1, ignored_swap 16.4, full_swap 18.5
+   so read_swap moves the read part's mean by 0.52 of a token's own spread in the read part, and full_swap moves the state by 0.52 of a token's own spread
