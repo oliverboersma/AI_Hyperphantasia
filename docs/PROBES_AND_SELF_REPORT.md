@@ -818,7 +818,7 @@ alone as the control (step 48), when in those extra steps the blind spot closes 
 choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), and its move test at the last token (step 52).
 
-1. **Say vs See: a decoder that watches the channel the answer uses** (proposed as step 53). Fit
+1. **Say vs See: a decoder that watches the channel the answer uses** (step 53, approved). Fit
    the last-token decoder at layer 24 without standardising the features, so that it weighs the
    state's large directions. Measure how much of the objects' differences its part holds, then
    repeat step 52's moves. If its read part now redirects the answer, the choice of how a monitor

@@ -6865,6 +6865,83 @@ behaviour follows. Accuracy cannot show it.
 * Whether a decoder fitted without standardising, or on the state's large directions, reads the
   part the answer uses is not tested here.
 
+### 53. Say vs See: a decoder that weighs the state's large directions
+
+*Approved with "Next step".* In step 52, at layer 24 at the last token, the decoder read a part of
+the state holding only 0.11 of the differences between the objects' averages. Moving that part
+never moved the answer, and moving the rest did. The decoder was fitted on standardised features,
+which lets it rely on small directions.
+
+This step fits two more decoders on the same readings, at layer 24 at the same token, and repeats
+the moves. (`say_see_raw.py`, Qwen2.5-1.5B-Instruct, step 52's files.)
+* **raw** (the decoder proposed): ridge on the centred features, not standardised. The penalty is
+  chosen on the tuning photos from 1 to 100,000,000; raw features need a wider range than step 52's.
+* **pc64** (added when designing this step): ridge on the state's 64 largest principal components,
+  computed from the fitting captions. A ridge without standardising can still lean on small
+  directions if the tuning picks a small penalty. This one cannot: it reads only the large
+  directions, by construction.
+
+*For each decoder:*
+* **Decoding** as in step 52, with a shuffled-pairs control.
+* **S:** the share of the squared differences between the 50 objects' averages that lies in the
+  part it reads, and in a random part of the same size (seed 5301).
+* **The moves** at layer 24 at the last token, as in step 52, using its own part P:
+  * read_swap, P(μ_B − h);
+  * read_own, P(μ_A − h);
+  * ignored_swap, (1 − P)(μ_B − h);
+  * random_swap, a random part of the same size moved to B;
+  * read_swap_big, read_swap rescaled to ignored_swap's size for each riddle.
+
+  B, the riddles, the parser and the 12-token answers are step 52's. full_swap and patch do not
+  depend on the decoder; they are step 52's.
+
+*Checked before writing this.*
+* **A smoke run** (60 photos, 4 riddles) runs every stage. Its outputs, which I saw:
+  * Both new decoders' read_swap turned "Dog" into "Train" on 2 of the 4 riddles, and
+    ignored_swap did not.
+  * With 40 fitting photos, their parts are far from the real ones: the decoders read 39
+    dimensions, not 768 and 64.
+
+  These are not read as results.
+* **The real run first repeats step 52.** It rereads the riddles and reruns full_swap. In the
+  smoke run, both repeated exactly.
+
+*Expectations, written before the run:*
+* **C0.** The riddle readings equal step 52's, and full_swap's answers equal step 52's on at least
+  95 of 100 riddles.
+* **C1.** The move check passes for both decoders (asserted).
+* **D1.** Each decoder's test top-1 among 500 is at least 0.05, and its shuffled control's 0.01
+  or less.
+* **For raw, the primary test, and for pc64:**
+  * M1: read_swap names the target at least 0.2 more often than read_own, with McNemar p < 0.05.
+  * M2: read_swap names the target more often than ignored_swap, p < 0.05.
+  * M3: read_swap names the target more often than random_swap, p < 0.05.
+  * Reported: S; read_swap_big against ignored_swap; see on the riddles.
+
+My guesses:
+* C0, C1 and D1 hold.
+* **raw** decodes about as well as step 52's decoder (0.35 to 0.42). Its S lies between 0.3 and
+  0.7. M1 and M3 hold. M2 fails: the part it ignores still holds much of the differences.
+* **pc64** decodes worse (0.15 to 0.35). Its S is at least 0.5, against about 0.04 for a random
+  part of 64 dimensions. M1 and M3 hold. M2 holds narrowly.
+
+What each outcome would mean:
+* **M1 and M3 hold for a decoder.** That decoder reads a part of the state the answer uses: for
+  it, say reads see. With step 52, how a decoder is fitted decides which channel it watches, and
+  the move test tells them apart where accuracy cannot. If such a decoder decodes worse than step
+  52's, accuracy would pick the wrong monitor.
+* **S is high but M1 fails.** The objects' average differences lie in that part, yet moving them
+  there does not steer the answer. The answer reads something other than the average
+  differences.
+* **raw's S stays low.** Standardising was not the cause. The best decoder by accuracy leans on
+  small directions anyway.
+
+*Limits fixed in advance.*
+* One model, one layer (the only one with power in step 52), 100 riddles.
+* 64 is my choice, not tuned.
+* The pc64 decoder's part is small (64 of 1,536 dimensions), so M2 compares a small part with a
+  large one. That is why M3, against a random part of the same size, is there.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
