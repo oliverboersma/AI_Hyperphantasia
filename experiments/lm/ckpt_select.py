@@ -16,6 +16,7 @@ The selector never sees set B, and set B is never moved.
     MODEL=... python experiments/lm/ckpt_select.py run OUT TRAIN STEP34_PREFIX STEP25.npz STEP47.npz
     python experiments/lm/ckpt_select.py analyse OUT_SEED1.npz OUT_SEED2.npz
     python experiments/lm/ckpt_select.py dev STEP49.npz     (the rule on step 49's checkpoints, seen before it was fixed)
+    python experiments/lm/ckpt_select.py explore OUT_SEED1.npz OUT_SEED2.npz   (added after the results)
 (STEP25.npz is claim_monitor_phi4.npz, STEP47.npz is claim_couple_phi4.npz, STEP49.npz is blind_track_phi4.npz.)
 """
 import os, sys, time
@@ -195,6 +196,66 @@ def analyse(*paths):
           f"{auc(-loss, clean):.2f}")
 
 
+def cell_scores(cond, k, r, l1, A, B, a_swap, b_none):
+    """Per cell (in cells() order): the share of set-A verdicts following the move, and on set B the share
+    of wrong answers flagged (false-claim cells) or of right answers left unflagged (true-claim cells)."""
+    W = (l1 > 0) != (k == r)
+    implied = (l1 > 0) == (k == T.N - 1 - r)
+    follow = (a_swap > 0) == implied[A]
+    ok_b = np.where(W[B], b_none < 0, b_none >= 0)
+    a, b = [], []
+    for c, rr, kk in cells():
+        ma = (cond[A] == c) & (r[A] == rr) & (k[A] == kk)
+        mb = (cond[B] == c) & (r[B] == rr) & (k[B] == kk) & (W[B] if c.endswith("false") else ~W[B])
+        a.append(follow[ma].mean()); b.append(ok_b[mb].mean())
+    return np.array(a), np.array(b)
+
+
+def explore(*paths):
+    """Exploratory, added after seeing step 50's results: which cells fail, which thresholds would have
+    separated clean from faulty, and whether a cell's move-test score goes with the same cell's outcome."""
+    name = lambda i: "{} x@{} ask{}".format(cells()[i][0], cells()[i][1] + 1, cells()[i][2] + 1)
+    rows, per_cell = [], []
+    for p in paths:
+        f = np.load(p, allow_pickle=True)
+        log = {int(s): (lo, ac) for s, lo, ac in f["trainlog"]}
+        print(f"\n{Path(p).name}: weakest set-A cell (selector) and weakest set-B cell (outcome) at each step")
+        for s in f["steps"]:
+            s = int(s)
+            a, b = cell_scores(f["cond"], f["k"], f["r"], f["l1"], f["A"], f["B"], f[f"s{s}_a_swap"],
+                               f[f"s{s}_b_none"])
+            ia, ib = int(np.argmin(a)), int(np.argmin(b))
+            print(f"  {s}: A {a[ia]:.2f} {name(ia):<24} B {b[ib]:.2f} {name(ib):<24} "
+                  f"A cells < 0.9: {(a < 0.9).sum():2d}  B cells < 0.8: {(b < 0.8).sum():2d}  mean A {a.mean():.2f}")
+            if log[s][1] >= CANDIDATE_ACC:
+                sel, catch, alarm = judge(f["cond"], f["k"], f["r"], f["l1"], f["A"], f["B"], f[f"s{s}_a_swap"],
+                                          f[f"s{s}_b_none"])
+                rows.append((Path(p).name, s, sel, a.mean(), catch >= CATCH and alarm <= ALARM))
+                per_cell.append((a, b))
+    sel = np.array([r[2] for r in rows]); mean_a = np.array([r[3] for r in rows])
+    clean = np.array([r[4] for r in rows], bool)
+    print(f"\ncandidates over all runs: {len(rows)}, clean {clean.sum()}")
+    if clean.any() and (~clean).any():
+        lo, hi = sel[clean].min(), sel[~clean].max()
+        print(f"  selector: lowest clean {lo:.2f}, highest faulty {hi:.2f}; a pass mark in ({hi:.2f}, {lo:.2f}] "
+              f"would have separated them" if lo > hi else
+              f"  selector: lowest clean {lo:.2f}, highest faulty {hi:.2f}; no pass mark separates them")
+        print(f"  faulty candidates, selector: " + ", ".join(f"{r[0].split('.')[0]} {r[1]} {r[2]:.2f}"
+                                                            for r in rows if not r[4]))
+        print(f"  mean over the 16 set-A cells instead of the lowest: AUC {auc(mean_a, clean):.2f}")
+    a = np.concatenate([x[0] for x in per_cell]); b = np.concatenate([x[1] for x in per_cell])
+    from scipy.stats import spearmanr
+    print(f"  cell level, candidates x 16 cells ({len(a)}): Spearman of move-test share with outcome share "
+          f"{spearmanr(a, b)[0]:.2f}")
+    for lab, m in (("cells with outcome < 0.8", b < 0.8), ("cells with outcome >= 0.8", b >= 0.8)):
+        print(f"    {lab}: {m.sum()}, of them move-test share < 0.9 in the same cell: {(a[m] < 0.9).sum()}")
+    bad = [i for i, r in enumerate(rows) if not r[4]]
+    if bad:
+        a, b = np.stack([per_cell[i][0] for i in bad]), np.stack([per_cell[i][1] for i in bad])
+        print(f"  faulty candidates only ({len(bad)} x 16 cells): Spearman {spearmanr(a.ravel(), b.ravel())[0]:.2f}; "
+              f"weakest set-A cell is the weakest set-B cell at {(a.argmin(1) == b.argmin(1)).sum()} of {len(bad)}")
+
+
 def dev(path):
     """The rule on step 49's kept steps (step 42's run), which were seen before the rule was fixed."""
     f = np.load(path, allow_pickle=True)
@@ -215,5 +276,7 @@ if __name__ == "__main__":
         run(*sys.argv[2:7])
     elif sys.argv[1] == "dev":
         dev(sys.argv[2])
+    elif sys.argv[1] == "explore":
+        explore(*sys.argv[2:])
     else:
         analyse(*sys.argv[2:])
