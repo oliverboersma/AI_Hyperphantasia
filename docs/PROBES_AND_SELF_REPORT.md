@@ -853,7 +853,7 @@ choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), its move test at the last token (step 52), a decoder on the state's large directions
 (step 53), and both on a second model (step 54).
 
-1. **How many large directions?** On both Qwen models, from the caption readings already made,
+1. **How many large directions?** (step 55, approved). On both Qwen models, from the caption readings already made,
    repeat step 53's moves for decoders on the 8, 16, 32, 128 and 256 largest principal directions.
    Find how the steering share and the decoding accuracy trade off, and whether a monitor can be
    both accurate and on the used channel.

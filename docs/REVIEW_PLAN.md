@@ -7289,6 +7289,96 @@ the probe reads tells the two apart.
   it redirects 9 riddles rather than 21.
 * The agreement check is exploratory, and has only 6 wrong-object answers.
 
+### 55. Say vs See: how many large directions should a monitor read?
+
+*Approved with "Yes".* On both Qwen models:
+* A decoder on the state's 64 largest principal directions reads a part the answer uses, but
+  decodes worse: 0.27 against 0.42 top-1 on the 1.5B model, 0.21 against 0.38 on the 3B.
+* The most accurate decoders read a part the answer ignores.
+
+This step maps the trade-off between those two. Can a monitor be both accurate and on the
+channel the answer uses?
+
+*Design.* Same models, readings, layer (24 on the 1.5B, 33 on the 3B), riddles and moves as steps
+53 and 54. No new caption readings.
+* **Decoders.** Ridge on the K largest principal directions, for K = 8, 16, 32, 64, 128, 256, 512
+  and 768. The penalty is chosen on the tuning photos, as in step 53. K = 768 reads as many
+  dimensions as the accurate decoders, but the largest ones.
+* **Repeat.** K = 64 is step 53's pc64 decoder, so it must repeat it exactly.
+* **For each K:**
+  * test top-1, and a shuffled control;
+  * S, the share of the objects' differences in its part (for K up to 768 its part is the K
+    largest directions, so S can only grow with K);
+  * step 53's five moves and its tests M1, M2 and M3.
+* **New measure: notice.** Take the move of the 64 largest directions toward the other object
+  (step 53's pc64 read_swap, which steers the answer in 22 and 21 of 100 riddles). Under it, how
+  often does a decoder's top object become the other object? This asks whether the monitor would
+  see a change that steers the behaviour. It needs no model run, and is also computed for step
+  52's decoder (std) and step 53's raw decoder.
+
+  Why it is needed: for large K the read part contains the 64 largest directions, so read_swap
+  steers almost by construction. Notice asks whether the decoder's output actually follows them.
+* **Code:** `experiments/lm/say_see_k.py` (fit, run, analyse, slim).
+
+*Checked before writing this.* A smoke run on the 1.5B model's small files (40 fitting photos, 4
+riddles, K = 8, 16 and 64) runs every stage:
+* The move checks pass.
+* K = 64 repeats step 53's smoke decoder exactly, and its answers on 4 of 4 riddles.
+* The small results file reproduces the analysis.
+
+I saw these smoke outputs: the lines saying which tests K = 16 and 64 miss, and std's and raw's
+notice (1.00 and 1.00), on 4 riddles with decoders fitted on 40 photos. None of this is read as a
+result.
+
+*Expectations, written before the run* (each on both models, scored separately):
+* **Checks.**
+  * C0: K = 64 repeats step 53's pc64 decoder: the same map and penalty, and its read_swap answers
+    identical on at least 95 of 100 riddles.
+  * C1: every move check passes (asserted).
+  * D1: every K's test top-1 is at least 0.05, and its shuffled control's 0.01 or less.
+* **T1 (accuracy).** Test top-1 rises with K: K = 8 < 64 < 256 < 768.
+* **T2 (steering).** Two comparisons, each one-sided McNemar p < 0.05:
+  * read_swap names the target more often at K = 256 than at K = 8;
+  * ignored_swap names it less often at K = 256 than at K = 8.
+* **N (the accurate decoders are blind to the used channel).** Under the 64-direction move, std's
+  and raw's top object is the target in fewer than 30 of 100 riddles.
+* **Q (the main question).** Some K is all three of:
+  * accurate: test top-1 at least raw's minus 0.02 (0.397 on the 1.5B, 0.355 on the 3B);
+  * on the used channel by the move test: M1, M2 and M3 hold;
+  * noticing: its top object is the target in at least 80 of 100 riddles under the 64-direction
+    move.
+
+  Also reported: the smallest K for which M1 to M3 hold.
+
+My guesses:
+* C0, C1 and D1 hold.
+* T1 and T2 hold.
+* N holds.
+* The smallest K whose read part steers the answer is 32 or 64. At K = 8 and 16, read_swap
+  names the target in fewer than 20 riddles.
+* K = 768 decodes within 0.03 of raw on the 1.5B, less closely on the 3B.
+* **Q fails on both models.** The decoders accurate enough rely on the smaller directions, so
+  their output stops following the 64 largest. I am least sure of this.
+
+What each outcome would mean:
+* **Q holds.** Accuracy and the used channel are not in conflict. Restricting the decoder to the
+  largest directions costs little accuracy and gives a monitor that both decodes well and sees
+  what steers the answer.
+* **Q fails, on accuracy.** The accuracy beyond the large-direction decoders comes from directions
+  the answer ignores. Then a monitor has to trade accuracy for watching the right channel, and the
+  move test, not accuracy, has to choose it.
+* **Q fails, on notice.** The decoder reads the used channel but its output is dominated by other
+  directions, so a change that steers the answer barely shows in it.
+* **N holds.** The accurate decoders do not see a move that steers the answer: their top object
+  stays on the riddle's object while the move is made.
+
+*Limits fixed in advance.*
+* The same two Qwen2.5 models, one question wording, the same 100 riddles.
+* Principal directions of the caption readings. Other ways to find large directions are not
+  tried.
+* Notice uses a single move: the one that, in steps 53 and 54, steers the answer.
+* Q's thresholds (0.02 and 80%) are my choice.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
