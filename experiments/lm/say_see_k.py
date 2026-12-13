@@ -16,6 +16,7 @@ K = 64 repeats step 53's pc64 decoder exactly (a check).
     python experiments/lm/say_see_k.py run OUT52 OUT53 OUT     the moves (the model)
     python experiments/lm/say_see_k.py analyse OUT|SMALL.npz
     python experiments/lm/say_see_k.py slim OUT SMALL.npz
+    python experiments/lm/say_see_k.py explore OUT OUT52 OUT53 | SMALL.npz    exploratory, added after the results
 OUT52 is step 52's prefix (.clip, .last, .fit, .run), OUT53 step 53's (.fit, .run) for the same model.
 MODEL as in say_see.py (Qwen/Qwen2.5-1.5B-Instruct by default); SMOKE as in say_see.py.
 """
@@ -155,7 +156,51 @@ def run(out52, out53, out):
 
 
 def slim(out, dst):
-    np.savez_compressed(dst, **dict(np.load(out + ".run.npz")))
+    r = dict(np.load(out + ".run.npz"))
+    if os.path.exists(out + ".explore.npz"):
+        r.update(dict(np.load(out + ".explore.npz")))
+    np.savez_compressed(dst, **r)
+
+
+def explore(out, out52=None, out53=None):
+    """Exploratory, added after seeing step 55's results on the 1.5B model. No model run.
+    With OUT52 and OUT53 it computes from the full files and saves OUT.explore.npz; with the small file
+    (slim includes those arrays) it prints from them.
+      1. how much of the 64-direction move lies in the part std and raw read;
+      2. notice under two other moves: std's ignored_swap (steers the answer in steps 52 and 54, and by
+         construction leaves std's output unchanged) and the whole move (full_swap)."""
+    small = out.endswith(".npz")
+    r = dict(np.load(out)) if small else dict(np.load(out + ".run.npz"))
+    objs, other, ks = list(r["objs"]), r["other"], [int(k) for k in r["ks"]]
+    if not small:
+        c, f, r52, fz = (np.load(out52 + s) for s in (".clip.npz", ".last.npz", ".run.npz", ".fit.npz"))
+        f53, fk = np.load(out53 + ".fit.npz"), np.load(out + ".fit.npz")
+        L = int(fk["layer"])
+        X = f["last"][:, list(f["layers"]).index(L)].astype(np.float32)
+        h = r52["r_last"][:, list(r52["layers"]).index(L)]
+        _, T, _ = targets(c)
+        mu = object_means(c, X, objs)
+        Dm = mu[other] - h
+        Wr = {"std": fz[f"W{L}"] / fz[f"sx{L}"][:, None], "raw": f53["Wr_raw"], **{K: fk[f"Wr_{K}"] for K in ks}}
+        mxy = {"std": (fz[f"mx{L}"], fz[f"my{L}"]), "raw": (f53["mx"], f53["my"]), **{K: (fk["mx"], fk["my"]) for K in ks}}
+        Bs = {n: read_part(Wr[n]) for n in ("std", "raw", 64)}
+        d64 = Dm @ (Bs[64] @ Bs[64].T)
+        ig_std = Dm - Dm @ (Bs["std"] @ Bs["std"].T)
+        x = {"x_d64_in_std": share(d64, Bs["std"]), "x_d64_in_raw": share(d64, Bs["raw"])}
+        for n in Wr:
+            dec = lambda H: cos((H - mxy[n][0]) @ Wr[n], T - mxy[n][1])
+            x[f"x_top_igstd_{n}"] = dec(h + ig_std).argmax(1).astype(np.int8)
+            x[f"x_top_full_{n}"] = dec(h + Dm).argmax(1).astype(np.int8)
+        np.savez(out + ".explore.npz", **x)
+        r.update(x)
+    print("EXPLORATORY, added after seeing step 55's results on the 1.5B model")
+    print(f"\n1. share of the 64-direction move's squared size lying in the part each accurate decoder reads: "
+          f"std {r['x_d64_in_std'].mean():.3f}, raw {r['x_d64_in_raw'].mean():.3f}")
+    print("\n2. share of riddles where the decoder's top object is the target under each move")
+    print("   decoder   64-direction move   std's ignored_swap   whole move (full_swap)")
+    for n in ["std", "raw"] + ks:
+        print(f"   {str(n):8s}  {(r[f'notice_{n}'].argmax(1) == other).mean():4.2f}                "
+              f"{(r[f'x_top_igstd_{n}'] == other).mean():4.2f}                 {(r[f'x_top_full_{n}'] == other).mean():4.2f}")
 
 
 def analyse(out):
@@ -232,5 +277,7 @@ if __name__ == "__main__":
         {"fit": fit, "run": run}[cmd](sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "slim":
         slim(sys.argv[2], sys.argv[3])
+    elif cmd == "explore":
+        explore(*sys.argv[2:5])
     else:
         analyse(sys.argv[2])
