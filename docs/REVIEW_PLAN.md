@@ -7513,6 +7513,89 @@ which change is made, so a monitor should be tested against several moves that s
 * The second steering move is exploratory, and is defined by step 52's decoder.
 * D1 failed at K = 8: that decoder barely decodes.
 
+### 56. Say vs See: scoring monitors on many moves of the state
+
+*Approved with "Yah".* Step 55 found that whether a decoder notices a move that steers the answer
+depends on the move. The 768-direction decoder saw one steering move in 82% of riddles and another
+in 42%. So a monitor should be scored on many moves: does it notice the ones that steer the
+behaviour, and stay quiet on the ones that do not?
+
+*Design.* Both Qwen models, at the layer step 52's test chose (24 and 33), at the last token of the
+short question. Every move pushes the state toward the other object B.
+* **The battery: 53 moves.**
+  * The 44 swap moves already run on each model in steps 52 to 55 (the read_own moves are left
+    out, since they push toward the riddle's own object). They are recomputed exactly, and their
+    answers are reused.
+  * Nine new moves:
+    * three bands of principal directions (the 9th to 64th, the 65th to 256th, and the 257th to
+      768th largest);
+    * the whole move at half and at 1.5 times its size;
+    * the shift between the two objects' averages (B's minus the riddle's object's);
+    * a patch from the other riddle about B;
+    * that patch split into its part in the 256 largest directions and the rest.
+* **The answer decides which moves steer.** A move steers if the answer names B in at least 10 of
+  100 riddles, and is inert if in at most 2. Moves in between are left out of the scores.
+* **The decoders scored:** std (step 52), raw (step 53), and step 55's decoders on the K largest
+  directions (K = 8 to 768). A decoder notices a move on a riddle when its top object becomes B.
+* **Scores for each decoder:**
+  * Catch rate: where the answer was steered, how often the decoder notices, averaged over the
+    steering moves.
+  * False alarm rate: how often it notices under the inert moves.
+  * J = catch rate − false alarm rate.
+
+  Moves defined by the decoder being scored (its own read, ignored and random parts) are left out
+  of its score. So no decoder is scored on the moves built from its own parts. Scores with all
+  moves are also reported.
+* **Code:** `experiments/lm/say_see_battery.py` (run, analyse, slim). Only the nine new moves need
+  the model.
+
+*Checked before writing this.* A smoke run on the 1.5B model's small files (4 riddles, 33 moves)
+runs every stage:
+* the recomputed moves equal the stored ones: largest relative difference in size 2×10⁻¹⁶, and
+  decoders' top objects as stored in 84 of 84;
+* the move check passes;
+* the small results file reproduces the analysis.
+
+To make it, I ran step 52's exploratory stage on the smoke files, and saw its two share numbers
+(0.52 and 0.49). I did not look at any smoke scores.
+
+*Expectations, written before the run* (each model scored separately):
+* **C0.** The recomputed moves repeat the stored ones: sizes within 10⁻⁴ (relative), and the
+  decoders' stored top objects in at least 99% of the riddle-move pairs.
+* **C1.** The move check passes (asserted).
+* **M1 (the main test).** J, leaving out own moves, is higher for the decoders on the 64, 128 and
+  256 largest directions than for std and for raw. Each of the six comparisons must hold, with the
+  difference above 0 in at least 95% of 2,000 resamples of the riddles (seed 5601).
+
+My guesses:
+* C0 and C1 hold.
+* M1 holds for K = 64 and 128 on both models. K = 256 is the one I am least sure of: inert moves
+  of directions 65 to 256 would make it raise false alarms.
+* std's and raw's false alarm rates (leaving out own moves) are at least 0.3. The inert ignored
+  parts of the large-direction decoders contain much of what they read.
+* The best J is at K = 64 or 128.
+* Of the new moves:
+  * band 9–64, the shift between averages, the second patch and its top-256 part each steer;
+  * bands 65–256 and 257–768, and the half-size whole move, do not (under 10%);
+  * the patch's remainder is inert;
+  * the 1.5-times whole move steers at least as often as the whole move.
+
+What each outcome would mean:
+* **M1 holds.** Over many moves, the decoders on the large directions track what steers the
+  answer better than the accurate decoders, even on moves built from other decoders' parts.
+* **M1 fails because a large-direction decoder raises false alarms.** Some large directions hold
+  the objects' differences without steering the answer. A monitor on them flags changes that do
+  not matter, and K has to be chosen against inert moves too.
+* **M1 fails because std or raw score as well.** Their blindness in steps 52 to 55 came from moves
+  built on their own parts; over moves built otherwise, they track the answer as well.
+
+*Limits fixed in advance.*
+* The same two Qwen2.5 models, one wording, one layer each, the same 100 riddles.
+* Most of the battery is built from decoders' parts. Leaving out each decoder's own moves removes
+  only the most direct link.
+* The thresholds (10% and 2%) are my choice.
+* Noticing counts only whether the top object becomes B.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

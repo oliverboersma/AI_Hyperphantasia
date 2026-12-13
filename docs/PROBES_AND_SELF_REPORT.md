@@ -876,7 +876,7 @@ choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), its move test at the last token (step 52), a decoder on the state's large directions
 (step 53), both on a second model (step 54), and how many large directions a monitor needs (step 55).
 
-1. **Score monitors on many steering moves.** Step 55 found that whether a monitor sees a change
+1. **Score monitors on many steering moves** (step 56, approved). Step 55 found that whether a monitor sees a change
    that steers the answer depends on the change. Build a set of moves, some that steer the answer
    (parts of the large directions, other decoders' ignored parts, patches from other riddles) and
    some that do not. Score each decoder by how often it notices the steering moves and stays
