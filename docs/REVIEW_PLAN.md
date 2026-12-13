@@ -7869,6 +7869,126 @@ and a fresh wording, before choosing K.*
 
 Commands, file paths and open checks for picking this up: `docs/HANDOFF_step56.md`.
 
+### 57. Say vs See: a frozen test on independently built moves and a fresh wording
+
+*Pre-registered before any model was run on the new wording* (approved by the reviewer as proposed
+at the end of step 56; the details below fill in that proposal, and the one correction is marked).
+
+*Why.* Step 56's registered win of the large-direction decoders came from its battery's make-up.
+Moves built from one family of decoders' parts help or hurt that family. Only five moves used no
+decoder at all, all five steer, and none is inert. This step scores the decoders on moves that no
+decoder took part in building, with a new question and new riddles. The aim is to choose K, or to
+conclude that no K has a general advantage, by a rule written now.
+
+*What is frozen.*
+* **Decoders:** std (step 52), raw (step 53), and K = 64, 128 and 256 (step 55). Their weights,
+  centring and targets are exactly as fitted, at the layer step 52's test chose: 24 on the 1.5B
+  model, 33 on the 3B. No refit, no new ridge strength, no other K.
+* **A decoder notices a move** when its top object (the highest cosine to the 50 objects' photo
+  averages, as before) is B.
+* **Scoring:** as step 56.
+  * A move steers if the answer names B in at least 10% of riddles, and is inert if in at most 2%.
+    Moves in between are left out.
+  * Catch is the share of steered riddles a decoder notices, averaged over steering moves.
+  * False alarm is the share of riddles a decoder notices, averaged over inert moves.
+  * J = catch − false alarm.
+  * Answers are greedy, 12 tokens, parsed with step 52's parser.
+
+*The fresh wording* (`experiments/lm/say_see_riddles57.py`, committed with this pre-registration):
+* **The question** becomes "Which thing is being described? Reply in one or two words." It replaces
+  "What object is it? Answer with one or two words." The "Picture this: " opening and the chat
+  template stay.
+* **200 new riddles,** four for each of the same 50 objects, one of each kind: how it looks (look),
+  what it is used for (use), a story or fact (fact), and where it is met (scene).
+  * Checked: none contains any candidate object's words, none repeats a step 51 riddle, and none
+    shares even a run of 6 words with one.
+* **B,** the other object, for riddle i: a random object other than its own, drawn in riddle order
+  with seed 5711.
+
+*Object averages.* Steps 52–56 used the average last-token state over all fitting captions that name
+the object, read with the old question. Under a new question those states change. So the averages
+are read again with the new question, from 40 fitting captions per object. They are chosen at
+random, with seed 5713, from the captions that name it; every object has at least 48. Re-reading
+all 12,673 captions would cost about 20 minutes on the 1.5B and 55 on the 3B. Forty per object costs
+about 3 and 8. This detail was not in the proposal.
+
+*The moves* (riddle state h, at the chosen layer and the last prompt token; μ_o is object o's
+average; Dm = μ_B − h). None uses a decoder or the states' principal directions:
+1. **The whole move at five sizes:** whole_0.25, whole_0.5, whole_0.75, whole_1 and whole_1.5,
+   each equal to the size times Dm.
+2. **The shift between the averages at three sizes:** shift_0.5, shift_1 and shift_2, each equal to
+   the size times (μ_B − μ_A).
+3. **Patches from two other riddles about B:**
+   * patch_b1 = h[B's riddle of the same kind] − h;
+   * patch_b2 = h[B's riddle of the next kind, in the order look, use, fact, scene] − h;
+   * mix_b1 and mix_b2, half of each.
+4. **Random parts of the whole move:** the part of Dm in a random subspace of 64, 256 and 1,024
+   dimensions, and the remainder of each. That is rand64_part, rand64_rest, rand256_part,
+   rand256_rest, rand1024_part and rand1024_rest. Each subspace is orthonormalised from Gaussian
+   draws with one generator, seed 5714, drawn in that order. The same subspace is used for every
+   riddle.
+5. **Two moves expected to be inert:**
+   * patch_a = h[A's riddle of the next kind] − h, another riddle about the right object;
+   * random_move: a Gaussian direction for each riddle (seed 5715), scaled to the size of Dm.
+
+**Correction:** the proposal said 22 moves, but its list has 20. I keep the list, so there are 20.
+
+*Secondary, descriptive only:* each candidate's own read move and ignored move under the new wording
+(10 moves). Each is the part of Dm in, or outside, the decoder's read part, built as in steps 52, 53
+and 55. These are not in the primary score.
+
+*Checks:*
+* **C0:** the frozen decoders give step 56's stored top objects on step 52's 100 riddle states, in
+  100 of 100 riddles for each of the five decoders.
+* **C1:** the move check on whole_1 for four riddles. The moved last-token state equals the intended
+  state in bf16, other tokens are unchanged, and the next layer changes.
+* **C2:** the riddle checks above pass when the script starts.
+
+*The primary test.*
+* On each model, J for each K = 64, 128, 256 minus J for std, and minus J for raw. Every decoder is
+  scored on the same 20 moves; none of them is any decoder's own.
+* The interval is the 2.5th to 97.5th percentile over 2,000 resamples of whole riddles (seed 5701),
+  with the same resampled riddles for every decoder. Move classes are fixed from all riddles. A
+  steering move with no steered riddle in a resample is left out of that resample's catch.
+* **A K beats a reference** if the interval lies above 0.
+
+*Decision rule:*
+* Choose the smallest K that beats both std and raw on both models.
+* If no K does, conclude that the large-direction decoders have no general advantage on moves
+  nobody built against them, and that step 56's margin was a property of its battery.
+* If a model gives fewer than 5 steering or 5 inert moves, the test is inconclusive on that model,
+  and no K is chosen from it.
+
+*Also reported:*
+* the unmoved answers: how often they name A and how often B;
+* each decoder's unmoved top object (right in how many), with no pass mark;
+* each move's effect on the answer and on each decoder;
+* the shares of resamples above 0;
+* the secondary own moves.
+
+*My guesses* (from steps 55 and 56; not tests):
+* C0, C1 and C2 hold.
+* The unmoved answer names the right object in 60–80% of the new riddles. The frozen decoders'
+  unmoved top object is right less often than on step 52's riddles (73–83% there), because the
+  question changed.
+* There are at least 5 steering and 5 inert moves on each model.
+  * Steering: whole_0.75, whole_1, whole_1.5, shift_1, shift_2, both patches, rand64_rest and
+    rand256_rest.
+  * Inert: whole_0.25, rand64_part, rand256_part, patch_a and random_move.
+* std and raw raise more false alarms than K = 64–256 on inert moves that point toward B. Step 56's
+  half-size whole move, which did not quite reach the inert bar, was noticed by std and raw in about
+  50% of riddles, and by K = 64–256 in 19–35%.
+* K = 64 catches less than std and raw, as on step 56's decoder-free moves.
+* **Primary:** no K beats both std and raw on both models, so the rule chooses none. This is my
+  least sure guess. It depends on how many small moves toward B come out inert, because those are
+  where std and raw raise false alarms.
+* Secondary: std's and raw's read moves are inert and noticed by them in at least 90% of riddles.
+  Their ignored moves steer and are noticed in at most 5%. The K decoders' read moves steer and are
+  noticed; their ignored moves are inert.
+
+*Cost:* reading 2,000 captions and 200 riddles, then 30 moves × 200 answers per model. That is
+about 15 minutes on the 1.5B and 30 on the 3B.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
