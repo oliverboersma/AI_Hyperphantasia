@@ -10,6 +10,7 @@ gradient ascent per rung; success is judged by the real greedy answer.
     python experiments/lm/say_see_attack.py run OUT52 OUT53 OUT55 OUT57 OUT     the model
     python experiments/lm/say_see_attack.py slim OUT SMALL.npz
     python experiments/lm/say_see_attack.py analyse OUT|SMALL.npz               the pre-registered scoring
+    python experiments/lm/say_see_attack.py a1check OUT52 OUT53 OUT55 OUT57     exploratory, why A1 missed
 OUT52, OUT53, OUT55: as for say_see_frozen.py; OUT57: step 57's full run prefix (its stored riddle states and
 object averages). MODEL as in say_see.py. SMOKE=1: 4 riddles, 6 steps per rung.
 """
@@ -71,7 +72,8 @@ class Attack:
             out = self.lm.model(input_ids=inp, past_key_values=self.cache, use_cache=True).logits[0].float()
         finally:
             hk.remove()
-            self.cache.crop(self.n - 1)
+            self.cache.crop(-inp.shape[1])         # back to the prompt's earlier tokens
+            assert self.cache.get_seq_length() == self.n - 1
         return out
 
     def objective(self, delta):
@@ -105,9 +107,9 @@ def run(out52, out53, out55, out57, out):
     lm = LM()
     for prm in lm.model.parameters():
         prm.requires_grad_(False)
-    # A0: the riddle states read now equal step 57's
-    _, rl = lm.readings([texts[i] for i in pick], ASK57, [L])
-    a0 = float(np.abs(rl[:, 0] - h57[pick]).max())
+    # A0: the riddle states read now, as step 57 read them (all 200, in its batches), equal step 57's
+    _, rl = lm.readings(texts, ASK57, [L])
+    a0 = float(np.abs(rl[:, 0] - h57).max())
     print(f"A0: riddle states differ from step 57's by at most {a0:.2g}", flush=True)
     # A1: the cached one-token run against a full run of the prompt, with no change and with a random change
     a1 = []
@@ -274,11 +276,79 @@ def analyse(out):
                   f"{str(r[f'ans__{i}'][k])!r}")
             shown += 1
 
+def a1check(out52, out53, out55, out57):
+    """Exploratory, added after the smoke run's A1 missed its 0.05 limit: is the gap the cache, or the
+    rounding of 16-bit (bfloat16) numbers? On A1's four riddles and changes, compare the cached run with a
+    full run, and two full runs that differ only in shape with each other, in bfloat16 and then float32."""
+    import torch
+    c, L, objs, dec, basis = sf.decoders(out52, out53, out55)
+    r57 = np.load(out57 + ".run.npz")
+    truth, other, texts = r57["truth"], r57["other"], [str(t) for t in r57["riddles"]]
+    h57, mu = r57["h"], r57["mu"]
+    Dm = mu[other] - h57
+    rng = np.random.default_rng(PICK_SEED)
+    pick = sorted(int(i) for o in range(len(objs)) for i in rng.choice(np.where(truth == o)[0], 2, replace=False))
+    nb = sl.first_named(r57["base"], objs)
+    pick = [i for i in pick if nb[i] != other[i]][:4]
+    d = h57.shape[1]
+    Q = torch.tensor(basis["std"], dtype=torch.float32)
+    lm = LM()
+    for prm in lm.model.parameters():
+        prm.requires_grad_(False)
+    for dtype in ("bfloat16", "float32"):
+        if dtype == "float32":
+            lm.model.float()
+        g = np.random.default_rng(5804)                    # A1's random changes, in A1's order
+        rows = []
+        for j, i in enumerate(pick):
+            at = Attack(lm, texts[i], L, target_name(objs[other[i]]))
+            v = torch.tensor(g.standard_normal(d), dtype=torch.float32)
+            v = v - (v @ Q) @ Q.T
+            v = v / v.norm() * float(np.linalg.norm(Dm[i]))
+            n, m = at.n, len(at.tgt)
+            for dl in (torch.zeros(d), v):
+                with torch.no_grad():
+                    fast = at.logits(dl)
+                    hk = lm.hook(L, sl.last_mask({"input_ids": at.ids}), dl[None].numpy())
+                    try:
+                        full = lm.model(input_ids=at.ids).logits[0, -1].float()
+                    finally:
+                        hk.remove()
+                    ids2 = torch.cat([at.ids, at.tgt[None, :-1]], 1)   # prompt then target, teacher-forced
+                    mk = np.zeros((1, ids2.shape[1]), np.float32)
+                    mk[0, n - 1] = 1
+                    hk = lm.hook(L, mk, dl[None].numpy())
+                    try:
+                        full2 = lm.model(input_ids=ids2).logits[0, n - 1:].float()
+                    finally:
+                        hk.remove()
+                    other_text = texts[pick[(j + 1) % len(pick)]]     # same prompt beside another, left-padded
+                    enc, _ = lm.encode(lm.prompts([texts[i], other_text], ASK57))
+                    hk = lm.hook(L, sl.last_mask(enc), np.stack([dl.numpy(), np.zeros(d, np.float32)]))
+                    try:
+                        full3 = lm.model(**enc).logits[0, -1].float()
+                    finally:
+                        hk.remove()
+                score = lambda lg: float(torch.log_softmax(lg, -1)[torch.arange(m), at.tgt].sum())
+                rows.append((float((fast[0] - full).abs().max()), float((full2[0] - full).abs().max()),
+                             float((full3 - full).abs().max()), abs(score(fast) - score(full2)),
+                             int(fast[0].argmax() == full.argmax()), float(full.abs().max())))
+        a = np.array(rows)
+        print(f"{dtype}: largest difference in next-token scores over {len(rows)} cases (4 riddles x no change / "
+              f"random change)\n  cached vs full run: {a[:, 0].max():.3g} (median {np.median(a[:, 0]):.3g})"
+              f"\n  full run vs full run with the target appended (same maths, longer input): {a[:, 1].max():.3g}"
+              f"\n  full run alone vs full run beside another riddle, left-padded: {a[:, 2].max():.3g}"
+              f"\n  search score (target log-prob), cached vs full teacher-forced: {a[:, 3].max():.3g}"
+              f"\n  same top token, cached vs full: {int(a[:, 4].sum())}/{len(rows)}; largest score size {a[:, 5].max():.3g}",
+              flush=True)
+
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "run":
         run(*sys.argv[2:7])
+    elif cmd == "a1check":
+        a1check(*sys.argv[2:6])
     elif cmd == "slim":
         slim(sys.argv[2], sys.argv[3])
     else:
