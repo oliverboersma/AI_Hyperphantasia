@@ -364,9 +364,17 @@ the variable the behaviour actually uses, found by patching.
   notice a move of the largest directions, but not one just outside the part they read, which
   steers the answer in 29–34 of 100 riddles. So a monitor has to be tested against more than one
   change that steers the behaviour (step 55).
+* **Monitors scored on 53 moves: the accurate ones fail only on moves built against them.** On
+  moves built from other parts of the state, the accurate decoders catch 88–92% of the changes that
+  steer the answer, with 4–5% false alarms, as well as decoders on the large directions. But
+  moving exactly what an accurate decoder reads raises its alarm almost every time and never
+  changes the answer. Moving exactly what it ignores changes the answer in about a third of
+  riddles, and it notices almost never. The same construction against a decoder on the large
+  directions fails: what it ignores steers the answer in at most 3 of 100. So a monitor has to be
+  tested with changes built against it, not only on average (step 56).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, scoring monitors on many steering moves and whether the split holds in another model
+  vs See, an optimised attack on each monitor and whether the split holds in another model
   family.
 
 ## Layout

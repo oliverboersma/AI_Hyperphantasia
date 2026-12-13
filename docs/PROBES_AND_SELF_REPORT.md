@@ -855,6 +855,29 @@ Four readers, all on the same networks and all scored by the same interventions
     Whether a monitor sees a steering change depends on the change, so it has to be tested against
     more than one.
 
+    **Step 56: a battery of 53 moves.** Each decoder was scored on how often it notices the moves
+    that steer the answer (catch) and stays quiet on the inert ones (false alarm), leaving out the
+    moves built from its own parts.
+    * As pre-registered, the decoders on 64 to 256 directions beat the accurate ones on both models
+      (J +0.81 to +0.88, against +0.68 to +0.71).
+    * Found after the results: the whole margin comes from the accurate decoders' moves, std's and
+      raw's, which read similar parts and so share a blind spot. On the other moves (bands of large
+      directions, patches, whole moves of every size) the accurate decoders are good monitors: they
+      catch 88–92% of answer changes with 4–5% false alarms.
+    * On moves built from a decoder's own parts the split is total. Moving what an accurate decoder
+      reads raises its alarm in 98–100% of riddles and never steers the answer. Moving what it
+      ignores steers the answer in 29–34 riddles, and it notices in 0–3%. For decoders on 64 to 768
+      large directions, what they read steers the answer and they see it. What they ignore steers it
+      in at most 3 of 100.
+    * The answer's channel is spread over the top 256 directions, and its pieces steer only together.
+      The top 8 alone steer 1 and 0 riddles, directions 9–64 alone 5 and 10, both together 22 and
+      21.
+
+    For AI safety: an average over varied interventions does not certify a monitor. The accurate
+    probes score well on varied changes, yet a change built from their own read part fools them
+    completely, and such a change is what an adversary or an optimisation pressure would find. A
+    probe on the large directions resists that construction.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -874,14 +897,14 @@ whether the blind spot is a wording or a combination (step 45), training the mis
 alone as the control (step 48), when in those extra steps the blind spot closes (step 49), and
 choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), its move test at the last token (step 52), a decoder on the state's large directions
-(step 53), both on a second model (step 54), and how many large directions a monitor needs (step 55).
+(step 53), both on a second model (step 54), how many large directions a monitor needs (step 55), and
+scoring monitors on many moves (step 56).
 
-1. **Score monitors on many steering moves** (step 56, approved). Step 55 found that whether a monitor sees a change
-   that steers the answer depends on the change. Build a set of moves, some that steer the answer
-   (parts of the large directions, other decoders' ignored parts, patches from other riddles) and
-   some that do not. Score each decoder by how often it notices the steering moves and stays
-   quiet on the others.
-2. **Say vs See on another model family.** Steps 52 to 55 used two Qwen2.5 models. Repeat them on
+1. **An optimised attack on each monitor.** Step 56's moves were built by projection. Search
+   instead, by gradient, for the smallest move inside a decoder's ignored part that makes the answer
+   name another object. If such moves are easy to find for the large-direction decoders too, their
+   robustness in step 56 came from the simple way the moves were built.
+2. **Say vs See on another model family.** Steps 52 to 56 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.

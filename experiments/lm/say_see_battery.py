@@ -17,6 +17,7 @@ scored are left out of its score.
     python experiments/lm/say_see_battery.py run OUT52 OUT53 OUT55 OUT      the new moves (the model)
     python experiments/lm/say_see_battery.py analyse OUT|SMALL.npz
     python experiments/lm/say_see_battery.py slim OUT SMALL.npz
+    python experiments/lm/say_see_battery.py explore OUT|SMALL.npz      exploratory, added after the results
 OUT52, OUT53, OUT55: steps 52, 53 and 55's prefixes for one model (for the 3B model, step 54's files
 stand for steps 52 and 53). MODEL as in say_see.py; SMOKE as in say_see.py.
 """
@@ -236,11 +237,59 @@ def analyse(out):
             print(f"  {m:15s} {rate[m]:.2f} ({cls[m]})")
 
 
+def explore(out):
+    """Exploratory, added after seeing step 56's results on the 1.5B model: the scores on the battery
+    without any move built from std's or raw's parts, for every decoder. std and raw read similar parts,
+    so each raises false alarms on the other's read moves and misses the other's ignored moves."""
+    r = dict(np.load(out)) if out.endswith(".npz") else dict(np.load(out + ".run.npz"))
+    objs, other = list(r["objs"]), r["other"]
+    names, families, decs = [str(m) for m in r["moves"]], [str(x) for x in r["families"]], [str(x) for x in r["decoders"]]
+    fam = dict(zip(names, families))
+    n = len(other)
+    hit = {m: sl.first_named(r[f"ans__{m}"], objs) == other for m in names}
+    rate = {m: hit[m].mean() for m in names}
+    keep = [m for m in names if fam[m] not in ("std", "raw")]
+    steer_moves = [m for m in keep if rate[m] >= STEER]
+    inert_moves = [m for m in keep if rate[m] <= INERT]
+    top = {dn: {m: r[f"top__{dn}__{m}"] for m in names} for dn in decs}
+    own = {dn: {m for m in names if fam[m] == dn} for dn in decs}
+    print("EXPLORATORY, added after seeing step 56's results on the 1.5B model")
+    print(f"\nscores without the moves built from std's or raw's parts ({len(steer_moves)} steering, "
+          f"{len(inert_moves)} inert moves left), leaving out each decoder's own moves")
+    print("  decoder  catch  false alarm   J")
+    res = {dn: scores(hit, top[dn], other, steer_moves, inert_moves, own[dn]) for dn in decs}
+    for dn in decs:
+        print(f"  {dn:7s}  {res[dn][0]:.2f}   {res[dn][1]:.2f}        {res[dn][2]:+.2f}")
+    rng = np.random.default_rng(BOOT_SEED)
+    boots = {dn: [] for dn in decs}
+    for _ in range(BOOT):
+        idx = rng.integers(0, n, n)
+        for dn in decs:
+            boots[dn].append(scores(hit, top[dn], other, steer_moves, inert_moves, own[dn], idx)[2])
+    print(f"  share of {BOOT} riddle resamples in which J is higher:")
+    for a in ("K64", "K128", "K256"):
+        print("   " + "; ".join(f"{a} vs {b_} {(np.array(boots[a]) > np.array(boots[b_])).mean():.3f}"
+                                for b_ in ("std", "raw")))
+    print("\nscores on each decoder's own moves only (moves of what it reads, what it ignores, and a random part"
+          " of the same size; with the size-matched read move)")
+    print("  decoder  own steering moves (catch)                  own inert moves (false alarm)                J")
+    for dn in decs:
+        st = [m for m in names if m in own[dn] and rate[m] >= STEER]
+        ine = [m for m in names if m in own[dn] and rate[m] <= INERT]
+        c = [((top[dn][m] == other) & hit[m]).sum() / hit[m].sum() for m in st]
+        a = [(top[dn][m] == other).mean() for m in ine]
+        fmt = lambda ms, vs: ", ".join(f"{m.split('.', 1)[1]} {v:.2f}" for m, v in zip(ms, vs)) or "none"
+        j = (np.mean(c) if c else np.nan) - (np.mean(a) if a else np.nan)
+        print(f"  {dn:7s}  {fmt(st, c):44s} {fmt(ine, a):60s} {j:+.2f}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "run":
         run(*sys.argv[2:6])
     elif cmd == "slim":
         slim(sys.argv[2], sys.argv[3])
+    elif cmd == "explore":
+        explore(sys.argv[2])
     else:
         analyse(sys.argv[2])

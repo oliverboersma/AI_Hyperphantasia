@@ -7596,6 +7596,147 @@ What each outcome would mean:
 * The thresholds (10% and 2%) are my choice.
 * Noticing counts only whether the top object becomes B.
 
+*Results* (`experiments/lm/say_see_battery.py`; `say_see_battery_qwen1.5b.out.txt`,
+`say_see_battery_qwen1.5b.npz`, `say_see_battery_qwen3b.out.txt`, `say_see_battery_qwen3b.npz`).
+`analyse` and `explore` give the same output from the small files as from the full files (checked
+with `diff`). The out files list every move with its effect on the answer and on each decoder.
+
+**The battery.**
+* On the 1.5B model, 16 of the 53 moves steer the answer, 26 are inert and 11 are in between.
+* On the 3B, 15 steer, 25 are inert and 13 are in between.
+
+**Scores, leaving out each decoder's own moves:**
+
+| decoder | 1.5B: catch | 1.5B: false alarm | 1.5B: J | 3B: catch | 3B: false alarm | 3B: J |
+|---|---|---|---|---|---|---|
+| std | 0.84 | 0.13 | +0.71 | 0.81 | 0.13 | +0.68 |
+| raw | 0.84 | 0.14 | +0.70 | 0.83 | 0.13 | +0.70 |
+| K = 8 | 0.24 | 0.01 | +0.23 | 0.11 | 0.02 | +0.09 |
+| K = 16 | 0.48 | 0.03 | +0.45 | 0.44 | 0.03 | +0.41 |
+| K = 32 | 0.78 | 0.04 | +0.74 | 0.49 | 0.03 | +0.46 |
+| K = 64 | 0.88 | 0.04 | +0.83 | 0.84 | 0.03 | +0.81 |
+| K = 128 | 0.89 | 0.05 | **+0.84** | 0.92 | 0.04 | **+0.88** |
+| K = 256 | 0.92 | 0.08 | +0.84 | 0.93 | 0.07 | +0.86 |
+| K = 512 | 0.91 | 0.14 | +0.77 | 0.92 | 0.12 | +0.80 |
+| K = 768 | 0.84 | 0.17 | +0.66 | 0.90 | 0.13 | +0.77 |
+
+**Where std and raw lose.** Mostly on each other's moves:
+* Under raw's read move (inert), std's top object is B in 99–100% of riddles, and raw's under std's
+  read move in 99–100%.
+* Under raw's ignored move (it steers the answer in 30 and 34 riddles), std notices in 1% and 0%,
+  and raw notices std's in 0%.
+
+The two decoders read similar parts, so they share their blind spot.
+
+**The large-direction decoders lose elsewhere:**
+* Small K miss most steering moves.
+* At K = 512 and 768, false alarms rise. They notice std's and raw's size-matched read moves (inert)
+  in 78–97% of riddles, and the plain read moves in 3–46%.
+
+**The new moves** (the answer names B, out of 100, on the 1.5B and the 3B):
+* band 9–64: 5 and 10;
+* band 65–256: 0 and 2;
+* band 257–768: 0 and 0;
+* the half-size whole move: 3 and 4;
+* the 1.5-times whole move: 27 and 36 (the whole move: 30 and 37);
+* the shift between the averages: 16 and 18;
+* the second patch: 27 and 25;
+* its part in the 256 largest directions: 25 and 32;
+* its remainder: 0 and 0.
+
+*Scored against the expectations:*
+* **C0 holds** on both models. Recomputed moves match the stored sizes to 3×10⁻¹⁶. The decoders'
+  top objects match as stored in 4,100 of 4,100 riddle-move pairs.
+* **C1 holds:** the move check passed on both.
+* **M1 holds** on both models. J for K = 64, 128 and 256 is above std's and raw's in all six
+  comparisons, in 100% of the 2,000 resamples:
+  * 1.5B: +0.83, +0.84 and +0.84, against +0.71 and +0.70;
+  * 3B: +0.81, +0.88 and +0.86, against +0.68 and +0.70.
+
+My guesses:
+* C0 and C1 hold: right.
+* M1 holds for K = 64 and 128: right. K = 256, the one I was least sure of: it held too.
+* std's and raw's false alarm rates are at least 0.3: **wrong.** They are 0.13 and 0.14.
+* The best J is at K = 64 or 128: right (128 on both).
+* The new moves:
+  * band 9–64 steers: **wrong** on the 1.5B (5); right on the 3B (10, exactly at the bar);
+  * the shift between averages, the second patch and its top-256 part steer: right;
+  * bands 65–256 and 257–768 and the half-size move do not: right;
+  * the patch's remainder is inert: right;
+  * the 1.5-times move steers at least as often as the whole move: **wrong** on both, narrowly (27
+    against 30, and 36 against 37).
+
+By the outcomes written in advance, **M1 holds.** Over many moves, the decoders on 64 to 256 large
+directions track what steers the answer better than the accurate decoders, even leaving out the
+moves built from their own parts.
+
+*Exploratory, added after the 1.5B model's results* (`say_see_battery.py explore`; the 3B model's
+scores had not been printed when this was written). Is M1's margin only the two accurate
+decoders' shared blind spot?
+* **Without any move built from std's or raw's parts** (13 steering moves left, and 20 and 18
+  inert), the accurate decoders score as well as the large-direction ones:
+
+  | decoder | 1.5B: catch | 1.5B: false alarm | 1.5B: J | 3B: catch | 3B: false alarm | 3B: J |
+  |---|---|---|---|---|---|---|
+  | std | 0.91 | 0.05 | +0.86 | 0.88 | 0.04 | +0.84 |
+  | raw | 0.92 | 0.05 | +0.87 | 0.89 | 0.04 | +0.85 |
+  | K = 64 | 0.87 | 0.03 | +0.84 | 0.82 | 0.03 | +0.79 |
+  | K = 128 | 0.88 | 0.04 | +0.84 | 0.91 | 0.03 | +0.88 |
+  | K = 256 | 0.91 | 0.04 | +0.87 | 0.92 | 0.04 | +0.88 |
+
+  On the 1.5B, K = 64 and 128 score higher than std in only 13% and 23% of resamples, and K = 256
+  in 70%. On the 3B, K = 128 and 256 stay ahead (higher than std in 97%, than raw in 92–93%), and
+  K = 64 falls behind (4%).
+* **On each decoder's own moves only** (what it reads, what it ignores, a random part of the same
+  size, and the size-matched read move), the split is total:
+
+  | decoder | 1.5B: J on own moves | 3B: J on own moves |
+  |---|---|---|
+  | std | **−0.25** | **−0.53** |
+  | raw | **−0.96** | **−0.70** |
+  | K = 64 | +0.95 | +1.00 |
+  | K = 128 | +0.99 | +0.99 |
+  | K = 256 | +0.99 | +0.99 |
+  | K = 768 | +0.96 | +0.92 |
+
+  The accurate decoders raise an alarm on almost every move of what they read (98–100%), none of
+  which steers the answer. They miss almost every move of what they ignore (0–3%), which steers it
+  in 29–34 riddles. For the large-direction decoders, what they read steers the answer and they
+  see it (95–100%). What they ignore steers it in at most 3 riddles.
+
+*What step 56 shows.*
+1. **On moves not aimed at them, the accurate decoders are good monitors.** Over the moves built
+   from other parts (the large directions, patches, whole moves of every size), they catch 88–92%
+   of the answer changes with 4–5% false alarms, as well as the large-direction decoders.
+2. **On moves aimed at them, they fail completely, and the large-direction decoders do not.**
+   Moving exactly what an accurate decoder reads fools it into a false alarm; moving exactly what
+   it ignores changes the answer unseen. Built the same way against a decoder on 64 to 768 large
+   directions, neither trick works: its ignored part steers the answer in at most 3 of 100 riddles,
+   and it notices its read part when that steers.
+3. **The answer's channel is spread over the top 256 directions, and its pieces steer only
+   together.** The top 8 directions alone steer 1 and 0 riddles, and directions 9 to 64 alone 5
+   and 10, but together 22 and 21. Directions 65 to 256 alone steer 0 and 2, yet adding them
+   raises the count to 30 and 35. A patch's part in the 256 largest directions carries all its
+   effect (25 against 27, and 32 against 25), and the remainder none.
+4. **A monitor needs both kinds of test.** A battery of other moves rates the accurate decoders as
+   good, and only the moves built from their own parts expose them. That is the move test of steps
+   52 to 55.
+
+*For AI safety.* Average performance on varied interventions does not certify a monitor: the
+accurate probes score well on them and can still be fooled completely by an intervention built
+from their own read part. That is the kind of change an adversary, or an optimisation pressure,
+would find. A probe restricted to the large directions resists that construction. Its blind part
+does not move the behaviour. So a monitor should be tested with moves built against it, not only
+with a general battery.
+
+*Limits.*
+* Two models of one family, one wording, one layer each, 100 riddles.
+* The battery is mostly built from decoders' parts, and std and raw are similar decoders, which is
+  why the exploratory rescoring was needed.
+* The own-move score rests on two to four moves per decoder.
+* The thresholds (10% and 2%) are my choice.
+* The new-move guesses were descriptive, not tests.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
