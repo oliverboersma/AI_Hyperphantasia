@@ -376,11 +376,16 @@ the variable the behaviour actually uses, found by patching.
   the same moves without those built from the accurate decoders, they are level with them on the
   1.5B model and 0.03 to 0.05 ahead on the 3B, an edge that rests on moves cut along the directions
   they read (checked at review, exploratory).
+* **A frozen test chose K = 256.** Five monitors were frozen as fitted and scored on 20 changes that
+  no monitor was built from, with a new question and 200 new riddles. The rule for choosing K was
+  written in advance. The decoder on the 256 largest directions beat both accurate decoders on both
+  models: J +0.89 against +0.85, and +0.76 against +0.68 and +0.66. The gain is fewer alarms on
+  changes toward another object that leave the answer alone, with no more misses. It is small on the
+  1.5B model, where it rests mostly on one change, and clearer on the 3B (step 57).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, a frozen test of the monitors on independently built moves and a fresh wording before
-  choosing K, an optimised attack on each monitor, and whether the split holds in another model
-  family.
+  vs See, an optimised attack on the chosen monitor (K = 256) and whether the results hold in another
+  model family.
 
 ## Layout
 

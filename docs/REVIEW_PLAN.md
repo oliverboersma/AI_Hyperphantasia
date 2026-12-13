@@ -7989,6 +7989,149 @@ and 55. These are not in the primary score.
 *Cost:* reading 2,000 captions and 200 riddles, then 30 moves × 200 answers per model. That is
 about 15 minutes on the 1.5B and 30 on the 3B.
 
+*Results* (`experiments/lm/say_see_frozen.py`, `say_see_riddles57.py`, `say_see_frozen_qwen1.5b.npz` and
+`.out.txt`, `say_see_frozen_qwen3b.npz` and `.out.txt`). The full runs took 30 minutes on the 1.5B model
+and 48 on the 3B. Each ended with exit code 0. The pre-registered tables reproduce exactly from the small
+files in a clean directory.
+
+Before the full runs, the smoke run read 16 of the new riddles (dog, cat, pizza and bus) on the 1.5B
+model and printed their scores. Nothing in the design changed after it.
+
+**Checks.**
+* **C0 holds:** the frozen decoders give step 56's stored top objects in 100 of 100 riddles, for all
+  five decoders, on both models.
+* **C1 holds:** the moved state is exact in bf16 (rounding 0.0027 and 0.0032 of the move's size), and
+  other tokens are unchanged.
+* **C2 holds:** no new riddle shares even a 6-word run with step 51's.
+
+**The new wording is harder.**
+* The unmoved answer names the right object in 50% of riddles on the 1.5B and 48% on the 3B. With the
+  old wording it was 71% and 65%.
+* It names B in 1%, and no candidate object in 40% and 47%. Most of those are wrong objects or scene
+  words ("Antelope", "Deer", "Food delivery"). Some are synonyms the registered parser does not count
+  ("Feline", "Sailboat", "Steam locomotive", "Skiing").
+* The frozen decoders' unmoved top object is right in 69–72% (1.5B) and 69–79% (3B). On step 52's
+  riddles it was 75–82% and 73–83%.
+
+**Move classes** (the share of riddles where the answer names B is in the out files):
+* 1.5B: 8 steer, 8 are inert, 4 are in between.
+  * Steering: the whole move at 0.75, 1 and 1.5; shift_2; both patches; the remainders outside a
+    random 64 and 256 dimensions.
+  * Inert: the whole move at 0.25 and 0.5; shift_0.5; the parts in a random 64 and 256 dimensions; the
+    remainder outside 1,024; patch_a; random_move.
+* 3B: 6 steer, 10 are inert, 4 are in between.
+  * Steering: whole_1, shift_2, both patches and both half patches.
+  * Inert: the whole move at 0.25 and 0.5; shift_0.5 and shift_1; the parts in a random 64, 256 and
+    1,024 dimensions; the remainder outside 1,024; patch_a; random_move.
+  * The 3B's answer is harder to steer under this wording. The whole move names B in 12% of riddles,
+    against 37% in step 56.
+
+**Scores on the 20 primary moves** (the same moves for every decoder):
+
+| decoder | 1.5B: catch | 1.5B: false alarm | 1.5B: J | 3B: catch | 3B: false alarm | 3B: J |
+|---|---|---|---|---|---|---|
+| std | 0.96 | 0.10 | +0.85 | 0.87 | 0.19 | +0.68 |
+| raw | 0.96 | 0.11 | +0.85 | 0.86 | 0.19 | +0.66 |
+| K = 64 | 0.94 | 0.06 | +0.87 | 0.79 | 0.08 | +0.71 |
+| K = 128 | 0.96 | 0.07 | +0.88 | 0.90 | 0.10 | **+0.80** |
+| K = 256 | 0.97 | 0.08 | **+0.89** | 0.90 | 0.14 | +0.76 |
+
+**The primary test** (difference in J [95% interval]; "beats" if the interval lies above 0):
+
+| | 1.5B: vs std | 1.5B: vs raw | 3B: vs std | 3B: vs raw |
+|---|---|---|---|---|
+| K = 64 | +0.02 [−0.02, +0.06] | +0.02 [−0.02, +0.06] | +0.04 [−0.04, +0.11] | +0.05 [−0.03, +0.12] |
+| K = 128 | +0.03 [−0.004, +0.06] | +0.03 [−0.003, +0.06] | **+0.12 [+0.07, +0.19]** | **+0.14 [+0.09, +0.19]** |
+| K = 256 | **+0.04 [+0.01, +0.07]** | **+0.04 [+0.01, +0.07]** | **+0.08 [+0.03, +0.15]** | **+0.10 [+0.04, +0.16]** |
+
+No resample left a steering move without a steered riddle.
+
+**The decision rule chooses K = 256.** It is the only K that beats both std and raw on both models.
+K = 128 beats them on the 3B only, and K = 64 on neither.
+
+**Secondary, each decoder's own moves** (descriptive):
+* **std's and raw's read moves** are inert on both models, and those decoders notice them in 98–100% of
+  riddles, as in step 56.
+* **Their ignored moves:**
+  * 1.5B: they steer the answer in 14% of riddles, and std and raw notice 3%, as in step 56.
+  * 3B: the answer names B in only 2%, so here they do not steer.
+* **The K decoders' read moves:**
+  * 1.5B: K = 128 and 256 steer the answer in 15–17%, and they notice all of them. K = 64's is in
+    between (9%).
+  * 3B: none steers (1–7%).
+* **Their ignored moves** are inert on both models, and they notice them in 1–2%.
+
+*Scored against my guesses:*
+* C0, C1 and C2 hold: right.
+* The unmoved answer is right in 60–80%: **wrong**, at 50% and 48%.
+* The frozen decoders' unmoved top object is right less often than on step 52's riddles: right, for
+  all five decoders on both models.
+* At least 5 steering and 5 inert moves on each model: right.
+* The moves I expected to steer:
+  * on the 1.5B, all steer except shift_1 (8%, in between);
+  * on the 3B, whole_0.75, whole_1.5, shift_1 and the two remainders do not.
+* The five moves I expected to be inert are inert on both models: right.
+* std and raw raise more false alarms on inert moves toward B: right.
+* K = 64 catches less than std and raw: right (0.94 against 0.96, and 0.79 against 0.86–0.87).
+* **Primary, that no K beats both std and raw on both models: wrong.** K = 256 beats both on both.
+* Secondary:
+  * std's and raw's read moves: right.
+  * Their ignored moves steer unseen: right on the 1.5B, wrong on the 3B, where they do not steer.
+  * The K decoders' read moves steer and are noticed: right for K = 128 and 256 on the 1.5B, wrong on
+    the 3B.
+
+By the rule written in advance, **K = 256 is chosen.**
+
+*Exploratory, added after both models' results* (`say_see_frozen.py explore`, in the out files):
+* **The gain is in false alarms, not catches.**
+  * K = 256 against std raises false alarms 0.029 less on the 1.5B [0.014, 0.043] and 0.050 less on the
+    3B [0.030, 0.069].
+  * K = 128 raises them 0.033 and 0.086 less.
+  * The catch differences are small and not clearly different from 0. For K = 256 they are +0.01
+    [−0.01, +0.04] and +0.03 [−0.02, +0.09].
+  * K = 64 has the fewest false alarms but catches 0.08 less on the 3B [0.01, 0.16].
+* **Dropping one primary move at a time:**
+  * 1.5B: K = 256's difference stays at +0.025 to +0.046. But dropping the half-size whole move alone
+    brings the interval's lower end to 0.
+  * 3B: K = 128 and 256 stay above std and raw whichever single move is dropped. Their lowest lower
+    ends are +0.04 and +0.01.
+
+*What step 57 shows.*
+1. **On moves no decoder was built from, with new riddles and a new question, the decoder on the top
+   256 directions has a higher J than the accurate decoders on both models.** The difference is 0.04
+   on the 1.5B and 0.08–0.10 on the 3B. That is the rule's choice, K = 256.
+2. **The gain is fewer alarms on moves that do not change the answer.** The accurate decoders flag
+   moves toward another object that leave the answer unchanged:
+   * the half-size whole move, in 30–40% of riddles;
+   * the half-size shift between averages, in 17–21%;
+   * on the 3B, the full shift, in 80%, where the answer names B in 2%.
+
+   The large-direction decoders flag these less often, and catch the moves that change the answer
+   as often.
+3. **The 1.5B edge is small and rests mostly on one move.** The 3B edge is larger and survives dropping
+   any one move.
+4. **K = 64 is too few.** It misses moves that steer the answer on the 3B.
+5. **Under this wording the 3B's answer is hard to steer** (12% for the whole move). The second half of
+   step 56's own-move split, ignored parts that steer the answer unseen, does not show there. The
+   first half does: the accurate decoders still flag their own read moves, which never steer.
+
+*For AI safety.* On changes that nobody built against either decoder, the decoder that reads the
+directions the answer depends on raised fewer alarms on changes that left the answer alone, and
+missed no more of those that changed it. That is the property a monitor of behaviour needs. The
+measured gain is modest: 0.04 to 0.10 in J, on two models of one family. Whether it holds against
+moves found by search is the next test.
+
+*Limits.*
+* Two Qwen2.5 models, one layer each, 200 riddles, one new wording.
+* All 20 moves push toward another object's state, so none tests other kinds of change.
+* No move was found by search.
+* J weighs catch and false alarm equally, with the 10% and 2% thresholds.
+* The new wording cut right answers to about half, and the parser misses some synonyms.
+* The object averages came from 40 captions per object.
+* The decoders were frozen from the old wording; refitting under the new question was not tried.
+
+Commands, file paths and open checks: `docs/HANDOFF_step57.md`.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

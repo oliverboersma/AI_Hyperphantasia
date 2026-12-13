@@ -1,5 +1,7 @@
 # Handoff after step 56's review (step 57 not started)
 
+Superseded by `docs/HANDOFF_step57.md` for the current state; the step 56 files and commands below still hold.
+
 ## Where things stand
 
 * Steps 51 to 56 (Say vs See) are run and written up in `docs/REVIEW_PLAN.md`, sections 51–56.

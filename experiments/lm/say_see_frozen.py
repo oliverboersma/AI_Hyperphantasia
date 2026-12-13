@@ -10,6 +10,7 @@ each K minus J of std and of raw on the same moves, over paired resamples of who
     python experiments/lm/say_see_frozen.py slim OUT SMALL.npz
     python experiments/lm/say_see_frozen.py analyse OUT|SMALL.npz              the pre-registered scoring
     python experiments/lm/say_see_frozen.py decide SMALL_1.5B.npz SMALL_3B.npz  the decision rule, both models
+    python experiments/lm/say_see_frozen.py explore OUT|SMALL.npz              exploratory, added after the results
 OUT52, OUT53, OUT55: steps 52, 53 and 55's prefixes for one model (for the 3B model, step 54's files stand
 for steps 52 and 53). SMALL56: step 56's small file for that model (for check C0). MODEL as in say_see.py;
 SMOKE=1 runs 16 riddles about 4 objects, with 4 captions per object.
@@ -289,6 +290,46 @@ def decide(a, b):
     print(f"  chosen K: {min(ok, key=lambda k: int(k[1:])) if ok else 'none: no general advantage on moves nobody built against them'}")
 
 
+def explore(out):
+    """Exploratory, added after both models' results: (1) the J difference split into its catch and false
+    alarm parts; (2) the J difference with each primary move dropped in turn (classes kept, same resamples)."""
+    r = load(out)
+    names, H, rate, steer, inert, sc, _ = primary_scores(r)
+    objs, other = list(r["objs"]), r["other"]
+    n = len(other)
+    print("EXPLORATORY (added after both models' results)")
+    print("(1) the difference split into catch and false alarm [2.5th-97.5th percentile, same resamples]")
+    iv = lambda d: f"{d[0]:+.3f} [{np.nanpercentile(d[1:], 2.5):+.3f}, {np.nanpercentile(d[1:], 97.5):+.3f}]"
+    for K in ("K64", "K128", "K256"):
+        for ref in ("std", "raw"):
+            print(f"  {K:5s} vs {ref}: catch {iv(sc[K][0] - sc[ref][0])}; false alarm {iv(sc[K][1] - sc[ref][1])}")
+    print("(2) J difference with one primary move dropped at a time: smallest and largest difference, and the lowest "
+          "lower end of the interval over the drops (the move giving it)")
+    rng = np.random.default_rng(BOOT_SEED)
+    W = np.vstack([np.ones(n)] + [np.bincount(rng.integers(0, n, n), minlength=n) for _ in range(BOOT)])
+    Nt = {d: np.array([r[f"top__{d}__{m}"] == other for m in names]) for d in sc}
+
+    def J(d, keep):
+        s_, i_ = keep & steer, keep & inert
+        with np.errstate(invalid="ignore", divide="ignore"):
+            c = (W @ (Nt[d][s_] & H[s_]).T) / (W @ H[s_].T)
+        ok = ~np.isnan(c)
+        return np.where(ok, c, 0).sum(1) / np.maximum(ok.sum(1), 1) - (W @ Nt[d][i_].T / n).mean(1)
+    for K in ("K64", "K128", "K256"):
+        for ref in ("std", "raw"):
+            res = []
+            for k, m in enumerate(names):
+                if not (steer[k] or inert[k]):
+                    continue
+                keep = np.ones(len(names), bool)
+                keep[k] = False
+                dlt = J(K, keep) - J(ref, keep)
+                res.append((dlt[0], np.nanpercentile(dlt[1:], 2.5), m))
+            lo = min(res, key=lambda x: x[1])
+            print(f"  {K:5s} vs {ref}: difference {min(x[0] for x in res):+.3f} to {max(x[0] for x in res):+.3f}; "
+                  f"lowest lower end {lo[1]:+.3f} (dropping {lo[2]})")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "run":
@@ -297,5 +338,7 @@ if __name__ == "__main__":
         slim(sys.argv[2], sys.argv[3])
     elif cmd == "decide":
         decide(sys.argv[2], sys.argv[3])
+    elif cmd == "explore":
+        explore(sys.argv[2])
     else:
         analyse(sys.argv[2])

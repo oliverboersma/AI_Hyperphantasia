@@ -102,3 +102,26 @@ PRIMARY TEST: J of each K minus J of std and of raw; 2.5th-97.5th percentile ove
   K256  vs std +0.038 [+0.012, +0.068] P(>0) 0.999 beats;   vs raw +0.040 [+0.013, +0.069] P(>0) 0.999 beats
   on this model, K beating both std and raw: K256
   undefined cases: 0 (resample, steering move, decoder) cases with no steered riddle in the resample
+
+## decide (pre-registered rule, both models)
+DECISION RULE (pre-registered): the smallest K that beats both std and raw on both models
+  say_see_frozen_qwen1.5b.npz: 8 steering, 8 inert; valid True; K beating both: K256
+  say_see_frozen_qwen3b.npz: 6 steering, 10 inert; valid True; K beating both: K128, K256
+  chosen K: K256
+
+## explore (exploratory, added after both models' results)
+EXPLORATORY (added after both models' results)
+(1) the difference split into catch and false alarm [2.5th-97.5th percentile, same resamples]
+  K64   vs std: catch -0.023 [-0.065, +0.017]; false alarm -0.044 [-0.058, -0.031]
+  K64   vs raw: catch -0.023 [-0.065, +0.017]; false alarm -0.046 [-0.059, -0.032]
+  K128  vs std: catch -0.003 [-0.033, +0.029]; false alarm -0.033 [-0.050, -0.018]
+  K128  vs raw: catch -0.003 [-0.033, +0.029]; false alarm -0.034 [-0.051, -0.018]
+  K256  vs std: catch +0.010 [-0.013, +0.037]; false alarm -0.029 [-0.043, -0.014]
+  K256  vs raw: catch +0.010 [-0.013, +0.037]; false alarm -0.030 [-0.044, -0.015]
+(2) J difference with one primary move dropped at a time: smallest and largest difference, and the lowest lower end of the interval over the drops (the move giving it)
+  K64   vs std: difference +0.003 to +0.036; lowest lower end -0.039 (dropping rand256_rest)
+  K64   vs raw: difference +0.005 to +0.037; lowest lower end -0.039 (dropping rand256_rest)
+  K128  vs std: difference +0.014 to +0.044; lowest lower end -0.019 (dropping whole_0.5)
+  K128  vs raw: difference +0.014 to +0.045; lowest lower end -0.020 (dropping whole_0.5)
+  K256  vs std: difference +0.025 to +0.046; lowest lower end -0.000 (dropping whole_0.5)
+  K256  vs raw: difference +0.025 to +0.047; lowest lower end -0.000 (dropping whole_0.5)
