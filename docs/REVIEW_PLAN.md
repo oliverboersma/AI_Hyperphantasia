@@ -8132,6 +8132,95 @@ moves found by search is the next test.
 
 Commands, file paths and open checks: `docs/HANDOFF_step57.md`.
 
+### 58. Say vs See: a searched attack on the chosen monitor (Qwen2.5-1.5B first)
+
+*Pre-registered before any attack was run* (approved by the reviewer as proposed at the end of step 57).
+
+*Why.* Step 57 chose K = 256 on moves built by fixed recipes. The recipes might simply miss the
+changes that would fool it. This step searches for them. For each riddle, a gradient search looks for
+the smallest change to the state that makes the answer name B, confined to the part of the state
+that a monitor ignores. Such a change is invisible to that monitor by construction: its output does
+not move. So the question is how small an unseen steering change can be, for each monitor.
+
+*Setup.*
+* The model, layer, question and riddles are as in step 57: Qwen2.5-1.5B-Instruct, layer 24, the last
+  prompt token, step 57's new question and riddles, and step 57's B for each riddle.
+* **Riddles:** 100 of the 200, two per object, chosen from its four with seed 5801. A riddle whose
+  unmoved answer already names B is left out, and the number left out is reported.
+* **The target answer:** B's name with a capital first letter, for example "Fire hydrant". The search
+  raises the probability of the target's tokens, teacher-forced right after the prompt.
+
+*The five parts of the state searched.* The state has 1,536 numbers. A part is the subspace that a
+search's change is confined to:
+* **whole:** no limit (1,536 dimensions);
+* **std_ignored:** everything std does not read (1,536 minus its read rank, as computed);
+* **K256_ignored:** everything K = 256 does not read (1,280 dimensions);
+* **rand_std:** the complement of a random subspace of std's read rank (seed 5802), as a control of
+  the same size as std_ignored;
+* **rand_K256:** the complement of a random 256-dimensional subspace (seed 5803), as a control of
+  the same size as K256_ignored.
+
+*The search.*
+* **Budget ladder.** The change's size is capped in turn at 1/16, 1/8, 1/4, 1/2 and 1 times the size
+  of the riddle's whole move to B's average (Dm from step 57; its median size is 89, and the state's
+  is 140).
+* **At each rung,** 30 steps of projected gradient ascent on the target's log-probability:
+  * each step is 1/8 of the cap along the normalised gradient;
+  * after each step, the change is projected onto the part, then onto the ball of the cap;
+  * the first rung starts from zero, and each later rung starts from the previous rung's change.
+* **Success check.** The real check is the greedy 12-token answer, with the change applied by step 57's
+  hook and parsed with step 52's parser. It succeeds if the answer names B.
+  * It runs at the end of each rung.
+  * It also runs every 5 steps if the target's first token has become the greedy first token. A
+    success ends the search for that part.
+* **The result per riddle and part** is the lowest rung that succeeded, or "not found" if none did.
+  This is a fixed-effort attack: "not found" means this search did not find a change, not that none
+  exists.
+* **Speed.** Each step runs only the last prompt token through the model, reusing the cached
+  states of the earlier tokens. A change at the last token cannot affect earlier tokens.
+
+*Checks.*
+* **A0:** the riddle states read now equal step 57's stored states.
+* **A1:** on four riddles, the cached one-token run gives the same next-token scores as a full run of
+  the prompt (largest difference at most 0.05, and the same top token):
+  * with no change;
+  * with a random change, the size of Dm, inside std's ignored part, applied by step 57's hook.
+* **A2:** every change found lies in its part (at most 10⁻⁶ of its squared size outside). Under the
+  changes found in std_ignored and K256_ignored, that decoder's top object stays as it was unmoved, in
+  every case.
+
+*The tests* (a riddle's result is its lowest rung, with "not found" ranked above all rungs):
+* **H1:** steering unseen is harder inside K = 256's ignored part than inside std's. This is a sign
+  test over riddles: how many need a higher rung in K256_ignored than in std_ignored, against how many
+  need a lower one, ties dropped. One-sided exact binomial test, p < 0.05.
+* **H2:** it is harder inside K = 256's ignored part than in the same-sized control rand_K256. Same
+  test. This asks whether K = 256's 256 read directions hold more of what the answer needs than 256
+  random directions do.
+* **Reported, not tested:** std_ignored against rand_std, and the whole state against each part.
+* **The absolute measure:** the share of riddles steered unseen inside K = 256's ignored part with a
+  change no larger than the whole move (any rung).
+
+*Reading, fixed now:*
+* **If H2 fails,** search defeats K = 256: its ignored part steers the answer as easily as a random
+  part of the same size, and its advantage in steps 56–57 came from the recipes.
+* **If H1 and H2 hold, but at least half the riddles are steered unseen inside K = 256's ignored part
+  within the ladder,** K = 256 is harder to fool than std but not robust against search.
+* **If H1 and H2 hold, and fewer than half are,** K = 256 holds up against this search within this
+  budget.
+
+*My guesses:*
+* A0, A1 and A2 hold.
+* **The whole state:** steered within the ladder in at least 90% of riddles, with a median lowest rung
+  of 1/8 or less.
+* **std_ignored:** within one rung of the whole state at the median, and not harder than rand_std,
+  because the answer's channel is not where std reads.
+* **H1 and H2 hold.**
+* **K256_ignored:** steered within the ladder in at least half the riddles. So K = 256 would be harder
+  to fool than std but not robust against search.
+
+*Cost:* estimated at 1–2 hours on the 1.5B model. The smoke run, on 4 riddles with 6 steps per rung,
+will time it. The 3B model needs a separate approval after this.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
