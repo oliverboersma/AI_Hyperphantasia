@@ -7379,6 +7379,140 @@ What each outcome would mean:
 * Notice uses a single move: the one that, in steps 53 and 54, steers the answer.
 * Q's thresholds (0.02 and 80%) are my choice.
 
+*Results* (`experiments/lm/say_see_k.py`; `say_see_k_qwen1.5b.out.txt`, `say_see_k_qwen1.5b.npz`,
+`say_see_k_qwen3b.out.txt`, `say_see_k_qwen3b.npz`). `analyse` and `explore` give the same output
+from the small files as from the full files (checked with `diff`).
+
+**Qwen2.5-1.5B-Instruct, layer 24.** Counts are out of 100 riddles: the answer names the target
+under each move. Notice: how often the decoder's top object is the target under the 64-direction
+move.
+
+| decoder | top-1 | S | read_swap | ignored_swap | random_swap | notice | M1–M3 |
+|---|---|---|---|---|---|---|---|
+| K = 8 | 0.034 | 0.49 | 1 | **14** | 0 | 0.38 | no |
+| K = 16 | 0.096 | 0.65 | 3 | 7 | 0 | 0.61 | no |
+| K = 32 | 0.192 | 0.82 | 13 | 1 | 0 | 0.93 | M1 fails (+0.13) |
+| K = 64 | 0.268 | 0.93 | 22 | 0 | 0 | 0.97 | yes |
+| K = 128 | 0.330 | 0.98 | 24 | 0 | 0 | 0.93 | yes |
+| K = 256 | 0.368 | 1.00 | **30** | 0 | 0 | 0.92 | yes |
+| K = 512 | 0.392 | 1.00 | 29 | 0 | 1 | 0.90 | yes |
+| K = 768 | **0.402** | 1.00 | 29 | 0 | 3 | 0.82 | yes |
+| std (step 52) | 0.414 | 0.11 | 0 | 29 | 2 | 0.82 | no |
+| raw (step 53) | 0.417 | 0.10 | 0 | 30 | 3 | 0.83 | no |
+
+The whole move (full_swap) names the target in 30.
+
+**Qwen2.5-3B-Instruct, layer 33.**
+
+| decoder | top-1 | S | read_swap | ignored_swap | random_swap | notice | M1–M3 |
+|---|---|---|---|---|---|---|---|
+| K = 8 | 0.026 | 0.41 | 0 | **22** | 0 | 0.21 | no |
+| K = 16 | 0.073 | 0.57 | 3 | 9 | 0 | 0.50 | no |
+| K = 32 | 0.131 | 0.75 | 8 | 4 | 0 | 0.65 | M1 and M2 fail |
+| K = 64 | 0.205 | 0.89 | 21 | 3 | 0 | 0.95 | yes |
+| K = 128 | 0.273 | 0.97 | 28 | 0 | 0 | 0.89 | yes |
+| K = 256 | 0.316 | 0.99 | **35** | 0 | 0 | 0.86 | yes |
+| K = 512 | 0.349 | 1.00 | 35 | 0 | 1 | 0.83 | yes |
+| K = 768 | **0.362** | 1.00 | 34 | 0 | 1 | 0.82 | yes |
+| std (step 54) | 0.375 | 0.08 | 0 | 34 | 1 | 0.71 | no |
+| raw (step 54) | 0.375 | 0.10 | 0 | 34 | 1 | 0.75 | no |
+
+The whole move names the target in 37. The std and raw rows' moves are from steps 52 to 54.
+
+*Scored against the expectations:*
+* **C0 holds** on both models: K = 64 gives step 53's map exactly (largest difference 0, the same
+  penalty). Its read_swap answers are identical on 100 of 100.
+* **C1 holds:** every move check passed.
+* **D1 fails at K = 8 on both models.** Its test top-1 is 0.034 and 0.026, under the 0.05 needed,
+  though its rank score (0.93 and 0.92) is far above chance. Every other K passes. Every shuffled
+  control is 0.006 or less.
+
+  This does not touch the move tests: for K up to 768 the part read is the K largest directions,
+  however well the decoder decodes.
+* **T1 holds** on both: 0.034 < 0.268 < 0.368 < 0.402, and 0.026 < 0.205 < 0.316 < 0.362.
+* **T2 holds** on both:
+  * read_swap names the target more often at K = 256 than at K = 8: 30 against 1 (29 against 0,
+    p 2×10⁻⁹) and 35 against 0 (p 3×10⁻¹¹);
+  * ignored_swap less often: 0 against 14 (p 6×10⁻⁵) and 0 against 22 (p 2×10⁻⁷).
+* **N fails** on both. Under the 64-direction move the accurate decoders' top object is the
+  target in 82% (std) and 83% (raw) on the 1.5B model, and in 71% and 75% on the 3B.
+* **Q holds** on both, at K = 768 only, and narrowly:
+  * accuracy: 0.402 against the 0.397 needed, and 0.362 against 0.355;
+  * M1 to M3 hold: 29 against 0, 0 and 3; and 34 against 0, 0 and 1;
+  * notice: 0.82 against the 0.80 needed, on both.
+
+  K = 512 misses only on accuracy (0.392 and 0.349).
+* **The smallest K whose read part steers the answer is 64** on both models.
+
+My guesses:
+* C0 and C1 hold: right. D1 holds: **wrong** at K = 8.
+* T1 and T2 hold: right.
+* N holds: **wrong.**
+* The smallest K that steers is 32 or 64, and K = 8 and 16 redirect fewer than 20: right (64; 1
+  and 3, and 0 and 3).
+* K = 768 decodes within 0.03 of raw on the 1.5B: right (0.015). Less closely on the 3B: **wrong**
+  (0.013).
+* Q fails on both: **wrong.** It holds on both, at K = 768.
+
+By the outcomes written in advance:
+* **Q holds.** Accuracy and the used channel are not in conflict. On the 768 largest directions a
+  decoder comes within 0.015 of the accurate ones, and moving what it reads steers the answer as
+  the whole move does.
+* **N fails.** The accurate decoders are not blind to every change that steers the answer: they
+  see the move of the 64 largest directions in most riddles.
+
+*Exploratory, added after the 1.5B model's results* (`say_see_k.py explore`; no model run). The 3B
+model's results were not yet printed when this was written.
+* **How the accurate decoders see the 64-direction move.** Only a sliver of the move lies in their
+  part: 7% (std) and 6% (raw) of its squared size on the 1.5B, 4% and 5% on the 3B. Their large
+  weights on those directions are enough to turn their top object.
+* **Notice under the other move that steers the answer.** That move is std's ignored_swap: it
+  steers the answer in 29 and 34 riddles and, by construction, leaves std's output unchanged.
+
+  | decoder | 1.5B: 64-direction move | 1.5B: std's ignored_swap | 3B: 64-direction move | 3B: std's ignored_swap |
+  |---|---|---|---|---|
+  | std | 0.82 | 0.01 | 0.71 | 0.00 |
+  | raw | 0.83 | **0.00** | 0.75 | **0.00** |
+  | K = 64 | 0.97 | 0.97 | 0.95 | 0.96 |
+  | K = 128 | 0.93 | 0.97 | 0.89 | 0.99 |
+  | K = 256 | 0.92 | 0.97 | 0.86 | 0.99 |
+  | K = 512 | 0.90 | 0.86 | 0.83 | 0.98 |
+  | K = 768 | 0.82 | **0.42** | 0.82 | 0.93 |
+
+  * raw is as blind to std's ignored_swap as std is.
+  * On the 1.5B model the decoder that passed Q, K = 768, sees it in only 42%.
+  * Decoders on 64 to 256 directions see both steering moves in at least 86% of riddles, on both
+    models.
+
+*What step 55 shows.*
+1. **The channel the answer uses needs about 64 directions, not the top few.** The 8 largest
+   directions hold 41–49% of the objects' differences. Yet moving them steers the answer almost
+   never (1 and 0 riddles), while moving everything else does (14 and 22). The read part first
+   steers reliably at K = 64. By K = 256 it does what the whole move does: 30 of 30, and 35 of 37.
+2. **Accuracy costs little.** The decoder on the 768 largest directions comes within 0.015 of the
+   accurate decoders on both models. Moving what it reads steers the answer, and moving the rest
+   never does. The accurate decoders did not need the small directions to be accurate. A ridge
+   fit on all the features leans on them anyway.
+3. **The accurate decoders' blindness is specific.** They see a move of the 64 largest directions
+   in 71–83% of riddles. But a move just outside their part steers the answer in 29–34 riddles and
+   leaves their output unchanged. Decoders on 64 to 512 directions see that move in 86–99%.
+4. **One steering move is not enough to certify a monitor.** By the pre-registered notice, K = 768
+   passed. Against a second steering move, on the 1.5B model, it sees only 42%.
+
+*For AI safety.* A probe restricted to a model's large directions can be nearly as accurate as an
+unconstrained one and read the channel the behaviour uses. Step 52's problem was not that accuracy
+needs the unused channel. An unconstrained fit spreads onto small directions, and becomes blind
+to changes that move the behaviour. Whether a monitor sees what steers the behaviour depends on
+which change is made, so a monitor should be tested against several moves that steer it.
+
+*Limits.*
+* Two models of one family, one question wording, the same 100 riddles.
+* Q passed narrowly: by 0.005 and 0.007 in accuracy, and 0.02 in notice. Its thresholds were my
+  choice.
+* Notice counts only whether the top object becomes the target.
+* The second steering move is exploratory, and is defined by step 52's decoder.
+* D1 failed at K = 8: that decoder barely decodes.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

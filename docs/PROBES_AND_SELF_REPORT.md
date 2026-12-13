@@ -832,6 +832,29 @@ Four readers, all on the same networks and all scored by the same interventions
     by a hair (+0.21 against the +0.2 needed), and at matched size its edge over the ignored part
     was not significant (9 against 3).
 
+    **Step 55: how many large directions?** Decoders on the K largest directions, K from 8 to 768,
+    on both models:
+    * **The channel needs about 64 directions.** The 8 largest hold 41–49% of the objects'
+      differences, yet moving them steered the answer in 1 and 0 riddles, while moving the rest
+      steered it in 14 and 22. From K = 64 the read part steers, and by K = 256 it does what the
+      whole move does.
+    * **Accuracy costs little.** On the 768 largest directions, a decoder comes within 0.015 of the
+      accurate decoders' top-1 (0.402 against 0.417, and 0.362 against 0.375). Moving what it reads
+      steers the answer (29 and 34), and moving the rest never does. So the pre-registered question
+      — can a monitor be accurate, steer, and notice the steering move — was answered yes on both
+      models, narrowly.
+    * **The accurate decoders' blindness is specific** (this part found after the results). They
+      do see a move of the 64 largest directions (71–83%), through the 4–7% of it that lies in
+      their part. But a move just outside their part steers the answer in 29–34 riddles and leaves
+      their output unchanged. Decoders on 64 to 256 directions see both moves in at least 86%. The
+      768-direction decoder sees the second in only 42% on the smaller model.
+
+    For AI safety: an unconstrained probe is not accurate because it needs the unused channel; it
+    spreads onto small directions and becomes blind to some changes that steer the behaviour. A
+    probe restricted to the large directions loses little accuracy and reads the used channel.
+    Whether a monitor sees a steering change depends on the change, so it has to be tested against
+    more than one.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -851,13 +874,14 @@ whether the blind spot is a wording or a combination (step 45), training the mis
 alone as the control (step 48), when in those extra steps the blind spot closes (step 49), and
 choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), its move test at the last token (step 52), a decoder on the state's large directions
-(step 53), and both on a second model (step 54).
+(step 53), both on a second model (step 54), and how many large directions a monitor needs (step 55).
 
-1. **How many large directions?** (step 55, approved). On both Qwen models, from the caption readings already made,
-   repeat step 53's moves for decoders on the 8, 16, 32, 128 and 256 largest principal directions.
-   Find how the steering share and the decoding accuracy trade off, and whether a monitor can be
-   both accurate and on the used channel.
-2. **Say vs See on another model family.** Steps 52 to 54 used two Qwen2.5 models. Repeat them on
+1. **Score monitors on many steering moves.** Step 55 found that whether a monitor sees a change
+   that steers the answer depends on the change. Build a set of moves, some that steer the answer
+   (parts of the large directions, other decoders' ignored parts, patches from other riddles) and
+   some that do not. Score each decoder by how often it notices the steering moves and stays
+   quiet on the others.
+2. **Say vs See on another model family.** Steps 52 to 55 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.

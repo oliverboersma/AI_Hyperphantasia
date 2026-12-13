@@ -356,9 +356,17 @@ the variable the behaviour actually uses, found by patching.
   (21% against 38%), yet moving what it reads steers the answer in 21 of 100. On this model the
   observational checks even favour the wrong decoder. The decoder that is on the used channel
   agrees with the answers less, and its confidence does not predict right answers (step 54).
+* **An accurate monitor on the right channel is possible.** Decoders on the 8 to 768 largest
+  directions, on both models, trace the trade-off. The answer's channel needs about 64 directions;
+  the top 8 alone never steer it. On the 768 largest directions, a decoder comes within 1.5
+  points of the accurate decoders' accuracy, and moving what it reads steers the answer while
+  moving the rest never does. The accurate decoders' blindness turned out to be specific. They do
+  notice a move of the largest directions, but not one just outside the part they read, which
+  steers the answer in 29–34 of 100 riddles. So a monitor has to be tested against more than one
+  change that steers the behaviour (step 55).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, how many large directions a monitor needs and whether the split holds in another model
+  vs See, scoring monitors on many steering moves and whether the split holds in another model
   family.
 
 ## Layout
