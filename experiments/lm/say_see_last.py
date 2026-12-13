@@ -266,7 +266,7 @@ def explore(out):
         r.update(x)
     print(f"EXPLORATORY, added after seeing step 52's results (layer {L})")
     print("\n1. how much of the objects' differences lies in the part the decoder reads (share of squared size;"
-          " a random part of the same size holds 0.5 on average)")
+          f" a random part of the same size holds {int(r['P_rank']) / len(r['x_sx']):.3g} on average)")
     print(f"    between the 50 objects' averages, all pairs: read part {r['x_pair_P'].mean():.3f}, random part "
           f"{r['x_pair_R'].mean():.3f}")
     print(f"    in the swap moves (B's average minus the riddle's state): read part {r['x_move_P'].mean():.3f}, random "
