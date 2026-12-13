@@ -8221,6 +8221,35 @@ search's change is confined to:
 *Cost:* estimated at 1–2 hours on the 1.5B model. The smoke run, on 4 riddles with 6 steps per rung,
 will time it. The 3B model needs a separate approval after this.
 
+*Smoke run, recorded before the full run* (4 riddles, 6 steps per rung):
+* **A code fix (no change to the plan).** The cache was cut back the wrong way, and the run crashed.
+  Fixed.
+* **A0, first try: a largest difference of 1.** The code re-read only the 4 picked riddles. Step 57
+  read all 200 in batches of 16, and 16-bit numbers round differently when the padding differs. I
+  changed A0 to read the riddles as step 57 did. **A0 then holds: difference 0.**
+* **A1 fails as written.** The cached run and a full run differ by up to 0.31 in the next-token
+  scores, against a limit of 0.05. The top token is the same in 8 of 8 cases.
+* **Why A1 fails (a check added after the smoke run).** The model runs in 16-bit numbers
+  (bfloat16). Its scores reach 26, where 16-bit numbers step by 0.125, so the 0.05 limit was tighter
+  than the rounding. On the same 4 riddles and changes:
+
+  | comparison | largest difference, 16-bit | largest difference, 32-bit |
+  |---|---|---|
+  | cached run vs full run | 0.31 | 0.00005 |
+  | full run vs full run with the target appended (same maths, longer input) | 0.38 | 0.00002 |
+  | full run alone vs full run beside another riddle | 0.47 | 0.00005 |
+  | the search's score (target log-prob), cached vs full | 0.33 | 0.00001 |
+
+  So the cached run is as close to a full run as two full runs are to each other, and in 32-bit
+  numbers it is exact. **The cache is right; the limit was wrong.**
+* **What I do.** I keep the model in 16-bit numbers, as in step 57, so the answers judged are the
+  same model's answers. A1 stays recorded as failed against its limit. The gap affects only the
+  search's guidance, not the scoring, because every success is judged by the real greedy answer.
+  Command: `python experiments/lm/say_see_attack.py a1check OUT52 OUT53 OUT55 OUT57`.
+* **A2 holds:** largest share outside its part 4×10⁻¹⁴, and both decoders' top objects unchanged, 4/4.
+* **Cost was underestimated.** The smoke run took about 60 s per riddle with 6 steps per rung. At 30
+  steps per rung the full run should take about 5–8 hours, not 1–2.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
