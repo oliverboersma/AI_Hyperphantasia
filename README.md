@@ -349,9 +349,17 @@ the variable the behaviour actually uses, found by patching.
   500). But its part holds 93% of the differences, and moving it makes the answer name the other
   object in 22 of 100 riddles; moving everything else never does. By accuracy, by agreement with
   the answers, or by predicting right answers, you would pick the wrong one (step 53).
+* **The same on a second, larger model.** Every prediction fixed in advance from steps 52 and 53
+  held on Qwen2.5-3B-Instruct. The accurate decoders read a part holding 8–10% of the differences
+  between objects. Moving it never steered the answer, even at three times its size, while moving
+  the rest steered it in 34 of 100 riddles. The decoder on the 64 largest directions decodes worse
+  (21% against 38%), yet moving what it reads steers the answer in 21 of 100. On this model the
+  observational checks even favour the wrong decoder. The decoder that is on the used channel
+  agrees with the answers less, and its confidence does not predict right answers (step 54).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, a second model and how many large directions a monitor needs.
+  vs See, how many large directions a monitor needs and whether the split holds in another model
+  family.
 
 ## Layout
 

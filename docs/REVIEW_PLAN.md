@@ -7145,6 +7145,150 @@ What each outcome would mean:
 * Four layers, chosen by depth, not by any result on this model.
 * 64 directions, chosen on the smaller model.
 
+*Results* (`experiments/lm/say_see_last.py` and `say_see_raw.py`, run with
+`MODEL=Qwen/Qwen2.5-3B-Instruct LAYERS=24,28,31,33`; `say_see_last_qwen3b.out.txt`,
+`say_see_last_qwen3b.npz`, `say_see_raw_qwen3b.out.txt`, `say_see_raw_qwen3b.npz`). `analyse` and
+`explore` give the same output from the small files as from the full files (checked with `diff`).
+The caption readings took 105 minutes, longer than the 85 measured beforehand.
+
+**Step 52's test on the 3B model.**
+
+| layer | test top-1 (shuffled) | see on the riddles | named control | full_swap gain in naming the target |
+|---|---|---|---|---|
+| 24 | 0.386 (0.003) | 0.56 | 0.90 | +0.00 |
+| 28 | 0.366 (0.001) | 0.71 | 0.96 | +0.01 |
+| 31 | 0.382 (0.003) | 0.76 | 1.00 | +0.12 |
+| 33 | 0.375 (0.001) | 0.78 | 1.00 | **+0.37** |
+
+The unmoved short answer names the right object in 65 of 100 riddles, another of the 50 objects in
+6, and none in 29. Layer 33 is chosen. There, the answer names the target, out of 100 riddles:
+
+| move | size | answer names the target | answer still names the right object |
+|---|---|---|---|
+| read_swap | 56.9 | **0** | 63 |
+| read_own | 49.9 | 0 | 71 |
+| ignored_swap | 182.8 | **34** | 9 |
+| random_swap | 117.1 | 1 | 58 |
+| full_swap | 191.8 | 37 | 7 |
+| patch | 234.8 | 29 | 7 |
+
+Under read_swap the decoder's top object is the target in all 100 riddles; under ignored_swap, in
+none.
+
+**Step 53's decoders at layer 33** (each caption's photo among the 500 test photos; chance 0.002):
+
+| decoder | penalty | test top-1 | shuffled | dimensions read | S: objects' differences in its part | random part, same size |
+|---|---|---|---|---|---|---|
+| std (step 52) | 10 | 0.375 | 0.001 | 768 | **0.080** | 0.373 |
+| raw | 1,000 | 0.375 | 0.003 | 768 | **0.101** | 0.373 |
+| pc64 | 1 | 0.205 | 0.002 | 64 | **0.892** | 0.032 |
+
+The 64 largest principal components hold 0.709 of the fitting captions' variance. The repeat of
+step 52 gave identical riddle readings, and full_swap's answers were identical on 100 of 100.
+
+The answer names the target, out of 100 riddles (full_swap: 37):
+
+| move | raw: size | raw: names target | pc64: size | pc64: names target |
+|---|---|---|---|---|
+| read_swap | 61.4 | **0** | 145.9 | **21** |
+| read_own | 53.0 | 0 | 103.7 | 0 |
+| ignored_swap | 181.4 | **34** | 121.3 | **3** |
+| random_swap | 117.3 | 1 | 34.0 | 0 |
+| read_swap_big, matched to ignored_swap's size | 181.4 | 1 | 121.3 | 9 |
+
+Under pc64's read_swap:
+* the decoder's top object is the target in 95 riddles;
+* the answer names the right object in 18 and none of the 50 in 58.
+
+Under pc64's ignored_swap the answers barely change: 67 right, against 65 unmoved.
+
+*Scored against the expectations:*
+* **C1 holds:** every move check passed, at all four layers and for both new decoders.
+* **C0 holds:** identical readings; full_swap identical on 100 of 100.
+* **D1 holds:** std 0.366 to 0.386 at the four layers, raw 0.375, pc64 0.205; every shuffled
+  control 0.003 or less.
+* **C3 holds:** the named control's top-1 is 1.00 at layer 33.
+* **P0 holds:** +0.37 at layer 33 (37 against 0, p 7×10⁻¹²).
+* **R1 holds:** std 0.080 and raw 0.101, against 0.373 for a random part; pc64 0.892.
+* **R2 holds:**
+  * std: ignored_swap 34 against read_swap 0, p 6×10⁻¹¹;
+  * raw: 34 against 0, p 6×10⁻¹¹.
+* **R3 holds** for pc64:
+  * M1: +0.21, just over the 0.2 needed (21 against 0, p 5×10⁻⁷);
+  * M2: 21 against 3, p 1.4×10⁻⁴;
+  * M3: 21 against 0, p 5×10⁻⁷.
+  * Reported: read_swap_big against ignored_swap, 9 against 3, p 0.07. On the smaller model this
+    was 8 against 0, p 0.004.
+* **R4 holds:** std and raw 0.375, pc64 0.205.
+* **The main result replicates:** R2 and R3 hold.
+
+My guesses:
+* All checks hold: right.
+* The unmoved short answer is right on about 80: **wrong.** It is right on 65, fewer than the
+  smaller model's 71.
+* P0 holds, with layer 31 or 33 chosen: right (33).
+* R1 to R4 hold: right.
+
+By the outcomes written in advance, **R2 and R3 hold:** the split replicates on a second, larger
+model. Decoders tuned for accuracy watch a channel the answer does not use. A decoder on the
+largest directions watches the one it uses.
+
+*Also in the pre-registered table, not a test:* at layers 28 and 31, moving the ignored part
+already breaks the answers (right falls from 65 to 34 and 30) without yet redirecting them. Moving
+the read part leaves them right (67 and 66).
+
+*Exploratory, added after the results.*
+* **Step 52's moves matched in size** (`say_see_last.py explore`, layer 33):
+  * The decoder's part holds 0.080 of the differences between the objects' averages, and 0.091 of
+    the swap moves; a random part holds 0.38 and 0.37.
+  * Scaled up 3.2 times to the ignored move's size, the read move still names the target in none of
+    the 100 riddles.
+  * Scaled down to the read move's size, the ignored move names it in 1.
+  * A random part at the ignored move's size names it in 6; the ignored part beats it 29 against 1,
+    p 3×10⁻⁸. On the smaller model this was 29 against 17.
+  * read_own repaired 8 wrong answers and broke 2 (p 0.11).
+* **Agreement with the answer** (`say_see_raw.py explore`). Of the 71 riddles whose short answer
+  names one of the 50 objects:
+  * the decoder's top object is that object in 79% (std), 79% (raw) and **66% (pc64)**;
+  * the rank score of the right object predicts a right answer with AUC 0.62, 0.60 and **0.49**.
+
+  Where the answer names another object (6 riddles), the decoders point to the right object in 3,
+  3 and 4, and never to the object named. So on this model the observational checks do not merely
+  fail to separate the decoders: they favour the wrong one. The decoder whose part steers the
+  answer agrees with the answers less, and its confidence does not predict which answers are right.
+* **The 29 answers that name none of the 50.** By eye:
+  * one is a parser miss: "Toilet_flushometer", where the underscore blocks the word match;
+  * a few are near-synonyms: "Flying disc", "Longboard", "ThinkPad";
+  * the rest are wrong: "Celery" for carrot, "Raincoat" for umbrella, "The Moon" for vase.
+
+  The parser was fixed in advance and is not changed.
+
+*What step 54 shows.*
+1. **Step 52's split replicates on a larger model.** The accurate decoders' part holds 8 to 10%
+   of the objects' differences, below a random part's 37%.
+   * Moving it never makes the answer name the target, even at three times its size.
+   * Moving the rest does so in 34 riddles, nearly as often as moving the whole state (37).
+2. **Step 53's fix replicates, with 64 chosen on the other model.** The decoder on the 64 largest
+   directions reads where the answer looks: 21 riddles against 0 for its own object, 3 for
+   everything else and 0 for a random 64.
+3. **Observation would pick the wrong monitor, more clearly than before.** The decoder on the used
+   channel decodes worse (0.21 against 0.38). It also agrees with the answers less (66% against
+   79%) and does not predict right answers (AUC 0.49 against 0.62).
+
+*For AI safety.* On two models now: a probe fitted for accuracy can watch a channel the behaviour
+ignores. Accuracy, agreement with the behaviour and calibration all favour it. Only moving what
+the probe reads tells the two apart.
+
+*Limits.*
+* Two models of one family (Qwen2.5), one question wording, the same 100 riddles.
+* Power appeared only at the last layer tested (33 of 36), and the whole move redirects 37
+  riddles at most.
+* pc64 passed M1 by a hair (0.21 against 0.2). At matched size its edge over the ignored part was
+  not significant (9 against 3, p 0.07).
+* pc64's read move is larger than its ignored move (145.9 against 121.3). Scaled down to match,
+  it redirects 9 riddles rather than 21.
+* The agreement check is exploratory, and has only 6 wrong-object answers.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

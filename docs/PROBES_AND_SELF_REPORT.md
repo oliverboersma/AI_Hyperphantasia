@@ -816,6 +816,22 @@ Four readers, all on the same networks and all scored by the same interventions
     results). For AI safety: chosen by accuracy, the monitor would watch the channel the behaviour
     ignores. Chosen by the move test, it watches the one the behaviour uses.
 
+    **Step 54: the same on a second, larger model** (Qwen2.5-3B-Instruct, pre-registered from
+    steps 52 and 53). Every prediction about the split held. At layer 33 of 36:
+    * The accuracy-tuned decoders (top-1 0.375) read a part holding 8–10% of the objects'
+      differences, against 37% for a random part.
+    * Moving that part never made the answer name the other object, even scaled to three times
+      its size. Moving the rest did in 34 of 100 riddles; moving the whole state, in 37.
+    * The decoder on the 64 largest directions, with 64 kept from the smaller model, decodes worse
+      (0.205). But its part holds 89% of the differences, and moving it redirects the answer in 21
+      of 100. Moving everything else does so in 3, and a random 64 in none.
+
+    Found after the results: on this model the observational checks favour the wrong decoder. The
+    decoder on the used channel agrees with the answers less (66% against 79%), and its confidence
+    does not predict right answers (AUC 0.49 against 0.62). Two caveats: pc64 passed its main test
+    by a hair (+0.21 against the +0.2 needed), and at matched size its edge over the ignored part
+    was not significant (9 against 3).
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -834,17 +850,15 @@ whether the blind spot is a wording or a combination (step 45), training the mis
 (step 46), whether the new report reads the variable on the claims (step 47), more training
 alone as the control (step 48), when in those extra steps the blind spot closes (step 49), and
 choosing checkpoints by the move test in fresh runs (step 50), a first
-Say vs See pilot with pictures (step 51), its move test at the last token (step 52), and a decoder on the state's large directions
-(step 53).
+Say vs See pilot with pictures (step 51), its move test at the last token (step 52), a decoder on the state's large directions
+(step 53), and both on a second model (step 54).
 
-1. **Say vs See on a second model** (step 54, approved). Repeat steps 52 and 53 on
-   Qwen2.5-3B-Instruct, with predictions fixed from them:
-   * the accuracy-tuned decoder's part holds little of the objects' differences, and moving it
-     never steers the answer;
-   * the decoder on the 64 largest principal directions steers it.
-2. **How many large directions?** On this model, repeat step 53's moves for decoders on the 8,
-   16, 32, 128 and 256 largest principal directions. Find how the steering share and the decoding
-   accuracy trade off, and whether a monitor can be both accurate and on the used channel.
+1. **How many large directions?** On both Qwen models, from the caption readings already made,
+   repeat step 53's moves for decoders on the 8, 16, 32, 128 and 256 largest principal directions.
+   Find how the steering share and the decoding accuracy trade off, and whether a monitor can be
+   both accurate and on the used channel.
+2. **Say vs See on another model family.** Steps 52 to 54 used two Qwen2.5 models. Repeat them on
+   Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.
 4. **Say vs See: unspoken information against the best report.** Use more and harder riddles,
