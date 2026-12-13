@@ -371,10 +371,15 @@ the variable the behaviour actually uses, found by patching.
   changes the answer. Moving exactly what it ignores changes the answer in about a third of
   riddles, and it notices almost never. The same construction against a decoder on the large
   directions fails: what it ignores steers the answer in at most 3 of 100. So a monitor has to be
-  tested with changes built against it, not only on average (step 56).
+  tested with changes built from its own parts, not only on average (step 56). The pre-registered
+  win of the large-direction decoders over the battery is real but comes from its make-up. Scored on
+  the same moves without those built from the accurate decoders, they are level with them on the
+  1.5B model and 0.03 to 0.05 ahead on the 3B, an edge that rests on moves cut along the directions
+  they read (checked at review, exploratory).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, an optimised attack on each monitor and whether the split holds in another model
+  vs See, a frozen test of the monitors on independently built moves and a fresh wording before
+  choosing K, an optimised attack on each monitor, and whether the split holds in another model
   family.
 
 ## Layout

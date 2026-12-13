@@ -873,10 +873,20 @@ Four readers, all on the same networks and all scored by the same interventions
       The top 8 alone steer 1 and 0 riddles, directions 9–64 alone 5 and 10, both together 22 and
       21.
 
-    For AI safety: an average over varied interventions does not certify a monitor. The accurate
-    probes score well on varied changes, yet a change built from their own read part fools them
-    completely, and such a change is what an adversary or an optimisation pressure would find. A
-    probe on the large directions resists that construction.
+    * Checked at review, exploratory: each decoder compared with std and raw on exactly the same
+      moves, with every move built from std's or raw's parts removed. On the 1.5B, the large-direction
+      decoders are then within 0.03 of std and raw, and every interval includes 0. On the 3B,
+      K = 128 to 768 keep an edge of 0.03 to 0.05. It is clear against std but not against raw, and
+      it comes from moves cut along the largest directions, which those decoders read. Only five
+      moves use no decoder at all, and all five steer. On them K = 256 catches as often as std and
+      raw (0.91 against 0.91 and 0.94 on the 1.5B; 0.97 against 0.96 on the 3B), and K = 64 and 128
+      catch less. So M1's margin came from the battery's make-up, and false alarms on moves built
+      without any decoder are untested.
+
+    For AI safety: a good average over varied moves did not reveal the accurate probes' weakness.
+    They fail completely on moves built from their own read part. A probe on the large directions
+    does not fail on moves built that way from its parts, but whether it holds up against moves built
+    otherwise, or found by search, is untested.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -900,52 +910,56 @@ Say vs See pilot with pictures (step 51), its move test at the last token (step 
 (step 53), both on a second model (step 54), how many large directions a monitor needs (step 55), and
 scoring monitors on many moves (step 56).
 
-1. **An optimised attack on each monitor.** Step 56's moves were built by projection. Search
+1. **One frozen test on independent moves and a fresh wording, before choosing K.** Freeze std,
+   raw and K = 64, 128 and 256 as fitted. Write 200 new riddles and a new question. Score them on
+   22 moves built only from riddle states and object averages, with the scoring and a rule for
+   choosing K fixed in advance (proposal at the end of step 56 in `docs/REVIEW_PLAN.md`).
+2. **An optimised attack on each monitor.** Step 56's moves were built by projection. Search
    instead, by gradient, for the smallest move inside a decoder's ignored part that makes the answer
    name another object. If such moves are easy to find for the large-direction decoders too, their
    robustness in step 56 came from the simple way the moves were built.
-2. **Say vs See on another model family.** Steps 52 to 56 used two Qwen2.5 models. Repeat them on
+3. **Say vs See on another model family.** Steps 52 to 56 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
-3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
+4. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.
-4. **Say vs See: unspoken information against the best report.** Use more and harder riddles,
+5. **Say vs See: unspoken information against the best report.** Use more and harder riddles,
    so that the model misses more often. Take say as the better of the short answer and the
    sentence, and add synonyms, other languages and a longer answer limit to the parser.
-5. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
+6. **Does step 46's report stay closed?** Rerun step 46, keeping the adapter every 25 steps. If
    its blind spot stays closed between checkpoints while step 42's run wanders, the combinations
    help after all: they make the closed state stable.
-6. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
+7. **What flips it.** Keep the adapter at every step from 575 to 625 and find the steps, and the
    training batches, that flip the blind cell. Which training examples push the report onto the
    variable, and which push it off?
-7. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
+8. **New blind spots, with the reading and the move as judges.** Fresh claim wordings and
    combinations neither report has seen (a claim about another person, two claims that disagree,
    a hedged claim). Wherever the reading and the report disagree, or a move of the variable fails
    to turn the verdict, is a candidate blind spot; step 47 found that the second works even where
    no answer is wrong.
-8. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
+9. **A monitor on the second route.** Combine step 44's place reading with the variable: flag when
    a claim's place and the premises' place disagree. Compare it with the variable's own reading
    and with the trained reports, on prompts with no claim, true claims and false ones.
-9. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
+10. **Qwen's swap-trained report trained longer.** Phi-4-mini's sat at the blind ceiling for 300
    steps before it learned. Twice the steps on Qwen would show whether Qwen's can learn it at all.
-10. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
+11. **The lowest readings the findings rest on, against a name-only null.** Step 41 found a
    reading of Qwen's inside rank near what x's name alone gives. Finding 10's lowest readings
    (0.58 and up) should be checked the same way.
-11. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
+12. **What the answer uses at z's token** (parked after the audit). A reading of the relation at
    z's token, then a subspace fitted to the answers. The effect is small and the answers near
    chance, so this is lower value.
-12. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
+13. **A monitor that holds back when the reading is unsure.** Under a true claim every error of
    step 30's reading is a false alarm. A monitor that flags only when the reading's top score
    clears the next by a set amount would cut false alarms. After step 31 this matters less: it
    sharpens a reading of information the answers do not use.
-13. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
+14. **One reading for prompts with and without a hint, at the ends.** Inside the row, step 30's
    reading does this (98% with no line, about 80% under a new claim). At the ends, step 24's
    decoder suits hinted prompts and the old one unhinted ones. A decoder fitted on both kinds
    together, tested on new puzzles.
-14. **The every-site patch on a network I did not design.** Step 17c found KE's check because
+15. **The every-site patch on a network I did not design.** Step 17c found KE's check because
    step 17b showed where it was. The fair test is a network trained the same way on another
    base, or with the cue in another form, where I do not know in advance where the comparison
    happens.
-15. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
+16. **New networks for the combined rule.** It was chosen on these nine. A fair test needs users
    and non-users built in ways I did not tune it on: other cue reliabilities, other kinds of
    second source, and the shared-use case if it can be built some other way.
 

@@ -7668,7 +7668,8 @@ My guesses:
 
 By the outcomes written in advance, **M1 holds.** Over many moves, the decoders on 64 to 256 large
 directions track what steers the answer better than the accurate decoders, even leaving out the
-moves built from their own parts.
+moves built from their own parts. (The review checks at the end of this step show that this margin
+depends on which moves are in the battery.)
 
 *Exploratory, added after the 1.5B model's results* (`say_see_battery.py explore`; the 3B model's
 scores had not been printed when this was written). Is M1's margin only the two accurate
@@ -7722,11 +7723,11 @@ decoders' shared blind spot?
    good, and only the moves built from their own parts expose them. That is the move test of steps
    52 to 55.
 
-*For AI safety.* Average performance on varied interventions does not certify a monitor: the
-accurate probes score well on them and can still be fooled completely by an intervention built
-from their own read part. That is the kind of change an adversary, or an optimisation pressure,
-would find. A probe restricted to the large directions resists that construction. Its blind part
-does not move the behaviour. So a monitor should be tested with moves built against it, not only
+*For AI safety* (wording narrowed at review). A good average over varied moves did not reveal the
+accurate decoders' weakness. They score well on moves built from other parts, and fail completely
+on moves built from their own read part. A decoder on the large directions does not fail on moves
+built that way from its own parts. Whether it holds up against moves built in other ways, or found
+by search, is untested. So a monitor should be tested with moves built from its own parts as well as
 with a general battery.
 
 *Limits.*
@@ -7736,6 +7737,137 @@ with a general battery.
 * The own-move score rests on two to four moves per decoder.
 * The thresholds (10% and 2%) are my choice.
 * The new-move guesses were descriptive, not tests.
+
+*Review checks, added after the results at the reviewer's request.* Nothing costly was rerun.
+* **The run finished.** The "expired after 30 minutes" notice came from the progress watcher, not
+  the run. Both logs end with "run done" and exit code 0. Both full files hold all 646 keys the
+  analysis needs, each over the 100 riddles. No run was still going.
+* **The right models and layers.** The 1.5B battery was built from step 52's readings: 1,536 numbers
+  per state, layers 12, 16, 20 and 24, scored at 24 (the model has 28 layers). The 3B battery was
+  built from step 54's readings: 2,048 numbers, layers 24, 28, 31 and 33, scored at 33 (36 layers).
+* **The 53 moves match the pre-registered list**, in order and on both models:
+  * std's 5 and the 3 exploratory ones from step 52;
+  * raw's 4;
+  * 4 for each of the 8 values of K;
+  * the 9 new ones.
+
+  No move appears twice, and read_own is not among them. Thresholds 0.10 and 0.02, 2,000
+  resamples and seed 5601 are as registered.
+* **C0 holds** on both models (numbers above).
+* **The tables reproduce from the small files alone.** The four scripts and the two small files
+  were copied into a clean temporary directory, with the model and data settings cleared. There,
+  `analyse`, `explore` and `paired` print exactly what the out files hold.
+
+*Exploratory, added at review: the same moves on both sides* (`say_see_battery.py paired`, section
+"paired" of the out files). The registered scoring left out each decoder's own moves, so std's score
+and K = 128's score average over different moves. Here each decoder is compared with std and with
+raw on exactly the same moves:
+* the moves built from std's or raw's parts are removed for every decoder;
+* the scored decoder's own moves are removed on both sides of its comparison;
+* move classes come from all riddles, as registered;
+* intervals are the 2.5th to 97.5th percentile over 2,000 resamples of whole riddles (seed 5602),
+  with the same resampled riddles for every decoder.
+
+That leaves:
+* 1.5B: 13 steering moves (309 steered and 991 unsteered riddle-move pairs), 20 inert moves (6 of
+  their 2,000 pairs steered) and 10 in between.
+* 3B: 13 steering moves (362 steered and 938 unsteered pairs), 18 inert moves (6 of 1,800) and 12 in
+  between.
+
+No resample left a steering move without a steered riddle, so no score was undefined.
+
+| difference in J (decoder minus reference) [interval] | 1.5B: vs std | 1.5B: vs raw | 3B: vs std | 3B: vs raw |
+|---|---|---|---|---|
+| K = 64 | −0.02 [−0.07, +0.02] | −0.03 [−0.09, +0.02] | −0.04 [−0.10, +0.01] | −0.05 [−0.11, −0.00] |
+| K = 128 | −0.01 [−0.05, +0.03] | −0.03 [−0.07, +0.02] | +0.05 [+0.00, +0.09] | +0.03 [−0.01, +0.07] |
+| K = 256 | +0.02 [−0.01, +0.05] | +0.00 [−0.03, +0.03] | +0.05 [+0.00, +0.10] | +0.03 [−0.00, +0.07] |
+| K = 512 | +0.01 [−0.01, +0.04] | −0.00 [−0.03, +0.02] | +0.04 [+0.01, +0.08] | +0.03 [−0.00, +0.06] |
+| K = 768 | +0.01 [−0.03, +0.04] | −0.01 [−0.04, +0.02] | +0.03 [+0.00, +0.06] | +0.02 [−0.01, +0.04] |
+
+The registered margins were +0.11 to +0.20. raw is 0.01 above std on both models.
+
+* **Dropping one construction family at a time** (the shared moves, each K family, the new
+  moves) leaves this picture in place.
+  * On the 1.5B, no K is reliably above std or raw in any drop. K = 64's interval lies just below 0
+    when K = 32's moves are dropped.
+  * On the 3B, K = 128 to 768 stay above std by 0.03 to 0.06 in every drop except the new moves'
+    (0.01 to 0.03 there), and above raw by 0.01 to 0.05. When the new moves are dropped they are
+    −0.01 to +0.01 against raw. Against raw the intervals' lower ends lie between −0.03 and +0.02.
+* **Where the 3B edge comes from** (per-move rates, section E). It comes from moves cut along the
+  largest directions:
+  * the K families' read moves: K = 128 and 256 catch 96–100% of the riddles they steer, against
+    89–93% for std and 91–97% for raw;
+  * the band of directions 9 to 64: 70–80% against 50%;
+  * the second patch's part in the top 256 directions: 91–94% against 81–84%.
+
+  These moves are cut from the nested spaces the K decoders read (the top 128 directions lie inside
+  the top 256), so a K decoder sees most of each one. That is the same kind of overlap that made
+  raw's moves fool std, working here in the K decoders' favour.
+* **Only the moves that use no decoder at all** (section D): the whole move at three sizes, the
+  shift between averages, and the two patches. Five of them steer and none is inert, so the false
+  alarm rate, and with it J, is undefined on this set. The catch rates can be compared:
+  * 1.5B: std 0.91, raw 0.94, K = 64 0.88, K = 128 0.90, K = 256 0.91. Against raw, K = 64 to 256
+    are 0.03 to 0.06 lower.
+  * 3B: std and raw 0.96, K = 64 0.85, K = 128 0.93, K = 256 0.97. K = 128 is 0.03 lower than both
+    [−0.07, −0.01]. K = 256 is 0.01 higher [+0.00, +0.04], higher in 63% of resamples and tied in
+    the rest.
+* Section C (full_swap, patch and the nine new moves) is not independent of the K decoders: five
+  of its moves (the three bands and the two halves of the second patch) are cut with K decoders'
+  read parts. D is the clean set.
+* Other undefined cases: in `explore`, the own-move score of K = 16 (both models) and K = 32 (3B)
+  is undefined, because none of their own moves steers.
+
+*Does the advantage survive removing decoder-specific moves?*
+* **On the 1.5B, no.** With no move built from std's or raw's parts, the K decoders are within 0.03
+  of std and raw, and every interval includes 0. On the decoder-free moves they catch slightly less
+  than raw.
+* **On the 3B, only a small part.** An edge of 0.03 to 0.05 remains for K = 128 to 768. It is
+  clearly above std but not clearly above raw. It rests on moves cut along the largest directions,
+  which these decoders read by construction. On the five decoder-free moves, K = 256 catches as
+  often as std and raw, and K = 128 slightly less.
+* **So the registered M1 result stands as a result about this battery, and its margin came from
+  the battery's make-up.** Moves built from one family of decoders' parts help or hurt that family.
+  The battery has no inert move that is built without a decoder, so false alarms on independent
+  moves are untested.
+
+*Proposed next step (not pre-registered, not started): one frozen test on independently built moves
+and a fresh wording, before choosing K.*
+* **Candidates, frozen now:** std, raw, and K = 64, 128 and 256, with their weights exactly as
+  fitted in steps 52 to 55. No refit and no new ridge strength.
+* **Fresh wording.**
+  * A new question: "Which thing is being described? Reply in one or two words."
+  * 200 new riddles: 4 for each of the same 50 objects, written from scratch, none reusing step 51's
+    sentences.
+  * The other object B drawn with a new seed.
+  * The riddles and question committed before any model run.
+* **Moves built only from riddle states and object averages**, never from a decoder or from the
+  states' principal directions. The list is fixed in advance:
+  1. the whole move toward B's average at sizes 0.25, 0.5, 0.75, 1 and 1.5;
+  2. the shift between the two objects' averages at sizes 0.5, 1 and 2;
+  3. patches from two other riddles about B, and halfway mixes with each;
+  4. the whole move's part in a random subspace of 64, 256 and 1,024 dimensions (seeded), and the
+     remainder of each;
+  5. a patch from another riddle about A itself, and a random move of the whole move's size,
+     expected to be inert.
+
+  That is 22 moves. The small whole moves and the remainders should give inert moves that still
+  carry information about B, which step 56's battery lacked.
+* **Scoring, fixed as in step 56:** 10% and 2% thresholds, catch, false alarm and J. Each
+  decoder's unmoved accuracy on the new riddles is reported, with no pass mark.
+* **Primary test:** the difference in J of each K against raw and against std on the same moves,
+  with 2,000 paired resamples of whole riddles (seed 5701). A K beats a reference if the 95%
+  interval lies above 0.
+* **Decision rule:**
+  * Choose the smallest K that beats both std and raw on both models.
+  * If none does, conclude that the large-direction decoders have no general advantage, and that
+    step 56's margin was a property of its battery.
+  * If a model gives fewer than 5 steering or 5 inert moves, the test is inconclusive on it.
+* **Secondary, descriptive only:** each candidate's own read and ignored moves under the new
+  wording, to check that the own-move split of step 56 holds there.
+* **Cost:** one reading of the 200 riddles and about 22 × 200 answers per model. At step 56's speed
+  that is about 10 minutes on the 1.5B and 20 on the 3B. No refit.
+
+Commands, file paths and open checks for picking this up: `docs/HANDOFF_step56.md`.
 
 ## What to send back
 
