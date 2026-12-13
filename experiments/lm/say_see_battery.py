@@ -18,6 +18,7 @@ scored are left out of its score.
     python experiments/lm/say_see_battery.py analyse OUT|SMALL.npz
     python experiments/lm/say_see_battery.py slim OUT SMALL.npz
     python experiments/lm/say_see_battery.py explore OUT|SMALL.npz      exploratory, added after the results
+    python experiments/lm/say_see_battery.py paired OUT|SMALL.npz       exploratory: paired J on the same moves
 OUT52, OUT53, OUT55: steps 52, 53 and 55's prefixes for one model (for the 3B model, step 54's files
 stand for steps 52 and 53). MODEL as in say_see.py; SMOKE as in say_see.py.
 """
@@ -283,6 +284,160 @@ def explore(out):
         print(f"  {dn:7s}  {fmt(st, c):44s} {fmt(ine, a):60s} {j:+.2f}")
 
 
+PAIR_SEED = 5602
+CUT_BY_K = ("band_9_64", "band_65_256", "band_257_768", "patch_top256", "patch_rest256")  # use K read-part projectors
+
+
+def paired(out):
+    """Exploratory, added after step 56's results at the reviewer's request: paired J differences against
+    std and raw, every decoder scored on exactly the same moves as the decoder it is compared with.
+      (A) all moves except those built from std's or raw's parts; the scored decoder's own moves are
+          removed from both sides of each comparison;
+      (B) as (A), also dropping one construction family at a time;
+      (C) full_swap, patch and the nine new moves (none in std's, raw's or a K family; but five of the new
+          moves are cut with the read parts of K = 8, 64, 256 or 768, see CUT_BY_K);
+      (D) only the moves that use no decoder at all (C without CUT_BY_K): J is undefined if none is inert,
+          so the catch rates are compared;
+      (E) each scored move of the base set, for std, raw, K64, K128 and K256.
+    Move classes (steers / inert) are fixed from all riddles, as in the registered analysis. Intervals
+    resample whole riddles, the same resampled riddles for every decoder and move set."""
+    r = dict(np.load(out)) if out.endswith(".npz") else dict(np.load(out + ".run.npz"))
+    objs, other = list(r["objs"]), r["other"]
+    names, families, decs = [str(m) for m in r["moves"]], [str(x) for x in r["families"]], [str(x) for x in r["decoders"]]
+    fam = dict(zip(names, families))
+    n = len(other)
+    H = np.array([sl.first_named(r[f"ans__{m}"], objs) == other for m in names])           # moves x riddles
+    rate = H.mean(1)
+    steer, inert = rate >= STEER, rate <= INERT
+    Nt = {dn: np.array([r[f"top__{dn}__{m}"] == other for m in names]) for dn in decs}  # moves x riddles
+    rng = np.random.default_rng(PAIR_SEED)
+    W = np.vstack([np.ones(n)] + [np.bincount(rng.integers(0, n, n), minlength=n) for _ in range(BOOT)])
+    steered = W @ H.T                                                                     # (1+BOOT) x moves
+    caught = {dn: W @ (Nt[dn] & H).T for dn in decs}
+    noticed = {dn: W @ Nt[dn].T / n for dn in decs}
+
+    def J(dn, keep):
+        """J for decoder dn on the moves in keep (bool over moves): row 0 all riddles, then the resamples.
+        Also the number of (resample, steering move) cases with no steered riddle, and of undefined J."""
+        s_, i_ = keep & steer, keep & inert
+        if not s_.any() or not i_.any():
+            return np.full(W.shape[0], np.nan), 0, W.shape[0]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            c = caught[dn][:, s_] / steered[:, s_]
+        ok = ~np.isnan(c)
+        und = int((~ok[1:]).sum())
+        cnt = ok.sum(1)
+        cm = np.where(cnt > 0, np.where(ok, c, 0).sum(1) / np.maximum(cnt, 1), np.nan)
+        j = cm - noticed[dn][:, i_].mean(1)
+        return j, und, int(np.isnan(j[1:]).sum())
+
+    def catch(dn, keep):
+        s_ = keep & steer
+        with np.errstate(invalid="ignore", divide="ignore"):
+            c = caught[dn][:, s_] / steered[:, s_]
+        ok = ~np.isnan(c)
+        cnt = ok.sum(1)
+        return np.where(cnt > 0, np.where(ok, c, 0).sum(1) / np.maximum(cnt, 1), np.nan), int((~ok[1:]).sum())
+
+    def counts(keep):
+        s_, i_ = keep & steer, keep & inert
+        return (f"{s_.sum()} steering moves ({int(H[s_].sum())} steered and {int((~H[s_]).sum())} non-steered "
+                f"riddle-move pairs; catch uses the steered ones), {i_.sum()} inert moves ({int(H[i_].sum())} "
+                f"steered and {int((~H[i_]).sum())} non-steered pairs; false alarm uses all), "
+                f"{(keep & ~steer & ~inert).sum()} in between (not scored)")
+
+    def diff(a, b):
+        if a is b:
+            return np.nan, np.nan, np.nan, np.nan
+        d = a - b
+        lo, hi = np.nanpercentile(d[1:], [2.5, 97.5])
+        return d[0], lo, hi, float(np.nanmean(d[1:] > 0))
+
+    own = {dn: np.array([fam[m] == dn for m in names]) for dn in decs}
+    sr = np.array([fam[m] in ("std", "raw") for m in names])
+    print("PAIRED J DIFFERENCES ON THE SAME MOVES (exploratory, added after step 56's results at the reviewer's request)")
+    print(f"J = catch - false alarm. Intervals: 2.5th-97.5th percentile over {BOOT} resamples of the {n} riddles "
+          f"(seed {PAIR_SEED}); every decoder and move set uses the same resampled riddles. P(>0): share of "
+          f"resamples with the difference above 0. Move classes fixed from all riddles.")
+    und_total = [0, 0]
+
+    def table(title, keep_for):
+        print(f"\n{title}")
+        print("  decoder  moves scored                                J      J std  diff vs std [interval]   P(>0)"
+              "   J raw  diff vs raw [interval]   P(>0)")
+        for dn in decs:
+            keep = keep_for(dn)
+            jd, u1, v1 = J(dn, keep)
+            js, u2, v2 = (jd, 0, 0) if dn == "std" else J("std", keep)
+            jr, u3, v3 = (jd, 0, 0) if dn == "raw" else J("raw", keep)
+            und_total[0] += u1 + u2 + u3
+            und_total[1] += v1 + v2 + v3
+            ds, dr = diff(jd, js), diff(jd, jr)
+            f = lambda d: ("   (same decoder)           " if np.isnan(d[0]) else
+                           f"{d[0]:+.2f} [{d[1]:+.2f}, {d[2]:+.2f}]   {d[3]:.3f}")
+            print(f"  {dn:7s}  {(keep & steer).sum():2d} steer, {(keep & inert).sum():2d} inert              "
+                  f"{jd[0]:+.2f}  {js[0]:+.2f}  {f(ds)}  {jr[0]:+.2f}  {f(dr)}")
+
+    reg = " ".join(f"{dn} {J(dn, ~own[dn])[0][0]:+.2f}" for dn in decs)
+    print(f"code check, the registered leave-own-out J on all {len(names)} moves recomputed here: {reg}")
+    base = ~sr
+    print(f"\n(A) base set: all moves except the 10 built from std's or raw's parts: {counts(base)}")
+    table("(A) each decoder against std and raw on the base set minus the decoder's own moves (the same moves on "
+          "both sides)", lambda dn: base & ~own[dn])
+    print("\n(B) the base set, also dropping one construction family at a time: difference in J against std and "
+          "raw [interval]")
+    for F in [f for f in dict.fromkeys(families) if f not in ("std", "raw")]:
+        keep0 = base & np.array([fam[m] != F for m in names])
+        print(f"  dropping {F} ({int((~keep0 & base).sum())} moves): {counts(keep0)}")
+        for dn in decs:
+            if dn in ("std", "raw"):
+                continue
+            keep = keep0 & ~own[dn]
+            jd, u1, v1 = J(dn, keep)
+            js, u2, v2 = J("std", keep)
+            jr, u3, v3 = J("raw", keep)
+            und_total[0] += u1 + u2 + u3
+            und_total[1] += v1 + v2 + v3
+            ds, dr = diff(jd, js), diff(jd, jr)
+            print(f"     {dn:5s} vs std {ds[0]:+.2f} [{ds[1]:+.2f}, {ds[2]:+.2f}]   vs raw {dr[0]:+.2f} "
+                  f"[{dr[1]:+.2f}, {dr[2]:+.2f}]")
+    ind = np.array([fam[m] in ("shared", "new") for m in names])
+    print(f"\n(C) full_swap, patch and the nine new moves (none in std's, raw's or a K family; but "
+          f"{', '.join(CUT_BY_K)} are cut with the read parts of K = 8, 64, 256 or 768): {counts(ind)}")
+    print("    steering: " + ", ".join(m for m, k in zip(names, ind & steer) if k)
+          + "; inert: " + ", ".join(m for m, k in zip(names, ind & inert) if k)
+          + "; in between: " + (", ".join(m for m, k in zip(names, ind & ~steer & ~inert) if k) or "none"))
+    table("(C) every decoder on these same moves", lambda dn: ind)
+    free = ind & ~np.isin(names, CUT_BY_K)
+    print(f"\n(D) only the moves that use no decoder's parts at all ("
+          + ", ".join(m for m, k in zip(names, free) if k) + f"): {counts(free)}")
+    if not (free & inert).any():
+        print("    no inert move in this set, so J and the false alarm rate are undefined here; catch rates "
+              "compared instead (share of steered riddles in which the decoder's top object is B, averaged over moves)")
+    print("  decoder  catch   catch std  diff vs std [interval]   P(>0)   catch raw  diff vs raw [interval]   P(>0)")
+    for dn in decs:
+        cd, u1 = catch(dn, free)
+        cs, u2 = (cd, 0) if dn == "std" else catch("std", free)
+        cr, u3 = (cd, 0) if dn == "raw" else catch("raw", free)
+        und_total[0] += u1 + u2 + u3
+        ds, dr = diff(cd, cs), diff(cd, cr)
+        f = lambda d: ("   (same decoder)           " if np.isnan(d[0]) else
+                       f"{d[0]:+.2f} [{d[1]:+.2f}, {d[2]:+.2f}]   {d[3]:.3f}")
+        print(f"  {dn:7s}  {cd[0]:.2f}    {cs[0]:.2f}     {f(ds)}     {cr[0]:.2f}     {f(dr)}")
+    show = [d for d in ("std", "raw", "K64", "K128", "K256") if d in decs]
+    print("\n(E) each scored move of the base set: for a steering move, the share of steered riddles in which the "
+          "decoder's top object is B (catch); for an inert move, the share of all riddles (false alarm)")
+    print("  move                    family  class    answer  " + "  ".join(f"{d:>5s}" for d in show))
+    for k, m in enumerate(names):
+        if not base[k] or not (steer[k] or inert[k]):
+            continue
+        v = [(Nt[d][k] & H[k]).sum() / H[k].sum() if steer[k] else Nt[d][k].mean() for d in show]
+        print(f"  {m:22s}  {fam[m]:6s}  {'steers' if steer[k] else 'inert ':6s}   {rate[k]:.2f}   "
+              + "  ".join(f"{x:5.2f}" for x in v))
+    print(f"\nundefined cases: {und_total[0]} (resample, steering move) cases with no steered riddle in the resample "
+          f"(left out of that resample's catch rate); {und_total[1]} resamples with J undefined")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "run":
@@ -291,5 +446,7 @@ if __name__ == "__main__":
         slim(sys.argv[2], sys.argv[3])
     elif cmd == "explore":
         explore(sys.argv[2])
+    elif cmd == "paired":
+        paired(sys.argv[2])
     else:
         analyse(sys.argv[2])

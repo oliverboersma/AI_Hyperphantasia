@@ -149,3 +149,181 @@ scores on each decoder's own moves only (moves of what it reads, what it ignores
   K256     read_swap 1.00                               ignored_swap 0.00, random_swap 0.01                          +0.99
   K512     read_swap 1.00                               ignored_swap 0.00, random_swap 0.04                          +0.98
   K768     read_swap 1.00                               ignored_swap 0.00, random_swap 0.10, read_swap_big 0.15      +0.92
+
+## paired (exploratory, added at review after the step 56 results)
+PAIRED J DIFFERENCES ON THE SAME MOVES (exploratory, added after step 56's results at the reviewer's request)
+J = catch - false alarm. Intervals: 2.5th-97.5th percentile over 2000 resamples of the 100 riddles (seed 5602); every decoder and move set uses the same resampled riddles. P(>0): share of resamples with the difference above 0. Move classes fixed from all riddles.
+code check, the registered leave-own-out J on all 53 moves recomputed here: std +0.68 raw +0.70 K8 +0.09 K16 +0.41 K32 +0.46 K64 +0.81 K128 +0.88 K256 +0.86 K512 +0.80 K768 +0.77
+
+(A) base set: all moves except the 10 built from std's or raw's parts: 13 steering moves (362 steered and 938 non-steered riddle-move pairs; catch uses the steered ones), 18 inert moves (6 steered and 1794 non-steered pairs; false alarm uses all), 12 in between (not scored)
+
+(A) each decoder against std and raw on the base set minus the decoder's own moves (the same moves on both sides)
+  decoder  moves scored                                J      J std  diff vs std [interval]   P(>0)   J raw  diff vs raw [interval]   P(>0)
+  std      13 steer, 18 inert              +0.84  +0.84     (same decoder)             +0.85  -0.01 [-0.03, -0.00]   0.008
+  raw      13 steer, 18 inert              +0.85  +0.84  +0.01 [+0.00, +0.03]   0.990  +0.85     (same decoder)           
+  K8       12 steer, 15 inert              +0.09  +0.86  -0.77 [-0.88, -0.65]   0.000  +0.88  -0.79 [-0.89, -0.67]   0.000
+  K16      13 steer, 17 inert              +0.40  +0.84  -0.44 [-0.56, -0.32]   0.000  +0.85  -0.45 [-0.58, -0.33]   0.000
+  K32      13 steer, 17 inert              +0.46  +0.84  -0.38 [-0.51, -0.25]   0.000  +0.85  -0.39 [-0.52, -0.27]   0.000
+  K64      12 steer, 17 inert              +0.79  +0.83  -0.04 [-0.10, +0.01]   0.043  +0.85  -0.05 [-0.11, -0.00]   0.022
+  K128     12 steer, 16 inert              +0.88  +0.83  +0.05 [+0.00, +0.09]   0.983  +0.85  +0.03 [-0.01, +0.07]   0.953
+  K256     12 steer, 16 inert              +0.88  +0.83  +0.05 [+0.00, +0.10]   0.987  +0.85  +0.03 [-0.00, +0.07]   0.969
+  K512     12 steer, 16 inert              +0.87  +0.83  +0.04 [+0.01, +0.08]   0.994  +0.85  +0.03 [-0.00, +0.06]   0.968
+  K768     12 steer, 15 inert              +0.87  +0.84  +0.03 [+0.00, +0.06]   0.987  +0.86  +0.02 [-0.01, +0.04]   0.933
+
+(B) the base set, also dropping one construction family at a time: difference in J against std and raw [interval]
+  dropping shared (2 moves): 11 steering moves (296 steered and 804 non-steered riddle-move pairs; catch uses the steered ones), 18 inert moves (6 steered and 1794 non-steered pairs; false alarm uses all), 12 in between (not scored)
+     K8    vs std -0.76 [-0.87, -0.63]   vs raw -0.78 [-0.89, -0.65]
+     K16   vs std -0.43 [-0.56, -0.31]   vs raw -0.45 [-0.58, -0.33]
+     K32   vs std -0.36 [-0.51, -0.23]   vs raw -0.38 [-0.52, -0.25]
+     K64   vs std -0.03 [-0.10, +0.02]   vs raw -0.05 [-0.11, +0.01]
+     K128  vs std +0.06 [+0.01, +0.12]   vs raw +0.04 [-0.00, +0.09]
+     K256  vs std +0.06 [+0.01, +0.12]   vs raw +0.04 [-0.00, +0.09]
+     K512  vs std +0.05 [+0.01, +0.11]   vs raw +0.04 [+0.00, +0.08]
+     K768  vs std +0.04 [+0.01, +0.08]   vs raw +0.03 [-0.00, +0.06]
+  dropping K8 (4 moves): 12 steering moves (340 steered and 860 non-steered riddle-move pairs; catch uses the steered ones), 15 inert moves (5 steered and 1495 non-steered pairs; false alarm uses all), 12 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.65]   vs raw -0.79 [-0.89, -0.67]
+     K16   vs std -0.41 [-0.54, -0.28]   vs raw -0.43 [-0.55, -0.30]
+     K32   vs std -0.36 [-0.50, -0.24]   vs raw -0.38 [-0.51, -0.25]
+     K64   vs std -0.01 [-0.07, +0.03]   vs raw -0.03 [-0.08, +0.02]
+     K128  vs std +0.06 [+0.02, +0.11]   vs raw +0.04 [+0.01, +0.08]
+     K256  vs std +0.06 [+0.02, +0.12]   vs raw +0.05 [+0.02, +0.09]
+     K512  vs std +0.05 [+0.01, +0.09]   vs raw +0.03 [+0.01, +0.07]
+     K768  vs std +0.03 [+0.01, +0.07]   vs raw +0.02 [-0.00, +0.05]
+  dropping K16 (4 moves): 13 steering moves (362 steered and 938 non-steered riddle-move pairs; catch uses the steered ones), 17 inert moves (6 steered and 1694 non-steered pairs; false alarm uses all), 9 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.65]   vs raw -0.79 [-0.89, -0.67]
+     K16   vs std -0.44 [-0.56, -0.32]   vs raw -0.45 [-0.58, -0.33]
+     K32   vs std -0.38 [-0.51, -0.26]   vs raw -0.39 [-0.52, -0.27]
+     K64   vs std -0.04 [-0.10, +0.01]   vs raw -0.05 [-0.11, -0.00]
+     K128  vs std +0.05 [+0.00, +0.09]   vs raw +0.03 [-0.01, +0.07]
+     K256  vs std +0.05 [+0.00, +0.10]   vs raw +0.03 [-0.00, +0.07]
+     K512  vs std +0.04 [+0.01, +0.08]   vs raw +0.03 [-0.00, +0.06]
+     K768  vs std +0.03 [+0.00, +0.06]   vs raw +0.02 [-0.01, +0.04]
+  dropping K32 (4 moves): 13 steering moves (362 steered and 938 non-steered riddle-move pairs; catch uses the steered ones), 17 inert moves (6 steered and 1694 non-steered pairs; false alarm uses all), 9 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.65]   vs raw -0.79 [-0.89, -0.67]
+     K16   vs std -0.44 [-0.56, -0.32]   vs raw -0.45 [-0.58, -0.33]
+     K32   vs std -0.38 [-0.51, -0.25]   vs raw -0.39 [-0.52, -0.27]
+     K64   vs std -0.04 [-0.10, +0.01]   vs raw -0.05 [-0.11, -0.00]
+     K128  vs std +0.05 [+0.00, +0.09]   vs raw +0.03 [-0.01, +0.07]
+     K256  vs std +0.05 [+0.00, +0.10]   vs raw +0.03 [-0.00, +0.07]
+     K512  vs std +0.04 [+0.01, +0.08]   vs raw +0.03 [-0.00, +0.06]
+     K768  vs std +0.03 [+0.00, +0.06]   vs raw +0.02 [-0.01, +0.04]
+  dropping K64 (4 moves): 12 steering moves (341 steered and 859 non-steered riddle-move pairs; catch uses the steered ones), 17 inert moves (6 steered and 1694 non-steered pairs; false alarm uses all), 10 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.64]   vs raw -0.78 [-0.89, -0.66]
+     K16   vs std -0.46 [-0.57, -0.33]   vs raw -0.47 [-0.59, -0.35]
+     K32   vs std -0.39 [-0.52, -0.27]   vs raw -0.40 [-0.53, -0.28]
+     K64   vs std -0.04 [-0.10, +0.01]   vs raw -0.05 [-0.11, -0.00]
+     K128  vs std +0.04 [-0.00, +0.09]   vs raw +0.03 [-0.01, +0.07]
+     K256  vs std +0.04 [+0.00, +0.09]   vs raw +0.03 [-0.00, +0.07]
+     K512  vs std +0.04 [+0.00, +0.08]   vs raw +0.03 [-0.00, +0.07]
+     K768  vs std +0.03 [+0.01, +0.07]   vs raw +0.02 [+0.00, +0.05]
+  dropping K128 (4 moves): 12 steering moves (334 steered and 866 non-steered riddle-move pairs; catch uses the steered ones), 16 inert moves (6 steered and 1594 non-steered pairs; false alarm uses all), 11 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.65]   vs raw -0.78 [-0.89, -0.67]
+     K16   vs std -0.45 [-0.57, -0.33]   vs raw -0.46 [-0.59, -0.34]
+     K32   vs std -0.38 [-0.51, -0.26]   vs raw -0.40 [-0.52, -0.27]
+     K64   vs std -0.05 [-0.11, +0.00]   vs raw -0.06 [-0.13, -0.00]
+     K128  vs std +0.05 [+0.00, +0.09]   vs raw +0.03 [-0.01, +0.07]
+     K256  vs std +0.05 [+0.00, +0.10]   vs raw +0.03 [-0.00, +0.07]
+     K512  vs std +0.04 [+0.00, +0.08]   vs raw +0.02 [-0.01, +0.06]
+     K768  vs std +0.03 [+0.00, +0.06]   vs raw +0.01 [-0.01, +0.04]
+  dropping K256 (4 moves): 12 steering moves (327 steered and 873 non-steered riddle-move pairs; catch uses the steered ones), 16 inert moves (6 steered and 1594 non-steered pairs; false alarm uses all), 11 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.65]   vs raw -0.78 [-0.89, -0.66]
+     K16   vs std -0.44 [-0.56, -0.32]   vs raw -0.46 [-0.58, -0.33]
+     K32   vs std -0.38 [-0.51, -0.26]   vs raw -0.39 [-0.52, -0.27]
+     K64   vs std -0.05 [-0.11, +0.00]   vs raw -0.06 [-0.13, -0.00]
+     K128  vs std +0.04 [-0.00, +0.08]   vs raw +0.03 [-0.01, +0.06]
+     K256  vs std +0.05 [+0.00, +0.10]   vs raw +0.03 [-0.00, +0.07]
+     K512  vs std +0.03 [-0.00, +0.07]   vs raw +0.02 [-0.01, +0.05]
+     K768  vs std +0.03 [+0.00, +0.06]   vs raw +0.02 [-0.01, +0.04]
+  dropping K512 (4 moves): 12 steering moves (327 steered and 873 non-steered riddle-move pairs; catch uses the steered ones), 16 inert moves (5 steered and 1595 non-steered pairs; false alarm uses all), 11 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.64]   vs raw -0.78 [-0.89, -0.66]
+     K16   vs std -0.44 [-0.57, -0.32]   vs raw -0.46 [-0.58, -0.34]
+     K32   vs std -0.38 [-0.51, -0.26]   vs raw -0.39 [-0.52, -0.27]
+     K64   vs std -0.05 [-0.11, +0.00]   vs raw -0.06 [-0.12, -0.00]
+     K128  vs std +0.04 [-0.00, +0.09]   vs raw +0.03 [-0.01, +0.06]
+     K256  vs std +0.04 [-0.00, +0.09]   vs raw +0.03 [-0.01, +0.07]
+     K512  vs std +0.04 [+0.01, +0.08]   vs raw +0.03 [-0.00, +0.06]
+     K768  vs std +0.03 [+0.00, +0.06]   vs raw +0.02 [-0.01, +0.04]
+  dropping K768 (4 moves): 12 steering moves (328 steered and 872 non-steered riddle-move pairs; catch uses the steered ones), 15 inert moves (4 steered and 1496 non-steered pairs; false alarm uses all), 12 in between (not scored)
+     K8    vs std -0.77 [-0.88, -0.65]   vs raw -0.79 [-0.89, -0.67]
+     K16   vs std -0.45 [-0.57, -0.33]   vs raw -0.46 [-0.59, -0.34]
+     K32   vs std -0.38 [-0.51, -0.26]   vs raw -0.39 [-0.52, -0.27]
+     K64   vs std -0.05 [-0.11, +0.00]   vs raw -0.06 [-0.13, -0.01]
+     K128  vs std +0.04 [-0.00, +0.09]   vs raw +0.03 [-0.01, +0.06]
+     K256  vs std +0.05 [+0.01, +0.10]   vs raw +0.04 [-0.00, +0.08]
+     K512  vs std +0.04 [+0.01, +0.08]   vs raw +0.03 [+0.00, +0.06]
+     K768  vs std +0.03 [+0.00, +0.06]   vs raw +0.02 [-0.01, +0.04]
+  dropping new (9 moves): 8 steering moves (241 steered and 559 non-steered riddle-move pairs; catch uses the steered ones), 15 inert moves (4 steered and 1496 non-steered pairs; false alarm uses all), 11 in between (not scored)
+     K8    vs std -0.81 [-0.92, -0.69]   vs raw -0.84 [-0.94, -0.71]
+     K16   vs std -0.42 [-0.56, -0.28]   vs raw -0.44 [-0.58, -0.30]
+     K32   vs std -0.39 [-0.53, -0.25]   vs raw -0.41 [-0.55, -0.27]
+     K64   vs std -0.04 [-0.08, -0.00]   vs raw -0.06 [-0.10, -0.02]
+     K128  vs std +0.03 [-0.02, +0.09]   vs raw +0.01 [-0.03, +0.05]
+     K256  vs std +0.03 [-0.02, +0.09]   vs raw +0.01 [-0.03, +0.05]
+     K512  vs std +0.02 [-0.01, +0.06]   vs raw +0.00 [-0.02, +0.03]
+     K768  vs std +0.01 [-0.02, +0.05]   vs raw -0.01 [-0.03, +0.02]
+
+(C) full_swap, patch and the nine new moves (none in std's, raw's or a K family; but band_9_64, band_65_256, band_257_768, patch_top256, patch_rest256 are cut with the read parts of K = 8, 64, 256 or 768): 7 steering moves (187 steered and 513 non-steered riddle-move pairs; catch uses the steered ones), 3 inert moves (2 steered and 298 non-steered pairs; false alarm uses all), 1 in between (not scored)
+    steering: full_swap, patch, band_9_64, full_x1.5, mean_shift, patch2, patch_top256; inert: band_65_256, band_257_768, patch_rest256; in between: full_half
+
+(C) every decoder on these same moves
+  decoder  moves scored                                J      J std  diff vs std [interval]   P(>0)   J raw  diff vs raw [interval]   P(>0)
+  std       7 steer,  3 inert              +0.86  +0.86     (same decoder)             +0.87  -0.01 [-0.02, +0.00]   0.000
+  raw       7 steer,  3 inert              +0.87  +0.86  +0.01 [+0.00, +0.02]   0.861  +0.87     (same decoder)           
+  K8        7 steer,  3 inert              +0.11  +0.86  -0.75 [-0.86, -0.62]   0.000  +0.87  -0.76 [-0.87, -0.63]   0.000
+  K16       7 steer,  3 inert              +0.40  +0.86  -0.46 [-0.58, -0.34]   0.000  +0.87  -0.47 [-0.58, -0.35]   0.000
+  K32       7 steer,  3 inert              +0.47  +0.86  -0.39 [-0.51, -0.27]   0.000  +0.87  -0.40 [-0.52, -0.27]   0.000
+  K64       7 steer,  3 inert              +0.81  +0.86  -0.05 [-0.14, +0.02]   0.072  +0.87  -0.06 [-0.15, +0.01]   0.055
+  K128      7 steer,  3 inert              +0.90  +0.86  +0.04 [-0.02, +0.10]   0.909  +0.87  +0.03 [-0.03, +0.09]   0.859
+  K256      7 steer,  3 inert              +0.92  +0.86  +0.06 [+0.01, +0.11]   0.998  +0.87  +0.05 [+0.01, +0.10]   0.996
+  K512      7 steer,  3 inert              +0.90  +0.86  +0.04 [+0.01, +0.09]   0.993  +0.87  +0.03 [-0.00, +0.09]   0.960
+  K768      7 steer,  3 inert              +0.89  +0.86  +0.03 [+0.00, +0.07]   0.984  +0.87  +0.02 [-0.00, +0.06]   0.941
+
+(D) only the moves that use no decoder's parts at all (full_swap, patch, full_half, full_x1.5, mean_shift, patch2): 5 steering moves (145 steered and 355 non-steered riddle-move pairs; catch uses the steered ones), 0 inert moves (0 steered and 0 non-steered pairs; false alarm uses all), 1 in between (not scored)
+    no inert move in this set, so J and the false alarm rate are undefined here; catch rates compared instead (share of steered riddles in which the decoder's top object is B, averaged over moves)
+  decoder  catch   catch std  diff vs std [interval]   P(>0)   catch raw  diff vs raw [interval]   P(>0)
+  std      0.96    0.96        (same decoder)                0.96     +0.00 [+0.00, +0.00]   0.000
+  raw      0.96    0.96     +0.00 [+0.00, +0.00]   0.000     0.96        (same decoder)           
+  K8       0.14    0.96     -0.82 [-0.92, -0.69]   0.000     0.96     -0.82 [-0.92, -0.69]   0.000
+  K16      0.44    0.96     -0.52 [-0.65, -0.39]   0.000     0.96     -0.52 [-0.65, -0.39]   0.000
+  K32      0.47    0.96     -0.49 [-0.61, -0.36]   0.000     0.96     -0.49 [-0.61, -0.36]   0.000
+  K64      0.85    0.96     -0.11 [-0.18, -0.05]   0.000     0.96     -0.11 [-0.18, -0.05]   0.000
+  K128     0.93    0.96     -0.03 [-0.07, -0.01]   0.000     0.96     -0.03 [-0.07, -0.01]   0.000
+  K256     0.97    0.96     +0.01 [+0.00, +0.04]   0.634     0.96     +0.01 [+0.00, +0.04]   0.634
+  K512     0.96    0.96     +0.00 [-0.00, +0.01]   0.644     0.96     +0.00 [-0.00, +0.01]   0.644
+  K768     0.97    0.96     +0.01 [-0.00, +0.03]   0.807     0.96     +0.01 [-0.00, +0.03]   0.807
+
+(E) each scored move of the base set: for a steering move, the share of steered riddles in which the decoder's top object is B (catch); for an inert move, the share of all riddles (false alarm)
+  move                    family  class    answer    std    raw    K64   K128   K256
+  full_swap               shared  steers   0.37    1.00   1.00   0.95   1.00   1.00
+  patch                   shared  steers   0.29    0.97   0.97   0.83   0.90   0.97
+  K8.read_swap            K8      inert    0.00    0.14   0.14   0.09   0.09   0.14
+  K8.ignored_swap         K8      steers   0.22    0.73   0.73   0.41   0.59   0.64
+  K8.random_swap          K8      inert    0.00    0.00   0.00   0.00   0.00   0.00
+  K8.read_swap_big        K8      inert    0.01    0.16   0.16   0.22   0.19   0.21
+  K16.random_swap         K16     inert    0.00    0.00   0.00   0.00   0.00   0.00
+  K32.random_swap         K32     inert    0.00    0.00   0.00   0.00   0.00   0.00
+  K64.read_swap           K64     steers   0.21    0.90   0.95   1.00   1.00   1.00
+  K64.random_swap         K64     inert    0.00    0.00   0.00   0.00   0.00   0.00
+  K128.read_swap          K128    steers   0.28    0.93   0.93   0.96   1.00   0.96
+  K128.ignored_swap       K128    inert    0.00    0.04   0.04   0.00   0.00   0.02
+  K128.random_swap        K128    inert    0.00    0.00   0.00   0.01   0.01   0.00
+  K256.read_swap          K256    steers   0.35    0.89   0.91   0.94   1.00   1.00
+  K256.ignored_swap       K256    inert    0.00    0.02   0.01   0.00   0.00   0.00
+  K256.random_swap        K256    inert    0.00    0.00   0.00   0.00   0.01   0.01
+  K512.read_swap          K512    steers   0.35    0.91   0.94   0.94   1.00   1.00
+  K512.ignored_swap       K512    inert    0.00    0.00   0.00   0.00   0.00   0.00
+  K512.random_swap        K512    inert    0.01    0.06   0.05   0.02   0.03   0.03
+  K768.read_swap          K768    steers   0.34    0.91   0.97   0.94   1.00   1.00
+  K768.ignored_swap       K768    inert    0.00    0.00   0.00   0.00   0.00   0.00
+  K768.random_swap        K768    inert    0.01    0.12   0.13   0.06   0.08   0.13
+  K768.read_swap_big      K768    inert    0.01    0.10   0.12   0.08   0.11   0.14
+  band_9_64               new     steers   0.10    0.50   0.50   0.60   0.80   0.70
+  band_65_256             new     inert    0.02    0.03   0.03   0.00   0.02   0.03
+  band_257_768            new     inert    0.00    0.01   0.00   0.00   0.00   0.00
+  full_x1.5               new     steers   0.36    0.97   0.97   0.97   0.97   0.97
+  mean_shift              new     steers   0.18    0.94   0.94   0.72   0.89   1.00
+  patch2                  new     steers   0.25    0.92   0.92   0.76   0.88   0.92
+  patch_top256            new     steers   0.32    0.81   0.84   0.81   0.91   0.94
+  patch_rest256           new     inert    0.00    0.00   0.00   0.00   0.00   0.00
+
+undefined cases: 0 (resample, steering move) cases with no steered riddle in the resample (left out of that resample's catch rate); 0 resamples with J undefined
