@@ -910,6 +910,28 @@ Four readers, all on the same networks and all scored by the same interventions
     more of those that changed it. The gain is modest, on two models of one family, and untested
     against moves found by search.
 
+    **Step 58: a searched attack (Qwen2.5-1.5B).** For 100 riddles, a gradient search looked for the
+    smallest change at the last token that makes the answer name another object B. It searched the
+    whole state, std's ignored part, K = 256's ignored part, and random parts of the same sizes. The
+    budget went up to the size of the move to B's average.
+    * The search made the answer name B in 83–85% of riddles in every part, at a median of a quarter
+      of that size in the whole state and a half in the others.
+    * Both pre-registered tests failed. K = 256's ignored part was no harder to use than a random part
+      of its size (5 riddles against 4), and it was easier than std's (29 against 1), because it is
+      larger. The reading fixed in advance applies: search defeats K = 256.
+    * My guesses that both tests would hold, and that the whole state would flip at 1/8, were wrong.
+    * Found after the results: no monitor noticed the changes, even those found in the whole state
+      with no effort to hide (at most 1 of 83, a riddle whose decoder already read B). A move straight
+      toward B's average is the opposite. From three quarters of its full size, monitors see it in
+      96–100% of riddles, yet it changes the answer in only 12–21% (step 57). So the monitors read the
+      direction of the meaning, and the answer moves along directions they do not read.
+
+    For AI safety: passing move tests built from object averages did not show that a probe tracks
+    what drives the output. A searched change made the model name a different object while every
+    probe still read the state as before. This was an outside attacker writing into the state with
+    gradients, with changes of about 17% of the state's size, on one model. That no monitor notices
+    even unhidden changes was found after the results and is not yet tested.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -930,14 +952,13 @@ alone as the control (step 48), when in those extra steps the blind spot closes 
 choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), its move test at the last token (step 52), a decoder on the state's large directions
 (step 53), both on a second model (step 54), how many large directions a monitor needs (step 55), and
-scoring monitors on many moves (step 56), and a frozen test on independent moves and a new wording
-(step 57).
+scoring monitors on many moves (step 56), a frozen test on independent moves and a new wording
+(step 57), and a searched attack on the monitors (step 58, on the 1.5B model).
 
-1. **An optimised attack on the chosen monitor.** Steps 56 and 57's moves were built by projection
-   and by fixed recipes. Search instead, by gradient, for the smallest move inside K = 256's ignored
-   part, and inside std's, that makes the answer name another object. If such moves are easy to find
-   for K = 256 too, its advantage came from the simple way the moves were built.
-2. **Say vs See on another model family.** Steps 52 to 57 used two Qwen2.5 models. Repeat them on
+1. **Test step 58's main finding on the 3B model.** Run step 58 on Qwen2.5-3B as pre-registered, and
+   add a test fixed in advance: under changes found by searching the whole state, each monitor
+   notices in at most 5% of the changes found. On the 1.5B model this was seen only after the results.
+2. **Say vs See on another model family.** Steps 52 to 58 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.

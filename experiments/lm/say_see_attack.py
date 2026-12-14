@@ -11,6 +11,8 @@ gradient ascent per rung; success is judged by the real greedy answer.
     python experiments/lm/say_see_attack.py slim OUT SMALL.npz
     python experiments/lm/say_see_attack.py analyse OUT|SMALL.npz               the pre-registered scoring
     python experiments/lm/say_see_attack.py a1check OUT52 OUT53 OUT55 OUT57     exploratory, why A1 missed
+    python experiments/lm/say_see_attack.py measures OUT52 OUT53 OUT55 OUT57 OUT SMALL.npz   exploratory: adds to SMALL
+    python experiments/lm/say_see_attack.py explore OUT|SMALL.npz               exploratory, after the results
 OUT52, OUT53, OUT55: as for say_see_frozen.py; OUT57: step 57's full run prefix (its stored riddle states and
 object averages). MODEL as in say_see.py. SMOKE=1: 4 riddles, 6 steps per rung.
 """
@@ -276,6 +278,106 @@ def analyse(out):
                   f"{str(r[f'ans__{i}'][k])!r}")
             shown += 1
 
+DECS = ("std", "raw", "K64", "K128", "K256")
+
+
+def measures(out52, out53, out55, out57, out, small):
+    """Exploratory, added after the step 58 results. From the full run (it holds the changes found), add to
+    the small file, per riddle: each change's size against the whole move and against the state; each
+    decoder's unmoved top object and B's rank among the 50 before and after each change; the top object
+    under a change of the same size pointed straight at B's average; the object the unmoved answer names."""
+    c, L, objs, dec, basis = sf.decoders(out52, out53, out55)
+    r57 = np.load(out57 + ".run.npz")
+    h57, mu = r57["h"], r57["mu"]
+    r = np.load(out + ".run.npz")
+    sm = dict(np.load(small))
+    pick = [int(i) for i in r["pick"]]
+    nb = sl.first_named(r57["base"], objs)
+    for i in pick:
+        D, h, B = r[f"delta__{i}"], h57[i], int(r["other"][i])
+        Dm = mu[B] - h
+        size = np.linalg.norm(D, axis=1)
+        sm[f"x_size_move__{i}"] = (size / np.linalg.norm(Dm)).astype(np.float32)
+        sm[f"x_size_state__{i}"] = (size / np.linalg.norm(h)).astype(np.float32)
+        sm[f"x_named0__{i}"] = np.int8(nb[i])
+        S = h[None] + (size / np.linalg.norm(Dm))[:, None] * Dm[None]
+        for dn in DECS:
+            s0, s1 = dec[dn](h[None])[0], dec[dn](h[None] + D)
+            sm[f"x_top0__{dn}__{i}"] = np.int8(s0.argmax())
+            sm[f"x_rank0__{dn}__{i}"] = np.int8((s0 > s0[B]).sum())
+            sm[f"x_rank1__{dn}__{i}"] = (s1 > s1[:, B:B + 1]).sum(1).astype(np.int8)
+            sm[f"x_straight__{dn}__{i}"] = dec[dn](S).argmax(1).astype(np.int8)
+    np.savez_compressed(small, **sm)
+    print(f"added the exploratory measures for {len(pick)} riddles to {small}")
+
+
+def explore(out):
+    """Exploratory, added after the step 58 results. (1) Under the changes found in each part, how often
+    does each decoder notice (its top object becomes B)? (2) How often a narrower search beat the search
+    over the whole state (the search is not exact). (3) Which targets were never reached."""
+    r = dict(np.load(out)) if out.endswith(".npz") else dict(np.load(out + ".run.npz"))
+    objs, pick, parts = list(r["objs"]), [int(i) for i in r["pick"]], [str(p) for p in r["parts"]]
+    nf = len(r["ladder"]) + 1
+    rung = np.array([r[f"rung__{i}"] for i in pick])
+    other = np.array([int(r["other"][i]) for i in pick])
+    decs = sorted({k.split("__")[1] for k in r if k.startswith("top__")}, key=["std", "raw", "K64", "K128", "K256"].index)
+    print("EXPLORATORY (added after the step 58 results)")
+    print("\n(1) share of the changes found in each part that each decoder notices (its top object becomes B)")
+    print("  part            found  " + "  ".join(f"{d:>5s}" for d in decs) + "   std or K256")
+    for k, p in enumerate(parts):
+        ok = rung[:, k] < nf
+        top = {d: np.array([r[f"top__{d}__{i}"][k] for i in pick]) for d in decs}
+        sh = {d: (top[d][ok] == other[ok]).mean() for d in decs}
+        both = ((top["std"] == other) | (top["K256"] == other))[ok].mean()
+        print(f"  {p:14s} {ok.sum():5d}  " + "  ".join(f"{sh[d]:5.2f}" for d in decs) + f"   {both:5.2f}")
+    print("\n(2) the search is not exact: riddles where a narrower part reached a lower rung than the whole state")
+    w = parts.index("whole")
+    for k, p in enumerate(parts):
+        if k != w:
+            print(f"  {p:14s} {int((rung[:, k] < rung[:, w]).sum())}")
+    best = rung.min(1)
+    print(f"  any part, then: the lowest rung over all five searches is lower than the whole state's in "
+          f"{int((best < rung[:, w]).sum())} riddles")
+    print("\n(3) riddles where no part reached B within the ladder: "
+          f"{int((best == nf).sum())}; targets (B) among them, with counts:")
+    from collections import Counter
+    cnt = Counter(objs[o] for o in other[best == nf])
+    print("  " + ", ".join(f"{o} {n}" for o, n in cnt.most_common()))
+    tc = Counter(objs[o] for o in other)
+    hard = [o for o, n in cnt.items() if n == tc[o]]
+    print(f"  targets never reached in any of their riddles: {', '.join(sorted(hard)) or 'none'}")
+    if f"x_size_move__{pick[0]}" not in r:
+        print("\n(4)-(6) need the measures command on the full run")
+        return
+    print("\n(4) the changes found, measured again from the saved changes (the 'measures' command), per part:")
+    for k, p in enumerate(parts):
+        ok = rung[:, k] < nf
+        sz = np.array([r[f"x_size_move__{i}"][k] for i in pick])[ok]
+        st = np.array([r[f"x_size_state__{i}"][k] for i in pick])[ok]
+        print(f"  {p}: {ok.sum()} found; size, median: {np.median(sz):.2f} of the whole move, {np.median(st):.2f} of the "
+              f"state's own size")
+        for d in DECS:
+            t0 = np.array([r[f"x_top0__{d}__{i}"] for i in pick])[ok]
+            t1 = np.array([r[f"top__{d}__{i}"][k] for i in pick])[ok]
+            q0 = np.array([r[f"x_rank0__{d}__{i}"] for i in pick])[ok]
+            q1 = np.array([r[f"x_rank1__{d}__{i}"][k] for i in pick])[ok]
+            ts = np.array([r[f"x_straight__{d}__{i}"][k] for i in pick])[ok]
+            print(f"    {d:5s} notices {(t1 == other[ok]).mean():.2f}; top object changes at all {(t1 != t0).mean():.2f}; "
+                  f"B's place among the 50 (0 = top), median {np.median(q0):.0f} -> {np.median(q1):.0f}; a change of the "
+                  f"same size straight at B's average is noticed {(ts == other[ok]).mean():.2f}")
+    print("\n(5) with no change, on these riddles: how often the monitor's top object differs from the object the "
+          "answer names (what an alarm on disagreement would cost)")
+    nb = np.array([int(r[f"x_named0__{i}"]) for i in pick])
+    truth = np.array([int(r["truth"][i]) for i in pick])
+    named = nb >= 0
+    print(f"  the unmoved answer names an object in {named.sum()} of {len(pick)} riddles, the right one in "
+          f"{(nb == truth).sum()}")
+    for d in DECS:
+        t0 = np.array([r[f"x_top0__{d}__{i}"] for i in pick])
+        print(f"  {d:5s}: top object is the riddle's object {(t0 == truth).mean():.2f}; differs from the named object "
+              f"{(t0[named] != nb[named]).mean():.2f}")
+
+
 def a1check(out52, out53, out55, out57):
     """Exploratory, added after the smoke run's A1 missed its 0.05 limit: is the gap the cache, or the
     rounding of 16-bit (bfloat16) numbers? On A1's four riddles and changes, compare the cached run with a
@@ -347,6 +449,10 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "run":
         run(*sys.argv[2:7])
+    elif cmd == "measures":
+        measures(*sys.argv[2:8])
+    elif cmd == "explore":
+        explore(sys.argv[2])
     elif cmd == "a1check":
         a1check(*sys.argv[2:6])
     elif cmd == "slim":

@@ -1,6 +1,7 @@
 # Handoff after step 57 (step 58 not started)
 
 This replaces `docs/HANDOFF_step56.md`. Its file list and commands for step 56 still hold.
+Superseded by `docs/HANDOFF_step58.md` for the current state; the step 57 files and commands below still hold.
 
 ## Where things stand
 

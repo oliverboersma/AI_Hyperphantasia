@@ -8250,6 +8250,132 @@ will time it. The 3B model needs a separate approval after this.
 * **Cost was underestimated.** The smoke run took about 60 s per riddle with 6 steps per rung. At 30
   steps per rung the full run should take about 5–8 hours, not 1–2.
 
+*Results (Qwen2.5-1.5B, 100 riddles).* The run took about 5.5 hours. The machine restarted after
+riddle 38, and the run resumed from the saved riddles. Each riddle's search stands alone, so resuming
+changes nothing. No riddle was left out: none of the 100 unmoved answers already named B. Files:
+`experiments/lm/say_see_attack_qwen1.5b.npz` and `.out.txt`.
+
+**Checks.**
+* **A0 holds:** difference 0, read as step 57 read it (see the smoke run above).
+* **A1 fails as written:** 0.31 against 0.05. The cause is 16-bit rounding, not the cache (see above).
+* **A2 holds:**
+  * the largest share of a change outside its part is 5×10⁻¹⁴;
+  * std's top object is unchanged by every change found in its ignored part, 100/100;
+  * K256's top object is unchanged by every change found in its ignored part, 100/100.
+
+**How often the search made the answer name B, by budget** (budget as a share of the riddle's whole
+move to B's average, median size 89; a change in std_ignored or K256_ignored is unseen by that
+decoder by construction):
+
+| part searched | directions | ≤ 1/16 | ≤ 1/8 | ≤ 1/4 | ≤ 1/2 | ≤ 1 | not found | median lowest rung |
+|---|---|---|---|---|---|---|---|---|
+| whole state | 1536 | 0.01 | 0.08 | 0.52 | 0.82 | 0.83 | 0.17 | 1/4 |
+| std_ignored | 768 | 0.01 | 0.02 | 0.33 | 0.68 | 0.84 | 0.16 | 1/2 |
+| K256_ignored | 1280 | 0.01 | 0.06 | 0.41 | 0.82 | 0.85 | 0.15 | 1/2 |
+| rand_std | 768 | 0.01 | 0.02 | 0.31 | 0.76 | 0.85 | 0.15 | 1/2 |
+| rand_K256 | 1280 | 0.01 | 0.05 | 0.45 | 0.82 | 0.84 | 0.16 | 1/2 |
+
+**The tests** (sign test on each riddle's lowest rung):
+* **H1 fails.** K256_ignored needed a higher rung than std_ignored in 1 riddle and a lower one in 29
+  (70 ties), p = 1. Steering unseen is **easier** inside K = 256's ignored part than inside std's, not
+  harder. A likely reason: K = 256 ignores 1280 directions, std only 768, so the search has more room.
+* **H2 fails.** K256_ignored needed a higher rung than rand_K256 in 5 riddles and a lower one in 4
+  (91 ties), p = 0.5. K = 256's ignored part is exactly as useful to the search as 1280 random
+  directions.
+* **Reported, not tested:**
+  * std_ignored against rand_std: higher in 12, lower in 5, ties 83 (p = 0.07). std's ignored part is
+    perhaps slightly harder to use than a random part of its size, but this is not clear.
+  * Every part is harder than the whole state: higher in 12–41 riddles, lower in 2–3, all p < 0.01.
+* **The absolute measure:** 85% of riddles were steered unseen inside K = 256's ignored part with a
+  change no larger than the whole move.
+* **The reading fixed in advance: search defeats K = 256.** Its ignored part steers the answer as
+  easily as a random part of the same size, so its advantage in steps 56–57 came from the recipes.
+
+*Scored against my guesses:*
+* A0, A1 and A2 hold: right for A0 and A2. **Wrong for A1**, as written (16-bit rounding).
+* **The whole state steered in at least 90%, median rung 1/8 or less: wrong.** It was 83%, median 1/4.
+* std_ignored within one rung of the whole state at the median: right (1/2 against 1/4).
+* std_ignored not harder than rand_std: right in that no clear difference was found (12 against 5,
+  p = 0.07), though it leans that way.
+* **H1 and H2 hold: wrong.** Both fail, and H1 fails in the opposite direction.
+* K256_ignored steered within the ladder in at least half the riddles: right (85%).
+* So my expected reading, "harder to fool than std but not robust", was **wrong**. K = 256 is no
+  harder to fool than a random part of its size, and easier than std.
+
+*Exploratory, added after the results* (`say_see_attack.py measures` and `explore`, in the out file):
+* **No monitor notices the changes found, even when the search was free to change anything.** "Notice"
+  is steps 56–57's rule: the decoder's top object becomes B. Under the changes found:
+  * in the whole state (83 found), each of the five decoders notices in at most 1 (1%);
+  * in every other part, the same, at most 1%.
+
+  The search was never asked to hide from any decoder. The one notice is the same riddle every time:
+  its unmoved std and raw top object is already B.
+* **The changes do reach the decoders, but not toward B.** Under the whole-state changes:
+  * std's top object changes in 16% of riddles, K256's in 5%;
+  * B moves up std's ranking of the 50 objects, from 26th to 20th place at the median, and K256's
+    from 27th to 19th;
+  * it almost never reaches the top.
+* **A move pointed at the meaning behaves the other way round.** Step 57 moved the state straight
+  toward B's average:
+  * the answer named B in 1% of riddles at a quarter or half of the full size, 12% at three
+    quarters, and 21% at full size;
+  * the monitors noticed in 96–100% of riddles from three quarters up.
+
+  The search changed the answer in 83% of riddles, at a median of a quarter of that size (17% of the
+  state's own size), and the monitors noticed in at most 1%. A straight move toward B's average, of
+  the same size as each whole-state change found, would have been noticed in 6–11%. The changes found
+  are small for a straight move, so this is a low bar, and the searched changes still fall below it.
+* **So what the monitors read and what the answer uses are mostly different directions** at this
+  token and layer. Hiding from std costs the search one rung (1/4 to 1/2 at the median), about the
+  same as avoiding any 768 random directions. Hiding from K = 256 costs the same as avoiding 256
+  random directions.
+* **The search is not exact.** In 4 riddles a narrower part reached a lower rung than the whole
+  state, which a perfect search could not do. So the rungs are upper bounds.
+* **Never reached:** in 13 riddles no part made the answer name B within the ladder. The targets
+  bus, car, cow and sink were never reached in any of their riddles.
+* **An alarm on disagreement.** Under the changes found, every monitor's top object still differs
+  from the object the answer names. So an alarm that fires when the monitor and the answer disagree
+  would fire. With no change, though, the monitor's top object already differs from the object the
+  answer names in 27–34% of the 64 riddles whose answer names an object. That would be its false
+  alarm rate here. This alarm was not scored in steps 52–58.
+
+*What step 58 shows.*
+1. **A searched change at one token makes the model name another object in 83% of riddles.** The
+   change is at most the size of the move to that object's average, with a median of a quarter of it.
+2. **None of the five monitors sees these changes,** even when the search could change anything. The
+   monitors follow moves toward an object's average, which barely change the answer. The answer
+   follows directions the monitors do not read.
+3. **K = 256's advantage from steps 56–57 does not survive search.** Its ignored part is as useful to
+   the search as a random part of the same size. It is easier to use than std's, because it is
+   larger.
+4. **Steps 56–57 tested the monitors on the wrong kind of change for this question.** Their moves
+   all pushed toward an object's average. Those moves are what the monitors are built to see. The
+   cheapest changes to the answer are a different kind.
+
+*For AI safety.* A probe that decodes what the model's state represents agreed with the answer on
+recipe changes (steps 52–57). It still did not track what drives the answer. A small searched change
+made the model say "giraffe" for a dog riddle, while every probe still read the state as it had
+before, mostly "dog". So passing move tests built from object averages does not show that a probe
+would catch an output change made by optimisation. Two cautions:
+* this is an outside attacker writing into the state with gradients, not something the model did;
+* the changes are not tiny, at a median of 17% of the state's own size.
+
+A monitor meant to catch such changes would have to read the directions the answer uses, or check
+its reading against the output. Such a disagreement alarm costs 27–34% false alarms here with no
+change at all.
+
+*Limits.*
+* One model (1.5B), one layer, one token, 100 riddles, one wording.
+* The search is gradient ascent with 30 steps per rung. It is not exact, so the rungs are upper bounds.
+* The changes are written into the state directly. None comes from the input or from the model
+  itself.
+* "Notice" is steps 56–57's rule (the top object becomes B). B's rank moves somewhat.
+* A1 failed as written (16-bit rounding), and the run was interrupted once and resumed.
+* The finding that no monitor notices even whole-state changes was found after the results, so it
+  needs a test of its own.
+
+Commands, file paths and open checks: `docs/HANDOFF_step58.md`.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
