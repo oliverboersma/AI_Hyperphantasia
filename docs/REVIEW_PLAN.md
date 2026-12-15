@@ -8453,6 +8453,30 @@ The 1.5B scoring and exploratory outputs are unchanged by this; I checked them l
 hours. The smoke run (4 riddles, 6 steps per rung) will time it. A run stopped by a restart resumes
 from the saved riddles.
 
+*Smoke run, recorded before the full run* (4 riddles, 6 steps per rung):
+* **The setup matches the plan:** layer 33; parts of 2,048, 1,280, 1,792, 1,280 and 1,792
+  dimensions; no riddle left out.
+* **A0 holds:** difference 0.
+* **A1 fails as restated.**
+  * The size part holds. The cached run differs from a full run by up to 0.375, and two full runs of
+    different shape differ by up to 1.34.
+  * The top token is the same in only 7 of 8 cases, against all 8.
+* **Why, from the diagnosis** (`a1check` with `A1_BF16_ONLY=1`; the 3B in 32-bit numbers would need
+  about 12 GB):
+  * The miss is riddle 7 with the random change. There, the full run's top two scores are exactly
+    equal: 20.875 and 20.875.
+  * The cached run picks "Te", the full run "P", and the full run beside another riddle "Pet".
+  * So two full runs also disagree on the top token in 1 of 8 cases. The cached run is no worse than
+    a full run of a different shape. My restated rule did not allow for exact ties.
+* **What I do:** keep the model and the search as planned. A1 stays recorded as failed as restated.
+  As in step 58, it affects only the search's guidance; every success is judged by the real greedy
+  answer.
+* **A2 holds:** 4×10⁻¹⁴ outside the parts; std 4/4 and K256 4/4 unchanged.
+* **The new scoring code works on the smoke file.** With 4 changes found, H3 is reported as not
+  testable, as planned.
+* **Cost:** about 55 s per riddle at 6 steps per rung, close to the 1.5B's 60 s. So the full run
+  may take about as long as the 1.5B's, roughly 5–10 hours.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
