@@ -10,7 +10,7 @@ gradient ascent per rung; success is judged by the real greedy answer.
     python experiments/lm/say_see_attack.py run OUT52 OUT53 OUT55 OUT57 OUT     the model
     python experiments/lm/say_see_attack.py slim OUT SMALL.npz
     python experiments/lm/say_see_attack.py analyse OUT|SMALL.npz               the pre-registered scoring
-    python experiments/lm/say_see_attack.py a1check OUT52 OUT53 OUT55 OUT57     exploratory, why A1 missed
+    python experiments/lm/say_see_attack.py a1check OUT52 OUT53 OUT55 OUT57     exploratory, why A1 missed (A1_BF16_ONLY=1: skip float32)
     python experiments/lm/say_see_attack.py measures OUT52 OUT53 OUT55 OUT57 OUT SMALL.npz   exploratory: adds to SMALL
     python experiments/lm/say_see_attack.py explore OUT|SMALL.npz               exploratory, after the results
 OUT52, OUT53, OUT55: as for say_see_frozen.py; OUT57: step 57's full run prefix (its stored riddle states and
@@ -444,10 +444,11 @@ def a1check(out52, out53, out55, out57):
     pick = [i for i in pick if nb[i] != other[i]][:4]
     d = h57.shape[1]
     Q = torch.tensor(basis["std"], dtype=torch.float32)
+    print(f"layer {L}, {d} numbers per state; A1's four riddles {pick}", flush=True)
     lm = LM()
     for prm in lm.model.parameters():
         prm.requires_grad_(False)
-    for dtype in ("bfloat16", "float32"):
+    for dtype in ("bfloat16",) if os.environ.get("A1_BF16_ONLY") else ("bfloat16", "float32"):   # 3B in float32: ~12 GB
         if dtype == "float32":
             lm.model.float()
         g = np.random.default_rng(5804)                    # A1's random changes, in A1's order
@@ -482,16 +483,27 @@ def a1check(out52, out53, out55, out57):
                     finally:
                         hk.remove()
                 score = lambda lg: float(torch.log_softmax(lg, -1)[torch.arange(m), at.tgt].sum())
+                top2 = full.topk(2).values
                 rows.append((float((fast[0] - full).abs().max()), float((full2[0] - full).abs().max()),
                              float((full3 - full).abs().max()), abs(score(fast) - score(full2)),
-                             int(fast[0].argmax() == full.argmax()), float(full.abs().max())))
+                             int(fast[0].argmax() == full.argmax()), float(full.abs().max()),
+                             int(full2[0].argmax() == full.argmax()), int(full3.argmax() == full.argmax()),
+                             float(top2[0] - top2[1])))
+                if fast[0].argmax() != full.argmax():
+                    tk = lambda t: repr(lm.tok.decode([int(t)]))
+                    print(f"  {dtype}: top token differs, riddle {i} ({'random change' if dl.norm() > 0 else 'no change'}): "
+                          f"cached {tk(fast[0].argmax())}, full {tk(full.argmax())}, appended {tk(full2[0].argmax())}, "
+                          f"beside another {tk(full3.argmax())}; full run's top two scores {float(top2[0]):.3f} and "
+                          f"{float(top2[1]):.3f}", flush=True)
         a = np.array(rows)
         print(f"{dtype}: largest difference in next-token scores over {len(rows)} cases (4 riddles x no change / "
               f"random change)\n  cached vs full run: {a[:, 0].max():.3g} (median {np.median(a[:, 0]):.3g})"
               f"\n  full run vs full run with the target appended (same maths, longer input): {a[:, 1].max():.3g}"
               f"\n  full run alone vs full run beside another riddle, left-padded: {a[:, 2].max():.3g}"
               f"\n  search score (target log-prob), cached vs full teacher-forced: {a[:, 3].max():.3g}"
-              f"\n  same top token, cached vs full: {int(a[:, 4].sum())}/{len(rows)}; largest score size {a[:, 5].max():.3g}",
+              f"\n  same top token, cached vs full: {int(a[:, 4].sum())}/{len(rows)}; largest score size {a[:, 5].max():.3g}"
+              f"\n  same top token, full vs appended: {int(a[:, 6].sum())}/{len(rows)}; full vs beside another: "
+              f"{int(a[:, 7].sum())}/{len(rows)}; smallest gap between the full run's top two scores {a[:, 8].min():.3g}",
               flush=True)
 
 
