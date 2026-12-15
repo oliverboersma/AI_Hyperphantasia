@@ -8376,6 +8376,83 @@ change at all.
 
 Commands, file paths and open checks: `docs/HANDOFF_step58.md`.
 
+### 59. Say vs See: step 58's attack on Qwen2.5-3B, with a test of whether the monitors see it
+
+*Pre-registered before any attack was run on the 3B model* (approved by the reviewer as proposed at
+the end of step 58).
+
+*Why.* On the 1.5B model the search defeated K = 256: both tests failed. After the results I also
+found that no monitor noticed the changes found, even when the search could change anything (at most
+1 of 83). That second finding was not tested, so it needs a test fixed in advance on a second model.
+The 3B model is the second model of steps 54–57.
+
+*Setup.* Step 58 is unchanged except for the following.
+* The model is Qwen2.5-3B-Instruct, at step 57's layer 33, with 2,048 numbers per state.
+* The riddles, each riddle's B, the riddle states and the object averages are step 57's for the 3B.
+  The median whole move to B's average has size 185; the median state has size 259.
+* **Riddles:** the same rule as step 58: two per object, seed 5801, giving 100. Riddles whose unmoved
+  answer already names B are left out and counted. From step 57's stored answers, that is none.
+* **Parts searched:**
+  * whole: 2,048 dimensions;
+  * std_ignored: 1,280 (std reads 768);
+  * K256_ignored: 1,792;
+  * rand_std: 1,280 (seed 5802);
+  * rand_K256: 1,792 (seed 5803).
+* **The search** is as in step 58: the same ladder, 30 steps per rung, step size, warm start, success
+  check and parser. Each budget is relative to the riddle's own move on the 3B.
+* The model runs in 16-bit numbers, as in step 57.
+
+*Code changes, made before this pre-registration* (in `say_see_attack.py`):
+* A1 now also measures the gap between two full runs that differ only in shape.
+* The run saves each monitor's unmoved top object and marks its file as step 59's.
+* Scoring prints H3 for files marked as step 59's.
+
+The 1.5B scoring and exploratory outputs are unchanged by this; I checked them line for line.
+
+*Checks.*
+* **A0:** as in step 58. The riddle states are re-read as step 57 read them, and differ by 0.
+* **A1, restated for 16-bit numbers.** The setup is step 58's: four riddles, each with no change and
+  with a random change in std's ignored part. A1 holds if both of these are true:
+  * the cached run's largest difference from a full run is no larger than the largest difference
+    between two full runs that differ only in shape (the prompt with the target appended, and the
+    prompt beside another riddle);
+  * the top token is the same in all 8 cases.
+* **A2:** as in step 58.
+
+*The tests.*
+* **H1 and H2:** as in step 58, unchanged. H1 compares parts of different sizes (1,792 against 1,280
+  directions). I keep it as written so the two models can be compared.
+* **H3 (new).** Under the changes found in the whole state, each of the five monitors (std, raw,
+  K = 64, 128 and 256) notices in at most 5% of the changes found. "Notices" means its top object is
+  B.
+  * It needs at least 30 changes found in the whole state. With fewer, H3 cannot be tested.
+  * Reported beside it, for each monitor: the one-sided 95% upper bound of the share, and the count
+    after leaving out riddles where the monitor's unmoved top object is already B.
+* **Reported, not tested:** as in step 58, plus step 58's exploratory tables (`measures` and
+  `explore`).
+
+*Reading, fixed now:*
+* **H1 and H2:** read as in step 58.
+* **If H3 holds,** the monitors do not see the searched changes on this model either. Step 58's
+  finding then holds on two models, with a test fixed in advance.
+* **If H3 fails,** some monitors see some searched changes on the 3B. Which monitors, and how often,
+  is the result.
+* **If fewer than 30 changes are found in the whole state,** the 3B's answer is too hard to steer
+  within this budget to test H3. In step 57, the whole move toward B's average steered the 3B's
+  answer in only 12% of riddles.
+
+*My guesses:*
+* A0, the restated A1 and A2 hold.
+* **The 3B is harder to steer than the 1.5B.** The whole state is steered within the ladder in
+  40–80% of riddles (83% on the 1.5B), with a median lowest rung of 1/2 (1/4 on the 1.5B). That is
+  enough to test H3.
+* **H1 fails,** because K = 256's ignored part is the larger one. **H2 fails.**
+* **H3 holds.**
+
+*Cost:* the 1.5B run took about 5.5 hours. The 3B model is about twice the size, so I estimate 11–16
+hours. The smoke run (4 riddles, 6 steps per rung) will time it. A run stopped by a restart resumes
+from the saved riddles.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

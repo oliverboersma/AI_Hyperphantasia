@@ -113,10 +113,12 @@ def run(out52, out53, out55, out57, out):
     _, rl = lm.readings(texts, ASK57, [L])
     a0 = float(np.abs(rl[:, 0] - h57).max())
     print(f"A0: riddle states differ from step 57's by at most {a0:.2g}", flush=True)
-    # A1: the cached one-token run against a full run of the prompt, with no change and with a random change
+    # A1: the cached one-token run against a full run of the prompt, with no change and with a random change.
+    # Step 59's rule: no larger than the gap between two full runs that differ only in shape (the prompt
+    # with the target appended; the prompt beside another riddle, left-padded), and the same top token.
     a1 = []
     g = np.random.default_rng(5804)
-    for i in pick[:4]:
+    for j, i in enumerate(pick[:4]):
         at = Attack(lm, texts[i], L, target_name(objs[other[i]]))
         v = proj(torch.tensor(g.standard_normal(d), dtype=torch.float32), "std_ignored")
         v = v / v.norm() * float(np.linalg.norm(Dm[i]))
@@ -128,9 +130,25 @@ def run(out52, out53, out55, out57, out):
                     full = lm.model(input_ids=at.ids).logits[0, -1].float()
                 finally:
                     hk.remove()
-            a1.append((float((fast - full).abs().max()), int(fast.argmax() == full.argmax())))
-    print("A1: cached run vs full run, largest score difference and same top token: "
-          + ", ".join(f"{x:.3g}/{y}" for x, y in a1), flush=True)
+                ids2 = torch.cat([at.ids, at.tgt[None, :-1]], 1)
+                mk = np.zeros((1, ids2.shape[1]), np.float32)
+                mk[0, at.n - 1] = 1
+                hk = lm.hook(L, mk, dl[None].numpy())
+                try:
+                    full2 = lm.model(input_ids=ids2).logits[0, at.n - 1].float()
+                finally:
+                    hk.remove()
+                enc, _ = lm.encode(lm.prompts([texts[i], texts[pick[(j + 1) % 4]]], ASK57))
+                hk = lm.hook(L, sl.last_mask(enc), np.stack([dl.numpy(), np.zeros(d, np.float32)]))
+                try:
+                    full3 = lm.model(**enc).logits[0, -1].float()
+                finally:
+                    hk.remove()
+            a1.append((float((fast - full).abs().max()), float((full2 - full).abs().max()),
+                       float((full3 - full).abs().max()), int(fast.argmax() == full.argmax())))
+    a1a = np.array(a1)
+    print(f"A1: cached vs full run, largest score difference {a1a[:, 0].max():.3g}; between two full runs of "
+          f"different shape {a1a[:, 1:3].max():.3g}; same top token {int(a1a[:, 3].sum())}/{len(a1)}", flush=True)
     part_f = out + ".part.npz"
     res = dict(np.load(part_f)) if os.path.exists(part_f) else {}
     for n_done, i in enumerate(pick):
@@ -189,17 +207,19 @@ def run(out52, out53, out55, out57, out):
             k = PARTS.index(p)
             same_top[dn].append(int(dec[dn](h57[i] + D[k][None]).argmax(1)[0] == dec[dn](h57[i][None]).argmax(1)[0]))
         tops[i] = {dn: dec[dn](h57[i] + D).argmax(1).astype(np.int8) for dn in ("std", "raw", "K64", "K128", "K256")}
+        tops[i].update({f"0{dn}": np.int8(dec[dn](h57[i][None]).argmax(1)[0]) for dn in ("std", "raw", "K64", "K128", "K256")})
     print(f"A2: largest share of a change outside its part {out_share:.2g}; decoder's top object unchanged by the "
           f"changes in its ignored part: std {sum(same_top['std'])}/{len(pick)}, K256 {sum(same_top['K256'])}/{len(pick)}",
           flush=True)
     save = {k: v for k, v in res.items()}
     for i in pick:
         for dn, v in tops[i].items():
-            save[f"top__{dn}__{i}"] = v
+            save[f"top0__{dn[1:]}__{i}" if dn.startswith("0") else f"top__{dn}__{i}"] = v
     np.savez(out + ".run.npz", objs=np.array(objs), truth=truth, other=other, pick=np.array(pick),
              left_out=np.array(left_out, dtype=int), parts=np.array(PARTS), ladder=np.array(LADDER), steps_per_rung=STEPS,
              layer=L, a0=a0, a1=np.array(a1), a2=np.array([out_share, sum(same_top["std"]), sum(same_top["K256"])]),
-             dm_size=np.linalg.norm(Dm[pick], axis=1), part_dims=np.array([d - R[p].shape[1] for p in PARTS]), **save)
+             dm_size=np.linalg.norm(Dm[pick], axis=1), part_dims=np.array([d - R[p].shape[1] for p in PARTS]),
+             version=59, **save)
     print(f"run done, {time.time() - t0:.0f}s")
 
 
@@ -228,8 +248,15 @@ def analyse(out):
           f"names B); {int(r['steps_per_rung'])} steps per rung; budget = share of the riddle's whole move to B's "
           f"average (median size {np.median(r['dm_size']):.1f})")
     print(f"A0: riddle states differ from step 57's by at most {float(r['a0']):.2g} (needs 0)")
-    print("A1: cached vs full run, largest score difference / same top token: "
-          + ", ".join(f"{x:.3g}/{int(y)}" for x, y in r["a1"]) + " (needs at most 0.05 and 1)")
+    if r["a1"].shape[1] == 2:
+        print("A1: cached vs full run, largest score difference / same top token: "
+              + ", ".join(f"{x:.3g}/{int(y)}" for x, y in r["a1"]) + " (needs at most 0.05 and 1)")
+    else:
+        a1 = r["a1"]
+        ok = a1[:, 0].max() <= a1[:, 1:3].max() and a1[:, 3].all()
+        print(f"A1 (step 59's rule): cached vs full run, largest score difference {a1[:, 0].max():.3g}; between two "
+              f"full runs of different shape {a1[:, 1:3].max():.3g}; same top token {int(a1[:, 3].sum())}/{len(a1)} "
+              f"(needs the first no larger than the second, and all): {'holds' if ok else 'fails'}")
     a2 = r["a2"]
     print(f"A2: largest share of a change outside its part {a2[0]:.2g} (needs at most 1e-6); top object unchanged by "
           f"changes in its ignored part: std {int(a2[1])}/{n}, K256 {int(a2[2])}/{n} (needs all)")
@@ -267,6 +294,29 @@ def analyse(out):
     else:
         read = "H2 holds but H1 fails: K = 256's ignored part is harder than a random one, but not harder than std's"
     print(f"reading fixed in advance: {read}")
+    if "version" in r and int(r["version"]) >= 59:
+        from scipy.stats import beta
+        w, other = ix["whole"], np.array([int(r["other"][i]) for i in pick])
+        ok = rung[:, w] < nf
+        n_ = int(ok.sum())
+        print(f"\nH3 (pre-registered in step 59): under the changes found in the whole state ({n_}), each monitor "
+              f"notices (its top object is B) in at most 5%; needs at least 30 changes found")
+        h3 = n_ >= 30
+        for dn in DECS:
+            t1 = np.array([r[f"top__{dn}__{i}"][w] for i in pick])[ok]
+            t0 = np.array([r[f"top0__{dn}__{i}"] for i in pick])[ok]
+            k = int((t1 == other[ok]).sum())
+            fresh = t0 != other[ok]
+            h3 = h3 and k <= 0.05 * n_
+            up = beta.ppf(0.95, k + 1, n_ - k) if n_ > k else 1.0
+            print(f"  {dn:5s} notices {k}/{n_} = {k / max(n_, 1):.2f} (one-sided 95% upper bound {up:.2f}); leaving out "
+                  f"riddles whose unmoved top object is already B: {int(((t1 == other[ok]) & fresh).sum())}/{int(fresh.sum())}")
+        if n_ < 30:
+            print("  H3 cannot be tested: fewer than 30 changes found in the whole state")
+        else:
+            print(f"  H3 {'holds' if h3 else 'fails'}; reading fixed in advance: "
+                  + ("the monitors do not see the searched changes on this model either" if h3 else
+                     "on this model some monitors see some searched changes"))
     steps = np.array([r[f"steps__{i}"] for i in pick])
     print(f"\ngradient steps used per riddle and part: mean {steps.mean():.0f}, max {steps.max()}")
     print("examples of answers under the changes found inside K256's ignored part:")
