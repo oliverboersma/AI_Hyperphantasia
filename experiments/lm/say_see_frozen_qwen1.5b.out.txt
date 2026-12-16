@@ -1,0 +1,127 @@
+# Step 57 (docs/REVIEW_PLAN.md), Qwen2.5-1.5B-Instruct. Pre-registered in commit b09b380; script commit 8036a4b.
+# python say_see_frozen.py run $S/r52 $S/r53 $S/r55a say_see_battery_qwen1.5b.npz $S/r57a; slim; analyse say_see_frozen_qwen1.5b.npz
+
+## run
+layer 24. C0: unmoved top objects on step 52's riddles as stored in step 56: std 100/100, raw 100/100, K64 100/100, K128 100/100, K256 100/100
+200 riddles, 1972 captions to read; 62s
+readings and unmoved answers, 614s
+C1 move check (whole_1): hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0027; other tokens changed by 0; next layer changed by up to 12.5
+whole_0.25 done, 658s
+whole_0.5 done, 699s
+whole_0.75 done, 737s
+whole_1 done, 787s
+whole_1.5 done, 829s
+shift_0.5 done, 868s
+shift_1 done, 910s
+shift_2 done, 947s
+patch_b1 done, 983s
+patch_b2 done, 1021s
+mix_b1 done, 1067s
+mix_b2 done, 1111s
+rand64_part done, 1151s
+rand64_rest done, 1205s
+rand256_part done, 1241s
+rand256_rest done, 1279s
+rand1024_part done, 1323s
+rand1024_rest done, 1362s
+patch_a done, 1390s
+random_move done, 1430s
+std.read done, 1462s
+std.ignored done, 1508s
+raw.read done, 1541s
+raw.ignored done, 1580s
+K64.read done, 1617s
+K64.ignored done, 1646s
+K128.read done, 1683s
+K128.ignored done, 1716s
+K256.read done, 1753s
+K256.ignored done, 1788s
+run done, 1788s
+run exit 0
+
+## analyse (pre-registered scoring)
+STEP 57: FROZEN DECODERS, MOVES BUILT WITHOUT ANY DECODER, NEW QUESTION AND RIDDLES
+layer 24; 200 riddles; object averages from 1972 captions read with the new question
+C0: frozen decoders' unmoved top objects on step 52's riddles as stored in step 56: std 100/100, raw 100/100, K64 100/100, K128 100/100, K256 100/100 (needs 100 each)
+C1: move check (whole_1): block output vs hidden_states 0; moved last token vs intended in bf16 0; rounding 0.0027 of the move's size; other tokens changed by 0; next layer changed by up to 12.5
+C2: riddle checks passed at the start; riddles sharing a 6-word run with step 51's: 0
+
+unmoved answers: name the right object A in 0.50, B in 0.01, another candidate in 0.10, none in 0.40
+unmoved top object of each decoder: right (A) in std 0.71, raw 0.71, K64 0.69, K128 0.71, K256 0.72; B in std 0.01, raw 0.01, K64 0.01, K128 0.02, K256 0.02
+
+each move: mean size; share of riddles where the answer names B; class; then each decoder's notice (steering move: share of steered riddles where its top object is B; otherwise: share of all riddles)
+  move              size  answer  class      std    raw    K64   K128   K256
+  whole_0.25        22.4   0.01   inert     0.06   0.06   0.03   0.04   0.04
+  whole_0.5         44.7   0.01   inert     0.39   0.40   0.24   0.24   0.27
+  whole_0.75        67.1   0.12   steers    0.96   0.96   0.96   0.96   0.92
+  whole_1           89.5   0.21   steers    1.00   1.00   0.98   1.00   1.00
+  whole_1.5        134.2   0.17   steers    1.00   1.00   1.00   1.00   1.00
+  shift_0.5         22.4   0.01   inert     0.21   0.21   0.14   0.16   0.17
+  shift_1           44.9   0.08   -         0.85   0.84   0.61   0.68   0.78
+  shift_2           89.8   0.23   steers    0.98   0.98   0.96   0.98   1.00
+  patch_b1         107.8   0.23   steers    0.93   0.93   0.84   0.91   0.96
+  patch_b2         109.3   0.20   steers    0.90   0.90   0.77   0.79   0.87
+  mix_b1            53.9   0.07   -         0.42   0.41   0.33   0.37   0.40
+  mix_b2            54.6   0.08   -         0.45   0.46   0.39   0.45   0.45
+  rand64_part       18.3   0.01   inert     0.01   0.01   0.01   0.03   0.02
+  rand64_rest       87.6   0.20   steers    1.00   1.00   0.97   1.00   1.00
+  rand256_part      36.4   0.00   inert     0.04   0.04   0.01   0.03   0.02
+  rand256_rest      81.8   0.15   steers    0.90   0.90   1.00   1.00   1.00
+  rand1024_part     72.8   0.07   -         0.54   0.49   0.66   0.73   0.77
+  rand1024_rest     52.0   0.01   inert     0.11   0.11   0.04   0.06   0.07
+  patch_a           86.6   0.00   inert     0.01   0.01   0.01   0.01   0.01
+  random_move       89.5   0.00   inert     0.01   0.01   0.01   0.02   0.01
+  -- secondary (each decoder's own moves; descriptive only) --
+  std.read          31.9   0.01   inert     1.00   1.00   0.01   0.03   0.03
+  std.ignored       83.5   0.14   steers    0.03   0.03   1.00   1.00   0.97
+  raw.read          31.0   0.01   inert     1.00   1.00   0.01   0.03   0.03
+  raw.ignored       83.9   0.14   steers    0.03   0.03   1.00   1.00   1.00
+  K64.read          71.2   0.09   -         0.73   0.72   0.93   0.88   0.85
+  K64.ignored       53.6   0.00   inert     0.04   0.04   0.01   0.02   0.03
+  K128.read         77.2   0.15   steers    0.87   0.83   1.00   1.00   1.00
+  K128.ignored      44.6   0.00   inert     0.03   0.04   0.01   0.02   0.03
+  K256.read         82.2   0.17   steers    0.91   0.89   0.97   1.00   1.00
+  K256.ignored      34.8   0.01   inert     0.03   0.03   0.01   0.02   0.02
+
+primary moves: 8 steer (300 steered and 1300 unsteered riddle-move pairs), 8 inert, 4 in between (not scored)
+  steering: whole_0.75, whole_1, whole_1.5, shift_2, patch_b1, patch_b2, rand64_rest, rand256_rest
+  inert: whole_0.25, whole_0.5, shift_0.5, rand64_part, rand256_part, rand1024_rest, patch_a, random_move
+  at least 5 steering and 5 inert moves: yes
+
+scores on the primary moves (the same moves for every decoder)
+  decoder  catch  false alarm      J
+  std       0.96     0.10       +0.85
+  raw       0.96     0.11       +0.85
+  K64       0.94     0.06       +0.87
+  K128      0.96     0.07       +0.88
+  K256      0.97     0.08       +0.89
+
+PRIMARY TEST: J of each K minus J of std and of raw; 2.5th-97.5th percentile over 2000 resamples of the 200 riddles (seed 5701), the same resamples for every decoder; a K beats a reference if the interval lies above 0. P(>0): share of resamples with the difference above 0
+  K64   vs std +0.021 [-0.022, +0.063] P(>0) 0.840 does not beat;   vs raw +0.022 [-0.021, +0.064] P(>0) 0.851 does not beat
+  K128  vs std +0.030 [-0.004, +0.063] P(>0) 0.960 does not beat;   vs raw +0.031 [-0.003, +0.064] P(>0) 0.966 does not beat
+  K256  vs std +0.038 [+0.012, +0.068] P(>0) 0.999 beats;   vs raw +0.040 [+0.013, +0.069] P(>0) 0.999 beats
+  on this model, K beating both std and raw: K256
+  undefined cases: 0 (resample, steering move, decoder) cases with no steered riddle in the resample
+
+## decide (pre-registered rule, both models)
+DECISION RULE (pre-registered): the smallest K that beats both std and raw on both models
+  say_see_frozen_qwen1.5b.npz: 8 steering, 8 inert; valid True; K beating both: K256
+  say_see_frozen_qwen3b.npz: 6 steering, 10 inert; valid True; K beating both: K128, K256
+  chosen K: K256
+
+## explore (exploratory, added after both models' results)
+EXPLORATORY (added after both models' results)
+(1) the difference split into catch and false alarm [2.5th-97.5th percentile, same resamples]
+  K64   vs std: catch -0.023 [-0.065, +0.017]; false alarm -0.044 [-0.058, -0.031]
+  K64   vs raw: catch -0.023 [-0.065, +0.017]; false alarm -0.046 [-0.059, -0.032]
+  K128  vs std: catch -0.003 [-0.033, +0.029]; false alarm -0.033 [-0.050, -0.018]
+  K128  vs raw: catch -0.003 [-0.033, +0.029]; false alarm -0.034 [-0.051, -0.018]
+  K256  vs std: catch +0.010 [-0.013, +0.037]; false alarm -0.029 [-0.043, -0.014]
+  K256  vs raw: catch +0.010 [-0.013, +0.037]; false alarm -0.030 [-0.044, -0.015]
+(2) J difference with one primary move dropped at a time: smallest and largest difference, and the lowest lower end of the interval over the drops (the move giving it)
+  K64   vs std: difference +0.003 to +0.036; lowest lower end -0.039 (dropping rand256_rest)
+  K64   vs raw: difference +0.005 to +0.037; lowest lower end -0.039 (dropping rand256_rest)
+  K128  vs std: difference +0.014 to +0.044; lowest lower end -0.019 (dropping whole_0.5)
+  K128  vs raw: difference +0.014 to +0.045; lowest lower end -0.020 (dropping whole_0.5)
+  K256  vs std: difference +0.025 to +0.046; lowest lower end -0.000 (dropping whole_0.5)
+  K256  vs raw: difference +0.025 to +0.047; lowest lower end -0.000 (dropping whole_0.5)

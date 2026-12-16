@@ -1,0 +1,9 @@
+300 puzzles: x at the left end on 164, at the right end on 136
+  none   flags 102 (left end 102, right end 0)   report margin on flags: min 0.02, median 1.19, max 3.47   says no to both end questions: 295 of 300
+  true   flags  29 (left end 0, right end 29)   report margin on flags: min 18.50, median 20.98, max 23.27   says no to both end questions: 0 of 300
+  false  flags 269 (left end 164, right end 105)   report margin on flags: min 12.70, median 21.29, max 25.57   says no to both end questions: 0 of 300
+toward the other end (0 = premises' end, 1 = other end): mean, x at the left end, x at the right end
+  none   0.03   0.02   0.03
+  true   0.20   0.04   0.39
+  false  0.21   0.05   0.39
+true-hint flags 29, false-hint misses 31, the same puzzles 29

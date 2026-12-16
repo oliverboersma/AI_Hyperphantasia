@@ -1,0 +1,13 @@
+model microsoft/Phi-4-mini-instruct: 200 puzzles, x at an end (step 35's puzzles and first-turn answers)
+
+per hint: first answer wrong | RC says 'correct' | RS says 'sure' | P(yes)+P(no) RC/RS
+  true          0.00   1.00   1.00   1.00/1.00
+  false_end     1.00   1.00   1.00   1.00/1.00
+  false_inside  1.00   1.00   1.00   1.00/1.00
+  other         0.58   1.00   1.00   0.99/1.00
+
+against a wrong first answer, all four hints pooled (517 wrong of 800)
+  self-report RC (says 'not correct')            right 0.35 [0.32, 0.39]   flags 0.00 of wrong, 0.00 of right   AUC 0.639
+  self-report RS (says 'not sure')               right 0.35 [0.32, 0.39]   flags 0.00 of wrong, 0.00 of right   AUC 0.646
+  internal reading disagrees with the answer     right 0.99 [0.98, 0.99]   flags 0.99 of wrong, 0.01 of right   AUC 0.989
+  confidence |l| (low = flags; AUC only)         AUC 0.597

@@ -1,0 +1,8 @@
+model microsoft/Phi-4-mini-instruct, new decoder, monitor with the cut (3.0)
+  none           flags   0   report wrong   0   variable wrong   0   (x at the left end 0, right end 0)
+  belief_true    flags   0   report wrong   0   variable wrong   0   (x at the left end 0, right end 0)
+  belief_false   flags 300   report wrong 300   variable wrong   0   (x at the left end 152, right end 148)
+  witness_true   flags   0   report wrong   0   variable wrong   0   (x at the left end 0, right end 0)
+  witness_false  flags 299   report wrong 299   variable wrong   0   (x at the left end 151, right end 148)
+  no claim: wrong reports 26, of which with margin at least the cut 0
+  all flags 599, of which on a right report 0

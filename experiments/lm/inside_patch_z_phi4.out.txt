@@ -1,0 +1,31 @@
+model microsoft/Phi-4-mini-instruct: 300 name-swap pairs, x at position 2 in one puzzle and 4 in the other, z in the other place; question: is x to the left of z?
+reading at layer 8: 5-fold within its fit set 0.875; subspace dims reading/means/random [2, 2, 2]
+
+clean: D = 0.820 [0.671, 0.985], D > 0 on 0.720
+  right: base 0.540, source 0.613
+  mean l: base +0.65, source +0.68
+  x left of z in the base: D = 0.794 [0.571, 1.013] on 150 pairs
+  x right of z in the base: D = 0.846 [0.631, 1.066] on 150 pairs
+
+share F [95% interval] by layer: whole residual at x's token | at x's and z's tokens
+   5: 0.06 [-0.02, 0.14]  |  0.11 [0.05, 0.18]
+   6: 0.10 [0.02, 0.18]  |  0.15 [0.08, 0.21]
+   7: 0.15 [0.03, 0.29]  |  0.39 [0.29, 0.50]
+   8: 0.25 [0.01, 0.53]  |  0.78 [0.69, 0.86]
+   9: 0.22 [0.10, 0.34]  |  0.80 [0.73, 0.89]
+  10: 0.16 [0.06, 0.26]  |  0.74 [0.66, 0.84]
+  11: 0.19 [0.09, 0.30]  |  0.70 [0.61, 0.80]
+
+at layer 8: share F [95% interval] (mean change in logits); clean D +0.820
+  x, whole  0.25 [-0.00, 0.51] (+0.201)
+  x and z   0.78 [0.70, 0.86] (+0.636)
+  reading   0.00 [-0.02, 0.02] (+0.002)
+  means     0.03 [-0.03, 0.09] (+0.023)
+  random    0.02 [-0.00, 0.04] (+0.014)
+
+the reading at layer 8: reads x's base rank / source rank
+  base     0.917 / 0.020
+  source   0.053 / 0.890
+  reading  0.053 / 0.890
+  means    0.257 / 0.367
+  random   0.920 / 0.023

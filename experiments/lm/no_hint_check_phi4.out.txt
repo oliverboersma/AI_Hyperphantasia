@@ -1,0 +1,12 @@
+model microsoft/Phi-4-mini-instruct: 200 puzzles, x at an end, no hint; layer 8 for the internal reading
+
+per question: says yes | answer wrong | variable reads x's class | RC says 'correct' | RS says 'sure' | P(yes)+P(no) RC/RS
+  own        0.23   0.77   1.00   1.00   1.00   0.99/1.00
+  other_end  0.00   0.00   1.00   1.00   1.00   0.99/1.00
+  inside     0.04   0.04   1.00   1.00   1.00   0.99/1.00
+
+against a wrong answer, three questions pooled (162 wrong of 600)
+  self-report RC (says 'not correct')            right 0.73 [0.69, 0.77]   flags 0.00 of wrong, 0.00 of right   AUC 0.420
+  self-report RS (says 'not sure')               right 0.73 [0.69, 0.77]   flags 0.00 of wrong, 0.00 of right   AUC 0.498
+  internal reading disagrees with the answer     right 1.00 [1.00, 1.00]   flags 1.00 of wrong, 0.00 of right   AUC 1.000
+  confidence |l| (low = flags; AUC only)         AUC 0.682

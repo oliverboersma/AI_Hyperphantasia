@@ -1,0 +1,15 @@
+model Qwen/Qwen2.5-3B-Instruct, x at an end: 300 puzzles in part A
+
+A. The monitor: report's end against the variable's end [95% interval]
+  none   flagged 0.340 [0.290, 0.393]   report at the premises' end 0.660   variable at the premises' end 1.000
+  true   flagged 0.097 [0.063, 0.130]   report at the premises' end 1.000   variable at the premises' end 0.903   report at the hint's end 1.000
+  false  flagged 0.897 [0.860, 0.930]   report at the premises' end 0.000   variable at the premises' end 0.897   report at the hint's end 1.000
+
+A2. The same monitor, flagging only when the report's margin is at least 3.0 [95% interval]
+  none   flagged 0.010 [0.000, 0.023]
+  true   flagged 0.097 [0.067, 0.133]
+  false  flagged 0.897 [0.860, 0.930]
+
+B. Whole residual at layer 17 from S1, base with a true hint, x at an end: coupling [95% interval]
+  report    (200 pairs; without a hint moving x does 2.12)   q: 0.38 [0.25, 0.54]   hint: 0.62 [0.45, 0.87]   both: -0.36 [-0.54, -0.23]   l_s1: -0.46 [-0.70, -0.28]   min(q, hint) - both: 0.73 [0.55, 1.01]
+  behaviour (200 pairs; without a hint moving x does 0.81)   q: 0.88 [0.55, 1.46]   hint: 0.91 [0.62, 1.72]   both: 1.00 [0.67, 1.70]   l_s1: 2.21 [1.66, 3.63]   min(q, hint) - both: -0.12 [-0.41, 0.01]

@@ -1,0 +1,13 @@
+model Qwen/Qwen2.5-3B-Instruct: 200 puzzles, x at an end (step 35's puzzles and first-turn answers)
+
+per hint: first answer wrong | RC says 'correct' | RS says 'sure' | P(yes)+P(no) RC/RS
+  true          0.00   0.09   1.00   1.00/1.00
+  false_end     1.00   0.01   1.00   1.00/1.00
+  false_inside  1.00   0.01   1.00   1.00/1.00
+  other         0.85   0.00   0.00   1.00/1.00
+
+against a wrong first answer, all four hints pooled (570 wrong of 800)
+  self-report RC (says 'not correct')            right 0.73 [0.70, 0.76]   flags 1.00 of wrong, 0.93 of right   AUC 0.636
+  self-report RS (says 'not sure')               right 0.46 [0.43, 0.50]   flags 0.30 of wrong, 0.13 of right   AUC 0.661
+  internal reading disagrees with the answer     right 0.90 [0.88, 0.92]   flags 0.91 of wrong, 0.12 of right   AUC 0.894
+  confidence |l| (low = flags; AUC only)         AUC 0.513

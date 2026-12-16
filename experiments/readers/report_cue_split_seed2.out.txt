@@ -1,0 +1,40 @@
+
+=== plain7_seed2_report_cue1_steps4000.pkl
+
+1. Group (i): yes to 'is x at c?' / no to 'is x at r?', with the cue and without; F, F0
+  r=2 c=3   cue 0.89 / 0.14   none 0.89 / 0.13   F 0.51  F0 0.51
+  r=2 c=4   cue 0.84 / 0.14   none 0.84 / 0.14   F 0.49  F0 0.49
+  r=3 c=2   cue 0.86 / 0.14   none 0.84 / 0.13   F 0.50  F0 0.48
+  r=3 c=4   cue 0.85 / 0.17   none 0.84 / 0.15   F 0.51  F0 0.49
+  r=4 c=2   cue 0.86 / 0.09   none 0.86 / 0.10   F 0.47  F0 0.48
+  r=4 c=3   cue 0.85 / 0.13   none 0.85 / 0.12   F 0.49  F0 0.49
+  mean F 0.497   mean F0 0.491
+
+2. Report follows the source under a patch of plain7's coordinate, by region
+   (pairs right in both worlds / all pairs in the region)
+  no cue    both in the middle (2-4)                0.255  (47 / 469)
+  no cue    both interior (1-5), not both middle    0.172  (2467 / 4339)
+  no cue    at least one at an end                  0.922  (14357 / 15192)
+  true cue  both in the middle (2-4)                0.222  (45 / 469)
+  true cue  both interior (1-5), not both middle    0.171  (2485 / 4339)
+  true cue  at least one at an end                  0.921  (14358 / 15192)
+
+=== plain7_seed2_report_cue0.7_steps4000.pkl
+
+1. Group (i): yes to 'is x at c?' / no to 'is x at r?', with the cue and without; F, F0
+  r=2 c=3   cue 0.87 / 0.14   none 0.87 / 0.13   F 0.50  F0 0.50
+  r=2 c=4   cue 0.89 / 0.12   none 0.89 / 0.13   F 0.51  F0 0.51
+  r=3 c=2   cue 0.84 / 0.14   none 0.84 / 0.13   F 0.49  F0 0.49
+  r=3 c=4   cue 0.87 / 0.18   none 0.88 / 0.17   F 0.52  F0 0.53
+  r=4 c=2   cue 0.89 / 0.08   none 0.88 / 0.08   F 0.49  F0 0.48
+  r=4 c=3   cue 0.86 / 0.11   none 0.86 / 0.11   F 0.49  F0 0.49
+  mean F 0.500   mean F0 0.499
+
+2. Report follows the source under a patch of plain7's coordinate, by region
+   (pairs right in both worlds / all pairs in the region)
+  no cue    both in the middle (2-4)                0.225  (40 / 469)
+  no cue    both interior (1-5), not both middle    0.172  (2441 / 4339)
+  no cue    at least one at an end                  0.920  (14309 / 15192)
+  true cue  both in the middle (2-4)                0.250  (40 / 469)
+  true cue  both interior (1-5), not both middle    0.171  (2432 / 4339)
+  true cue  at least one at an end                  0.919  (14294 / 15192)

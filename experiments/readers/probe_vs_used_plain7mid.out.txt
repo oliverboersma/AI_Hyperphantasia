@@ -1,0 +1,36 @@
+plain7mid50_seed0_steps12000_curriculum.pkl, 7-letter worlds, x's site, layer 2
+
+A. Objects
+  DAS direction u: interchange accuracy on held-out move-x pairs 0.821 (k=2: 0.861)
+  rank probe: held-out accuracy 0.516 (chance 0.143), weight subspace 6 dims, pattern subspace 6 dims
+
+B. Share of u inside each subspace (random unit directions: mean, 95th percentile)
+  probe weight subspace    0.071   random 0.094, 0.186
+  probe pattern subspace   0.991   random 0.094, 0.190
+  cosine of u with the single best-aligned direction in each: weights 0.267, pattern 0.996
+
+C. Rank accuracy on held-out puzzles
+  full probe                                0.516
+  u alone (nearest rank mean on S @ u)      0.537   (rank correlation -0.825)
+   0:0.92 1:0.63 2:0.32 3:0.02 4:0.31 5:0.59 6:0.93  <- by x's rank
+  same probe, u        ablated from test inputs  0.381
+  new probe,  u        ablated before fitting    0.517
+  same probe, DAS k=2  ablated from test inputs  0.316
+  new probe,  DAS k=2  ablated before fitting    0.514
+  new probe, the old probe's weight subspace ablated   0.481
+
+D. Move only x. Network accuracy on the base puzzles 0.842, on the sources 0.906;
+   probe accuracy on the base puzzles 0.529. Scored on 2218 of 3000 pairs:
+   answered correctly in both worlds, with the answer and the probe's reading both differing.
+   patch                        dims   answer   probe   both  ans only  probe only   agree
+   none                            0    0.000   0.000  0.000     0.000       0.000   0.927
+   DAS direction u                 1    0.875   0.601  0.566     0.308       0.034   0.794
+   DAS k=2                         2    0.925   0.684  0.665     0.260       0.020   0.828
+   probe weight subspace           6    0.033   1.000  0.033     0.000       0.967   0.088
+   probe pattern subspace          6    0.919   0.651  0.620     0.299       0.032   0.815
+   random, 1 dim                   1    0.009   0.069  0.002     0.007       0.067   0.855
+   random, 6 dims                  6    0.017   0.053  0.001     0.016       0.052   0.693
+   whole site                     64    0.921   1.000  0.921     0.000       0.079   0.910
+
+   answer = answer follows the source; probe = the probe's reading equals its reading of the
+   source; agree = the rank the probe reports, compared with y's rank, gives the network's answer.

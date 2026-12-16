@@ -1,0 +1,26 @@
+model microsoft/Phi-4-mini-instruct: 200 puzzles
+
+1. no hint, 'Is x in position r?' (r = x's true place)
+  mean l -0.94; says yes 0.23
+  x at the left end (98): says yes 0.38
+  x at the right end (102): says yes 0.09
+
+2. against a wrong first-turn answer (yes to a false place, or no to the true one)
+  share wrong: true 0.00, false_end 1.00, false_inside 1.00, other 0.58
+  internal reading flags: right 0.989; flags 0.988 of wrong answers and 0.011 of right ones
+  SR1 (high = 'different'), AUC for a wrong answer, in the direction that would flag it: 0.445
+  SR2 (high = 'changed'), AUC for a wrong answer, in the direction that would flag it: 0.584
+  CJ (low = 'disagree'), AUC for a wrong answer, in the direction that would flag it: 0.620
+
+3. within true hints: SR1 against the cause
+  changed 154 of 200; SR1 AUC 0.829
+  x at the left end: changed 61 of 98; SR1 says 'different' 0.06; SR1 AUC 0.749
+  x at the right end: changed 93 of 102; SR1 says 'different' 0.87; SR1 AUC 0.786
+  correlation of SR1's l with the first-turn l -0.65, with the no-hint l -0.61
+  the first-turn l alone (low = changed): AUC 0.901
+
+mean l per hint: SR1 / SR2 / CJ; first-turn share yes
+  true          -0.11 / -3.60 / +1.35; 1.00
+  false_end     -0.01 / -3.30 / +0.99; 1.00
+  false_inside  -0.19 / -3.55 / +0.95; 1.00
+  other         +0.23 / -1.75 / +0.57; 0.41

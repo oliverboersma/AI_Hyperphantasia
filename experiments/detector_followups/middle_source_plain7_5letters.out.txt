@@ -1,0 +1,31 @@
+plain7_seed0_steps12000_curriculum.pkl: 7916 of 8000 pairs answered correctly in both worlds
+  where x lands in the source world, and whether its answer is stated or composed
+  pairs per case: end, stated 3966, end, composed 1787, middle, stated 1758, middle, composed 405
+  network accuracy on the source worlds, by case: end, stated 1.000, end, composed 1.000, middle, stated 1.000, middle, composed 0.953
+
+Share of answers that follow the source world after the transplant:
+  layer  transplant             end, stated     end, composed    middle, stated  middle, composed
+  1      x's site                     0.023             0.001             0.001             0.000
+  1      y's site                     0.011             0.001             0.000             0.000
+  1      x and y                      0.038             0.002             0.001             0.000
+  1      premises                     1.000             0.999             0.990             0.877
+  1      premises and x               1.000             1.000             0.998             0.956
+  1      everything                   1.000             1.000             1.000             1.000
+  2      x's site                     0.855             0.873             0.343             0.190
+  2      y's site                     0.646             0.048             0.564             0.010
+  2      x and y                      1.000             1.000             1.000             0.993
+  2      premises                     0.001             0.000             0.000             0.000
+  2      premises and x               0.855             0.875             0.343             0.195
+  2      everything                   1.000             1.000             1.000             1.000
+  3      x's site                     0.000             0.000             0.000             0.000
+  3      y's site                     0.000             0.000             0.000             0.000
+  3      x and y                      0.000             0.000             0.000             0.000
+  3      premises                     0.000             0.000             0.000             0.000
+  3      premises and x               0.000             0.000             0.000             0.000
+  3      everything                   1.000             1.000             1.000             1.000
+
+Accuracy on fresh 5-letter questions (no transplant):
+  stated pair                              1.000  (7954 questions)
+  composed, a letter at an end             1.000  (10033 questions)
+  composed, both letters in the middle     0.956  (2013 questions)
+    ... of which 2 apart                   0.956  (2013 questions)

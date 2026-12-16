@@ -1,0 +1,23 @@
+model microsoft/Phi-4-mini-instruct: x inside, ranks 1 to 3 (positions 2 to 4), chance 0.333; 600 test puzzles
+
+question site: accuracy by layer, within the fit set (5-fold) / on the test puzzles
+  0: 0.31/0.34   2: 0.31/0.34   4: 0.31/0.33   6: 0.65/0.67   8: 0.86/0.91   10: 0.96/0.97   12: 0.98/0.99   14: 0.98/0.98   16: 0.98/0.98   18: 0.98/0.99   20: 0.98/0.98   22: 0.96/0.98   24: 0.95/0.97   26: 0.94/0.95   28: 0.93/0.94   30: 0.90/0.92
+  layer chosen within the fit set: 14; test accuracy 0.983 [0.973, 0.993]
+  confusion (rows: true rank 1, 2, 3; columns: decoded)
+    1   206    3    0
+    2     4  186    0
+    3     0    3  198
+
+premise site: accuracy by layer, within the fit set (5-fold) / on the test puzzles
+  0: 0.31/0.35   2: 0.43/0.45   4: 0.48/0.54   6: 0.58/0.63   8: 0.67/0.70   10: 0.71/0.72   12: 0.71/0.72   14: 0.72/0.72   16: 0.72/0.71   18: 0.72/0.73   20: 0.71/0.72   22: 0.70/0.72   24: 0.70/0.72   26: 0.69/0.72   28: 0.69/0.72   30: 0.67/0.71
+  layer chosen within the fit set: 16; test accuracy 0.712 [0.675, 0.748]
+  confusion (rows: true rank 1, 2, 3; columns: decoded)
+    1   165   19   25
+    2    25  129   36
+    3    40   28  133
+
+answers on 300 test puzzles: the highest of 'Is x in position k?' is x's rank on 0.340 [0.287, 0.393]; an end on 0.087
+  picks (rows: true rank 1, 2, 3; columns: picked position 1 to 5)
+    1    11   75   12   13    0
+    2    12   58   15    7    0
+    3     3   61   21   12    0
