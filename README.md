@@ -395,9 +395,13 @@ the variable the behaviour actually uses, found by patching.
   changes (step 59). Found after the results: every searched answer on both models begins with the
   target's name, and every miss runs on into another word ("Cowboy hat" for cow). So the changes seem
   to push the next word, not the object the monitors read.
+* **The searched changes are not the object inside.** Ask for the answer in Chinese, and a state swapped
+  in from a riddle about the target names it in Chinese in 42 to 48% of riddles. The searched change does
+  so in 0 to 2% (a test, on both models). On the 1.5B it gives the English word instead, also a test. On
+  the 3B that second test failed, because the changes mostly had no effect there (step 60).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, whether the searched changes carry the word rather than the object, and whether the
+  vs See, whether the searched changes carry the word on the 3B and on fresh riddles, and whether the
   results hold in another model family.
 
 ## Layout

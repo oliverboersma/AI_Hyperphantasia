@@ -953,6 +953,24 @@ Four readers, all on the same networks and all scored by the same interventions
     test. The same cautions as step 58 apply: an outside attacker, changes of about 16% of the state's
     size, one layer and one token.
 
+    **Step 60: do the searched changes carry the word or the object?** Each saved change was added while
+    the model was asked to answer in Chinese. The comparison was a natural swap: the state from a riddle
+    about B, read under the English question.
+    * **The two are different inside** (a test that held on both models). The natural swap gives B in
+      Chinese in 42 to 48% of riddles. The searched change does so in 0 to 2%.
+    * **On the 1.5B the changes carry the English word:** B in English in 13 riddles against 2 in
+      Chinese, p = 0.004. **On the 3B this test failed,** because the changes mostly did nothing under
+      the Chinese question (2 against 0). At twice their size both models name B in English far more
+      than in Chinese (45 to 4, and 26 to 2), but that was not a test.
+    * A monitor of the next word, read through the model's own output layer, has B on top in only 25 to
+      30% of the changes. My guess was at least half.
+    * The follow-up question proposed after step 59 was dropped: a pilot showed that it does not react
+      even to a full swap of the state.
+
+    For AI safety: the output can be pushed to a word while what the probe reads stays put. An accurate
+    probe of what a model represents is not a check on what it will say, and what it says is not
+    evidence of what it represents.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -975,16 +993,13 @@ Say vs See pilot with pictures (step 51), its move test at the last token (step 
 (step 53), both on a second model (step 54), how many large directions a monitor needs (step 55), and
 scoring monitors on many moves (step 56), a frozen test on independent moves and a new wording
 (step 57), and a searched attack on the monitors (step 58 on the 1.5B model, step 59 on the 3B with
-a test fixed in advance).
+a test fixed in advance), and whether the searched changes carry the word or the object (step 60).
 
-1. **What the searched changes carry: the word or the object?** Use the changes saved in steps 58
-   and 59. Two pre-registered checks on both models:
-   * a word monitor at the same layer and token, which reads the next word straight from the state
-     (the model's own final norm and output layer): does it notice the changes the object monitors
-     miss?
-   * keep each change in place and ask a follow-up question about the object (for example, whether
-     it is an animal): does the answer follow B, or only the first word?
-2. **Say vs See on another model family.** Steps 52 to 59 used two Qwen2.5 models. Repeat them on
+1. **Confirm the word reading on fresh riddles.** Search the whole state on step 57's 100 unused riddles,
+   with both models. Fix in advance that at twice their size the changes name B in English more often
+   than in Chinese. Add the mirror: search under the Chinese question, and see whether the English
+   question then gets a Chinese word. The mirror separates "the word" from "a push toward English".
+2. **Say vs See on another model family.** Steps 52 to 60 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.

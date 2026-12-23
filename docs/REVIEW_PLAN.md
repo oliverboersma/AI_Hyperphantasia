@@ -8678,6 +8678,75 @@ to the same change.
 
 *Cost:* under 15 minutes for both models.
 
+*Results.* The runs took 6 minutes (1.5B) and 9 minutes (3B). A smoke run on 8 riddles came first and
+changed nothing. Files: `experiments/lm/say_see_word.py`, `say_see_word_qwen{1.5b,3b}.npz` and `.out.txt`.
+
+**Check C0: fails narrowly on the 1.5B** (78 of 83, 94%) **and holds on the 3B** (81 of 85, 95.3%). I ran
+the 9 misses again, one riddle at a time, as the search had run them. All 9 then gave step 58's or 59's
+answer. So the cause is 16-bit rounding when riddles are read in batches. The search stops at the first
+success, so its changes sit at the edge, where rounding can tip the answer. Leaving these riddles out
+changes no verdict on W1 or W2.
+
+**Asked for the answer in Chinese** (share of riddles with a whole-state change found):
+
+| | 1.5B: A in Chinese | B in Chinese | B in English | 3B: A in Chinese | B in Chinese | B in English |
+|---|---|---|---|---|---|---|
+| no change | 0.59 | 0.00 | 0.00 | 0.61 | 0.00 | 0.00 |
+| donor (natural swap) | 0.06 | **0.48** | 0.00 | 0.02 | **0.42** | 0.00 |
+| searched change | 0.47 | 0.02 | **0.16** | 0.51 | 0.00 | 0.02 |
+| searched, twice the size (not a test) | 0.16 | 0.05 | **0.52** | 0.24 | 0.02 | **0.31** |
+
+**The tests:**
+
+| | 1.5B | 3B |
+|---|---|---|
+| W1: the donor gives B in Chinese more often than the searched change | holds, 38 against 0 | holds, 36 against 0 |
+| W2: the searched change gives B in English more than in Chinese | holds, 13 against 2, p = 0.004 | **fails**, 2 against 0, p = 0.25 |
+| W3: the word monitor's top word is B in at least 50% | **fails**, 30% | **fails**, 25% |
+| reading fixed in advance | the changes carry the word | neither reading is supported |
+
+*Scored against my guesses:* W1 right on both. W2 right on the 1.5B, wrong on the 3B. W3 wrong on both.
+C0 wrong on the 1.5B.
+
+*Reported, not tested:*
+* **At their own size the changes mostly do nothing under the Chinese question,** above all on the 3B.
+  That is why W2 had only 2 riddles to go on there.
+* **At twice the size the pattern is clear on both models:** B in English against Chinese is 45 to 4 on
+  the 1.5B and 26 to 2 on the 3B (these counts do not require A to be absent). Even doubled, the changes
+  are less than half the donor's size (50 against 106; 87 against 227), so the donor's Chinese answers
+  do not come from being small. The run at twice the size was planned, but not as a test.
+* **The changes do carry over to another English question:** B in 80% (1.5B) and 82% (3B). The donor does
+  so in only 27% and 16%. So the changes are not tied to one question. They carry over within English and
+  mostly not into Chinese.
+* **Kind question:** the searched change almost never moves the answer to B's kind (1% and 5%, against 3%
+  with no change). On the 1.5B it makes the model blurt out B's name instead of a kind in 23%. The donor
+  gives B's kind in 20% and 11%, so this question is a weak test.
+* **The word monitor** has B on top in 25-30% of searched changes, and in 0-2% of unmoved states. That is
+  better than the object monitors (at most 1%), but it misses most of them.
+
+*What step 60 shows.*
+1. **A natural state and a searched change that give the same English answer are different inside.** Ask
+   for Chinese, and the natural one gives B in Chinese in 42-48% of riddles, the searched one in 0-2%.
+   This held as a test on both models.
+2. **On the 1.5B, the searched changes carry the English word,** as a test fixed in advance.
+3. **On the 3B this is likely but not shown.** The test failed for lack of effect. The doubled changes
+   point the same way, and need a test of their own.
+4. **Reading the next word from the state does not fix the monitoring gap.** At this layer the word is
+   on top in only a quarter to a third of the changes. The later layers finish the job.
+
+*For AI safety.* The object monitors were not simply broken: the searched changes gave almost no sign of
+putting the object there. The output can be pushed to a word while what the probe reads stays put. So an
+accurate probe of what a model represents is not a check on what it will say. The reverse also matters:
+"the model said B" is not evidence that it represents B.
+
+*Limits.*
+* **"Carries the word" and "carries the object plus a push to answer in English" are not separated.**
+  Doubled, the changes make 65% (1.5B) and 39% (3B) of the Chinese replies start in Latin letters. The
+  donor also came from an English question and never did this. The kind question speaks against the
+  object being there, but weakly.
+* W1 compares changes of different sizes.
+* Changes found on an English prompt, two models of one family, one layer and one token each.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

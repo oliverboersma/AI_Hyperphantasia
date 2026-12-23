@@ -5,6 +5,7 @@ Uses the changes found in steps 58 and 59 (say_see_attack_*_changes.npz); no new
     python experiments/lm/say_see_word.py pilot CHANGES.npz     baselines and donor states only, no searched change
     python experiments/lm/say_see_word.py run CHANGES.npz OUT.npz
     python experiments/lm/say_see_word.py analyse OUT.npz        the pre-registered scoring
+    python experiments/lm/say_see_word.py c0check|explore CHANGES.npz OUT.npz   exploratory, after the results
 SMOKE=1: 8 riddles.
 MODEL as in say_see.py.
 """
@@ -235,5 +236,45 @@ def analyse(out):
               f"searched {str(r['zh__whole'][i])!r}, twice as large {str(r['zh__whole_x2'][i])!r}")
 
 
+def c0check(f, out):
+    """Exploratory, after the results: the riddles where C0 missed, run alone as the search ran them."""
+    r, q = np.load(f), np.load(out)
+    objs, L = [str(o) for o in r["objs"]], int(r["layer"])
+    F = q["rung"][:, 0] <= 5
+    miss = np.where(F & (sl.first_named(q["name__whole"], objs) != q["other"]))[0]
+    lm = LM()
+    for j in miss:
+        i = int(q["pick"][j])
+        a = go(lm, prompts(lm, [str(r["riddles"][i])], ASK57), L, r[f"delta__{i}"][:1])[0]
+        print(f"  [{objs[q['truth'][j]]} -> {objs[q['other'][j]]}] in a batch {str(q['name__whole'][j])!r}; alone {str(a)!r}; "
+              f"in step 58/59 {str(q['old'][j, 0])!r}", flush=True)
+
+
+def explore(f, out):
+    """Exploratory, after the results."""
+    r, q = np.load(f), np.load(out)
+    objs, A, B = [str(o) for o in q["objs"]], q["truth"], q["other"]
+    F = q["rung"][:, 0] <= 5
+    ok = F & (sl.first_named(q["name__whole"], objs) == B)
+    print("EXPLORATORY (added after the step 60 results)")
+    h, mv = r["h"], np.array([r[f"delta__{i}"][0] for i in q["pick"]])
+    s = np.linalg.norm(mv, axis=1)
+    dn = np.linalg.norm(h[r["d1"][q["pick"]]] - h[q["pick"]], axis=1)
+    print(f"(1) median size: searched change {np.median(s[F]):.0f}, twice {2 * np.median(s[F]):.0f}, donor {np.median(dn[F]):.0f}")
+    for m in ("whole", "whole_x2", "donor"):
+        z = np.array([objs[b] in zh_first(x) for b, x in zip(B, q[f"zh__{m}"])])
+        e = (sl.first_named(q[f"zh__{m}"], objs) == B) & ~z
+        for nm, G in (("all found", F), ("C0 met", ok)):
+            a, b, p = sl.mcnemar(e[G], z[G])
+            print(f"(2) {m:9s} {nm:9s} n {G.sum()}: B in English {a}, in Chinese {b}, p = {p:.2g}")
+    lat = lambda x: bool(re.match(r"\W*[A-Za-z]", str(x)))
+    for m in ("none", "donor", "whole", "whole_x2"):
+        w = np.array([lat(x) for x in q[f"zh__{m}"]])
+        print(f"(3) reply to the Chinese question starts in Latin letters, {m}: {w[F].mean():.2f}")
+    lw = q["lens__whole"] == B
+    l5, l1 = q["lens__straight_0.5"] == B, q["lens__none"] == B
+    print(f"(4) word monitor: catches {lw[F].mean():.2f}; false alarms with no change {l1.mean():.2f}, on the half-size straight move {l5.mean():.2f}")
+
+
 if __name__ == "__main__":
-    {"pilot": pilot, "run": run, "analyse": analyse}[sys.argv[1]](*sys.argv[2:])
+    {"pilot": pilot, "run": run, "analyse": analyse, "c0check": c0check, "explore": explore}[sys.argv[1]](*sys.argv[2:])

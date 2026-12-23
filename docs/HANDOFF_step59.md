@@ -1,5 +1,7 @@
 # Handoff after step 59 (step 58's attack on Qwen2.5-3B, with H3)
 
+**Superseded by `docs/HANDOFF_step60.md`.** Its files and commands for step 59 still hold.
+
 This replaces `docs/HANDOFF_step58.md` for the current state. Its files and commands for step 58 still
 hold.
 
