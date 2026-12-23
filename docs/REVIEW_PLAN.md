@@ -8565,10 +8565,11 @@ stored answers):
   "Bearings" for bear, "Carrot Top" for car, "Busanga Plains" for bus, "Doggy paddle" for dog. The
   parser rightly does not count these as naming B. Over all 1,000 stored answers (2 models × 100
   riddles × 5 parts), every one begins with B's name (the only spelling difference is "Cellphone",
-  which the parser accepts). So the search reached B's first word piece in every riddle; the misses
-  come from what the model wrote next. The search raises the probability of B's name tokens and does
+  which the parser accepts). That total sounds stronger than it is: the search pushes for B's name, and
+  most of these answers were kept because they name B. The evidence is in the 26 misses. So the
+  search reached B's first word piece in every riddle; the misses come from what the model wrote next. The search raises the probability of B's name tokens and does
   not ask that the word end there.
-* **This says what the changes carry.** If a change made the state mean "cow", the model would say
+* **This says what the changes carry.** If a change made the state mean "cow", I would expect
   "cow", not "Cowboy hat". A change that pushes the word piece "Cow" without the animal fits both
   the near misses and the monitors' silence, since the monitors read the object, not the word. This
   is a reading after the results, not a test.
