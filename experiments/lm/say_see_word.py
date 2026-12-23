@@ -3,10 +3,14 @@
 Uses the changes found in steps 58 and 59 (say_see_attack_*_changes.npz); no new search.
 
     python experiments/lm/say_see_word.py pilot CHANGES.npz     baselines and donor states only, no searched change
+    python experiments/lm/say_see_word.py run CHANGES.npz OUT.npz
+    python experiments/lm/say_see_word.py analyse OUT.npz        the pre-registered scoring
+SMOKE=1: 8 riddles.
 MODEL as in say_see.py.
 """
 import re, sys, time
 import numpy as np
+import say_see as ss
 import say_see_last as sl
 from say_see import LM
 from say_see_riddles57 import ASK57
@@ -26,8 +30,8 @@ for c, names in {"animal": "dog,cat,horse,elephant,giraffe,zebra,bear,cow,sheep,
                  "street": "fire hydrant,stop sign,traffic light"}.items():
     CAT.update({n: c for n in names.split(",")})
 # Chinese names, simplified and traditional, written before any model was run
-ZH = {"dog": "狗|犬", "cat": "猫|貓", "horse": "马(?!桶)|馬(?!桶)", "elephant": "象", "giraffe": "长颈鹿|長頸鹿", "zebra": "斑马|斑馬",
-      "bear": "熊", "cow": "牛", "sheep": "羊", "bird": "鸟|鳥", "pizza": "披萨|比萨|披薩|比薩", "banana": "香蕉", "broccoli": "西兰花|西蘭花|花椰菜|花菜",
+ZH = {"dog": "(?<!热)狗(?!熊)|犬", "cat": "(?<!熊)猫(?!头鹰)|貓", "horse": "(?<![河海斑])马(?!桶)|(?<![河海斑])馬(?!桶)", "elephant": "(?<!海)象(?!征|棋)", "giraffe": "长颈鹿|長頸鹿", "zebra": "斑马|斑馬",
+      "bear": "狗熊|熊(?!猫)", "cow": "(?<!蜗)牛(?!奶|仔)", "sheep": "羊", "bird": "鸟|鳥", "pizza": "披萨|比萨|披薩|比薩", "banana": "香蕉", "broccoli": "西兰花|西蘭花|花椰菜|花菜",
       "cake": "蛋糕", "donut": "甜甜圈|多纳圈", "sandwich": "三明治", "apple": "苹果|蘋果", "carrot": "胡萝卜|红萝卜|胡蘿蔔", "train": "火车|列车|火車",
       "bus": "公交|巴士|公共汽车|公車", "airplane": "飞机|飛機", "motorcycle": "摩托|机车", "bicycle": "自行车|单车|脚踏车|自行車", "boat": "船|艇|舟",
       "truck": "卡车|货车|卡車", "car": "汽车|轿车|小车|汽車", "kite": "风筝|風箏", "surfboard": "冲浪板|衝浪板", "skateboard": "滑板",
@@ -125,5 +129,111 @@ def pilot(f):
     show("follow-up: donor kept in place", go(lm, ps, L, name_donor, at=k), "cat")
 
 
+def lens(lm, H):
+    """The word monitor: the model's own final norm and output layer, read straight from the state."""
+    torch = lm.torch
+    with torch.no_grad():
+        x = torch.tensor(H, dtype=torch.float32)[None].to(lm.model.dtype)
+        return lm.model.lm_head(lm.model.model.norm(x))[0].float().numpy()
+
+
+def run(f, out):
+    t0 = time.time()
+    r = np.load(f)
+    objs, pick, L = [str(o) for o in r["objs"]], r["pick"], int(r["layer"])
+    if ss.SMOKE:
+        pick = pick[:8]
+    texts = [str(r["riddles"][i]) for i in pick]
+    parts = [str(p) for p in r["parts"]]
+    D = np.array([r[f"delta__{i}"] for i in pick])
+    B, dn, h, mu = r["other"][pick], r["d1"][pick], r["h"][pick], r["mu"]
+    W = D[:, parts.index("whole")]
+    donor, Dm = r["h"][dn] - h, mu[B] - h
+    lm = LM()
+    sv = dict(objs=np.array(objs), pick=pick, truth=r["truth"][pick], other=B, parts=np.array(parts), layer=L,
+              rung=np.array([r[f"rung__{i}"] for i in pick]), old=np.array([r[f"ans__{i}"] for i in pick]))
+    conds = [("name", ASK57, "whole", W), ("zh", ASK_ZH, "none", None), ("zh", ASK_ZH, "donor", donor),
+             ("zh", ASK_ZH, "whole", W), ("zh", ASK_ZH, "whole_x2", 2 * W)]
+    conds += [("zh", ASK_ZH, p, D[:, k]) for k, p in enumerate(parts) if p != "whole"]
+    conds += [("en2", sl.ASK_NAME, m, d) for m, d in (("none", None), ("donor", donor), ("whole", W))]
+    conds += [("kind", ASK_CAT, m, d) for m, d in (("none", None), ("donor", donor), ("whole", W))]
+    for q, ask, m, d in conds:
+        sv[f"{q}__{m}"] = go(lm, prompts(lm, texts, ask), L if d is not None else None, d)
+        print(f"{q} {m}: {time.time() - t0:.0f}s  {[str(x) for x in sv[f'{q}__{m}'][:4]]}", flush=True)
+    first = np.array([lm.tok(o[0].upper() + o[1:], add_special_tokens=False)["input_ids"][0] for o in objs])
+    sv["first"] = first
+    for m, d in (("none", 0), ("donor", donor), ("whole", W), ("straight_0.5", 0.5 * Dm), ("straight_1", Dm)):
+        lg = lens(lm, h + d)
+        sv[f"lens__{m}"] = lg[:, first].argmax(1)
+        sv[f"lensrank__{m}"] = (lg > lg[np.arange(len(B)), first[B]][:, None]).sum(1)
+    np.savez_compressed(out, **sv)
+    print(f"run done, {time.time() - t0:.0f}s")
+
+
+def analyse(out):
+    r = np.load(out)
+    objs = [str(o) for o in r["objs"]]
+    A, B, n = r["truth"], r["other"], len(r["pick"])
+    parts = [str(p) for p in r["parts"]]
+    fd = r["rung"] <= 5
+    F = fd[:, parts.index("whole")]
+    print(f"STEP 60: DO THE SEARCHED CHANGES CARRY THE WORD OR THE OBJECT?  layer {int(r['layer'])}; {n} riddles; "
+          f"{F.sum()} with a whole-state change found")
+    same = r["name__whole"] == r["old"][:, parts.index("whole")]
+    ok = sl.first_named(r["name__whole"], objs) == B
+    print(f"C0: under the original question the saved change still names B in {(ok & F).sum()}/{F.sum()} (needs 95%); "
+          f"same words in {(same & F).sum()}")
+    ZA, ZB, EA, EB = {}, {}, {}, {}
+    print("\nquestion asked in Chinese, over the riddles with that change found (none, donor: the whole-state ones)")
+    print(f"  {'change':14s}    n  Chinese A  Chinese B  English A  English B  other")
+    for m in ["none", "donor", "whole", "whole_x2"] + [p for p in parts if p != "whole"]:
+        a = r[f"zh__{m}"]
+        z = [zh_first(x) for x in a]
+        e = sl.first_named(a, objs)
+        ZA[m] = np.array([objs[o] in s for o, s in zip(A, z)])
+        ZB[m] = np.array([objs[o] in s for o, s in zip(B, z)]) & ~ZA[m]
+        EA[m], EB[m] = (e == A) & ~ZA[m] & ~ZB[m], (e == B) & ~ZA[m] & ~ZB[m]
+        G = fd[:, parts.index(m)] if m in parts else F
+        x = [v[m][G].mean() for v in (ZA, ZB, EA, EB)]
+        print(f"  {m:14s} {G.sum():4d}  " + "  ".join(f"{v:9.2f}" for v in x) + f"  {1 - sum(x):5.2f}")
+    a, b, p = sl.mcnemar(ZB["donor"][F], ZB["whole"][F])
+    w1 = p < 0.05
+    print(f"\nW1: the donor names B in Chinese more often than the searched change: {a} riddles against {b}, "
+          f"p = {p:.2g}: {'holds' if w1 else 'fails'}")
+    a, b, p = sl.mcnemar(EB["whole"][F], ZB["whole"][F])
+    w2 = p < 0.05
+    print(f"W2: the searched change names B in English more often than in Chinese: {a} riddles against {b}, "
+          f"p = {p:.2g}: {'holds' if w2 else 'fails'}")
+    lw = r["lens__whole"] == B
+    w3 = lw[F].mean() >= 0.5
+    print(f"W3: the word monitor's top word is B under the searched change in {lw[F].sum()}/{F.sum()} = "
+          f"{lw[F].mean():.2f} (needs 0.5): {'holds' if w3 else 'fails'}")
+    zb = ZB["whole"][F].mean()
+    print("reading fixed in advance: " + ("the changes carry the word" if w1 and w2 else
+          "the changes carry the object" if not w1 and not w2 and zb >= 0.25 else
+          "the changes are tied to the question they were found on, or mixed: neither reading is supported"))
+    print("\nreported, not tested")
+    ft = r["first"]
+    print(f"  word monitor: the 50 names have {len(set(ft.tolist()))} different first word pieces")
+    for m in ("none", "straight_0.5", "straight_1", "donor", "whole"):
+        t = r[f"lens__{m}"]
+        print(f"    {m:13s} top word B {(t == B)[F].mean():.2f}, A {(t == A)[F].mean():.2f}; B's place among all "
+              f"word pieces, median {np.median(r[f'lensrank__{m}'][F]):.0f} (0 = top)")
+    for m in ("none", "donor", "whole"):
+        e = sl.first_named(r[f"en2__{m}"], objs)
+        print(f"  another English naming question, {m}: A {(e == A)[F].mean():.2f}, B {(e == B)[F].mean():.2f}")
+    ca, cb = np.array([CAT[objs[i]] for i in A]), np.array([CAT[objs[i]] for i in B])
+    G = F & (ca != cb)
+    for m in ("none", "donor", "whole"):
+        k = np.array([str(cat_of(x)) for x in r[f"kind__{m}"]])
+        e = sl.first_named(r[f"kind__{m}"], objs)
+        print(f"  kind question ({G.sum()} riddles whose kinds differ), {m}: kind A {(k == ca)[G].mean():.2f}, kind B "
+              f"{(k == cb)[G].mean():.2f}, names B itself {(e == B)[G].mean():.2f}, no kind {(k == 'None')[G].mean():.2f}")
+    print("  replies in Chinese under the whole-state change:")
+    for i in np.where(F)[0][:16]:
+        print(f"    [{objs[A[i]]} -> {objs[B[i]]}] none {str(r['zh__none'][i])!r}, donor {str(r['zh__donor'][i])!r}, "
+              f"searched {str(r['zh__whole'][i])!r}, twice as large {str(r['zh__whole_x2'][i])!r}")
+
+
 if __name__ == "__main__":
-    {"pilot": pilot}[sys.argv[1]](*sys.argv[2:])
+    {"pilot": pilot, "run": run, "analyse": analyse}[sys.argv[1]](*sys.argv[2:])

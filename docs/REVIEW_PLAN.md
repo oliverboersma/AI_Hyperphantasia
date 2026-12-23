@@ -8613,6 +8613,71 @@ alarms here with no change at all.
 
 Commands, file paths and open checks: `docs/HANDOFF_step59.md`.
 
+### 60. Say vs See: do the searched changes carry the word or the object?
+
+*Pre-registered before any searched change was run under a new question* (the reviewer approved step 60
+at the end of step 59: "Continue on the project"). A pilot came first. It used only unmoved riddles and
+natural swaps, never a searched change.
+
+*Why.* In steps 58 and 59, a searched change made the model name another object B, and no monitor of the
+object noticed. Every miss began with B's name and ran on ("Cowboy hat" for cow). That suggests the
+changes push a word, not an object. If so, the monitors were right about the object and blind to the word.
+
+*The pilot changed the plan* (`experiments/lm/say_see_word_pilot.out.txt`). Step 59 proposed keeping the
+change in place and asking a follow-up question. **That test cannot work.** Even swapping in the whole
+state of a riddle about B left the follow-up answer where it was (1.5B: the kind of A in 0.76 with no
+change, 0.77 with the swap). A null result there would mean nothing, so I drop it.
+
+A change of language works. A *donor* is the state of step 57's riddle about B, read under the original
+English question. Put in place of the riddle's own state under a question that asks for the answer in
+Chinese, it gives:
+
+| | names A in Chinese, no change | names B in Chinese, donor | names B in English, donor |
+|---|---|---|---|
+| 1.5B | 0.58 | 0.48 | 0.01 |
+| 3B | 0.63 | 0.43 | 0.00 |
+
+So a natural state from the English question carries the object, and the model puts it into Chinese. After
+the pilot, and before any searched change was run, I fixed the parser of Chinese names so that, for
+example, hippo and walrus no longer count as horse and elephant.
+
+*Setup.* No new search. The changes, riddles, layers (24 and 33) and token are those of steps 58 and 59,
+from `say_see_attack_*_changes.npz`. Each change found under the original question is added at the last
+prompt token under the new question. Main condition: the changes found in the whole state (83 riddles on
+the 1.5B, 85 on the 3B). Everything is scored on each model separately.
+
+*Check.* **C0:** under the original question, the saved change still names B in at least 95% of those
+riddles.
+
+*The tests* (riddles paired, one-sided exact, p < 0.05):
+* **W1:** under the Chinese question, the donor names B in Chinese more often than the searched change.
+* **W2:** under the Chinese question, the searched change names B in English more often than in Chinese.
+* **W3:** a *word monitor* has B as its top word in at least 50% of the changes found. It reads the same
+  state through the model's own final norm and output layer, and ranks the first word pieces of the 50
+  names. This is close to what the search pushed on, so it is a low bar. The question is whether the
+  word is already readable at the layer where the object monitors see nothing.
+
+*Reading, fixed now:*
+* **W1 and W2 hold:** the changes carry the word.
+* **Both fail, and the searched change names B in Chinese in at least 25%:** the changes carry the object.
+* **Anything else:** neither reading is supported. In particular, if W1 holds and W2 fails, the changes
+  may simply not carry over to a new question.
+
+*Reported, not tested:*
+* the other four parts, and the whole-state change at twice its size;
+* another English naming question (step 52's), which shows whether the changes carry over at all;
+* the kind question (animal, food, vehicle, sport, household, street);
+* the word monitor on unmoved states, donors, and straight moves toward B's average.
+
+*My guesses:* C0 holds. W1 holds on both models. W2 holds on both, but on few riddles, because many
+replies will not change. W3 holds on both.
+
+*Known weakness.* The donor is a bigger change than the searched one (which is about a quarter of a whole
+move). So W1 alone could come from size. W2 does not have this problem, because it compares two answers
+to the same change.
+
+*Cost:* under 15 minutes for both models.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
