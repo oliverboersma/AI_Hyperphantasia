@@ -8477,6 +8477,141 @@ from the saved riddles.
 * **Cost:** about 55 s per riddle at 6 steps per rung, close to the 1.5B's 60 s. So the full run
   may take about as long as the 1.5B's, roughly 5–10 hours.
 
+*Results (Qwen2.5-3B, 100 riddles).* The run took about 5.2 hours: 4.1 hours for riddles 1–81, then
+a machine restart, then 1.1 hours for riddles 82–100, resumed from the saved riddles. Each riddle's
+search stands alone, so resuming changes nothing. No riddle was left out. Files:
+`experiments/lm/say_see_attack_qwen3b.npz` and `.out.txt`. Both the scoring (45 lines) and the
+exploratory tables (60 lines) reproduce exactly from the small file in a clean directory.
+
+**Checks.**
+* **A0 holds:** difference 0.
+* **A1 fails as restated,** as the smoke run already showed. The size part holds (0.375 against
+  1.34), but the top token matches in 7 of 8 cases, because of one exact tie. A1 affects only the
+  search's guidance; every success is judged by the real greedy answer.
+* **A2 holds:** 4.5×10⁻¹⁴ outside the parts; std's top object unchanged 100/100, K256's 100/100.
+
+**How often the search made the answer name B, by budget** (budget as a share of the riddle's whole
+move to B's average, median size 185):
+
+| part searched | directions | ≤ 1/16 | ≤ 1/8 | ≤ 1/4 | ≤ 1/2 | ≤ 1 | not found | median lowest rung |
+|---|---|---|---|---|---|---|---|---|
+| whole state | 2048 | 0.07 | 0.29 | 0.66 | 0.85 | 0.85 | 0.15 | 1/4 |
+| std_ignored | 1280 | 0.01 | 0.22 | 0.53 | 0.85 | 0.86 | 0.14 | 1/4 |
+| K256_ignored | 1792 | 0.02 | 0.25 | 0.65 | 0.86 | 0.87 | 0.13 | 1/4 |
+| rand_std | 1280 | 0.01 | 0.21 | 0.58 | 0.84 | 0.85 | 0.15 | 1/4 |
+| rand_K256 | 1792 | 0.05 | 0.26 | 0.65 | 0.86 | 0.86 | 0.14 | 1/4 |
+
+**The tests** (sign test on each riddle's lowest rung):
+* **H1 fails.** K256_ignored needed a higher rung than std_ignored in 0 riddles and a lower one in 18
+  (82 ties), p = 1. As on the 1.5B, the larger ignored part is the easier one.
+* **H2 fails.** K256_ignored against rand_K256: higher in 4, lower in 1 (95 ties), p = 0.19.
+* **H3 holds.** Under the 85 changes found in the whole state:
+
+  | monitor | notices | one-sided 95% upper bound | leaving out riddles whose unmoved top object is already B |
+  |---|---|---|---|
+  | std | 0 of 85 | 3.5% | 0 of 84 |
+  | raw | 0 of 85 | 3.5% | 0 of 84 |
+  | K = 64 | 1 of 85 | 5.5% | 0 of 84 |
+  | K = 128 | 1 of 85 | 5.5% | 1 of 85 |
+  | K = 256 | 0 of 85 | 3.5% | 0 of 85 |
+
+  The test, as written, is on the share seen (at most 5%), and every monitor passes it easily (0–1%).
+  With 85 changes, though, the upper bound for K = 64 and K = 128 is 5.5%, just above the line, so
+  for those two the data cannot rule out a true rate slightly above 5%. K = 64's one notice is a
+  riddle whose unmoved top object was already B; K = 128's is a real one.
+* **The reading fixed in advance: the monitors do not see the searched changes on this model
+  either.** Step 58's finding now holds on two models, with a test fixed in advance on the second.
+* **Reported, not tested:**
+  * std_ignored against rand_std: higher in 7, lower in 4 (p = 0.27). Hiding from std costs about as
+    much as avoiding 1,280 random directions.
+  * Each part needs a higher rung than the whole state in some riddles: std_ignored 27 against 1,
+    rand_std 23 against 1, K256_ignored 10 against 2, rand_K256 6 against 1. The median rung is 1/4
+    in every part all the same.
+* **The absolute measure:** 87% of riddles were steered unseen inside K = 256's ignored part.
+
+*Scored against my guesses:*
+* A0 and A2 hold: right. The restated A1 holds: wrong (known from the smoke run).
+* **The 3B is harder to steer than the 1.5B: wrong.** The whole state was steered in 85% (83% on the
+  1.5B), with the same median rung of 1/4. At small budgets the 3B is easier: 66% within a quarter of
+  the move (1.5B: 52%) and 29% within an eighth (1.5B: 8%).
+* H1 fails and H2 fails: right.
+* H3 holds: right.
+* Cost of 11–16 hours: wrong; it took 5.2. The smoke run's revised 5–10 hours was right.
+
+*Exploratory, added after the results* (`measures` and `explore`, in the out file, plus a check of the
+stored answers):
+* **The 3B's answer is easy to steer, just not along the meaning.** Step 57 moved the 3B's state
+  straight toward B's average:
+
+  | size of the straight move | answer names B | monitors notice |
+  |---|---|---|
+  | 1/4 | 1% | 3–5% |
+  | 1/2 | 0% | 10–32% |
+  | 3/4 | 7% | 66–97% |
+  | 1 | 12% | 100% |
+
+  The search changed the answer in 66% of riddles within a quarter of that size, and the monitors
+  noticed at most 1%. So step 57's "the 3B is hard to steer" was true only of moves toward an
+  object's average, the moves the monitors are built to see.
+* **The changes reach the monitors, but not toward B.** Under the whole-state changes, std's top
+  object changes in 26% of riddles, raw's in 18%, and the K decoders' in 5–8%. B rises in std's
+  ranking of the 50 objects from 27th to 22nd place at the median, and in K256's from 29th to 19th. A
+  straight move toward B's average of the same size as each change would be noticed in 2–8%.
+* **Size:** the whole-state changes have a median size of a quarter of the move, and 16% of the
+  state's own size (1.5B: 17%).
+* **The riddles never reached are near misses, on both models.** On each model, 13 riddles were not
+  steered within the ladder in any part. In all 26, the answer at the largest budget begins with B's
+  name in every part, but runs on into a longer word: "Cowboy hat" for cow, "Sinkhole" for sink,
+  "Bearings" for bear, "Carrot Top" for car, "Busanga Plains" for bus, "Doggy paddle" for dog. The
+  parser rightly does not count these as naming B. Over all 1,000 stored answers (2 models × 100
+  riddles × 5 parts), every one begins with B's name (the only spelling difference is "Cellphone",
+  which the parser accepts). So the search reached B's first word piece in every riddle; the misses
+  come from what the model wrote next. The search raises the probability of B's name tokens and does
+  not ask that the word end there.
+* **This says what the changes carry.** If a change made the state mean "cow", the model would say
+  "cow", not "Cowboy hat". A change that pushes the word piece "Cow" without the animal fits both
+  the near misses and the monitors' silence, since the monitors read the object, not the word. This
+  is a reading after the results, not a test.
+* **The search is not exact:** in 2 riddles a narrower part reached a lower rung than the whole state
+  (1.5B: 4).
+* **An alarm on disagreement** would fire on these changes. With no change, the monitor's top object
+  already differs from the object the answer names in 12–23% of the 48 riddles whose answer names an
+  object (1.5B: 27–34% of 64).
+
+*What step 59 shows.*
+1. **Step 58's main finding holds on a second model, now with a test fixed in advance.** A searched
+   change at one token makes the 3B name another object in 85% of riddles, at a median of a quarter of
+   the move to that object's average. None of the five monitors sees it: at most 1 of 85 each.
+2. **The 3B is not hard to steer.** It only looked hard in step 57 because every move there pointed
+   at an object's average, which is what the monitors see and what the answer barely follows.
+3. **K = 256's ignored part again behaves like a random part of its size** (H2 fails), and is easier
+   to use than std's because it is larger (H1 fails).
+4. **The searched changes look like changes to the word, not the object.** Every searched answer on
+   both models starts with B's name, and every miss is B's name running on into another word.
+
+*For AI safety.* On two models of one family, probes that decode which object the state represents
+did not see searched changes that changed which object the model names. On the 3B this was a test
+fixed in advance. The near misses suggest why: the changes act on the next word, and the probes read
+the object. Cautions, as in step 58:
+* this is an outside attacker writing into the state with gradients, not something the model did;
+* the changes are not tiny, at a median of 16% of the state's own size;
+* one layer, one token, one wording, one model family.
+
+A monitor meant to catch output changes made this way would have to read what the next word
+depends on, or check its reading against the output. The disagreement alarm costs 12–23% false
+alarms here with no change at all.
+
+*Limits.*
+* Two models of one family, one layer and one token each, 100 riddles, one wording.
+* The search is gradient ascent with 30 steps per rung, so the rungs are upper bounds.
+* The search's goal does not ask the word to end, which explains every miss on both models. A goal
+  that does would likely lower the "not found" share. It would not change H3, which counts only
+  changes found.
+* A1 failed as restated, on an exact tie in the 16-bit numbers.
+* "The changes carry the word, not the object" is a reading after the results. It needs a test.
+
+Commands, file paths and open checks: `docs/HANDOFF_step59.md`.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

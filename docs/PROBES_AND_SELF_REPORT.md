@@ -930,7 +930,28 @@ Four readers, all on the same networks and all scored by the same interventions
     what drives the output. A searched change made the model name a different object while every
     probe still read the state as before. This was an outside attacker writing into the state with
     gradients, with changes of about 17% of the state's size, on one model. That no monitor notices
-    even unhidden changes was found after the results and is not yet tested.
+    even unhidden changes was found after the results; step 59 tested it.
+
+    **Step 59: the same attack on Qwen2.5-3B, with a test fixed in advance.** The new test, H3: under
+    the changes found by searching the whole state, each monitor notices in at most 5%.
+    * **H3 holds.** The search made the answer name B in 85% of riddles, at a median of a quarter of
+      the move to B's average, and each of the five monitors noticed at most 1 of the 85 changes.
+      For two of them the 95% upper bound is 5.5%, just above the line.
+    * Both step 58 tests failed again, as I guessed. K = 256's ignored part was as useful to the
+      search as a random part of its size.
+    * My guess that the 3B would be harder to steer was wrong. It was steered as often as the 1.5B,
+      and more often at small budgets (66% within a quarter of the move, against 52%). In step 57 a
+      straight move toward B's average changed its answer in only 12% of riddles, at full size, while
+      the monitors saw it every time.
+    * Found after the results, on both models: every one of the 1,000 searched answers begins with
+      B's name. Each riddle counted as not reached is B's name running on into another word, such as
+      "Cowboy hat" for cow or "Bearings" for bear. That suggests the changes push the next word, not
+      the object, which would also explain why monitors of the object miss them. This is untested.
+
+    For AI safety: on two models of one family, probes of which object the state represents missed
+    searched changes that changed which object the model names. On the 3B this was a pre-registered
+    test. The same cautions as step 58 apply: an outside attacker, changes of about 16% of the state's
+    size, one layer and one token.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -953,12 +974,17 @@ choosing checkpoints by the move test in fresh runs (step 50), a first
 Say vs See pilot with pictures (step 51), its move test at the last token (step 52), a decoder on the state's large directions
 (step 53), both on a second model (step 54), how many large directions a monitor needs (step 55), and
 scoring monitors on many moves (step 56), a frozen test on independent moves and a new wording
-(step 57), and a searched attack on the monitors (step 58, on the 1.5B model).
+(step 57), and a searched attack on the monitors (step 58 on the 1.5B model, step 59 on the 3B with
+a test fixed in advance).
 
-1. **Test step 58's main finding on the 3B model.** Run step 58 on Qwen2.5-3B as pre-registered, and
-   add a test fixed in advance: under changes found by searching the whole state, each monitor
-   notices in at most 5% of the changes found. On the 1.5B model this was seen only after the results.
-2. **Say vs See on another model family.** Steps 52 to 58 used two Qwen2.5 models. Repeat them on
+1. **What the searched changes carry: the word or the object?** Use the changes saved in steps 58
+   and 59. Two pre-registered checks on both models:
+   * a word monitor at the same layer and token, which reads the next word straight from the state
+     (the model's own final norm and output layer): does it notice the changes the object monitors
+     miss?
+   * keep each change in place and ask a follow-up question about the object (for example, whether
+     it is an animal): does the answer follow B, or only the first word?
+2. **Say vs See on another model family.** Steps 52 to 59 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.

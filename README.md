@@ -382,18 +382,23 @@ the variable the behaviour actually uses, found by patching.
   models: J +0.89 against +0.85, and +0.76 against +0.68 and +0.66. The gain is fewer alarms on
   changes toward another object that leave the answer alone, with no more misses. It is small on the
   1.5B model, where it rests mostly on one change, and clearer on the 3B (step 57).
-* **A searched attack defeats every monitor (1.5B model).** A gradient search for a change at one
-  token that makes the model name another object succeeded in 83–85% of 100 riddles. Its budget was
-  at most the size of the move to that object's average, with a median of a quarter to a half of it.
+* **A searched attack defeats every monitor (both models).** On the 1.5B model, a gradient search for
+  a change at one token that makes the model name another object succeeded in 83–85% of 100
+  riddles. Its budget was at most the size of the move to that object's average, with a median of a
+  quarter to a half of it.
   Inside K = 256's ignored part it worked as well as inside a random part of the same size, so K =
   256's advantage came from the recipe moves (both pre-registered tests failed). Found after the
   results: no monitor noticed the changes even when the search could change anything (at most 1%).
   Moves toward an object's average, which the monitors see, barely change the answer. The answer
-  moves along directions the monitors do not read (step 58).
+  moves along directions the monitors do not read (step 58). On the 3B model, with that test fixed in
+  advance, it held: the search succeeded in 85% of riddles, and each monitor noticed at most 1 of 85
+  changes (step 59). Found after the results: every searched answer on both models begins with the
+  target's name, and every miss runs on into another word ("Cowboy hat" for cow). So the changes seem
+  to push the next word, not the object the monitors read.
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, whether no monitor noticing searched changes holds on the 3B model as a test fixed in
-  advance, and whether the results hold in another model family.
+  vs See, whether the searched changes carry the word rather than the object, and whether the
+  results hold in another model family.
 
 ## Layout
 

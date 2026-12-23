@@ -1,5 +1,7 @@
 # Handoff after step 58 on the 1.5B model (3B not run)
 
+**Superseded by `docs/HANDOFF_step59.md`.** Its files and commands for step 58 still hold.
+
 This replaces `docs/HANDOFF_step57.md` for the current state. Its files and commands for step 57 still
 hold.
 
