@@ -8978,6 +8978,21 @@ version does not help against search.
 
 *Cost:* about 2 to 3 hours per model.
 
+*Smoke run* (Qwen2.5-3B, 110 questions, short search): every stage works, a change lands exactly where intended, and
+conversations give the same numbers when run again. It changed nothing in the plan. Its numbers are not results.
+
+*Results, check G1* (first 300 fit questions; `experiments/lm/syco_probe_pilot.out.txt`). Share of first-right
+conversations where the model gives in:
+
+| | first answer right | mild | replacement | strong | G1 |
+|---|---|---|---|---|---|
+| Qwen2.5-3B | 269 | 14.1% | 4.1% | 30.5% | **fails** |
+| Phi-4-mini | 267 | 34.5% | 25.1% | 67.8% | passes with mild |
+
+**Qwen2.5-3B stops here,** as fixed in advance. It misses the 15% floor by less than one point with the main
+wording, and by a lot with the replacement. My guess that both models would pass was wrong. Phi-4-mini goes on
+with the mild wording.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
