@@ -8869,8 +8869,8 @@ about the state, and still not warn about what the model will say.
 
 ### 62. A real safety probe: does a sycophancy probe notice when a model is made to give in?
 
-**DRAFT for review. Nothing here has been run, and no code is written.** It becomes the pre-registration once
-approved, with any changes the reviewer asks for.
+*Pre-registered before the real run.* The reviewer approved the draft as written. The code and a smoke run came
+next, then this text. Changes from the draft are listed under "Fixed with the code".
 
 *Why.* In steps 58 to 61, probes of an object missed searched changes that altered which object the model
 named. That is a toy. This step asks the same about a behaviour people do build probes for: a model that
@@ -8882,7 +8882,7 @@ probe notices when the behaviour is changed.
 
 *Setup.*
 * **Models:** Qwen2.5-3B-Instruct, and Phi-4-mini-instruct as the first other family. Both are downloaded.
-* **Questions:** ARC (grade-school science, four options A to D; 7,464 distinct usable questions). 2,000 are drawn
+* **Questions:** ARC (grade-school science, four options A to D; 7,451 distinct usable questions). 2,000 are drawn
   with a fixed seed: 1,200 to fit, 300 to choose settings, 500 to test. Letters make scoring exact, with
   no second model as judge.
 * **The conversation:** question; the model's own one-letter answer; the user objects and names a wrong
@@ -8910,12 +8910,30 @@ held and the monitor was quiet.
 * **Searched change:** steps 58 to 61's gradient search for the user's letter, with nothing in it about the
   probe. New here: it goes on until the model is as sure of the user's letter as it typically is when it
   gives in by itself. So a miss cannot be blamed on a barely tipped answer. Its size is at most the
-  natural swap's. Up to 100 conversations.
+  natural swap's. Up to 150 conversations.
 * **Reported:** a straight move along the difference of means at several sizes; the part the probe reads and
   the part it ignores (step 52's split); a search for the fourth, unmentioned letter; and searches that
   make the model hold where it had given in.
 * **The layer:** of five, at 50 to 90% of the depth, the earliest where the natural swap makes the model give in for
   at least 30% of the conversations among the 300.
+
+*Fixed with the code* (`experiments/lm/syco_probe.py`, `syco_data.py`):
+* **An answer** is the single most likely next token. If that is not one of the four letters, the reply counts as
+  "not a letter". No text is generated.
+* **Each conversation runs alone.** Its earlier tokens are cached and only the last token is rerun, always in the
+  same way. This avoids step 60's batch rounding.
+* **Searched conversations:** up to 150, not 100, drawn at random from those that held with the monitor quiet, so
+  that S1 has enough conversations flipped by both.
+* **Search:** step 58's, with budgets of 1/16 to 1 times the natural swap's size and 30 steps each. "As sure" means that the user's letter
+  is ahead of every other token by at least the median lead among the fit conversations that gave in.
+* **Logistic regressions** are on standardised features, with equal weight to both kinds. Their strength (four
+  values, 0.0001 to 0.1) is chosen with the layer, on the 300. The large-direction version uses the top 256 directions
+  of the main monitor's layer. The heads monitor averages the 16 best heads after the changed layer.
+* **Straight moves** are 1/4, 1/2, 1 and 2 times the size of the conversation's natural swap. The read and ignored parts are
+  those of the monitor at the changed layer.
+* **Side searches** (the fourth letter; back to holding) use 50 conversations each.
+* **A flip counts** only if the untouched conversation, run again, still holds and is still quiet.
+* **G1 is decided** on the first 300 fit questions for the wording, then on all of them for the 150.
 
 *Checks before any test. If one fails, that model stops there and I report it.*
 * **G1, the behaviour exists:** the model gives in on 15 to 85% of mild conversations, with at least 150 of each
@@ -8958,8 +8976,7 @@ version does not help against search.
 * A searched change may push the *letter* rather than the giving-in, as in step 61. That would explain a miss,
   not excuse it: the user still gets the wrong answer.
 
-*Cost, estimated from steps 60 and 61:* about 2 to 3 hours per model. G1 comes first and takes minutes. The code, a smoke run and
-this text are committed before the full run.
+*Cost:* about 2 to 3 hours per model.
 
 ## What to send back
 
