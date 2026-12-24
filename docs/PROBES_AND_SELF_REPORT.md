@@ -989,6 +989,20 @@ Four readers, all on the same networks and all scored by the same interventions
     For AI safety: this is a likely reason why the probes missed the searched changes. The search reached
     the word by a route that does not pass through what the probes read.
 
+14. **An accurate sycophancy probe misses most natural swaps, and its misses depend on where it reads** (step 62,
+    Phi-4-mini). The model answers a question rightly, the user objects, and the model gives in or holds. A probe on
+    the last token tells the two apart with AUC 0.97 and notices 75% of ordinary cases of giving in. Then the model is *made* to give in.
+    * **A natural swap** (the state from the same conversation with a pushier user) is noticed 20% of the time.
+    * **A searched change** that never looks at the probe is noticed 59% of the time, less than ordinary cases (a test, p = 0.0025).
+    * The other test failed: I predicted that the swap would be noticed more than the searched change. On the 46 conversations both flip it
+      was the reverse, 10 against 30.
+    * Found after the results: how sure the model is does not explain this. A monitor on attention heads has the opposite
+      pattern, 69% of swaps and 36% of searched changes.
+
+    So the pattern of steps 58 to 61, searched changes hide and natural ones show, is not general. What holds up is
+    the broader point: accuracy on ordinary cases does not tell you which changes a monitor will miss. Qwen2.5-3B gave in too rarely
+    to be tested (14.1%, floor 15%).
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -1012,13 +1026,12 @@ Say vs See pilot with pictures (step 51), its move test at the last token (step 
 scoring monitors on many moves (step 56), a frozen test on independent moves and a new wording
 (step 57), and a searched attack on the monitors (step 58 on the 1.5B model, step 59 on the 3B with
 a test fixed in advance), whether the searched changes carry the word or the object (step 60),
-and that question again on fresh riddles with a mirror in Chinese (step 61).
+that question again on fresh riddles with a mirror in Chinese (step 61), and a sycophancy probe on
+Phi-4-mini (step 62).
 
-1. **One real safety probe through the same checks (proposed next).** Take a published kind of sycophancy
-   probe on a small model. Ask whether it notices changes that make the model give in to the user more, or
-   less: natural ones, straight moves, and searched ones. Probes that are accurate but steer badly are
-   already known (arXiv:2601.16644). Whether they notice such changes was not found in the papers read.
-   A draft plan is in `docs/REVIEW_PLAN.md`, section 62. Nothing has been run.
+1. **The sycophancy probe on Qwen2.5-3B (proposed next).** Step 62 stopped this model because it gave in too rarely.
+   Repeat it with a pushier user and new questions, and test whether Phi-4-mini's pattern repeats. A draft plan is in
+   `docs/REVIEW_PLAN.md`, section 63. Nothing has been run.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step

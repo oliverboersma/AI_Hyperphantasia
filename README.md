@@ -404,7 +404,12 @@ the variable the behaviour actually uses, found by patching.
   against 4, and 21 against 2). Changes found for the Chinese name do the reverse (67 against 10, and 61
   against 8). All four were tests fixed in advance. A natural swap follows the question instead. Pushed
   toward "sheep", the model once said 羊角面包, which is a croissant (step 61).
-* **Open:** a stricter pass mark tested on new runs; whether training the missing combination
+* **An accurate sycophancy probe misses most natural swaps.** On Phi-4-mini, a probe tells giving in to the user from
+  holding firm with AUC 0.97. When the model is made to give in by a state swapped in from a pushier conversation, the
+  probe notices 20% of cases. A searched change is noticed 59% of the time, and ordinary giving in 75%. I had predicted that the
+  swap would be noticed more than the searched change, and that test failed. A monitor on attention heads has the opposite pattern (found after
+  the results). Qwen2.5-3B gave in too rarely to be tested (step 62).
+* **Open:** whether step 62's pattern repeats on a second model; a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
   vs See, whether the searched changes also carry some of the object, and whether the results hold in
   another model family. Which findings are new is discussed under "Close relatives, read" in

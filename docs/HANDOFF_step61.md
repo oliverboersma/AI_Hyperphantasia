@@ -1,6 +1,6 @@
 # Handoff after step 61 (the word reading on fresh riddles, both Qwen models)
 
-This replaces `docs/HANDOFF_step60.md` for the current state.
+**Superseded by `docs/HANDOFF_step62.md`.** This replaced `docs/HANDOFF_step60.md`.
 
 ## Where things stand
 

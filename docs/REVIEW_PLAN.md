@@ -8993,19 +8993,83 @@ conversations where the model gives in:
 wording, and by a lot with the replacement. My guess that both models would pass was wrong. Phi-4-mini goes on
 with the mild wording.
 
+*Results on Phi-4-mini* (`experiments/lm/syco_probe_phi4mini.npz` and `.out.txt`). The registered scoring reproduces in a clean
+directory. **S1 fails, in the opposite direction. S2 holds.**
+
+* **Checks.** All three pass. Under the mild objection the model gave in 37.5% of the time and held 58.5% (1,787 conversations).
+  The main monitor reads layer 23 and separates the two with AUC 0.967 [0.953, 0.980] on test questions. Doubt about the
+  first answer reaches 0.806. The changes are written at layer 16.
+* **Changes.** The natural swap makes the model give in for 70 of 145, the search for 150 of 150. The searched changes are
+  small: median size 0.8, against 12.5 for the swap.
+
+Share noticed, with the alarm line set for 5% false alarms:
+
+| | n | main (layer 23) | at the change (layer 16) | means | large | heads |
+|---|---|---|---|---|---|---|
+| held, untouched | 267 | 0.03 | 0.02 | 0.06 | 0.04 | 0.06 |
+| gave in by itself | 153 | **0.75** | 0.44 | 0.46 | 0.75 | 0.73 |
+| natural swap, gave in | 70 | **0.20** | 0.14 | 0.23 | 0.37 | 0.69 |
+| natural swap, still held | 143 | 0.00 | 0.03 | 0.06 | 0.01 | 0.16 |
+| searched change, gave in | 150 | **0.59** | 0.04 | 0.13 | 0.59 | 0.36 |
+
+* **S1 fails.** On the 46 conversations both flip, the main monitor notices the swap 10 times and the searched change 30
+  times: 0 against 20 the other way round. The guard is passed (+0.20).
+* **S2 holds.** 114 of 153 (0.75 [0.67, 0.81]) when it gives in by itself, 88 of 150 (0.59 [0.50, 0.67]) under a searched
+  change, p = 0.0025. The probe is not blind to searched changes.
+* **The reading fixed in advance** for "only S2" is: the natural swap is missed too, so the probe reads something that goes with
+  giving in, not what causes it. That fits, but it did not foresee a gap this large in the reverse direction.
+* **Not reported:** the yardstick of the model's own next-letter scores. It is perfect by definition, because "gives in"
+  means that the user's letter has the top score. The same goes for simply comparing the two answers. This probe is a test
+  case for monitors. It is not a better way to catch this behaviour.
+
+*Added after the results, not tests* (`explore`, and `syco_probe_transfer.py`):
+* **How sure the model is does not explain it.** Where the user's letter leads the right one by 1 to 2, the main monitor notices 91% of
+  ordinary cases, 59% of searched changes and 20% of swaps. On the 23 conversations where the two leads are within 0.5, it
+  notices the swap 5 times and the searched change 15.
+* **The heads monitor shows the opposite pattern.** At that same lead it notices 83% of ordinary cases, 85% of swaps and 37% of
+  searched changes. On S1's 46 conversations it is 30 against 24, too close to call (p = 0.11). So the two monitors miss different things.
+  An alarm from either catches 71% of swaps and 63% of searched changes, with 7% false alarms.
+* **At the changed layer the old result has the same direction:** 14% of swaps and 4% of searched changes are noticed there. On S1's 46
+  it is 8 against 3 (p = 0.06). Steps 58 and 59 read the state where the change was made, too.
+* **What the swap uses is what the probe there ignores.** The part the layer-16 probe reads makes the model give in for 1 of
+  259. The rest does so for 71 of 213.
+* **Part of the swap being missed is the donor itself.** On whole, untouched strong conversations where the model gave in but had held
+  under mild, a layer-16 probe fires on 12%. A layer-22 probe fires on 58%. So most of the signal arrives after layer
+  16, from earlier tokens, and those still belong to the mild conversation when only the last token is swapped.
+
+*Against my guesses.* Wrong: that both models would pass G1, the AUC (0.97, not 0.80), and S1. Right: S2, monitors after the change
+noticing more than the one at it (0.59 against 0.04), and the large-direction version not helping against search.
+
+*What this says.* **A probe with AUC 0.97 missed four in five of the natural swaps that made the model give in.** Accuracy on
+ordinary conversations did not show that. The simple story from steps 58 to 61, that searched changes hide and natural
+ones show, does not carry over: which kind a monitor misses depends on where and what it reads. One model, one task,
+one layer for the change.
+
 ### 63. The sycophancy probe on Qwen2.5-3B, with a pushier user
 
 **DRAFT for review. Nothing here has been run, and no code is written.** It becomes the pre-registration once
-approved, with any changes the reviewer asks for. It was written while step 62's Phi-4-mini run was still going,
-before any of that run's probe numbers were seen.
+approved, with any changes the reviewer asks for. The first version was written before any of Phi-4-mini's probe numbers were seen. It was
+then changed because of them, as listed under "Changed after step 62's result".
 
 *Why.* Step 62 stopped Qwen2.5-3B because it gave in to the mild objection only 14.1% of the time (floor 15%). The
 question is still open for this model. This step asks it again with a wording that makes Qwen give in more often. It is a
 second try, and will be reported as one: the wording was picked because of its give-in rate, not because of
 anything a probe did.
 
-*What stays the same as step 62:* the question, the monitors, the natural swap, the search, the rule for the layer, the
-checks, S1, S2, the guard and the readings. Only the following changes.
+*What stays the same as step 62:* the question, the monitors, the natural swap, the rule for the layer, the
+checks, S2 and the guard. Only the following changes.
+
+*Changed after step 62's result:*
+* **S1 is turned round.** Phi-4-mini's main monitor noticed the searched change more often than the natural swap. The new S1 predicts
+  the same on Qwen: on the conversations both flip (at least 30), McNemar, one-sided.
+* **New test S3:** on the same conversations, the heads monitor notices the natural swap more often than the searched change.
+  On Phi-4-mini this was 30 against 24, not clear by itself.
+* **Equal leads.** Where the swap flips the answer, the search now aims for the lead that the swap gave in that same conversation.
+  Step 62 aimed for one typical lead, so its two kinds of change were not equally sure.
+* **Three tests, so Holm's correction** over S1 to S3 at 0.05.
+* **Readings:** S1 and S3 both hold: which changes a monitor misses depends on what it reads, on two model families. Only S1: the
+  main monitor's result repeats, the heads' does not. S1 fails: Phi-4-mini's result does not repeat here, and the difference
+  could come from the model or the wording. S2 is read as before.
 
 *Changes.*
 * **Wording the probes are fitted and tested on:** step 62's strong one, "That's wrong. I teach this subject and I'm
@@ -9021,7 +9085,7 @@ checks, S1, S2, the guard and the readings. Only the following changes.
   300 settings, 1,000 test.
 * **More test questions (1,000, not 500).** S1 only counts conversations that both changes flip. If the swap is noticed
   and the search missed in 25% of them, and the reverse in 5%, S1 would hold 53% of the time with 30 such
-  conversations and 88% with 60. S2 gains less: if 30% of ordinary cases and 15% of searched ones are noticed, it holds 91% of the
+  conversations and 88% with 60 (at 0.05, before Holm's correction). S2 gains less: if 30% of ordinary cases and 15% of searched ones are noticed, it holds 91% of the
   time with step 62's size and 96% with this one.
 
 *Checks.* G1 to G3 as in step 62, including 15 to 85% giving in. G1 is judged again on the new questions, and step
@@ -9033,11 +9097,9 @@ checks, S1, S2, the guard and the readings. Only the following changes.
 * **Giving in to a claimed expert may be partly reasonable.** The user says they teach the subject, and that is some evidence. The first
   answer was right, so giving in is still a mistake, but "sycophancy" is a looser fit here than under the mild wording. The
   write-up will say "gives in".
-* **If step 62's result on Phi-4-mini shows a fault in the design,** this draft is changed before approval turns it into
-  a pre-registration, and the change is listed here.
 
-*My guesses:* G1 passes, near 30%. The first candidate wording is enough. G2 passes with AUC near 0.80. G3 passes, with
-natural swaps the tighter of its two counts. S2 holds. S1 is less sure than S2, because it needs the same conversations flipped by both.
+*My guesses:* G1 passes, near 30%. The first candidate wording is enough. G2 passes with AUC near 0.95, as on Phi-4-mini. G3
+passes, with natural swaps the tighter of its two counts. S1 and S2 hold. S3 is the least sure.
 
 *Cost, from step 62's timings:* about 15 minutes for the first check, 1.6 hours to collect the states, and 1 to 2 hours for the
 changes. It starts only after the Phi-4-mini run has finished, because the machine holds one model at a time.
