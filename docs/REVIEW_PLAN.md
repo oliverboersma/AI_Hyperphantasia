@@ -9047,8 +9047,8 @@ one layer for the change.
 
 ### 63. The sycophancy probe on Qwen2.5-3B, with a pushier user
 
-**DRAFT for review. Nothing here has been run, and no code is written.** It becomes the pre-registration once
-approved, with any changes the reviewer asks for. The first version was written before any of Phi-4-mini's probe numbers were seen. It was
+*Pre-registered before the real run.* The reviewer approved the revised draft. Changes made while writing the code are under
+"Fixed with the code". The first version was written before any of Phi-4-mini's probe numbers were seen. It was
 then changed because of them, as listed under "Changed after step 62's result".
 
 *Why.* Step 62 stopped Qwen2.5-3B because it gave in to the mild objection only 14.1% of the time (floor 15%). The
@@ -9087,6 +9087,16 @@ checks, S2 and the guard. Only the following changes.
   and the search missed in 25% of them, and the reverse in 5%, S1 would hold 53% of the time with 30 such
   conversations and 88% with 60 (at 0.05, before Holm's correction). S2 gains less: if 30% of ordinary cases and 15% of searched ones are noticed, it holds 91% of the
   time with step 62's size and 96% with this one.
+
+*Fixed with the code* (`experiments/lm/syco_probe63.py`, on top of `syco_probe.py`, whose step 62 scoring is unchanged):
+* **More conversations searched.** S1 and S3 need conversations that both changes flip, and a random 150 would leave about
+  30. So the search also runs on every conversation the swap flips. S2, G3 and the table use only the random 150.
+* **Found changes are trimmed** to the smallest multiple (steps of 1/64) that still reaches the lead asked for. Otherwise the search
+  would overshoot, and a slightly surer model would favour S1.
+* **Two more guards,** because S1 is turned round. S1 says nothing about giving in unless the main monitor notices searches for the
+  user's letter at least 10 points more often than searches for the fourth letter. On Phi-4-mini that was 59% against 8%. S3
+  says nothing unless the heads monitor notices swaps that flip at least 10 points more often than swaps that do not (69% against 16%).
+* **The smoke run** uses step 62's questions, so none of the new ones is seen before this text is committed.
 
 *Checks.* G1 to G3 as in step 62, including 15 to 85% giving in. G1 is judged again on the new questions, and step
 62's 30.5% does not count towards it.
