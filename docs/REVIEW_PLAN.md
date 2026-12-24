@@ -8747,6 +8747,57 @@ accurate probe of what a model represents is not a check on what it will say. Th
 * W1 compares changes of different sizes.
 * Changes found on an English prompt, two models of one family, one layer and one token each.
 
+### 61. Say vs See: the word reading on fresh riddles, and its mirror in Chinese
+
+*Pre-registered before any search on these riddles* (approved by the reviewer as the last Say vs See
+experiment).
+
+*Why.* In step 60, changes found for B's English name, at twice their size, gave B in English even when the
+question asked for Chinese (45 riddles against 4, and 26 against 2). That was not a test. It could also be
+a general push toward English, the main language of these prompts, rather than a push toward one word.
+
+*Setup.*
+* **Riddles:** step 57's 100 riddles that steps 58 to 60 did not use, with step 57's B for each. One is
+  left out on each model because its unmoved answer already names B. So 99 per model.
+* **Two searches per riddle,** in the whole state only, with step 58's layer, token, ladder, step size and
+  30 steps per rung:
+  * E: under the English question, for B's English name;
+  * Z: under the Chinese question (step 60's), for B's Chinese name. Success means that the greedy reply
+    names B in Chinese and does not name A.
+  * Both budgets are shares of the same whole move, from step 57.
+* **The move:** each change found is doubled and added under the *other* question. Doubling is fixed now,
+  from step 60.
+
+*Check.* **C0:** run again alone, the change still names B under its own question in at least 95%. Step
+60's miss came from batches, so this time each riddle runs alone.
+
+*The tests* (one-sided exact, over the riddles where the change was found, p < 0.05, at least 30 found):
+* **T1 (step 60 again):** under the Chinese question, the doubled E changes give B in English more often
+  than in Chinese.
+* **T2 (the mirror):** under the English question, the doubled Z changes give B in Chinese more often than
+  in English.
+* A reply with both names counts for the language the question asked for, which works against both tests.
+
+*Reading, fixed now:*
+* **Both hold:** the changes push the word in the language they were found in.
+* **Only T1:** step 60's result may be a general push toward English.
+* **Only T2:** step 60's doubled result does not repeat.
+* **Neither:** the word reading is not supported.
+
+*What this cannot settle.* "The object, plus a push toward the language of the search" predicts the same
+two results as "the word". Two reported measures speak to it: the kind question under doubled changes, and
+whether the E and Z changes of one riddle point the same way, more than those of riddles with different
+objects. An object shared by both should make them alike.
+
+*Reported, not tested:* both changes at their own size; the natural swap in both directions, which must
+name B in the language asked for if the comparison is to mean anything; the riddles never reached, in both
+languages.
+
+*My guesses:* C0 holds. T1 and T2 hold on both models. The mirror is the less certain, because the English
+prompt may pull replies back to English.
+
+*Cost:* about 4 hours for both models. A run stopped by a restart resumes from the saved searches.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
