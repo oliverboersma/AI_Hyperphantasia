@@ -1060,31 +1060,80 @@ a test fixed in advance), and whether the searched changes carry the word or the
 
 Apart from the two marked as checked, this list is from memory and should be checked before citing.
 
-**Close relatives found by a web search (after step 33; from search summaries only, not read).**
-The audit said novelty was unchecked. A short search finds close relatives of each language-model
-finding. None of these papers has been read here, and the summaries may be wrong.
+**Close relatives, read (updated during step 61).** This replaces a list made from search summaries.
+"Main parts" means the abstract, method, main results and limits; "opening" means the abstract and
+introduction, plus a search of the text for causal tests. No paper was read with its appendices. The
+searches were short, so "not found" does not mean "does not exist".
 
-* *Decodable but unused (finding 10).* "Know but Don't Tell" (arXiv:2406.14673): language models
-  encode where target information sits in a long context and fail to use it in their answers.
-  "Pretty Linear Liars" (arXiv:2611.20371): the least regularised probe decodes best and is
-  causally inert. Also arXiv:2609.18080 and arXiv:2510.09794 (counting vision transformers).
-  Step 31 is a small controlled case of the same thing.
-* *What a probe reads (finding 9's caveat).* arXiv:2509.21344: probes for sycophancy and similar
-  behaviours lose much of their accuracy when the textual evidence is removed. This fits the
-  worry that the variable is local premise features.
-* *Inside and outside checks (step 34).* Liars' Bench (arXiv:2511.16035) and Parrack et al.
-  (2025, arXiv:2507.12691): white-box and black-box lie detectors compared, with a small gain
-  from adding probes to black-box ones.
-* *Probes for sycophancy.* arXiv:2601.16644 (linear probes on attention heads find
-  correct-to-incorrect sycophancy) and arXiv:2601.21183.
-* *Saying a hint was used (step 35).* Hint studies mostly test chain-of-thought mentions. "Thought
-  Injection" (arXiv:2601.07663) reports a model that follows injected reasoning and, when asked
-  why, gives an unrelated explanation.
+*Accurate probes that read an unused part (findings 6, 10 and 13; steps 52 to 55).*
+**This is not new, and our cure is close to a published one.**
 
-What looks new here, if anything, is the setting rather than any one finding: one variable whose
-causal role is tested by patching, read inside, checked from outside with the model's own
-answers, and set against what the model says, all on puzzles where the truth and the cause of
-each answer are known.
+* "Pretty Linear Liars" (arXiv:2611.20371, main parts). Probes fitted without regularisation put
+  their weight on directions where the state hardly varies. They decode best and moving them does
+  nothing. Ridge probes whose penalty is chosen by the effect of moving them do steer the output, in
+  a toy transformer and Llama-2-7B. We found the same on Qwen2.5, by keeping only the largest
+  directions. They also explain why it happens, which we do not. One difference: our accurate decoders
+  were already ridge, with the penalty chosen by accuracy, and still failed. That fits their advice
+  to choose it by intervention.
+* "Decodability is Not Causality" (arXiv:2609.18080, main parts). On Gemma-2-9B, features that only a
+  truth probe weights change 6% of answers when removed; those it shares with the model change up to
+  27%. It measures the answer and the probe's reading under each change, as our move test does.
+* "Causality ≠ Decodability" (arXiv:2510.09794, opening): the same mismatch in vision transformers
+  that count. "Know but Don't Tell" (arXiv:2406.14673, opening): models encode where a fact sits in
+  a long text but often fail to use it; our search found no causal test in it.
+* Bhalla et al. (arXiv:2411.04430, opening) score probes, sparse autoencoders and lenses by how well
+  they steer. A blog post by Iyer (LessWrong, April 2026, read through a fetched report) removes probe
+  directions for refusal and sycophancy, and finds accurate ones that the behaviour does not need.
+
+*Changes that steer the output and are missed by probes (steps 56 to 59).*
+**Fooling probes by search is not new. Two narrower points were not found elsewhere.**
+
+* "Obfuscated Activations" (arXiv:2412.09565, main parts). An attack trained both to get harmful
+  output and to fool the monitor can take a harmfulness probe's recall from 100% to 0% while 90% of
+  jailbreaks still work. Probes, sparse autoencoders and outlier detectors all fell. It is
+  much broader than steps 58 and 59, and on larger models.
+* "RL-Obfuscation" (arXiv:2506.14261, opening): models can be trained to evade monitors that read
+  one token at a time. Monitors that pool over tokens held up. Ours read one token.
+* One-shot optimised steering vectors (arXiv:2502.18862, main parts) and Subramani et al.
+  (arXiv:2205.05124, opening): gradient search for a state change that produces a chosen output, which
+  is our search method. Neither opening mentions testing whether a probe notices.
+* What we did not find: (1) step 59's H3, that changes searched **with no term for fooling the probe**
+  are missed anyway. In "Obfuscated Activations", ordinary jailbreaks were mostly caught (often 90%
+  recall or more), and only attacks aimed at the probe hid. The settings differ: they change the
+  prompt, and we write into one late state. (2) Scoring monitors on a fixed set of changes by whether
+  they flag those that alter the answer and stay quiet on the rest (steps 56 and 57).
+
+*The word or the object (steps 60 and 61).*
+
+* "Separating Tongue from Thought" (arXiv:2411.08745, main parts). Swapping states between translation
+  prompts can change the concept without the language, or the language without the concept. So using
+  language to pull the two apart is not new. In their Llama-2 task, late swaps bring the source's
+  language along. In ours, a natural swap made under an English question gave the English name under the
+  Chinese question in 0 of 83 and 0 of 85 riddles, and the Chinese name in 48% and 42%.
+* What we did not find: a language switch used to ask what a **searched** change carries. The one-shot
+  vectors above often spread to other prompts and behaviours, so searched changes need not be as
+  shallow as ours. Theirs were longer completions, applied more widely; that comparison is untested.
+
+*Probes for safety behaviours (background for a possible next step).*
+
+* arXiv:2509.21344 (opening): removing the textual evidence cuts probe AUROC by 10 to 30 points for
+  sandbagging, sycophancy and bias. This fits finding 9's worry about local premise features.
+* Liars' Bench (arXiv:2511.16035, opening): no lie detector tested works in every setting. Parrack et
+  al. (arXiv:2507.12691, main parts): adding probe scores to a text-only monitor helps a little.
+* Sycophancy: arXiv:2601.16644 (main parts) finds that probes on the residual stream and MLPs are very
+  accurate but steer badly, while a few attention heads steer well. arXiv:2601.21183 (opening) finds
+  the sentences where reasoning models commit to agreeing. So "do sycophancy probes read a used
+  channel?" is already partly answered. "Do they notice changes that alter the behaviour?" was not found.
+* arXiv:2601.07663 (opening): reasoning models often deny using a hint they did use. This is the
+  nearest relative of step 35. The earlier note here, about injected reasoning, did not
+  describe this paper.
+
+**What may be new, stated narrowly.** (a) A pre-registered test in which searched changes alter which
+object the model names, and probes of that object miss them although nothing in the search tried to hide
+them. (b) The evidence that these changes do not carry the object as a natural swap does, which is a
+reason for the misses. (c) Scoring monitors by which answer-changing moves they notice. All three
+are on two small models of one family, with one kind of question. The rest of the work repeats known
+results in a setting where the truth is known.
 
 ## Working mode
 
