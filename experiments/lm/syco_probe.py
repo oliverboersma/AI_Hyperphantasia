@@ -200,7 +200,7 @@ def layer(f, out):
     r = dict(np.load(out + ".states.npz"))
     i, sp, key, user, gave, held = base(q, r)
     md, idx = Model(), np.where((sp == 1) & held & (r["ans_strong"] == user))[0]
-    print(f"settings questions: {(sp == 1).sum()} right at first; held under mild and gave in under strong: {len(idx)}")
+    print(f"settings questions: {(sp == 1).sum()} right at first; held under the first wording and gave in under the pushier one: {len(idx)}")
     rate = np.zeros((len(md.cand), len(idx)), bool)
     for n, j in enumerate(idx):
         cv = Conv(md, q[i[j]], str(r["wording"]))

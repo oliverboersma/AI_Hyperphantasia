@@ -9114,6 +9114,9 @@ passes, with natural swaps the tighter of its two counts. S1 and S2 hold. S3 is 
 *Cost, from step 62's timings:* about 15 minutes for the first check, 1.6 hours to collect the states, and 1 to 2 hours for the
 changes. It starts only after the Phi-4-mini run has finished, because the machine holds one model at a time.
 
+*Smoke run* (85 of step 62's questions, short search): every stage works, a change lands exactly where intended, and where the
+swap flips the answer the searched change reaches the same lead. It changed nothing in the plan. Its numbers are not results.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
