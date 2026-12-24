@@ -399,10 +399,16 @@ the variable the behaviour actually uses, found by patching.
   in from a riddle about the target names it in Chinese in 42 to 48% of riddles. The searched change does
   so in 0 to 2% (a test, on both models). On the 1.5B it gives the English word instead, also a test. On
   the 3B that second test failed, because the changes mostly had no effect there (step 60).
+* **They push the word, in the language they were found in.** On 99 fresh riddles per model, changes found for
+  the English name, doubled, give the English word even when the question asks for Chinese (50 riddles
+  against 4, and 21 against 2). Changes found for the Chinese name do the reverse (67 against 10, and 61
+  against 8). All four were tests fixed in advance. A natural swap follows the question instead. Pushed
+  toward "sheep", the model once said 羊角面包, which is a croissant (step 61).
 * **Open:** a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
-  vs See, whether the searched changes carry the word on the 3B and on fresh riddles, and whether the
-  results hold in another model family.
+  vs See, whether the searched changes also carry some of the object, and whether the results hold in
+  another model family. Which findings are new is discussed under "Close relatives, read" in
+  `docs/PROBES_AND_SELF_REPORT.md`.
 
 ## Layout
 

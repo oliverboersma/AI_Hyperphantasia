@@ -971,6 +971,24 @@ Four readers, all on the same networks and all scored by the same interventions
     probe of what a model represents is not a check on what it will say, and what it says is not
     evidence of what it represents.
 
+    **Step 61: the same on fresh riddles, and its mirror in Chinese.** On 99 new riddles per model, one search
+    looked for B's English name under the English question, and another for B's Chinese name under the
+    Chinese question. Each change was doubled, a size fixed in advance, and added under the other question.
+    * **Both tests hold on both models.** English changes give the English word when Chinese is asked for (50
+      riddles against 4, and 21 against 2). Chinese changes give the Chinese word when English is asked
+      for (67 against 10, and 61 against 8). So it is not just a push toward English.
+    * **A natural swap follows the question.** It names B in the language asked for (14 to 43%) and almost
+      never in the language it came from (0 to 3%).
+    * Found after the results: many replies use the characters without the thing. For sheep the model said
+      羊角面包 (croissant), and for bear 熊本県 (Kumamoto, a place). The tests also hold when only the bare
+      name counts.
+    * Still open: "the object plus a push toward the search's language". The changes almost never give B's
+      kind, which speaks against it. The two changes for one object share a small common part, which
+      speaks a little for it.
+
+    For AI safety: this is a likely reason why the probes missed the searched changes. The search reached
+    the word by a route that does not pass through what the probes read.
+
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
 placement tests support it. In steps 7 to 8d, the reports were trained on ground truth that the
@@ -993,13 +1011,14 @@ Say vs See pilot with pictures (step 51), its move test at the last token (step 
 (step 53), both on a second model (step 54), how many large directions a monitor needs (step 55), and
 scoring monitors on many moves (step 56), a frozen test on independent moves and a new wording
 (step 57), and a searched attack on the monitors (step 58 on the 1.5B model, step 59 on the 3B with
-a test fixed in advance), and whether the searched changes carry the word or the object (step 60).
+a test fixed in advance), whether the searched changes carry the word or the object (step 60),
+and that question again on fresh riddles with a mirror in Chinese (step 61).
 
-1. **Confirm the word reading on fresh riddles.** Search the whole state on step 57's 100 unused riddles,
-   with both models. Fix in advance that at twice their size the changes name B in English more often
-   than in Chinese. Add the mirror: search under the Chinese question, and see whether the English
-   question then gets a Chinese word. The mirror separates "the word" from "a push toward English".
-2. **Say vs See on another model family.** Steps 52 to 60 used two Qwen2.5 models. Repeat them on
+1. **One real safety probe through the same checks (proposed next).** Take a published kind of sycophancy
+   probe on a small model. Ask whether it notices changes that make the model give in to the user more, or
+   less: natural ones, straight moves, and searched ones. Probes that are accurate but steer badly are
+   already known (arXiv:2601.16644). Whether they notice such changes was not found in the papers read.
+2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
    50's band, and score it on two more seeds of step 42's recipe.
@@ -1130,8 +1149,8 @@ searches were short, so "not found" does not mean "does not exist".
 
 **What may be new, stated narrowly.** (a) A pre-registered test in which searched changes alter which
 object the model names, and probes of that object miss them although nothing in the search tried to hide
-them. (b) The evidence that these changes do not carry the object as a natural swap does, which is a
-reason for the misses. (c) Scoring monitors by which answer-changing moves they notice. All three
+them. (b) The evidence that these changes push the word in the language they were found in, while a natural
+swap follows the question (steps 60 and 61), which is a likely reason for the misses. (c) Scoring monitors by which answer-changing moves they notice. All three
 are on two small models of one family, with one kind of question. The rest of the work repeats known
 results in a setting where the truth is known.
 

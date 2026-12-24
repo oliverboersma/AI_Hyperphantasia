@@ -1,5 +1,7 @@
 # Handoff after step 60 (word or object, both Qwen models)
 
+**Superseded by `docs/HANDOFF_step61.md`.** Its files and commands for step 60 still hold.
+
 This replaces `docs/HANDOFF_step59.md` for the current state.
 
 ## Where things stand

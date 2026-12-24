@@ -8798,6 +8798,75 @@ prompt may pull replies back to English.
 
 *Cost:* about 4 hours for both models. A run stopped by a restart resumes from the saved searches.
 
+*Results.* A smoke run came first (1.5B, 3 riddles, 6 steps per rung) and changed nothing. The searches and
+moves took about 80 minutes on the 1.5B and 2 hours on the 3B. A restart stopped the 3B run at riddle 49; it resumed
+from the saved searches. The scoring gives the same output in a clean directory. Files:
+`experiments/lm/say_see_mirror.py`, `say_see_mirror_qwen{1.5b,3b}.npz` and `.out.txt`.
+
+**The search:** the English name was reached in 88 (1.5B) and 90 (3B) of 99 riddles, the Chinese name in
+99 on both. **Check C0 holds:** run again alone, every one of the 376 changes still names B.
+
+**Doubled changes, under the other question** (share of riddles with the change found):
+
+| | 1.5B: B in the search's language | B in the language asked for | 3B: B in the search's language | B in the language asked for |
+|---|---|---|---|---|
+| English search, Chinese question | **0.58** | 0.05 | **0.24** | 0.02 |
+| Chinese search, English question | **0.74** | 0.10 | **0.68** | 0.08 |
+| natural swap, Chinese question | 0.00 | 0.43 | 0.03 | 0.38 |
+| natural swap, English question | 0.00 | 0.20 | 0.02 | 0.14 |
+
+**The tests** (a reply with both names counts for the language asked for):
+
+| | 1.5B | 3B |
+|---|---|---|
+| T1: English changes give the English word | holds, 50 against 4, p = 2e-11 | holds, 21 against 2, p = 3e-5 |
+| T2: Chinese changes give the Chinese word | holds, 67 against 10, p = 9e-12 | holds, 61 against 8, p = 2e-11 |
+| reading fixed in advance | the changes push the word in the language they were found in | the same |
+
+*Scored against my guesses:* all right. I called the mirror the less certain one; it was the stronger.
+
+*Reported, not tested:*
+* **At their own size the changes do little:** 13 against 1 and 7 against 4 on the 1.5B, 3 against 1 and
+  10 against 3 on the 3B.
+* **The natural swap follows the question.** It names B in the language asked for, and almost never in the
+  language it came from. It is about five times the size of a searched change, before doubling.
+* **Kind question.** Doubled changes knock out A's kind (from 0.79 to 0.24 and 0.40 on the 1.5B, from
+  0.83 to 0.51 and 0.55 on the 3B) but hardly ever give B's kind (0.01 to 0.06, against 0.01 to 0.02 with
+  no change). The natural swap gave B's kind in only 11 to 20% in step 60, so this is weak evidence
+  against the object being there.
+* **Do the two changes for one riddle point the same way? A little.** The cosine is 0.26 and 0.22 for the
+  same riddle, 0.14 and 0.13 for other riddles with the same B, and 0.06 and 0.04 for other riddles with
+  another B. So there is a small part that goes with B in both languages. It could be the object, or the
+  English and Chinese names lying near each other in the model's output layer.
+* **Never reached (English only):** 11 and 9 riddles, all B's name running on into another word, such as
+  "Bushtit" for bus and "Catapult" for cat.
+
+*Added after the results:*
+* **Not a few lucky objects.** B is one of 44 objects over the 99 riddles. Taking one riddle per B, 1,000
+  times, T2 is below 0.05 every time on both models. T1 is every time on the 1.5B and 95% of the time on
+  the 3B.
+* **The parser is generous, and the result does not need it.** It counts a reply that contains B's name,
+  even inside another word. Counting only the bare name for the search's language, and any naming for the
+  asked one, all four still hold: 24 against 4 and 33 against 10 (1.5B), 12 against 2 and 25 against 8 (3B).
+* **Many replies use the characters without the thing.** For sheep, 羊角面包 (croissant, literally "goat-horn
+  bread"). For bear, 熊本県 (Kumamoto, a place in Japan). For horse, 马卡龙 (macaron). For zebra, 斑马线
+  (a crosswalk). For couch, "couch potato". These were picked by eye, not counted.
+
+*What step 61 shows.* On fresh riddles and both models, a searched change pushes the name in the language it
+was found in, even when the question asks for the other. A general push toward English cannot explain the
+Chinese half. A natural swap follows the question instead.
+
+*For AI safety.* This gives a likely reason for the misses in step 59. The search found a way to the word that
+does not go through what the probes read. A probe of what a model represents can be accurate, and honest
+about the state, and still not warn about what the model will say.
+
+*Limits.*
+* **"The object plus a push toward the search's language" is still possible.** The kind question speaks
+  against it and the shared part of the two changes speaks a little for it. Neither is a test.
+* Clear only at twice the size, which was fixed in advance from step 60.
+* The monitors were not run on these changes. The link to their misses comes from steps 58 to 60.
+* Two models of one family, one layer and one token each, and an attacker who writes into the state.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

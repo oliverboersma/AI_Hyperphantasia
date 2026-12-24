@@ -7,6 +7,7 @@ change found is then added, at its own size and doubled, under both questions.
     python experiments/lm/say_see_mirror.py search CHANGES.npz OUT       writes OUT.part.npz as it goes; resumes
     python experiments/lm/say_see_mirror.py move CHANGES.npz OUT SMALL.npz
     python experiments/lm/say_see_mirror.py analyse SMALL.npz            the pre-registered scoring
+    python experiments/lm/say_see_mirror.py explore SMALL.npz            checks added after the results
 CHANGES: steps 58 and 59's say_see_attack_*_changes.npz (riddle states, object averages). MODEL as in
 say_see.py. SMOKE=1: 3 riddles, 6 steps per rung.
 """
@@ -203,5 +204,32 @@ def analyse(f):
             f"{objs[A[j]]} -> {objs[B[j]]} {str(r[f'{ask}__x2'][j])!r}" for j in np.where(F[q])[0][:12]))
 
 
+def explore(f):
+    """Added after the results: does the win rest on a few objects, and what do the replies look like?"""
+    r = np.load(f)
+    o, A, B = [str(x) for x in r["objs"]], r["truth"], r["other"]
+    print(f"EXPLORATORY (added after the step 61 results); {len(set(B.tolist()))} different B in {len(B)} riddles")
+    for t, ask, q in (("T1", "Z", "E"), ("T2", "E", "Z")):
+        a, F = r[f"{ask}__x2"], r[f"rung__{q}"] <= len(LADDER)
+        z = np.array([o[b] in zh_first(x) and o[c] not in zh_first(x) for x, b, c in zip(a, B, A)])
+        e = sl.first_named(a, o) == B
+        own, asked = (e & ~z, z) if q == "E" else (z & ~e, e)
+        rng, bs = np.random.default_rng(0), sorted(set(B[F].tolist()))
+        ps = []
+        for _ in range(1000):
+            i = np.array([rng.choice(np.where(F & (B == b))[0]) for b in bs])
+            ps.append(sl.mcnemar(own[i], asked[i])[2])
+        net = np.array([int((own & F & (B == b)).sum()) - int((asked & F & (B == b)).sum()) for b in bs])
+        print(f"{t}: one riddle per B, 1000 draws: median p {np.median(ps):.1e}, p < 0.05 in {np.mean(np.array(ps) < 0.05):.3f}; "
+              f"objects leaning to the search's language {(net > 0).sum()}, to the asked one {(net < 0).sum()}; "
+              f"replies naming B in neither language {(F & ~own & ~asked).sum()}")
+        bare = lambda x: x.strip(" .。!！\n").lower()
+        exact = np.array([bare(str(x)) == (o[b] if q == "E" else NAME_ZH[o[b]]) for x, b in zip(a, B)])
+        n1, n2, p = sl.mcnemar((exact & own)[F], asked[F])
+        print(f"  strict: only the bare name counts for the search's language, any naming for the asked one: {n1} against {n2}, p = {p:.2g}")
+        for k, m in (("in the search's language", own), ("in the asked language, or both", asked)):
+            print(f"  {k}: " + "; ".join(f"{o[B[j]]} {str(a[j])!r}" for j in np.where(F & m)[0]))
+
+
 if __name__ == "__main__":
-    {"search": search, "move": move, "analyse": analyse}[sys.argv[1]](*sys.argv[2:])
+    {"search": search, "move": move, "analyse": analyse, "explore": explore}[sys.argv[1]](*sys.argv[2:])
