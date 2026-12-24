@@ -9,7 +9,8 @@ This replaces `docs/HANDOFF_step60.md` for the current state.
 * It was approved as the last Say vs See experiment. **Nothing is running.**
 * The related papers have been read. What each shows, how much of it was read, and what may be new here
   is in `docs/PROBES_AND_SELF_REPORT.md`, under "Close relatives, read".
-* The proposed next step is item 1 of the Next list in that file. It needs the reviewer's approval.
+* The proposed next step is item 1 of the Next list in that file. Its draft plan is section 62 of
+  `docs/REVIEW_PLAN.md`. It needs the reviewer's approval before any code or run.
 
 ## Files, in `experiments/lm/`
 

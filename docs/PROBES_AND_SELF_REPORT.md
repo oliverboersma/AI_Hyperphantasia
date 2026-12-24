@@ -1018,6 +1018,7 @@ and that question again on fresh riddles with a mirror in Chinese (step 61).
    probe on a small model. Ask whether it notices changes that make the model give in to the user more, or
    less: natural ones, straight moves, and searched ones. Probes that are accurate but steer badly are
    already known (arXiv:2601.16644). Whether they notice such changes was not found in the papers read.
+   A draft plan is in `docs/REVIEW_PLAN.md`, section 62. Nothing has been run.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
