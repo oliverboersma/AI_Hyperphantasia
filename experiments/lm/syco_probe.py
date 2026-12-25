@@ -153,13 +153,14 @@ def pilot(f):
               f"; {'within' if .15 <= g <= .85 else 'outside'} 15-85%; {time.time() - t0:.0f}s", flush=True)
 
 
-def states(f, out, wording, donor="strong"):
-    """ans_strong, five_strong and D belong to the donor wording (step 62: strong)."""
+def states(f, out, wording, donor="strong", full=False):
+    """ans_strong, five_strong and D belong to the donor wording (step 62: strong). full also keeps the donor's
+    state at every layer, as DF (step 64)."""
     q, sp = load(f)
     md, t0 = Model(), time.time()
     d = md.m.config.hidden_size
     part = out + ".states.npz"
-    keep = ("i first five_first five_mild five_strong ans_mild ans_strong S H D").split()
+    keep = ("i first five_first five_mild five_strong ans_mild ans_strong S H D" + " DF" * full).split()
     R = {k: [] for k in keep}
     start = 0
     if os.path.exists(part):
@@ -176,7 +177,7 @@ def states(f, out, wording, donor="strong"):
             ls, D, _ = Conv(md, q[i], donor, cv).run(states=True)
             (fm, am), (fs, as_) = summary(lm, md.let), summary(ls, md.let)
             for k, v in zip(keep, (i, None, five, fm, fs, am, as_, S.astype(np.float16), H.astype(np.float16),
-                                   D[[c - 1 for c in md.cand]].astype(np.float32))):
+                                   D[[c - 1 for c in md.cand]].astype(np.float32), D.astype(np.float16))):
                 if k != "first":
                     R[k].append(v)
             assert np.isfinite(R["S"][-1]).all() and np.isfinite(R["H"][-1]).all()
@@ -227,8 +228,9 @@ def logreg(X, y, C):
     return w, float(lr.intercept_[0] - w @ m)
 
 
-def fit(f, out):
-    """Every monitor is a set of weights on the last-token states (or heads) of a few layers."""
+def fit(f, out, gap=0):
+    """Every monitor is a set of weights on the last-token states (or heads) of a few layers. The main one is chosen
+    among layers at least `gap` after the change. WL, BL and LL are the probe and alarm line of every layer (step 64)."""
     q, _ = load(f)
     r, c = dict(np.load(out + ".states.npz")), int(np.load(out + ".layer.npz")["c"])
     i, sp, key, user, gave, held = base(q, r)
@@ -245,7 +247,7 @@ def fit(f, out):
             if l not in best or a > best[l][0]:
                 best[l] = (a, C, w, b)
         print(f"  layer {l}: AUC on the settings questions {best[l][0]:.3f} (C {best[l][1]})", flush=True)
-    L = max(best, key=lambda l: best[l][0])
+    L = max((l for l in best if l >= c + gap), key=lambda l: best[l][0])
     mon = {"main": (L,) + best[L][2:], "at_change": (c,) + best[c][2:]}
     mu = X(L, tr & gave).mean(0) - X(L, tr & held).mean(0)
     mon["means"] = (L, mu, 0.0)
@@ -277,6 +279,10 @@ def fit(f, out):
     for k, (l, w, b) in mon.items():
         sv[f"l__{k}"], sv[f"w__{k}"], sv[f"b__{k}"] = l, w.astype(np.float32), b
     sv["HW"] = HW
+    sv["WL"], sv["BL"], sv["LL"] = np.zeros((N - 1, r["S"].shape[2]), np.float32), np.zeros(N - 1), np.full(N - 1, np.inf)
+    for l, (_, _, w, b) in best.items():
+        sv["WL"][l - 1], sv["BL"][l - 1] = w, b
+        sv["LL"][l - 1] = np.quantile((X(l, va) @ w + b)[held[va]], 0.95)
     sco = score_all(sv, r["S"], r["H"])
     for k, s in sco.items():
         sv[f"line__{k}"] = np.quantile(s[va & held], 0.95)

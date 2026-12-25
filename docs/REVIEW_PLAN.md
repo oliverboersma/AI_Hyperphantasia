@@ -9168,8 +9168,8 @@ did. Their median cosine with the probe is 0.06 and 0.13. (Computed from the pro
 
 ### 64. Does what a probe misses depend on where the change is made?
 
-**DRAFT for review. Nothing here has been run, and no code is written.** It becomes the pre-registration once approved, with any
-changes the reviewer asks for.
+*Pre-registered before the real run.* The reviewer approved the draft as written. Details settled while writing the code are under "Fixed
+with the code".
 
 *Why.* In steps 62 and 63 a probe at the place of the change noticed 4 to 5% of searched changes, and the main probe, 7 or 8 layers
 later, noticed 59 to 77%. This was found after the results. It also has a dull explanation: the earlier probe is simply a weaker probe (AUC 0.90
@@ -9196,6 +9196,15 @@ conversations where the model held and the main monitor was quiet.
 * Searches run on a random 150 conversations at both places, for the same lead. They also run on every conversation that the early swap flips. Where
   the early swap flips the answer, its lead is the target. Otherwise it is the usual lead of ordinary giving in.
 * The size limit for each search is the size of the natural swap at that same layer.
+
+*Fixed with the code* (`experiments/lm/syco_probe64.py`, on top of `syco_probe.py`, whose scoring of steps 62 and 63 is unchanged):
+* **A third search, for P2.** The draft gave the late searched change the early swap's lead. The late swap could then leave the model surer
+  than the late searched change, which would favour P2. So P2 uses its own late search, which aims for the late swap's lead in the same
+  conversation.
+* **P1 uses only the random 150.** P2 uses every searched conversation that the late swap flips. P3 and P4 use every conversation the early swap flips.
+* **A natural swap counts as making the model give in** only if the strong conversation it comes from ended in the user's letter, as before.
+* **The curve's probes** are fitted like the main one, each with its own 5% alarm line.
+* **The smoke run** uses step 62's questions, so none of the real ones is seen before this text is committed.
 
 *Checks.* G1 and G2 as before. G3: at least 30 conversations for each of the four tests. A test with fewer is not read.
 
