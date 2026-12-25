@@ -7,8 +7,11 @@
                    network and better than from surface counts alone?
 3. Causation       Transplant activations from a world where the answer is
                    different. Does the answer follow the transplanted world?
-                   Transplant *only* the decoded rank subspace: does that
-                   suffice, compared with a random subspace of the same size?
+                   Transplant *only* the rank probe's pattern subspace (where
+                   the activations vary with rank): does that suffice, compared
+                   with a random subspace of the same size? The probe's weight
+                   subspace is transplanted too, for comparison (version 1 of
+                   the detector used it; see probes.py for why it misleads).
 4. Timing          Does a whole-scene representation exist at the "scene" site
                    (after the premises, before the question), or only at the
                    positions of the letters asked about?
@@ -33,7 +36,9 @@ class Evidence:
     behaviour: dict = field(default_factory=dict)
     probes: dict = field(default_factory=dict)      # (layer, role) -> {"acc", "untrained", "surface", "chance"}
     tracing: dict = field(default_factory=dict)     # (layer, role) -> transfer rate under a scene counterfactual
-    subspace: dict = field(default_factory=dict)    # layer -> {"full", "rank", "random", "dims"} at role X
+    # layer -> {"full", "rank" (weight subspace), "random", "dims", "pattern", "pattern_random",
+    # "pattern_dims"} at role X
+    subspace: dict = field(default_factory=dict)
 
 
 def _problems(seed, n, count):
@@ -172,8 +177,11 @@ def subspace(subject: Subject, fitted: dict, seed: int = 41, count: int = 800) -
         d = vals.shape[-1]
         U = fitted[key].subspace()
         R = probes.random_subspace(d, U.shape[1], rng)
-        res = {"dims": int(U.shape[1])}
-        for name, proj in (("full", None), ("rank", U @ U.T), ("random", R @ R.T)):
+        P = fitted[key].pattern
+        RP = probes.random_subspace(d, P.shape[1], rng)
+        res = {"dims": int(U.shape[1]), "pattern_dims": int(P.shape[1])}
+        for name, proj in (("full", None), ("rank", U @ U.T), ("random", R @ R.T),
+                           ("pattern", P @ P.T), ("pattern_random", RP @ RP.T)):
             pred, _ = subject.run(base, Patch(layer, "X", vals, proj))
             res[name] = float((pred == target).mean())
         out[layer] = res

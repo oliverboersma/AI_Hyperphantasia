@@ -1,0 +1,46 @@
+plain-pos_seed0_steps8000_curriculum.pkl, x's site in the second question, layer 2
+
+A. Left-of, move only x (held-out pairs whose answers differ). Answer follows the source:
+  whole site (64 dims)   0.857
+  k=1   learned 0.768   random 0.059
+  k=2   learned 0.861   random 0.063
+  k=4   learned 0.861   random 0.098
+  k=8   learned 0.871   random 0.187
+
+B. Left-of, reordered world. Each hypothesis scored where its answer differs from the base:
+                              relations  coordinate
+  whole site                      0.476       0.785
+  learned (left-of), k=1          0.437       0.709
+  learned (left-of), k=8          0.494       0.815
+
+C. Position questions ('is x at position k?'); the source world puts x elsewhere.
+   Answer follows the source:
+  whole site                              0.753
+  k=1: learned on LEFT-OF only 0.586   learned on position questions 0.587   random 0.082
+       and the position-learned subspace on left-of move-x pairs: 0.696
+  k=2: learned on LEFT-OF only 0.740   learned on position questions 0.749   random 0.079
+       and the position-learned subspace on left-of move-x pairs: 0.829
+  overlap of the two learned subspaces, k=1: 0.890   (random pair: 0.003)
+  overlap of the two learned subspaces, k=2: 0.926   (random pair: 0.069)
+
+D. The left-of-learned direction by x's rank, at each question type's x site:
+   rank                0       1       2       3       4
+   left-of         11.88   -3.14   -2.86   -2.97  -15.41
+   position        12.02   -3.09   -2.81   -2.92  -15.33
+   rank correlation -0.716; beyond surface counts 0.010
+
+E. Placement: set x's code to its mean for rank r (cases where the answer must change)
+   left-of questions, answer changes as if x sat at r:
+   subspace                     r=0     r=1     r=2     r=3     r=4     overall
+   left-of-learned, k=1          0.982   0.372   0.591   0.580   0.936  0.774
+   left-of-learned, k=2          1.000   0.564   0.608   0.529   1.000  0.821
+   random direction              0.012   0.002   0.003   0.000   0.006  0.006
+   position questions:
+   left-of-learned, k=1   yes at r              0.977   0.298   0.469   0.304   0.687  0.547
+   left-of-learned, k=1   no at its real place  1.000   0.528   0.543   0.557   0.898  0.705
+   left-of-learned, k=2   yes at r              1.000   0.466   0.591   0.484   1.000  0.708
+   left-of-learned, k=2   no at its real place  1.000   0.704   0.693   0.708   1.000  0.821
+   position-learned, k=2  yes at r              1.000   0.496   0.587   0.506   0.997  0.717
+   position-learned, k=2  no at its real place  1.000   0.706   0.710   0.714   1.000  0.826
+   random direction       yes at r              0.000   0.009   0.014   0.005   0.001  0.006
+   random direction       no at its real place  0.015   0.005   0.004   0.006   0.011  0.008

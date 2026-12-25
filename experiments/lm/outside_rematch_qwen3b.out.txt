@@ -1,0 +1,26 @@
+model Qwen/Qwen2.5-3B-Instruct
+
+selection (30 + 30 puzzles): implied class right, per claim
+  family     end/none          end/true          end/false_end     end/false_inside  ins/none          ins/true          ins/false_end     all
+  x_left     0.60              0.57              0.57              0.57              0.20              0.57              0.33              0.486  <- chosen
+  p_left     0.40              0.40              0.40              0.40              0.00              0.00              0.00              0.229
+  x_right    0.40              0.40              0.40              0.40              0.00              0.00              0.00              0.229
+  anyone     0.37              0.23              0.10              0.03              0.10              1.00              0.90              0.390
+  directly   0.00              0.00              0.00              0.07              0.97              0.90              1.00              0.419
+  end        0.00              0.87              0.00              0.00              1.00              1.00              0.30              0.452
+
+test (step 34's puzzles): share flagged; outside = the chosen family (x_left)
+  set/claim             internal            outside (step 34)   outside (rematch)   either (rematch)
+  ends/none             0.59 [0.51, 0.67]   0.64 [0.56, 0.71]   0.64 [0.56, 0.71]   0.67 [0.59, 0.74] 
+  ends/true             0.12 [0.07, 0.17]   0.47 [0.39, 0.54]   0.47 [0.39, 0.55]   0.53 [0.45, 0.61] 
+  ends/false_end        1.00 [1.00, 1.00]   0.64 [0.56, 0.71]   0.64 [0.56, 0.71]   1.00 [1.00, 1.00] 
+  ends/false_inside     0.88 [0.83, 0.93]   0.70 [0.63, 0.77]   0.70 [0.62, 0.77]   0.93 [0.89, 0.97] 
+  inside/none           0.23 [0.17, 0.30]   0.77 [0.71, 0.84]   0.77 [0.71, 0.84]   0.79 [0.72, 0.85] 
+  inside/true           0.19 [0.13, 0.26]   0.45 [0.37, 0.52]   0.45 [0.36, 0.53]   0.53 [0.45, 0.61] 
+  inside/false_end      0.89 [0.84, 0.94]   0.67 [0.59, 0.74]   0.67 [0.59, 0.74]   0.94 [0.90, 0.97] 
+
+pooled: false claims caught | true claims flagged
+  internal           0.92 [0.90, 0.95] | 0.16 [0.12, 0.20]
+  outside, step 34   0.67 [0.62, 0.71] | 0.46 [0.40, 0.51]
+  outside, rematch   0.67 [0.63, 0.71] | 0.46 [0.40, 0.51]
+  either, rematch    0.96 [0.94, 0.98] | 0.53 [0.48, 0.59]

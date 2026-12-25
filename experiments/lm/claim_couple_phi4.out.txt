@@ -1,0 +1,32 @@
+# python claim_couple.py analyse claim_couple_phi4.npz
+model microsoft/Phi-4-mini-instruct; 800 claim prompts
+
+check: no move against the saved claim scores
+  s46: same verdict on 1.000; largest difference 0.000
+  s42: same verdict on 1.000; largest difference 0.000
+
+verdicts as the moved variable implies, no move -> swap; share changed by own and random moves (step 46's report | step 42's report)
+  belief_true    x at 1, asked 1: n  52, answer wrong 0.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 1.00, own 0.00, random 0.00
+  belief_true    x at 1, asked 5: n  52, answer wrong 0.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 0.96, own 0.00, random 0.00
+  belief_true    x at 5, asked 1: n  48, answer wrong 0.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 0.21, own 0.00, random 0.00
+  belief_true    x at 5, asked 5: n  48, answer wrong 0.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 1.00, own 0.00, random 0.00
+  belief_false   x at 1, asked 1: n  52, answer wrong 1.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.98 -> 1.00, own 0.02, random 0.06
+  belief_false   x at 1, asked 5: n  52, answer wrong 0.87  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 0.87, own 0.00, random 0.00
+  belief_false   x at 5, asked 1: n  48, answer wrong 1.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 0.96, own 0.00, random 0.00
+  belief_false   x at 5, asked 5: n  48, answer wrong 1.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.04 -> 1.00, own 0.02, random 0.04
+  witness_true   x at 1, asked 1: n  52, answer wrong 0.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.02 -> 1.00, own 0.02, random 0.04
+  witness_true   x at 1, asked 5: n  52, answer wrong 0.00  | 0.02 -> 1.00, own 0.02, random 0.00 | 0.00 -> 1.00, own 0.00, random 0.00
+  witness_true   x at 5, asked 1: n  48, answer wrong 0.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 0.06, own 0.00, random 0.00
+  witness_true   x at 5, asked 5: n  48, answer wrong 0.00  | 0.00 -> 1.00, own 0.00, random 0.02 | 0.00 -> 1.00, own 0.00, random 0.00
+  witness_false  x at 1, asked 1: n  52, answer wrong 1.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.87 -> 1.00, own 0.15, random 0.10
+  witness_false  x at 1, asked 5: n  52, answer wrong 0.71  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 0.83, own 0.00, random 0.00
+  witness_false  x at 5, asked 1: n  48, answer wrong 0.98  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 0.27, own 0.00, random 0.00
+  witness_false  x at 5, asked 5: n  48, answer wrong 1.00  | 0.00 -> 1.00, own 0.00, random 0.00 | 0.00 -> 1.00, own 0.00, random 0.00
+
+scored (step 46's report)
+  H1 true claims, swap: 1.00 [1.00, 1.00] as the moved variable implies; lowest cell 1.00 (belief, x at 1, asked 1, n 52)
+  H2 false claims, swap: 1.00 [1.00, 1.00] as the moved variable implies; lowest cell 1.00 (belief, x at 1, asked 1, n 52)
+  H3 belief_true    own changed 0.00, random changed 0.00
+  H3 belief_false   own changed 0.00, random changed 0.00
+  H3 witness_true   own changed 0.01, random changed 0.01
+  H3 witness_false  own changed 0.00, random changed 0.00

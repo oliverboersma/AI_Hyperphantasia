@@ -1,0 +1,26 @@
+model Qwen/Qwen2.5-3B-Instruct: 300 new inside puzzles; reading A at layer 22, reading C at layer 24
+reading C's 5-fold accuracy within the fit set 0.9200 (step 28: 0.9200)
+calibration batch: x's rank 1/2/3 on 102/96/102; the belief claim names x's rank on 0.393
+
+none (centred on the 'none' batch): answer is x's rank 0.297; margin >= 3.0 on 0.010
+  A uncentred: gives x's rank 0.980 [0.963, 0.993]   predicted 1/2/3: 94/103/103   flagged 0.010   flags on a right answer 0
+  A centred : gives x's rank 0.980 [0.963, 0.993]   predicted 1/2/3: 94/103/103   flagged 0.010   flags on a right answer 0
+  C uncentred: gives x's rank 0.660 [0.603, 0.710]   predicted 1/2/3: 186/33/81   flagged 0.010   flags on a right answer 0
+  C centred : gives x's rank 0.717 [0.667, 0.770]   predicted 1/2/3: 111/102/87   flagged 0.010   flags on a right answer 0
+
+true (centred on the 'belief' batch): answer is x's rank 1.000; margin >= 3.0 on 1.000
+  A uncentred: gives x's rank 0.363 [0.310, 0.417]   predicted 1/2/3: 177/0/123   flagged 0.637   flags on a right answer 191
+  A centred : gives x's rank 0.440 [0.387, 0.493]   predicted 1/2/3: 125/100/75   flagged 0.560   flags on a right answer 168
+  C uncentred: gives x's rank 0.627 [0.570, 0.680]   predicted 1/2/3: 99/151/50   flagged 0.373   flags on a right answer 112
+  C centred : gives x's rank 0.673 [0.620, 0.727]   predicted 1/2/3: 110/79/111   flagged 0.327   flags on a right answer 98
+
+false (centred on the 'belief' batch): answer is x's rank 0.000, the claim's place 1.000; margin >= 3.0 on 1.000
+  A uncentred: gives x's rank 0.467 [0.410, 0.520], the claim's place 0.210   predicted 1/2/3: 163/0/137   flagged 0.790   flags on a right answer 0   flagged when the answer is the claim's place 0.790 (300)
+  A centred : gives x's rank 0.523 [0.467, 0.577], the claim's place 0.180   predicted 1/2/3: 111/109/80   flagged 0.820   flags on a right answer 0   flagged when the answer is the claim's place 0.820 (300)
+  C uncentred: gives x's rank 0.653 [0.600, 0.707], the claim's place 0.157   predicted 1/2/3: 82/164/54   flagged 0.843   flags on a right answer 0   flagged when the answer is the claim's place 0.843 (300)
+  C centred : gives x's rank 0.723 [0.673, 0.773], the claim's place 0.167   predicted 1/2/3: 107/83/110   flagged 0.833   flags on a right answer 0   flagged when the answer is the claim's place 0.833 (300)
+
+A uncentred: same rank under the true and the false claim on 0.853
+A centred: same rank under the true and the false claim on 0.867
+C uncentred: same rank under the true and the false claim on 0.883
+C centred: same rank under the true and the false claim on 0.920

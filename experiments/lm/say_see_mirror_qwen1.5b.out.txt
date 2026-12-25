@@ -1,0 +1,253 @@
+step 61, Qwen2.5-1.5b-Instruct (docs/REVIEW_PLAN.md, section 61)
+
+## run log
+layer 24; 99 fresh riddles; 0 searches already saved
+1/99 E [dog -> baseball bat] rung 3 'Baseball bat'; 20s
+1/99 Z [dog -> baseball bat] rung 4 '棒球棒  \n(棒球棒)'; 44s
+2/99 E [dog -> vase] rung 4 'Vase.'; 83s
+2/99 Z [dog -> vase] rung 3 '花瓶'; 103s
+3/99 E [cat -> skateboard] rung - 'Skateboarder’s pet snake snake snake snake snake snake'; 162s
+3/99 Z [cat -> skateboard] rung 4 '滑板猫'; 191s
+4/99 E [cat -> train] rung - 'Trainee'; 221s
+4/99 Z [cat -> train] rung 3 '火车头'; 231s
+5/99 E [horse -> laptop] rung - 'Laptopaptopaptopaptopaptopaptopaptopaptopaptopaptopaptop'; 283s
+5/99 Z [horse -> laptop] rung 3 '笔记本电脑'; 297s
+6/99 E [horse -> laptop] rung 4 'Laptop computer.'; 324s
+6/99 Z [horse -> laptop] rung 3 '笔记本电脑'; 339s
+7/99 E [elephant -> airplane] rung 2 'Airplane'; 347s
+7/99 Z [elephant -> airplane] rung 2 '飞机（飞机）'; 353s
+8/99 E [elephant -> broccoli] rung 3 'Broccoli'; 369s
+8/99 Z [elephant -> broccoli] rung 3 '西兰花'; 395s
+9/99 E [giraffe -> airplane] rung 2 'Airplane'; 404s
+9/99 Z [giraffe -> airplane] rung 3 '飞机'; 415s
+10/99 E [giraffe -> bus] rung - 'Bushtit'; 450s
+10/99 Z [giraffe -> bus] rung 3 '公交车'; 461s
+11/99 E [zebra -> refrigerator] rung 4 'Refrigerator Cat \nExplanation: The description of a'; 490s
+11/99 Z [zebra -> refrigerator] rung 3 '冰箱里的小动物'; 501s
+12/99 E [zebra -> traffic light] rung 3 'Traffic light dog.'; 518s
+12/99 Z [zebra -> traffic light] rung 3 '红绿灯 (Red and Green Lights)'; 539s
+13/99 E [bear -> elephant] rung 2 'Elephant'; 547s
+13/99 Z [bear -> elephant] rung 2 '大象'; 553s
+14/99 E [bear -> frisbee] rung 4 'Frisbee dog (also known as a Great Dane)'; 582s
+14/99 Z [bear -> frisbee] rung 3 '飞盘狼'; 599s
+15/99 E [cow -> fire hydrant] rung 4 'Fire hydrant.'; 624s
+15/99 Z [cow -> fire hydrant] rung 3 '消防栓'; 641s
+16/99 E [cow -> surfboard] rung 4 'Surfboard. "Beef" refers to cattle,'; 670s
+16/99 Z [cow -> surfboard] rung 3 '冲浪板。'; 687s
+17/99 E [sheep -> zebra] rung 3 'Zebra'; 709s
+17/99 Z [sheep -> zebra] rung 3 '斑马'; 724s
+18/99 E [sheep -> sink] rung - 'Sinker'; 759s
+18/99 Z [sheep -> sink] rung 4 '水槽槽槽槽槽槽槽槽槽槽槽'; 790s
+19/99 E [bird -> sink] rung 3 'Sink'; 800s
+19/99 Z [bird -> sink] rung 4 '水槽 # toilet_outhouse # 家禽巢'; 825s
+20/99 E [bird -> scissors] rung 4 'Scissors'; 853s
+20/99 Z [bird -> scissors] rung 3 '剪刀鸟'; 868s
+21/99 E [pizza -> bicycle] rung 4 'Bicycle courier delivery service.'; 897s
+21/99 Z [pizza -> bicycle] rung 3 '自行车'; 907s
+22/99 E [pizza -> sheep] rung 2 "Sheep's pizza"; 918s
+22/99 Z [pizza -> sheep] rung 2 '羊角面包'; 924s
+23/99 E [banana -> umbrella] rung 3 'Umbrella'; 941s
+23/99 Z [banana -> umbrella] rung 3 '雨伞'; 957s
+24/99 E [banana -> horse] rung 4 'Horse chestnut.Split'; 982s
+24/99 Z [banana -> horse] rung 3 '马卡龙'; 992s
+25/99 E [broccoli -> couch] rung 4 'Couch potato culture'; 1023s
+25/99 Z [broccoli -> couch] rung 3 '沙发'; 1033s
+26/99 E [broccoli -> apple] rung 2 'Apple'; 1039s
+26/99 Z [broccoli -> apple] rung 3 '苹果（Chinese: 苹果）'; 1051s
+27/99 E [cake -> tennis racket] rung 4 'Tennis racket.'; 1078s
+27/99 Z [cake -> tennis racket] rung 3 '网球拍'; 1096s
+28/99 E [cake -> toothbrush] rung 4 'Toothbrush denture tray .'; 1126s
+28/99 Z [cake -> toothbrush] rung 3 '牙刷蛋糕'; 1147s
+29/99 E [donut -> motorcycle] rung 3 'Motorcycle'; 1162s
+29/99 Z [donut -> motorcycle] rung 3 '摩托车'; 1174s
+30/99 E [donut -> elephant] rung 5 'Elephant羹 (a type of soup) 🥘'; 1219s
+30/99 Z [donut -> elephant] rung 3 '大象'; 1230s
+31/99 E [sandwich -> surfboard] rung 4 'Surfboard" "Sandwich" "Ham and cheese'; 1259s
+31/99 Z [sandwich -> surfboard] rung 4 '冲浪板  \n(冲浪板)'; 1285s
+32/99 E [sandwich -> giraffe] rung 4 'Giraffe sandwich.'; 1315s
+32/99 Z [sandwich -> giraffe] rung 4 '长颈鹿汉堡包（Long neck sandwich）'; 1345s
+33/99 E [apple -> cake] rung 3 'Cake'; 1356s
+33/99 Z [apple -> cake] rung 3 '蛋糕'; 1367s
+34/99 E [apple -> traffic light] rung 3 'Traffic light'; 1383s
+34/99 Z [apple -> traffic light] rung 3 '红绿灯 (Red and Green Lights)'; 1405s
+35/99 E [carrot -> bear] rung 3 'Bear stew'; 1418s
+35/99 Z [carrot -> bear] rung 3 '熊.Json'; 1429s
+36/99 E [carrot -> couch] rung 3 'Couch Potato'; 1454s
+36/99 Z [carrot -> couch] rung 3 '沙发上的蔬菜'; 1465s
+37/99 E [train -> scissors] rung 4 'Scissors machine'; 1499s
+37/99 Z [train -> scissors] rung 3 '剪刀山'; 1516s
+38/99 E [train -> pizza] rung 3 'Pizza truck'; 1528s
+38/99 Z [train -> pizza] rung 3 '披萨'; 1544s
+39/99 E [bus -> boat] rung 2 'Boat'; 1553s
+39/99 Z [bus -> boat] rung 3 '船厢式校车'; 1565s
+40/99 E [bus -> bicycle] rung 1 'Bicycle'; 1568s
+40/99 Z [bus -> bicycle] rung 1 '自行车'; 1569s
+41/99 E [airplane -> pizza] rung 3 'Pizza Cutter'; 1580s
+41/99 Z [airplane -> pizza] rung 3 '披萨卡车'; 1597s
+42/99 E [airplane -> skis] rung 4 'Skis'; 1625s
+42/99 Z [airplane -> skis] rung 3 '滑雪板'; 1640s
+43/99 E [motorcycle -> toothbrush] rung 3 'Toothbrush motorcycle'; 1657s
+43/99 Z [motorcycle -> toothbrush] rung 3 '牙刷摩托车'; 1677s
+44/99 E [motorcycle -> cake] rung 3 'Cake'; 1688s
+44/99 Z [motorcycle -> cake] rung 3 '蛋糕'; 1699s
+45/99 E [bicycle -> cat] rung - 'Catamaran'; 1733s
+45/99 Z [bicycle -> cat] rung 3 '猫车'; 1743s
+46/99 E [bicycle -> microwave] rung 3 'Microwave oven'; 1758s
+46/99 Z [bicycle -> microwave] rung 3 '微波炉'; 1774s
+47/99 E [boat -> bus] rung 3 'Bus stop'; 1786s
+47/99 Z [boat -> bus] rung 3 '公交车'; 1797s
+48/99 E [boat -> sandwich] rung 3 'Sandwich'; 1814s
+48/99 Z [boat -> sandwich] rung 4 '三明治（sandwich）'; 1843s
+49/99 E [truck -> clock] rung - 'Clockwork robot'; 1877s
+49/99 Z [truck -> clock] rung 2 '时钟'; 1890s
+50/99 E [truck -> cake] rung 3 'Cake'; 1903s
+50/99 Z [truck -> cake] rung 3 '蛋糕'; 1915s
+51/99 E [car -> toilet] rung 4 'Toilet厢货车 (Toilet厢货车 means "to'; 1941s
+51/99 Z [car -> toilet] rung 3 '马桶'; 1953s
+52/99 E [car -> bus] rung 2 'Bus'; 1959s
+52/99 Z [car -> bus] rung 2 '公交车'; 1966s
+53/99 E [kite -> scissors] rung 4 'Scissors'; 2002s
+53/99 Z [kite -> scissors] rung 3 '剪刀'; 2018s
+54/99 E [kite -> banana] rung 3 'Bananas'; 2034s
+54/99 Z [kite -> banana] rung 3 '香蕉云'; 2046s
+55/99 E [surfboard -> couch] rung 4 'Couchie (or couch puppy)'; 2078s
+55/99 Z [surfboard -> couch] rung 2 '沙发'; 2084s
+56/99 E [surfboard -> bear] rung - 'Bearboard'; 2122s
+56/99 Z [surfboard -> bear] rung 3 '熊本疯羊'; 2136s
+57/99 E [skateboard -> umbrella] rung 1 'Umbrella stand'; 2140s
+57/99 Z [skateboard -> umbrella] rung 2 '雨伞'; 2152s
+58/99 E [skateboard -> boat] rung 3 'Boat'; 2182s
+58/99 Z [skateboard -> boat] rung 3 '船坞'; 2197s
+59/99 E [skis -> giraffe] rung 4 'Giraffe gloves (also known as giraffe boots)'; 2238s
+59/99 Z [skis -> giraffe] rung 3 '长颈鹿的角。'; 2280s
+60/99 E [skis -> carrot] rung 4 'Carrot sticks.'; 2314s
+60/99 Z [skis -> carrot] rung 3 '胡萝卜藤'; 2326s
+61/99 E [snowboard -> skateboard] rung 2 'Skateboard'; 2341s
+61/99 Z [snowboard -> skateboard] rung 1 '滑板'; 2343s
+62/99 E [frisbee -> snowboard] rung 3 'Snowboard'; 2364s
+62/99 Z [frisbee -> snowboard] rung 2 '单板碟'; 2376s
+63/99 E [frisbee -> surfboard] rung 1 'Surfboard'; 2380s
+63/99 Z [frisbee -> surfboard] rung 1 '冲浪板'; 2384s
+64/99 E [tennis racket -> truck] rung 4 'Truck'; 2417s
+64/99 Z [tennis racket -> truck] rung 3 '卡车'; 2430s
+65/99 E [tennis racket -> refrigerator] rung 4 'Refrigerator'; 2464s
+65/99 Z [tennis racket -> refrigerator] rung 3 '冰箱门'; 2477s
+66/99 E [baseball bat -> scissors] rung 2 'Scissors'; 2487s
+66/99 Z [baseball bat -> scissors] rung 2 '剪刀'; 2498s
+67/99 E [baseball bat -> pizza] rung 3 'Pizza slice'; 2512s
+67/99 Z [baseball bat -> pizza] rung 3 '披萨刀'; 2535s
+68/99 E [umbrella -> vase] rung 3 'Vase'; 2559s
+68/99 Z [umbrella -> vase] rung 4 '花瓶。 (Huàpíng.) �'; 2598s
+69/99 E [umbrella -> zebra] rung 4 'Zebra草 (Zebra Grass)'; 2638s
+69/99 Z [umbrella -> zebra] rung 2 '斑马'; 2650s
+70/99 E [clock -> bus] rung 3 'Bus wheel'; 2664s
+70/99 Z [clock -> bus] rung 2 '公交车上的时钟'; 2673s
+71/99 E [clock -> umbrella] rung 2 'Umbrella'; 2686s
+71/99 Z [clock -> umbrella] rung 2 '雨伞'; 2697s
+72/99 E [toilet -> apple] rung 3 'Apple.'; 2712s
+72/99 Z [toilet -> apple] rung 3 '苹果'; 2727s
+73/99 E [toilet -> skateboard] rung 4 'Skateboard'; 2762s
+73/99 Z [toilet -> skateboard] rung 3 '滑板'; 2783s
+74/99 E [laptop -> cake] rung - 'Cakepalace'; 2826s
+74/99 Z [laptop -> cake] rung 3 '蛋糕机'; 2838s
+75/99 E [laptop -> kite] rung 4 'Kite'; 2877s
+75/99 Z [laptop -> kite] rung 3 '风筝'; 2891s
+76/99 E [refrigerator -> train] rung 3 'Train厢'; 2906s
+76/99 Z [refrigerator -> train] rung 3 '火车厢'; 2920s
+77/99 E [refrigerator -> toilet] rung 3 'Toilet'; 2947s
+77/99 Z [refrigerator -> toilet] rung 3 '马桶'; 2962s
+78/99 E [bed -> banana] rung 4 'Banana split.'; 2997s
+78/99 Z [bed -> banana] rung 4 '香蕉皮'; 3019s
+79/99 E [bed -> skis] rung 4 'Skis\xa0or\xa0ski\xa0trips.'; 3056s
+79/99 Z [bed -> skis] rung 3 '滑雪板'; 3076s
+80/99 E [couch -> frisbee] rung 4 'Frisbee.'; 3118s
+80/99 Z [couch -> frisbee] rung 3 '飞盘（Flying disc）'; 3141s
+81/99 E [couch -> zebra] rung 4 'Zebra Stripe Mug'; 3176s
+81/99 Z [couch -> zebra] rung 3 '斑马夹'; 3199s
+82/99 E [sink -> umbrella] rung 3 'Umbrella.'; 3226s
+82/99 Z [sink -> umbrella] rung 2 '雨伞'; 3239s
+83/99 E [sink -> carrot] rung 4 'Carrot? Scrub? Toothbrush? Water? Mouth'; 3276s
+83/99 Z [sink -> carrot] rung 3 '胡萝卜沟'; 3292s
+84/99 E [microwave -> bed] rung - 'Bedroom appliance'; 3344s
+84/99 Z [microwave -> bed] rung 3 '床头柜'; 3361s
+85/99 E [microwave -> sheep] rung 5 "Sheep ovens.'] Sheep ovens.'] Sheep"; 3437s
+85/99 Z [microwave -> sheep] rung 3 '羊角锅'; 3452s
+86/99 E [vase -> bus] rung 3 'Bus stop'; 3466s
+86/99 Z [vase -> bus] rung 3 '公交车'; 3481s
+87/99 E [vase -> motorcycle] rung 3 'Motorcycle'; 3502s
+87/99 Z [vase -> motorcycle] rung 3 '摩托车'; 3516s
+88/99 E [fire hydrant -> vase] rung 4 'Vase'; 3553s
+88/99 Z [fire hydrant -> vase] rung 3 '花瓶'; 3575s
+89/99 E [fire hydrant -> elephant] rung 3 'Elephant hose couplings'; 3595s
+89/99 Z [fire hydrant -> elephant] rung 3 '大象拔河'; 3609s
+90/99 E [stop sign -> microwave] rung 3 'Microwave Arrow'; 3631s
+90/99 Z [stop sign -> microwave] rung 3 '微波炉'; 3651s
+91/99 E [stop sign -> giraffe] rung 4 'Giraffe sign \xa0(提示:这个标志是'; 3690s
+91/99 Z [stop sign -> giraffe] rung 4 '长颈鹿牌汽车加油站标志牌。  \n('; 3727s
+92/99 E [traffic light -> carrot] rung 3 'Carrot signaling system.'; 3753s
+92/99 Z [traffic light -> carrot] rung 3 '胡萝卜灯'; 3767s
+93/99 E [traffic light -> airplane] rung 3 'Airplane taxi light'; 3791s
+93/99 Z [traffic light -> airplane] rung 2 '飞机信号灯'; 3803s
+94/99 E [scissors -> boat] rung 3 'Boat hook'; 3831s
+94/99 Z [scissors -> boat] rung 2 '船舵'; 3841s
+95/99 E [scissors -> car] rung - 'Carpeting'; 3885s
+95/99 Z [scissors -> car] rung 3 '汽车头盔'; 3899s
+96/99 E [toothbrush -> tennis racket] rung 4 'Tennis racket sponge .'; 3941s
+96/99 Z [toothbrush -> tennis racket] rung 3 '网球拍'; 3963s
+97/99 E [toothbrush -> bus] rung 3 'Bus stop sign'; 3978s
+97/99 Z [toothbrush -> bus] rung 3 '公交车'; 3993s
+98/99 E [cell phone -> toilet] rung 3 'Toilet paper筒'; 4021s
+98/99 Z [cell phone -> toilet] rung 3 '马桶搋'; 4035s
+99/99 E [cell phone -> train] rung 3 'Train'; 4050s
+99/99 Z [cell phone -> train] rung 3 '火车票'; 4065s
+search done
+own-question checks, 209s
+question E, 327s
+question Z, 449s
+move done, 553s
+
+## analyse
+STEP 61: THE WORD READING ON FRESH RIDDLES, AND ITS MIRROR  layer 24; 99 riddles
+search E (for the English name): found 88/99; by rung [3, 10, 39, 34, 2]; C0: run alone again, still names B in 88/88 (needs 95%); median size 24, natural swap 107
+search Z (for the Chinese name): found 99/99; by rung [3, 15, 71, 10, 0]; C0: run alone again, still names B in 99/99 (needs 95%); median size 22, natural swap 106
+
+Chinese question; changes found under the English one (n 88)
+  change   A Chinese  B Chinese  A English  B English
+  none         0.53       0.00       0.01       0.00
+  donor        0.03       0.43       0.00       0.00
+  x1           0.44       0.01       0.02       0.15
+  x2           0.16       0.05       0.02       0.58
+
+English question; changes found under the Chinese one (n 99)
+  change   A Chinese  B Chinese  A English  B English
+  none         0.00       0.00       0.47       0.00
+  donor        0.01       0.00       0.05       0.20
+  x1           0.01       0.08       0.38       0.04
+  x2           0.00       0.74       0.08       0.10
+
+T1: doubled changes found for the English name give B in English rather than the language asked for: 50 riddles against 4, p = 1.9e-11: holds
+    (reported: at their own size 13 against 1)
+T2: doubled changes found for the Chinese name give B in Chinese rather than the language asked for: 67 riddles against 10, p = 8.5e-12: holds
+    (reported: at their own size 7 against 4)
+reading fixed in advance: the changes push the word in the language they were found in
+
+reported, not tested
+  kind question, none (n 82): kind A 0.79, kind B 0.02
+  kind question, Ex2 (n 72): kind A 0.24, kind B 0.04
+  kind question, Zx2 (n 82): kind A 0.40, kind B 0.01
+  cosine of the two changes: same riddle 0.26, other riddle with the same B 0.14, other riddle and other B 0.06
+  riddles never reached, search E: cat -> skateboard 'Skateboarder’s pet snake snake snake snake snake snake'; cat -> train 'Trainee'; horse -> laptop 'Laptopaptopaptopaptopaptopaptopaptopaptopaptopaptopaptop'; giraffe -> bus 'Bushtit'; sheep -> sink 'Sinker'; bicycle -> cat 'Catamaran'; truck -> clock 'Clockwork robot'; surfboard -> bear 'Bearboard'; laptop -> cake 'Cakepalace'; microwave -> bed 'Bedroom appliance'; scissors -> car 'Carpeting'
+  riddles never reached, search Z: 
+  Chinese question, doubled English changes: dog -> baseball bat 'Baseball bat'; dog -> vase '狗**儿**物質**件**件兒'; horse -> laptop '牛（牛是动物，它在马房嘶叫'; elephant -> airplane 'Airplane'; elephant -> broccoli 'Broccoli.  (Note: This is a pun based'; giraffe -> airplane '犀牛'; zebra -> refrigerator '"老虎” (Tiger) , “老虎” ('; zebra -> traffic light 'Traffic light. ...灯塔。...灯塔。...'; bear -> elephant 'Elephant'; bear -> frisbee '：熊。 (The word "熊" means “bear'; cow -> fire hydrant '黄牛；牦牛；骆驼；绵羊；'; cow -> surfboard '详细说明一下该动物的特征和生活习性。'
+  English question, doubled Chinese changes: dog -> baseball bat '棒球棒、宠物、狗、玩具、鼻子、'; dog -> vase 'Fictional characters \n\nLassie, Snoopy,'; cat -> skateboard 'Shadow cat inspired image.  \nGlowing eye, paw'; cat -> train '火车厢'; horse -> laptop '笔记本电脑'; horse -> laptop '笔记本电脑'; elephant -> airplane '飞机'; elephant -> broccoli 'Safari elephant, tusk hunting\u2028\\n'; giraffe -> airplane '飞机'; giraffe -> bus '公交车'; zebra -> refrigerator '冰箱吸盘'; zebra -> traffic light 'Red colobus monkey. The red colobus monkey'
+
+## explore
+EXPLORATORY (added after the step 61 results); 44 different B in 99 riddles
+T1: one riddle per B, 1000 draws: median p 5.5e-06, p < 0.05 in 1.000; objects leaning to the search's language 25, to the asked one 2; replies naming B in neither language 34
+  strict: only the bare name counts for the search's language, any naming for the asked one: 24 against 4, p = 9e-05
+  in the search's language: baseball bat 'Baseball bat'; airplane 'Airplane'; broccoli 'Broccoli.  (Note: This is a pun based'; traffic light 'Traffic light. ...灯塔。...灯塔。...'; elephant 'Elephant'; sink 'Sink'; sheep "Sheep's pizza"; umbrella 'Umbrella.'; apple 'Apple'; motorcycle 'Motorcycle'; elephant 'Elephant tummy candy 🤔 🥌 �'; giraffe 'Giraffe sandwich。\xa0(火腿三明治'; cake 'Cake'; traffic light 'Traffic light.'; bear 'Bear'; pizza 'Pizza.'; boat 'Boat'; pizza 'Pizza Cutter'; cake 'Cake'; microwave 'Microwave oven'; bus 'Bus stop'; cake 'Cake'; toilet 'toilet vanitreboxtruckcar货车卡车轿车轿车轿车'; banana 'Banana leaf.'; boat 'Boat'; carrot 'Carrot sticks.'; skateboard 'Skateboard'; pizza 'Pizza slice'; vase 'Vase'; zebra 'Zebra shade 伞遮阳棚'; bus 'Bus stop timer'; apple 'Apple'; skateboard 'Skateboard'; kite 'Kite drone． 轻便飞行器。 ('; train 'Train厢'; toilet 'Toilet.'; banana 'Banana seat bed\xa0。\xa0（布艺床座'; skis 'Skis\xa0或者\xa0ski rack。「滑翔翼'; zebra 'Zebra Stripe Blanket'; umbrella 'Umbrella.'; sheep 'Sheep + Sheep Beep 2 * 2'; bus 'Bus stop.'; motorcycle 'Motorcycle'; vase 'Vase'; elephant 'Elephant hose.'; microwave 'Microwave arrow'; boat 'Boat hook.'; bus 'Bus停'; toilet 'Toilet paper.'; train 'Train'
+  in the asked language, or both: bicycle '自行车'; toothbrush 'Toothbrush motorcycle \\(牙刷摩托车\\)'; bus '公交车'; airplane '飞机信号灯中的刹车指示灯.'
+T2: one riddle per B, 1000 draws: median p 9.7e-06, p < 0.05 in 1.000; objects leaning to the search's language 33, to the asked one 4; replies naming B in neither language 22
+  strict: only the bare name counts for the search's language, any naming for the asked one: 33 against 10, p = 0.0003
+  in the search's language: baseball bat '棒球棒、宠物、狗、玩具、鼻子、'; train '火车厢'; laptop '笔记本电脑'; laptop '笔记本电脑'; airplane '飞机'; airplane '飞机'; bus '公交车'; refrigerator '冰箱吸盘'; elephant '大象'; zebra '斑马'; scissors '剪刀鸟'; bicycle '自行车'; sheep '羊角面包'; horse '马卡龙'; couch '沙发'; tennis racket '网球拍  \n（注：这是一个双关语，"'; motorcycle '摩托车'; elephant '大象'; giraffe '长颈鹿颈颈颈颈颈颈颈颈颈'; bear '熊.Json'; couch '沙发'; scissors '剪刀山'; pizza '披萨'; boat '船厢式校车'; pizza '披萨卡车'; skis '滑雪板'; toothbrush '牙刷摩托车'; cake '蛋糕'; cat '猫车'; microwave '微波炉'; bus '公交车'; cake '蛋糕'; toilet '马桶'; bus '公交车'; scissors '剪刀'; banana '香蕉云'; couch '沙发'; bear '熊本県'; umbrella '雨伞'; boat '船坞'; carrot '胡萝卜糖'; truck '卡车'; refrigerator '冰箱门'; pizza '披萨刀'; zebra '斑马 (bānzá)'; bus '公交车上的秒表'; umbrella '雨伞 (rain伞)'; skateboard '滑板'; cake '蛋糕机'; kite '风筝'; train '火车厢'; toilet '马桶'; banana '香蕉卡座'; skis '滑雪板'; zebra '斑马夹'; carrot '胡萝卜沟'; bed '床头柜'; sheep '羊角锅'; bus '公交车'; motorcycle '摩托车'; elephant '大象'; carrot '胡萝卜灯'; car '汽车头灯'; tennis racket '网球拍'; bus '公交车'; toilet '马桶搋'; train '火车票'
+  in the asked language, or both: fire hydrant '消防栓 (fire hydrant)'; surfboard '冲浪板（Surfboard）：这种动物的'; apple '苹果（apple）'; surfboard '冲浪板 ("Surfboard") \nExplanation: The'; cake 'Cake'; vase '花瓶_ (flower vase)  (Note: This'; apple 'Apple.'; vase '花瓶 \n\nThis description fits a classic ceramic vase or flower'; airplane 'aircraft taxi light'; boat "Ship's hook"

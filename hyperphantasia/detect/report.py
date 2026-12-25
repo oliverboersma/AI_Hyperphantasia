@@ -34,11 +34,14 @@ def section(ev: Evidence, v: Verdict, notes: str = "") -> str:
     for layer in layers:
         out.append(f"| {layer} | " + " | ".join(_f(ev.tracing.get((layer, r))) for r in roles) + " |")
     if ev.subspace:
-        out += ["", "Move only x (y keeps its rank). Transplant at x's site: everything, only the probe's rank "
-                "subspace, or a random subspace of equal size.", "",
-                "| layer | everything | rank subspace | random subspace | dims |", "|---|---|---|---|---|"]
+        out += ["", "Move only x (y keeps its rank). Transplant at x's site: everything, only the rank probe's "
+                "pattern subspace (where the activations vary with rank; used by the verdict), only its "
+                "weight subspace (used by version 1), or a random subspace of equal size.", "",
+                "| layer | everything | pattern subspace | weight subspace | random subspace | dims |",
+                "|---|---|---|---|---|---|"]
         for layer, s in sorted(ev.subspace.items()):
-            out.append(f"| {layer} | {s['full']:.2f} | **{s['rank']:.2f}** | {s['random']:.2f} | {s['dims']} |")
+            pat = f"**{s['pattern']:.2f}**" if "pattern" in s else "–"
+            out.append(f"| {layer} | {s['full']:.2f} | {pat} | {s['rank']:.2f} | {s['random']:.2f} | {s['dims']} |")
     return "\n".join(out)
 
 

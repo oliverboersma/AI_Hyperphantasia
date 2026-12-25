@@ -1,0 +1,30 @@
+model Qwen/Qwen2.5-3B-Instruct; reading C refitted at layers [22, 24] (step 28 chose 24)
+
+layer 22: accuracy (by rank 1 / 2 / 3)
+   none uncentred                    0.667   (0.61 / 0.66 / 0.72)
+   none centred                      0.710   (0.70 / 0.61 / 0.82)
+   none centred and scaled           0.703   (0.67 / 0.63 / 0.81)
+   true uncentred                    0.543   (0.16 / 0.70 / 0.75)
+   true centred                      0.623   (0.64 / 0.55 / 0.68)
+   true centred and scaled           0.590   (0.62 / 0.52 / 0.62)
+   true centred on the pooled test   0.623   (0.67 / 0.54 / 0.66)
+  false uncentred                    0.603   (0.22 / 0.74 / 0.83)
+  false centred                      0.687   (0.67 / 0.57 / 0.82)
+  false centred and scaled           0.690   (0.71 / 0.58 / 0.78)
+  false centred on the pooled test   0.683   (0.68 / 0.58 / 0.79)
+  check: centred C at layer 24 reproduces step 29's predictions (none) on 1.000
+  check: centred C at layer 24 reproduces step 29's predictions (true) on 1.000
+  check: centred C at layer 24 reproduces step 29's predictions (false) on 1.000
+
+layer 24: accuracy (by rank 1 / 2 / 3)
+   none uncentred                    0.660   (0.98 / 0.31 / 0.71)
+   none centred                      0.717   (0.72 / 0.67 / 0.76)
+   none centred and scaled           0.743   (0.73 / 0.73 / 0.77)
+   true uncentred                    0.627   (0.65 / 0.82 / 0.42)
+   true centred                      0.673   (0.71 / 0.58 / 0.73)
+   true centred and scaled           0.680   (0.73 / 0.60 / 0.71)
+   true centred on the pooled test   0.670   (0.69 / 0.60 / 0.72)
+  false uncentred                    0.653   (0.60 / 0.87 / 0.49)
+  false centred                      0.723   (0.74 / 0.63 / 0.80)
+  false centred and scaled           0.723   (0.75 / 0.60 / 0.82)
+  false centred on the pooled test   0.710   (0.70 / 0.64 / 0.79)

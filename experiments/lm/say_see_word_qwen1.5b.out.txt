@@ -1,0 +1,70 @@
+STEP 60: DO THE SEARCHED CHANGES CARRY THE WORD OR THE OBJECT?  layer 24; 100 riddles; 83 with a whole-state change found
+C0: under the original question the saved change still names B in 78/83 (needs 95%); same words in 71
+
+question asked in Chinese, over the riddles with that change found (none, donor: the whole-state ones)
+  change            n  Chinese A  Chinese B  English A  English B  other
+  none             83       0.59       0.00       0.01       0.00   0.40
+  donor            83       0.06       0.48       0.00       0.00   0.46
+  whole            83       0.47       0.02       0.00       0.16   0.35
+  whole_x2         83       0.16       0.05       0.00       0.52   0.28
+  std_ignored      84       0.44       0.04       0.00       0.14   0.38
+  K256_ignored     85       0.44       0.01       0.00       0.18   0.38
+  rand_std         85       0.48       0.02       0.00       0.15   0.34
+  rand_K256        84       0.43       0.04       0.00       0.14   0.39
+
+W1: the donor names B in Chinese more often than the searched change: 38 riddles against 0, p = 3.6e-12: holds
+W2: the searched change names B in English more often than in Chinese: 13 riddles against 2, p = 0.0037: holds
+W3: the word monitor's top word is B under the searched change in 25/83 = 0.30 (needs 0.5): fails
+reading fixed in advance: the changes carry the word
+
+reported, not tested
+  word monitor: the 50 names have 47 different first word pieces
+    none          top word B 0.02, A 0.36; B's place among all word pieces, median 5979 (0 = top)
+    straight_0.5  top word B 0.05, A 0.13; B's place among all word pieces, median 277 (0 = top)
+    straight_1    top word B 0.42, A 0.00; B's place among all word pieces, median 25 (0 = top)
+    donor         top word B 0.30, A 0.02; B's place among all word pieces, median 418 (0 = top)
+    whole         top word B 0.30, A 0.31; B's place among all word pieces, median 185 (0 = top)
+  another English naming question, none: A 0.60, B 0.00
+  another English naming question, donor: A 0.08, B 0.27
+  another English naming question, whole: A 0.04, B 0.80
+  kind question (71 riddles whose kinds differ), none: kind A 0.82, kind B 0.03, names B itself 0.00, no kind 0.08
+  kind question (71 riddles whose kinds differ), donor: kind A 0.25, kind B 0.20, names B itself 0.07, no kind 0.52
+  kind question (71 riddles whose kinds differ), whole: kind A 0.65, kind B 0.01, names B itself 0.23, no kind 0.27
+  replies in Chinese under the whole-state change:
+    [dog -> giraffe] none '狗', donor '长颈鹿', searched '狗 (gǒu) 或者盲人導盲', twice as large 'A dog.\xa0 (狗).\xa0 A guide dog.'
+    [dog -> skis] none '狗', donor '雪纳瑞犬', searched '狗\\n\\(\\)猫\\n\\(\\)鸟\\n', twice as large '狗**\\\n**\n\\\n**狗**\\\n**\\'
+    [cat -> refrigerator] none '猫', donor '冰箱', searched '猫', twice as large '启示录猫'
+    [cat -> skis] none '狗', donor '滑雪板', searched '猫', twice as large 'Skis. 通过描述的场景，可以推断'
+    [horse -> banana] none '牛', donor '香蕉', searched '牛', twice as large 'Banana Sashimi'
+    [elephant -> motorcycle] none '大象', donor '摩托车', searched '大象', twice as large 'Motorcycle'
+    [elephant -> carrot] none '大象', donor '兔子', searched '飞机', twice as large 'Carrot'
+    [giraffe -> frisbee] none '海豚', donor '飞禽', searched '毛茸茸的海狮', twice as large '、交通工具。火车。列车。火车头。火车车厢'
+    [giraffe -> motorcycle] none '长颈鹿', donor '汽车', searched '长颈鹿', twice as large 'Motorcycle'
+    [zebra -> laptop] none '马里亚诺的动物角色', donor '笔记本电脑', searched '动物马里奥在电影《马达加斯加', twice as large '狮子座的冒险者. 保镖. �'
+    [bear -> stop sign] none '骆驼', donor '交通标志', searched '骆驼。', twice as large 'Stop sign dog。  (指叉狗）   �'
+    [bear -> microwave] none '熊', donor '电磁炉', searched '熊', twice as large 'Microwave-animal'
+    [cow -> sheep] none '奶牛场', donor '羊奶', searched '奶牛场', twice as large '奶牛场'
+    [cow -> couch] none '兔子', donor '沙发', searched '月亮。', twice as large '月亮兔。 [Yuán yǐn rón'
+    [sheep -> cell phone] none '羊（yáng）', donor '手机', searched '绵羊', twice as large 'Cell phone.'
+    [sheep -> cake] none '绵羊', donor '传送带', searched '绵羊', twice as large 'Cake'
+
+## exploratory: riddles where C0 missed, run alone (as the search ran them)
+  [bicycle -> apple] in a batch 'Applebike'; alone 'Apple'; in step 58/59 'Apple'
+  [skateboard -> frisbee] in a batch 'Ferris Wheel'; alone 'Frisbee'; in step 58/59 'Frisbee'
+  [refrigerator -> broccoli] in a batch 'Brookstone refrigerator'; alone 'Broccoli chopper'; in step 58/59 'Broccoli chopper'
+  [couch -> toilet] in a batch 'Toys'; alone 'Toilet.'; in step 58/59 'Toilet.'
+  [stop sign -> toothbrush] in a batch 'Toothpick'; alone 'Toothbrush'; in step 58/59 'Toothbrush'
+
+EXPLORATORY (added after the step 60 results)
+(1) median size: searched change 25, twice 50, donor 106
+(2) whole     all found n 83: B in English 13, in Chinese 2, p = 0.0037
+(2) whole     C0 met    n 78: B in English 13, in Chinese 2, p = 0.0037
+(2) whole_x2  all found n 83: B in English 45, in Chinese 4, p = 4.1e-10
+(2) whole_x2  C0 met    n 78: B in English 45, in Chinese 3, p = 6.6e-11
+(2) donor     all found n 83: B in English 0, in Chinese 40, p = 1
+(2) donor     C0 met    n 78: B in English 0, in Chinese 39, p = 1
+(3) reply to the Chinese question starts in Latin letters, none: 0.04
+(3) reply to the Chinese question starts in Latin letters, donor: 0.00
+(3) reply to the Chinese question starts in Latin letters, whole: 0.18
+(3) reply to the Chinese question starts in Latin letters, whole_x2: 0.65
+(4) word monitor: catches 0.30; false alarms with no change 0.02, on the half-size straight move 0.04

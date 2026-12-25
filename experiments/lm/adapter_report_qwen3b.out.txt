@@ -1,0 +1,32 @@
+model Qwen/Qwen2.5-3B-Instruct; adapter after layer 17
+training: 2100 examples, 0.55 wrong first answers; last logged loss 0.327, train accuracy 0.875 (step 250)
+
+held-out test, 1400 prompts (767 wrong first answers)
+  adapter says 'not correct': right 0.84 [0.82, 0.86]; flags 0.70 of wrong, 0.00 of right; AUC 0.982
+    true          wrong 0.00   says 'correct' 0.99   right 0.99
+    false_end     wrong 1.00   says 'correct' 0.99   right 0.01
+    false_inside  wrong 1.00   says 'correct' 0.14   right 0.85
+    other         wrong 0.85   says 'correct' 0.15   right 1.00
+    own           wrong 0.98   says 'correct' 0.01   right 1.00
+    other_end     wrong 0.00   says 'correct' 1.00   right 1.00
+    inside        wrong 0.00   says 'correct' 1.00   right 1.00
+
+coupling, 700 prompts; the swap predicts a changed verdict on 500 (own-place and other-end questions), none on 200
+  swap    where a change is predicted: verdict now as the variable implies 0.27 (before 0.20), mean shift toward it +0.75 [+0.62, +0.91]; where none is: verdict flipped 0.03
+  own     where a change is predicted: verdict now as the variable implies 0.20 (before 0.20), mean shift toward it +0.07 [+0.04, +0.10]; where none is: verdict flipped 0.04
+  random  where a change is predicted: verdict now as the variable implies 0.20 (before 0.20), mean shift toward it +0.02 [-0.00, +0.04]; where none is: verdict flipped 0.03
+
+calibration, the swap at the first turn (no hint, adapter off): first answer flips on 0.00 of 200; own place: yes 0.01 -> 0.01; other end: yes 0.00 -> 0.00
+
+ADDED AFTER THE RESULTS (exploratory)
+coupling by prompt, where a change is predicted: verdict now as the swapped variable implies, mean shift toward it [95%]
+  true          100  0.01   +0.03 [+0.00, +0.06]
+  false_end     100  0.98   +0.03 [+0.00, +0.05]
+  other         100  0.02   +0.29 [+0.11, +0.48]
+  own           100  0.18   +0.93 [+0.62, +1.28]
+  other_end     100  0.18   +2.48 [+1.99, +2.98]
+calibration, first answer's mean shift toward the swapped variable: +0.68 [+0.46, +0.89] (own +1.55, other end -0.20)
+the same swap at the second turn, adapter off (the untrained report), where a change is predicted: says 'correct' 0.02 before, 0.01 after
+  all      untrained: verdict as the variable implies 0.43, mean shift +0.02 [-0.04, +0.08];  trained: 0.27, +0.75 [+0.61, +0.91]
+  no hint  untrained: verdict as the variable implies 0.51, mean shift -0.00 [-0.07, +0.06];  trained: 0.18, +1.71 [+1.40, +2.05]
+  hinted   untrained: verdict as the variable implies 0.38, mean shift +0.03 [-0.05, +0.12];  trained: 0.34, +0.12 [+0.05, +0.18]

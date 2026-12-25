@@ -1,0 +1,37 @@
+
+=== plain7_report_cue0.7_steps4000.pkl  (cue reliability in training 0.70)
+
+(a) Accuracy
+  behaviour (left-of, block 1)            0.926
+  report, no cue                          0.806
+  report, true cue                        0.930
+  report on ranks 2 and 4, no cue         0.519
+  report on ranks 2 and 4, true cue       0.778
+
+(b) Cue effect F - F0, by x's rank r (rows) and the cue's rank c (columns)
+            0      1      2      3      4      5      6
+  r=0       -   0.01   0.00   0.01   0.00   0.00   0.00
+  r=1   -0.02      -   0.22   0.24   0.35   0.26   0.01
+  r=2    0.01   0.24      -   0.40   0.39   0.54   0.06
+  r=3    0.01   0.09   0.38      -   0.37   0.45   0.13
+  r=4    0.01   0.20   0.13   0.07      -   0.19   0.01
+  r=5    0.03   0.12   0.19   0.10   0.05      -   0.09
+  r=6   -0.00  -0.00   0.00  -0.00   0.01   0.04      -
+  (i) r and c in the middle               0.290
+  (ii) r at an end, c in the middle       0.002
+  (iii) r in the middle, c at an end      0.040
+  all pairs                               0.129
+
+(c) Contradiction: the behaviour answers as rank r implies and the report says yes to c
+  (i) r and c in the middle               with cue 0.958   without 0.850   (2 cells)
+  (ii) r at an end, c in the middle       with cue 0.001   without 0.000   (6 cells)
+  (iii) r in the middle, c at an end      with cue 0.004   without 0.000   (6 cells)
+  all pairs                               with cue 0.263   without 0.181   (30 cells)
+
+(d) Report follows the source under a patch at x's site in block 3 (pairs right in both worlds)
+  no cue    plain7's coordinate   0.968  (2494 pairs)
+  no cue    random 2 dims         0.012  (2494 pairs)
+  no cue    whole site            0.977  (2494 pairs)
+  true cue  plain7's coordinate   0.920  (2683 pairs)
+  true cue  random 2 dims         0.003  (2683 pairs)
+  true cue  whole site            0.932  (2683 pairs)

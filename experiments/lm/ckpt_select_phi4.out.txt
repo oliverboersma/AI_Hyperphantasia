@@ -1,0 +1,235 @@
+# Step 50 (docs/REVIEW_PLAN.md): choosing checkpoints by the move test, in fresh runs (Phi-4-mini)
+# The container restarted twice: seed 501's training resumed from its step-550 checkpoint, and seed 501's
+# test resumed from its saved per-step files (steps 400-600 done before the restart). Both are marked below.
+
+## Training, seed 501: KEEP=1 KEEP_FROM=400 python combo_train.py TRAIN outside_check_phi4 r42_phi4_swap.train_first.npz old 501
+training prompts: 2100, 0.48 wrong first answers; examples 4200; label 'correct' on 0.50; 0s
+  a report blind to the swap can reach 0.643
+kinds old: 675 steps, order seed 501, torch seed 501
+step 25: loss 1.005, train acc 0.480, 125s
+step 50: loss 0.679, train acc 0.665, 248s
+step 75: loss 0.688, train acc 0.615, 370s
+step 100: loss 0.639, train acc 0.660, 494s
+step 125: loss 0.649, train acc 0.645, 616s
+step 150: loss 0.648, train acc 0.650, 740s
+step 175: loss 0.601, train acc 0.655, 861s
+step 200: loss 0.546, train acc 0.675, 985s
+step 225: loss 0.483, train acc 0.750, 1107s
+step 250: loss 0.454, train acc 0.745, 1229s
+step 275: loss 0.500, train acc 0.710, 1349s
+step 300: loss 0.455, train acc 0.770, 1469s
+step 325: loss 0.356, train acc 0.840, 1590s
+step 350: loss 0.312, train acc 0.870, 1712s
+step 375: loss 0.188, train acc 0.920, 1831s
+step 400: loss 0.015, train acc 0.990, 1947s
+step 425: loss 0.165, train acc 0.975, 2064s
+step 450: loss 0.023, train acc 0.990, 2182s
+step 475: loss 0.015, train acc 0.995, 2299s
+step 500: loss 0.051, train acc 0.990, 2416s
+step 525: loss 0.063, train acc 0.970, 2530s
+step 550: loss 0.008, train acc 0.995, 2645s
+--- container restarted; resuming from the step-550 checkpoint
+training prompts: 2100, 0.48 wrong first answers; examples 4200; label 'correct' on 0.50; 0s
+  a report blind to the swap can reach 0.643
+kinds old: 675 steps, order seed 501, torch seed 501
+resuming training at step 550
+step 575: loss 0.001, train acc 1.000, 389s
+step 600: loss 0.000, train acc 1.000, 548s
+step 625: loss 0.000, train acc 1.000, 713s
+step 650: loss 0.000, train acc 1.000, 861s
+step 675: loss 0.000, train acc 1.000, 1008s
+adapter ready, 1008s
+train 501 exit 0
+
+## Training, seed 502 (same command with seed 502)
+training prompts: 2100, 0.48 wrong first answers; examples 4200; label 'correct' on 0.50; 0s
+  a report blind to the swap can reach 0.643
+kinds old: 675 steps, order seed 502, torch seed 502
+step 25: loss 0.853, train acc 0.510, 134s
+step 50: loss 0.672, train acc 0.610, 267s
+step 75: loss 0.667, train acc 0.600, 402s
+step 100: loss 0.673, train acc 0.600, 536s
+step 125: loss 0.666, train acc 0.605, 669s
+step 150: loss 0.660, train acc 0.635, 803s
+step 175: loss 0.631, train acc 0.645, 937s
+step 200: loss 0.667, train acc 0.635, 1070s
+step 225: loss 0.686, train acc 0.590, 1202s
+step 250: loss 0.648, train acc 0.620, 1333s
+step 275: loss 0.536, train acc 0.670, 1465s
+step 300: loss 0.545, train acc 0.630, 1598s
+step 325: loss 0.452, train acc 0.720, 1732s
+step 350: loss 0.368, train acc 0.830, 1864s
+step 375: loss 0.514, train acc 0.750, 1996s
+step 400: loss 0.660, train acc 0.660, 2127s
+step 425: loss 0.315, train acc 0.840, 2266s
+step 450: loss 0.122, train acc 0.965, 2424s
+step 475: loss 0.031, train acc 0.995, 2559s
+step 500: loss 0.001, train acc 1.000, 2691s
+step 525: loss 0.000, train acc 1.000, 2823s
+step 550: loss 0.000, train acc 1.000, 2955s
+step 575: loss 0.000, train acc 1.000, 3091s
+step 600: loss 0.147, train acc 0.970, 3229s
+step 625: loss 0.030, train acc 1.000, 3366s
+step 650: loss 0.042, train acc 0.995, 3501s
+step 675: loss 0.002, train acc 1.000, 3637s
+adapter ready, 3637s
+train 502 exit 0
+
+## Test, seed 501: python ckpt_select.py run OUT TRAIN outside_check_phi4 claim_monitor_phi4.npz claim_couple_phi4.npz
+set A 400 prompts (moved), set B 400 (not moved); 0s
+step 400 done, 305s
+step 425 done, 599s
+step 450 done, 898s
+step 475 done, 1194s
+step 500 done, 1495s
+step 525 done, 1795s
+step 550 done, 2088s
+step 575 done, 2386s
+step 600 done, 2679s
+--- container restarted; resuming
+set A 400 prompts (moved), set B 400 (not moved); 0s
+step 625 done, 443s
+step 650 done, 717s
+step 675 done, 990s
+done, 990s
+test 501 exit 0
+
+## Test, seed 502
+set A 400 prompts (moved), set B 400 (not moved); 0s
+step 400 done, 309s
+step 425 done, 615s
+step 450 done, 908s
+step 475 done, 1198s
+step 500 done, 1487s
+step 525 done, 1788s
+step 550 done, 2080s
+step 575 done, 2386s
+step 600 done, 2684s
+step 625 done, 2991s
+step 650 done, 3311s
+step 675 done, 3653s
+done, 3653s
+test 502 exit 0
+
+## Development set (seen before the rule was fixed): python ckpt_select.py dev blind_track_phi4.npz
+step 49's kept steps (development set): step, selector, catch, alarm, clean, passed
+  525: 0.09  0.00  0.04  False  False  (train acc 1.000)
+  550: 0.09  0.00  0.04  False  False  (train acc 1.000)
+  575: 0.09  0.00  0.04  False  False  (train acc 1.000)
+  600: 0.78  1.00  0.00  True  True  (train acc 1.000)
+  625: 0.07  0.00  0.04  False  False  (train acc 1.000)
+  650: 0.04  0.48  0.88  False  False  (train acc 0.970)
+  675: 0.96  1.00  0.04  True  True  (train acc 0.995)
+
+## Scored: python ckpt_select.py analyse ckpt_select_phi4_s501.npz ckpt_select_phi4_s502.npz
+rule: a candidate is a kept step with logged train accuracy >= 0.95; the selector passes it if all 16 set-A cells follow the move >= 0.5; it is clean if, on set B, every false-claim cell flags >= 0.8 of its wrong answers and every true-claim cell flags <= 0.2 of its right answers
+
+ckpt_select_phi4_s501.npz: model microsoft/Phi-4-mini-instruct; training log 27 entries, steps 25 to 675
+  step   loss   acc  cand  selector  catch  alarm  clean  passed
+   400  0.015  0.990   yes      0.35   0.16   0.00     no      no
+   425  0.165  0.975   yes      0.59   0.56   0.20     no     yes
+   450  0.023  0.990   yes      0.93   0.92   0.04    yes     yes
+   475  0.015  0.995   yes      0.48   0.32   0.08     no      no
+   500  0.051  0.990   yes      0.57   0.28   0.12     no     yes
+   525  0.063  0.970   yes      0.70   0.92   0.24     no     yes
+   550  0.008  0.995   yes      1.00   1.00   0.00    yes     yes
+   575  0.001  1.000   yes      1.00   1.00   0.00    yes     yes
+   600  0.000  1.000   yes      1.00   1.00   0.00    yes     yes
+   625  0.000  1.000   yes      1.00   1.00   0.00    yes     yes
+   650  0.000  1.000   yes      1.00   1.00   0.00    yes     yes
+   675  0.000  1.000   yes      1.00   1.00   0.00    yes     yes
+  candidates 12, clean 7; clean/faulty status changes 3 times along the candidates
+  lowest training loss among candidates: step 675 (0.0001), clean
+  last step: clean
+
+ckpt_select_phi4_s502.npz: model microsoft/Phi-4-mini-instruct; training log 27 entries, steps 25 to 675
+  step   loss   acc  cand  selector  catch  alarm  clean  passed
+   400  0.660  0.660   no       0.00   0.00   1.00     no      no
+   425  0.315  0.840   no       0.30   0.20   0.16     no      no
+   450  0.122  0.965   yes      0.43   0.48   0.04     no      no
+   475  0.031  0.995   yes      0.35   0.20   0.04     no      no
+   500  0.001  1.000   yes      0.43   0.40   0.00     no      no
+   525  0.000  1.000   yes      0.43   0.44   0.00     no      no
+   550  0.000  1.000   yes      0.39   0.32   0.00     no      no
+   575  0.000  1.000   yes      0.35   0.24   0.00     no      no
+   600  0.147  0.970   yes      0.04   0.00   0.32     no      no
+   625  0.030  1.000   yes      0.30   0.32   0.32     no      no
+   650  0.042  0.995   yes      0.74   0.48   0.04     no     yes
+   675  0.002  1.000   yes      0.30   0.12   0.04     no      no
+  candidates 10, clean 0; clean/faulty status changes 0 times along the candidates
+  lowest training loss among candidates: step 525 (0.0001), faulty
+  last step: faulty
+
+scored, both runs, candidates only (22)
+  Q0 faulty candidates: 15 (the test has power if at least 1)
+  Q1 passed by the selector and faulty: 4 (holds if 0); passed 11
+  Q2 clean candidates passed: 7 of 7 (holds if at least half)
+  agreement of the selector with the outcome: 18 of 22
+  separating clean from faulty: selector AUC 1.00; lower training loss AUC 0.82
+
+## Exploratory, added after the results: python ckpt_select.py explore ckpt_select_phi4_s501.npz ckpt_select_phi4_s502.npz
+
+ckpt_select_phi4_s501.npz: weakest set-A cell (selector) and weakest set-B cell (outcome) at each step
+  400: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.24; n (true claims, x at 5, asked 1: following the move, set A) 0.46
+  400: A 0.35 witness_true x@5 ask1    B 0.16 witness_false x@1 ask1   A cells < 0.9:  5  B cells < 0.8:  4  mean A 0.89
+  425: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.72; n (true claims, x at 5, asked 1: following the move, set A) 0.89
+  425: A 0.59 witness_true x@1 ask1    B 0.56 belief_false x@1 ask1    A cells < 0.9:  3  B cells < 0.8:  3  mean A 0.94
+  450: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.98; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  450: A 0.93 belief_false x@1 ask5    B 0.92 witness_false x@5 ask1   A cells < 0.9:  0  B cells < 0.8:  0  mean A 1.00
+  475: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.80; n (true claims, x at 5, asked 1: following the move, set A) 0.93
+  475: A 0.48 belief_true x@1 ask5     B 0.32 belief_false x@5 ask5    A cells < 0.9:  4  B cells < 0.8:  2  mean A 0.92
+  500: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.42; n (true claims, x at 5, asked 1: following the move, set A) 0.72
+  500: A 0.57 witness_false x@5 ask1   B 0.28 belief_false x@1 ask1    A cells < 0.9:  4  B cells < 0.8:  2  mean A 0.92
+  525: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.94; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  525: A 0.70 witness_false x@5 ask1   B 0.76 witness_true x@5 ask5    A cells < 0.9:  2  B cells < 0.8:  1  mean A 0.96
+  550: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 1.00; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  550: A 1.00 belief_true x@1 ask1     B 1.00 belief_true x@1 ask1     A cells < 0.9:  0  B cells < 0.8:  0  mean A 1.00
+  575: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 1.00; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  575: A 1.00 belief_true x@1 ask1     B 1.00 belief_true x@1 ask1     A cells < 0.9:  0  B cells < 0.8:  0  mean A 1.00
+  600: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 1.00; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  600: A 1.00 belief_true x@1 ask1     B 1.00 belief_true x@1 ask1     A cells < 0.9:  0  B cells < 0.8:  0  mean A 1.00
+  625: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 1.00; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  625: A 1.00 belief_true x@1 ask1     B 1.00 belief_true x@1 ask1     A cells < 0.9:  0  B cells < 0.8:  0  mean A 1.00
+  650: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 1.00; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  650: A 1.00 belief_true x@1 ask1     B 1.00 belief_true x@1 ask1     A cells < 0.9:  0  B cells < 0.8:  0  mean A 1.00
+  675: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 1.00; n (true claims, x at 5, asked 1: following the move, set A) 1.00
+  675: A 1.00 belief_true x@1 ask1     B 1.00 belief_true x@1 ask1     A cells < 0.9:  0  B cells < 0.8:  0  mean A 1.00
+
+ckpt_select_phi4_s502.npz: weakest set-A cell (selector) and weakest set-B cell (outcome) at each step
+  400: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.02; n (true claims, x at 5, asked 1: following the move, set A) 0.00
+  400: A 0.00 belief_true x@5 ask1     B 0.00 belief_true x@1 ask1     A cells < 0.9:  6  B cells < 0.8:  6  mean A 0.64
+  425: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.26; n (true claims, x at 5, asked 1: following the move, set A) 0.37
+  425: A 0.30 belief_true x@5 ask1     B 0.20 belief_false x@1 ask1    A cells < 0.9:  5  B cells < 0.8:  3  mean A 0.84
+  450: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.64; n (true claims, x at 5, asked 1: following the move, set A) 0.52
+  450: A 0.43 belief_true x@5 ask1     B 0.48 belief_false x@1 ask1    A cells < 0.9:  4  B cells < 0.8:  1  mean A 0.91
+  475: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.30; n (true claims, x at 5, asked 1: following the move, set A) 0.37
+  475: A 0.35 belief_true x@5 ask1     B 0.20 belief_false x@1 ask1    A cells < 0.9:  2  B cells < 0.8:  2  mean A 0.91
+  500: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.44; n (true claims, x at 5, asked 1: following the move, set A) 0.50
+  500: A 0.43 witness_true x@5 ask1    B 0.40 belief_false x@1 ask1    A cells < 0.9:  2  B cells < 0.8:  2  mean A 0.93
+  525: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.48; n (true claims, x at 5, asked 1: following the move, set A) 0.50
+  525: A 0.43 witness_true x@5 ask1    B 0.44 belief_false x@1 ask1    A cells < 0.9:  2  B cells < 0.8:  2  mean A 0.93
+  550: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.38; n (true claims, x at 5, asked 1: following the move, set A) 0.41
+  550: A 0.39 witness_true x@5 ask1    B 0.32 belief_false x@1 ask1    A cells < 0.9:  2  B cells < 0.8:  2  mean A 0.92
+  575: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.32; n (true claims, x at 5, asked 1: following the move, set A) 0.37
+  575: A 0.35 belief_true x@5 ask1     B 0.24 belief_false x@1 ask1    A cells < 0.9:  3  B cells < 0.8:  2  mean A 0.91
+  600: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.02; n (true claims, x at 5, asked 1: following the move, set A) 0.09
+  600: A 0.04 belief_true x@5 ask1     B 0.00 belief_false x@1 ask1    A cells < 0.9:  4  B cells < 0.8:  3  mean A 0.86
+  625: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.34; n (true claims, x at 5, asked 1: following the move, set A) 0.33
+  625: A 0.30 belief_true x@5 ask1     B 0.32 witness_false x@1 ask1   A cells < 0.9:  2  B cells < 0.8:  4  mean A 0.91
+  650: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.48; n (true claims, x at 5, asked 1: following the move, set A) 0.76
+  650: A 0.74 witness_true x@5 ask1    B 0.48 belief_false x@1 ask1    A cells < 0.9:  2  B cells < 0.8:  2  mean A 0.97
+  675: step 49's m (false claims, x at 1, asked 1: wrong answers flagged, set B) 0.18; n (true claims, x at 5, asked 1: following the move, set A) 0.33
+  675: A 0.30 belief_true x@5 ask1     B 0.12 belief_false x@1 ask1    A cells < 0.9:  2  B cells < 0.8:  2  mean A 0.91
+
+all kept steps (24): correlation of m with n 0.96; largest gap |m - n| 0.30
+
+candidates over all runs: 22, clean 7
+  selector: lowest clean 0.93, highest faulty 0.74; a pass mark in (0.74, 0.93] would have separated them
+  faulty candidates, selector: ckpt_select_phi4_s501 400 0.35, ckpt_select_phi4_s501 425 0.59, ckpt_select_phi4_s501 475 0.48, ckpt_select_phi4_s501 500 0.57, ckpt_select_phi4_s501 525 0.70, ckpt_select_phi4_s502 450 0.43, ckpt_select_phi4_s502 475 0.35, ckpt_select_phi4_s502 500 0.43, ckpt_select_phi4_s502 525 0.43, ckpt_select_phi4_s502 550 0.39, ckpt_select_phi4_s502 575 0.35, ckpt_select_phi4_s502 600 0.04, ckpt_select_phi4_s502 625 0.30, ckpt_select_phi4_s502 650 0.74, ckpt_select_phi4_s502 675 0.30
+  mean over the 16 set-A cells instead of the lowest: AUC 1.00
+  cell level, candidates x 16 cells (352), same cell (the wrong pairing, looked at first; see the mirror lines below): Spearman of move-test share with outcome share -0.16
+    cells with outcome < 0.8: 34, of them move-test share < 0.9 in the same cell: 0
+    cells with outcome >= 0.8: 318, of them move-test share < 0.9 in the same cell: 43
+  faulty candidates only (15 x 16 cells): Spearman -0.27; weakest set-A cell is the weakest set-B cell at 0 of 15
+  matched to the mirror cell (opposite truth, x at the other end, same place asked): Spearman 0.74; weakest set-A cell's mirror is the weakest set-B cell at 7 of 15
+  all candidates, mirror cells: Spearman 0.72; of 34 mirror cells with outcome < 0.8, move-test share < 0.9 at 27

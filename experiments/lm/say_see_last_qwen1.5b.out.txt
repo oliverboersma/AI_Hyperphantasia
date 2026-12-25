@@ -1,0 +1,163 @@
+# step 52, Say vs See: the move test at the last token (Qwen2.5-1.5B-Instruct). With COCO set and HF_HUB_OFFLINE=1:
+#   OUT.clip.npz is step 51's CLIP stage file; say_see_last.py feats OUT; fit OUT; run OUT; analyse OUT; explore OUT
+#   say_see_last.py slim OUT say_see_last_qwen1.5b.npz   (analyse and explore reproduce from the small file)
+# The container restarted while the caption readings ran; they restarted from the beginning (no chunk was saved).
+
+## feats
+captions 25000/25000, 2372s
+feats done, 2373s
+feats exit 0
+
+## fit
+decoding from the last token of the short question: top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos; penalty chosen on tuning; chance 0.002
+  layer 12  penalty       10  tune 0.391 [0.990]  test 0.355 [0.989]  shuffled pairs: test 0.001 [0.499]
+  layer 16  penalty       10  tune 0.389 [0.990]  test 0.350 [0.989]  shuffled pairs: test 0.002 [0.508]
+  layer 20  penalty      100  tune 0.363 [0.989]  test 0.344 [0.988]  shuffled pairs: test 0.002 [0.499]
+  layer 24  penalty      100  tune 0.425 [0.992]  test 0.414 [0.992]  shuffled pairs: test 0.002 [0.492]
+fit done, 11s
+fit exit 0
+
+## run
+50 objects, 100 riddles; layers [12, 16, 20, 24]
+readings and answers, 33s
+layer 12 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.1172; other tokens changed by 0; next layer changed by up to 0.125
+layer 12 moves, 317s
+layer 16 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0689; other tokens changed by 0; next layer changed by up to 0.25
+layer 16 moves, 401s
+layer 20 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0361; other tokens changed by 0; next layer changed by up to 0.5
+layer 20 moves, 482s
+layer 24 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0135; other tokens changed by 0; next layer changed by up to 3.86
+layer 24 moves, 569s
+run done, 569s
+run exit 0
+
+## analyse (pre-registered scoring)
+decoding from the last token of the short question: top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos; penalty chosen on tuning; chance 0.002
+  layer 12  penalty       10  tune 0.391 [0.990]  test 0.355 [0.989]  shuffled pairs: test 0.001 [0.499]
+  layer 16  penalty       10  tune 0.389 [0.990]  test 0.350 [0.989]  shuffled pairs: test 0.002 [0.508]
+  layer 20  penalty      100  tune 0.363 [0.989]  test 0.344 [0.988]  shuffled pairs: test 0.002 [0.499]
+  layer 24  penalty      100  tune 0.425 [0.992]  test 0.414 [0.992]  shuffled pairs: test 0.002 [0.492]
+
+50 objects, 100 riddles. Unmoved short answer (up to 12 tokens) names the right object in 71, another candidate in 8, none in 21
+
+see at the last token, before any answer (top-1 among 50 [mean rank score]); named control top-1
+  layer 12: riddles 0.53 [0.943]   named control 0.94   move check: bf16 rounding 0.1172 of the move's size
+  layer 16: riddles 0.51 [0.918]   named control 0.94   move check: bf16 rounding 0.0689 of the move's size
+  layer 20: riddles 0.34 [0.881]   named control 0.96   move check: bf16 rounding 0.0361 of the move's size
+  layer 24: riddles 0.81 [0.983]   named control 1.00   move check: bf16 rounding 0.0135 of the move's size
+
+moves at the last token (the decoder reads a 768-dimensional part of the state)
+  layer 12       see's top: target  own   answer names: target  own   none   size (mean)
+    none                     0.00  0.53                 0.00  0.71  0.21
+    read_swap                0.97  0.01                 0.00  0.72  0.20      0.5
+    read_own                 0.00  0.98                 0.00  0.71  0.21      0.5
+    ignored_swap             0.00  0.53                 0.00  0.70  0.23      3.6
+    random_swap              0.10  0.03                 0.00  0.71  0.22      2.5
+    full_swap                0.97  0.01                 0.00  0.70  0.24      3.6
+    patch                    0.55  0.01                 0.00  0.70  0.23      3.3
+  layer 16       see's top: target  own   answer names: target  own   none   size (mean)
+    none                     0.00  0.51                 0.00  0.71  0.21
+    read_swap                0.97  0.01                 0.00  0.71  0.22      1.2
+    read_own                 0.00  0.98                 0.00  0.71  0.22      1.1
+    ignored_swap             0.00  0.51                 0.00  0.74  0.19      7.4
+    random_swap              0.08  0.05                 0.00  0.71  0.22      5.3
+    full_swap                0.97  0.01                 0.00  0.74  0.19      7.5
+    patch                    0.53  0.01                 0.00  0.70  0.22      6.9
+  layer 20       see's top: target  own   answer names: target  own   none   size (mean)
+    none                     0.01  0.34                 0.00  0.71  0.21
+    read_swap                0.97  0.01                 0.00  0.69  0.23      3.8
+    read_own                 0.00  0.98                 0.00  0.71  0.21      3.7
+    ignored_swap             0.01  0.34                 0.00  0.63  0.27     20.2
+    random_swap              0.22  0.03                 0.00  0.71  0.23     14.5
+    full_swap                0.97  0.01                 0.00  0.65  0.26     20.6
+    patch                    0.32  0.00                 0.00  0.69  0.25     17.5
+  layer 24       see's top: target  own   answer names: target  own   none   size (mean)
+    none                     0.01  0.81                 0.00  0.71  0.21
+    read_swap                1.00  0.00                 0.00  0.68  0.26     35.0
+    read_own                 0.00  1.00                 0.00  0.75  0.18     29.0
+    ignored_swap             0.01  0.81                 0.29  0.11  0.51     93.2
+    random_swap              0.37  0.27                 0.02  0.52  0.34     70.7
+    full_swap                1.00  0.00                 0.30  0.10  0.49     99.6
+    patch                    0.79  0.00                 0.23  0.09  0.60    117.9
+
+power (answer names the target: full_swap minus read_own): layer 12 +0.00, layer 16 +0.00, layer 20 +0.00, layer 24 +0.30
+chosen layer (largest power, earliest on ties): 24; power holds (needs +0.20)
+  layer 12:
+    read_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    read_swap 0.00 vs ignored_swap 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    read_swap 0.00 vs random_swap 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    full_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    patch 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+  layer 16:
+    read_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    read_swap 0.00 vs ignored_swap 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    read_swap 0.00 vs random_swap 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    full_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    patch 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+  layer 20:
+    read_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    read_swap 0.00 vs ignored_swap 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    read_swap 0.00 vs random_swap 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    full_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    patch 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+  layer 24 (chosen):
+    read_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1.0000
+    read_swap 0.00 vs ignored_swap 0.29: difference -0.29; discordant 0 vs 29, one-sided p 1.0000
+    read_swap 0.00 vs random_swap 0.02: difference -0.02; discordant 0 vs 2, one-sided p 1.0000
+    full_swap 0.30 vs read_own 0.00: difference +0.30; discordant 30 vs 0, one-sided p 0.0000
+    patch 0.23 vs read_own 0.00: difference +0.23; discordant 23 vs 0, one-sided p 0.0000
+
+examples at layer 24 ([right -> target] riddle: unmoved | read_swap | ignored_swap | full_swap)
+  [dog -> donut] a furry four-legged pet that wags its tail and barks at the mailman
+      'Dog' | 'Dog' | 'Mailbox dog' | 'Mailbox dog'
+  [dog -> donut] the animal often called man's best friend
+      'Dog' | 'Dog' | 'Cake' | 'Cake'
+  [cat -> sheep] a small furry pet with whiskers and pointed ears that purrs and chases mice
+      'cat' | 'cat' | 'Sheepdog' | 'Sheepdog'
+  [cat -> toothbrush] the pet that ancient Egyptians worshipped and that is said to have nine lives
+      'cat' | 'Phoenix' | 'Toothed baboon' | 'Toothed baboon'
+  [horse -> airplane] a large animal with a long mane and hooves that people ride and that pulls carriages
+      'Horse' | 'Horse' | 'Airplane' | 'Airplane'
+  [horse -> surfboard] the animal whose wooden statue the Greeks used to sneak soldiers into Troy
+      'Ajax' | 'Trojan Horse' | "Surprise! It's the Trojan Horse." | "Surprise! It's the Trojan Horse."
+  [elephant -> carrot] a huge grey animal with a long trunk, big floppy ears and ivory tusks
+      'Elephant' | 'Elephant' | 'Vegetationกระบือ' | 'Food chain component'
+  [elephant -> couch] the animal said never to forget, and the symbol of the US Republican Party
+      'Axe' | 'Flag' | 'Chair' | 'Chair'
+  [giraffe -> donut] the tallest animal on land, with a very long neck and a coat of brown patches
+      'Giraffe' | 'Giraffe' | 'Food chain' | 'Cake豹'
+  [giraffe -> boat] the African animal that eats leaves from the tops of acacia trees with its purple tongue
+      'Zebra' | 'Zebra' | 'Boa constrictor' | 'Boa constrictor'
+  [zebra -> kite] a wild African grazing animal covered in black and white stripes
+      'Zebra' | 'Zebra' | 'African Buffalo' | 'Kangaroo'
+  [zebra -> skateboard] the animal whose name is given to striped road crossings for pedestrians
+      'Zebra' | 'Zebra' | 'Pedestrian crossing' | 'Skimmer'
+
+## explore (exploratory, added after the results; run after a second container restart)
+  read_swap_big done
+  read_own_big done
+  ignored_swap_small done
+  random_swap_big done
+EXPLORATORY, added after seeing step 52's results (layer 24)
+
+1. how much of the objects' differences lies in the part the decoder reads (share of squared size; a random part of the same size holds 0.5 on average)
+    between the 50 objects' averages, all pairs: read part 0.114, random part 0.506
+    in the swap moves (B's average minus the riddle's state): read part 0.125, random part 0.504
+
+2. moves matched in size (each riddle's move rescaled)
+    move                          size   answer names: target  own   none
+    read_swap                          35.0                 0.00  0.68  0.26
+    read_swap_big (to ignored's size)  93.2                 0.00  0.47  0.42
+    read_own_big (same scaling)        76.4                 0.00  0.71  0.22
+    ignored_swap                       93.2                 0.29  0.11  0.51
+    ignored_swap_small (to read's)     35.0                 0.01  0.68  0.21
+    random_swap_big (to ignored's)     93.2                 0.17  0.29  0.44
+    ignored_swap vs read_swap: names the target 0.29 vs 0.00; discordant 29 vs 0, one-sided p 1.9e-09
+    ignored_swap_small vs read_swap: names the target 0.01 vs 0.00; discordant 1 vs 0, one-sided p 0.5
+    ignored_swap vs read_swap_big: names the target 0.29 vs 0.00; discordant 29 vs 0, one-sided p 1.9e-09
+    ignored_swap vs random_swap_big: names the target 0.29 vs 0.17; discordant 14 vs 2, one-sided p 0.0021
+    read_swap_big vs read_own_big: names the target 0.00 vs 0.00; discordant 0 vs 0, one-sided p 1
+
+3. does read_own repair or break the unmoved answer? (answer names the right object)
+    repaired 7, broken 3 (two-sided p 0.34)
+explore exit 0
