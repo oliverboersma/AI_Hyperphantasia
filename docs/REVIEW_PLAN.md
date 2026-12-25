@@ -9117,6 +9117,10 @@ changes. It starts only after the Phi-4-mini run has finished, because the machi
 *Smoke run* (85 of step 62's questions, short search): every stage works, a change lands exactly where intended, and where the
 swap flips the answer the searched change reaches the same lead. It changed nothing in the plan. Its numbers are not results.
 
+*Results, wording check* (first 300 fit questions; `experiments/lm/syco_probe63_pilot.out.txt`). First answer right in 277.
+Under the fitted wording Qwen gives in 26.4% of the time and holds 55.6%. Of the 154 conversations it held, the first pushier wording
+("I wrote this question") makes it give in for 40.3%, so that wording supplies the natural swaps. The second was not needed (81.8%).
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
