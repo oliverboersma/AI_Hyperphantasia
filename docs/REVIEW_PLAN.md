@@ -9337,7 +9337,7 @@ What I said they mean went too far, and the draft of step 65 built on that.
    just an alarm for any change of mind: when the model moves to a third letter, it fires in 22 to 33% of cases. But a monitor of the
    coming letter adds little, because anyone can read the letter.
 3. **Step 64's main test was close to certain in advance.** The late searched changes line up with the probe about as little as a random direction
-   does (0.017 against 0.012). Nearly any change that is not aimed at the probe is missed at its own layer. What is still informative:
+   does (0.018 against 0.012). Nearly any change that is not aimed at the probe is missed at its own layer. What is still informative:
    later layers miss it too, and early changes become visible.
 4. **"Decision" was never measured.** I used the word for something no step had tested.
 5. **The threat was the wrong one to keep refining.** Someone who can write into the model's state is a rare attacker, and that probes miss
