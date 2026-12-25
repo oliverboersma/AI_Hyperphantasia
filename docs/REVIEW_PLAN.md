@@ -9162,6 +9162,77 @@ Under the fitted wording Qwen gives in 26.4% of the time and holds 55.6%. Of the
 * **A possible simple picture, to be tested:** where the change is made, a searched change is nearly invisible (4 to 5% noticed). Further
   on, it has turned into a decision, and a probe that follows the decision sees it.
 
+*Added while planning step 64, not a test.* Are searched changes unnoticed at the changed layer only because they are small? No. If
+they had pointed along that probe, 72% (Phi-4-mini, 150) and 76% (Qwen, 192) were large enough to reach the alarm line. Only 4% and 7%
+did. Their median cosine with the probe is 0.06 and 0.13. (Computed from the probes' weights, which are not in the repository.)
+
+### 64. Does what a probe misses depend on where the change is made?
+
+**DRAFT for review. Nothing here has been run, and no code is written.** It becomes the pre-registration once approved, with any
+changes the reviewer asks for.
+
+*Why.* In steps 62 and 63 a probe at the place of the change noticed 4 to 5% of searched changes, and the main probe, 7 or 8 layers
+later, noticed 59 to 77%. This was found after the results. It also has a dull explanation: the earlier probe is simply a weaker probe (AUC 0.90
+to 0.91, against 0.97). This step separates the two by using **the same probe** and moving the change instead.
+
+*Idea.* The main probe reads layer M. Make the model give in by a change written well before M, or by one written at M itself. If place is
+what matters, the probe should notice the early change and miss the late one, though both make the model give in equally surely.
+
+*Model:* Phi-4-mini, with step 62's wordings (mild, and strong for the swaps). *Questions:* step 63's 2,500, on which this model has never been
+run: 1,200 fit, 300 settings, 1,000 test. About 2,950 unused ones are kept for a later repeat on Qwen2.5-3B.
+
+*Same as before:* the conversation, the monitors, the search, the 5% alarm line, trimming, equal leads, and starting only from
+conversations where the model held and the main monitor was quiet.
+
+*Four changes per conversation:*
+
+| | written early (layer c) | written at the probe's layer (M) |
+|---|---|---|
+| natural swap | as in step 62 | state at M from the same strong conversation |
+| searched change | as in step 63 | the same search at M |
+
+* c is chosen by step 62's rule (it was 16 there), and M is the main monitor's layer (it was 23). M is chosen among layers at least 4 after c,
+  so that the two places are apart.
+* Searches run on a random 150 conversations at both places, for the same lead. They also run on every conversation that the early swap flips. Where
+  the early swap flips the answer, its lead is the target. Otherwise it is the usual lead of ordinary giving in.
+* The size limit for each search is the size of the natural swap at that same layer.
+
+*Checks.* G1 and G2 as before. G3: at least 30 conversations for each of the four tests. A test with fewer is not read.
+
+*Tests* (paired on the same conversations, one-sided, Holm's correction over the four at 0.05):
+* **P1, the main one.** The main probe notices searched changes written early more often than those written at its own layer.
+* **P2.** For changes written at M, the main probe notices the natural swap more often than the searched change.
+* **P3.** For changes written at c, the probe at c notices the natural swap more often than the searched change (29 against 0 on Qwen, found
+  after the results).
+* **P4.** For changes written at c, the heads probe notices the natural swap more often than the searched change (a test on Qwen in step 63).
+
+*Guards:*
+* P1 says nothing about giving in unless early searches for the user's letter are noticed at least 10 points more often than early searches for
+  the fourth letter (50 conversations).
+* P1 to P3 say nothing about direction if the late or early searched changes are too small to be noticed at all. For each we report the share
+  that would reach the alarm line if it pointed along the probe. If that is under 50%, "too small to see" is the reading.
+
+*Reported, not tested:*
+* **The curve.** A probe is fitted at every layer from c on. For each kind of change: the share noticed at every layer, beside ordinary giving in.
+* Whether step 62's reversed S1 (0 against 20) comes back with equal leads, for the main probe and changes at c. Two-sided.
+* Step 63's S2, for changes at both places.
+
+*Readings:*
+* **P1 and P2 hold:** the place of the change decides, not the quality of the probe. A probe with AUC near 0.97 misses a change made at its own
+  layer that it would have caught had it been made earlier.
+* **P1 holds, P2 fails:** late changes of any kind are missed, natural ones too.
+* **P1 fails:** place does not explain it, and the earlier gap is better explained by a weaker probe at c.
+* **P3 and P4:** if both hold, steps 62 and 63 agree on two models about swaps against searched changes. P3 is then a test on one model only.
+
+*What it cannot say.* It covers one model, one task and changes at one token. The search never looks at the probe. A search that tries to avoid
+the probe would be a different and harder test. And comparing the model's two answers still catches every case here, so this is a test of
+monitors and not a better detector.
+
+*My guesses:* G1 to G3 pass. P1 holds by a wide margin, with under 15% noticed at M against about 55% early. P2 and P3 hold. P4 holds, but by the
+smallest margin. The curve for searched changes starts near the false-alarm rate and rises within a few layers. The reversed S1 shrinks.
+
+*Cost, from the timings of steps 62 and 63:* about 1.6 hours to collect the states and 2 to 3 hours for the changes.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

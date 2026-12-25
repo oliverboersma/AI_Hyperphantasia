@@ -1037,9 +1037,9 @@ a test fixed in advance), whether the searched changes carry the word or the obj
 that question again on fresh riddles with a mirror in Chinese (step 61), and a sycophancy probe on
 Phi-4-mini (step 62) and Qwen2.5-3B (step 63).
 
-1. **Where a monitor reads, as a test (proposed next).** Repeat step 62 on Phi-4-mini with new questions and step 63's equal leads. Fix in advance
-   that the probe at the change and the heads probe both notice natural swaps more than searched changes. This would also show whether
-   step 62's reversed result came from unequal leads. No plan is written and nothing has been run.
+1. **Where the change is made, as a test (proposed next).** On Phi-4-mini with new questions, make the model give in by a change written early or
+   at the probe's own layer, and ask whether the same probe notices the first and misses the second. A draft plan is in
+   `docs/REVIEW_PLAN.md`, section 64. Nothing has been run.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step

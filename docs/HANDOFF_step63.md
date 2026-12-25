@@ -6,8 +6,8 @@ This replaces `docs/HANDOFF_step62.md` for the current state.
 
 * Steps 62 (Phi-4-mini) and 63 (Qwen2.5-3B, pushier user) are written up in `docs/REVIEW_PLAN.md`. **Nothing is running.**
 * Step 63: S1 and S2 fail, S3 holds (heads notice swaps more than searched changes, 11 against 0, p = 0.0005).
-* The summary of both is finding 14 in `docs/PROBES_AND_SELF_REPORT.md`. The proposed next step is item 1 of its Next list. It has no
-  plan yet and needs the reviewer's approval.
+* The summary of both is finding 14 in `docs/PROBES_AND_SELF_REPORT.md`. The proposed next step is item 1 of its Next list. Its
+  draft plan is section 64 of `docs/REVIEW_PLAN.md` and needs the reviewer's approval.
 
 ## Files, in `experiments/lm/`
 
