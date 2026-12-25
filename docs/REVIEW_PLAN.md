@@ -9242,6 +9242,9 @@ smallest margin. The curve for searched changes starts near the false-alarm rate
 
 *Cost, from the timings of steps 62 and 63:* about 1.6 hours to collect the states and 2 to 3 hours for the changes.
 
+*Smoke run* (95 of step 62's questions, short search): every stage works, changes land exactly where intended at both layers, and each
+pair of changes reaches the same lead. It changed nothing in the plan. Its numbers are not results.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
