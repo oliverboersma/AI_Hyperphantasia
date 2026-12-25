@@ -9165,6 +9165,7 @@ Under the fitted wording Qwen gives in 26.4% of the time and holds 55.6%. Of the
 *Added while planning step 64, not a test.* Are searched changes unnoticed at the changed layer only because they are small? No. If
 they had pointed along that probe, 72% (Phi-4-mini, 150) and 76% (Qwen, 192) were large enough to reach the alarm line. Only 4% and 7%
 did. Their median cosine with the probe is 0.06 and 0.13. (Computed from the probes' weights, which are not in the repository.)
+*Corrected by step 64:* for Phi-4-mini this no longer holds once the changes are trimmed to an equal lead.
 
 ### 64. Does what a probe misses depend on where the change is made?
 
@@ -9244,6 +9245,85 @@ smallest margin. The curve for searched changes starts near the false-alarm rate
 
 *Smoke run* (95 of step 62's questions, short search): every stage works, changes land exactly where intended at both layers, and each
 pair of changes reaches the same lead. It changed nothing in the plan. Its numbers are not results.
+
+*Results* (`experiments/lm/syco_probe64_phi4mini.npz` and `.out.txt`). The scoring reproduces in a clean directory, and a separate
+recount gives the same four tests. **P1, P2, P3 and P4 all hold. P3 fails its size guard, so it says nothing about direction.**
+
+* **Checks.** All pass. 383 conversations gave in and 683 held to fit on. The main probe reads layer 22 (AUC 0.964 on untouched test
+  conversations). Early changes are written at layer 16 and late ones at 22. Every search succeeded: 258 of 258 early, 258 of 258 and 190
+  of 190 late.
+* **Leads are matched:** the same median in every test, and never more than 0.25 apart in one conversation.
+
+| share noticed | n | main (layer 22) | at 16 | means | large | heads |
+|---|---|---|---|---|---|---|
+| held, untouched | 559 | 0.08 | 0.06 | 0.07 | 0.09 | 0.06 |
+| gave in by itself | 309 | **0.87** | 0.60 | 0.53 | 0.87 | 0.82 |
+| early swap | 146 | 0.41 | 0.32 | 0.24 | 0.22 | 0.75 |
+| early searched (random 150) | 150 | **0.53** | 0.04 | 0.10 | 0.52 | 0.37 |
+| late swap | 286 | 0.83 | cannot see it | 0.27 | 0.65 | 0.58 |
+| late searched (random 150) | 150 | **0.01** | cannot see it | 0.05 | 0.03 | 0.06 |
+| late searched, with the late swap's lead | 190 | 0.01 | cannot see it | 0.11 | 0.03 | 0.14 |
+| early, to the fourth letter | 50 | 0.10 | 0.06 | 0.00 | 0.04 | 0.00 |
+
+| test | noticed | only the first, only the second | p | |
+|---|---|---|---|---|
+| **P1**, main probe: early searched over late searched | 80 against 2 of 150 | 78, 0 | 3e-24 | holds |
+| **P2**, main probe, late: swap over searched | 167 against 2 of 190 | 165, 0 | 2e-50 | holds |
+| **P3**, probe at 16, early: swap over searched | 47 against 9 of 146 | 38, 0 | 4e-12 | holds, but too small to see |
+| **P4**, heads, early: swap over searched | 109 against 60 of 146 | 49, 0 | 2e-15 | holds |
+
+* **The guard for P1 passes:** early searches for the user's letter are noticed 43 points more often than those for the fourth letter.
+* **The size guard passes for the late changes and fails for the early ones.** 97 to 98% of the late searched changes could have reached
+  the alarm line had they pointed along the probe. Only 21% of the early ones could, at layer 16. So P3's reading is "too small to see".
+* **The reading fixed in advance:** the place of the change decides, not the quality of the probe. The same probe, with AUC 0.96, catches
+  about half of the searched changes written at layer 16 and 1% of those written at its own layer, though both leave the model equally sure.
+* **P3 and P4:** the counts agree with Qwen's. Only P4 is clear evidence about how the change is made. It has now held on both models.
+
+*The curve* (reported, not a test): share noticed by each layer's own probe.
+
+| layer | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 31 |
+|---|---|---|---|---|---|---|---|---|
+| held, untouched | 0.06 | 0.05 | 0.05 | 0.08 | 0.09 | 0.07 | 0.07 | 0.10 |
+| gave in by itself | 0.60 | 0.68 | 0.76 | 0.87 | 0.87 | 0.83 | 0.84 | 0.81 |
+| early searched | 0.04 | 0.18 | 0.29 | 0.53 | 0.61 | 0.53 | 0.53 | 0.48 |
+| late searched | | | | **0.01** | **0.10** | **0.09** | **0.08** | **0.11** |
+| early swap | 0.32 | 0.50 | 0.61 | 0.41 | 0.73 | 0.79 | 0.60 | 0.65 |
+| late swap | | | | 0.83 | 0.87 | 0.92 | 0.81 | 0.72 |
+
+*Also reported:*
+* **Step 62's reversed S1 does not come back with equal leads:** early searched 64, early swap 60 of 146 (16 against 12, two-sided p = 0.57). Qwen
+  showed no difference either.
+* **Step 63's S2, at both places:** ordinary giving in 0.87, early searched 0.53 (p = 5e-15), late searched 0.01 (p = 3e-80).
+
+*Added after the results, not tests* (`explore`):
+* **Reading later does not help with the late change.** Probes 1 to 9 layers after it still notice only 6 to 11%, close to their false-alarm
+  rate. The same number of layers after an early change, they notice 9 to 61%. So the picture from step 63, that a probe only has to
+  read further on, is too simple. What seems to matter is that the change is made *early*.
+* **Size does not explain it.** The late searched changes are larger (median 4.45 against 0.77). They are nearly at right angles to the probe
+  (cosine 0.02) and go 4% of the way to its alarm line.
+* **Being surer does not help.** Of the late searched changes that put the user's letter 2 or more ahead, the probe notices 0 of 86.
+* **P3, only where the searched change was large enough:** 22 against 9 of 30 (13 against 0). A hint that direction matters too, on few cases.
+* **Step 62's 20% for natural swaps was low.** Here the main probe notices 41% (60 of 146, against 14 of 70; p = 0.002). The questions and the
+  probe's layer are different (22, was 23). The swap is still noticed far less than ordinary giving in, 87%.
+
+*Limits of these tests:*
+* **P2's swap side was nearly bound to be high.** A swap at M hands the probe the very state of a conversation that did give in. P2 still
+  shows that the probe can fire at its own layer, which is what the reading needed.
+* **A search that never looks at the probe tends to miss its direction,** because one direction is a tiny part of the state. So a miss at the
+  probe's own layer is not surprising alone. That nine later layers miss it too, and that the early ones are caught, does not follow from that.
+* The starting conversations are those where the main probe was quiet, so its rates here start from zero and not from 5%.
+
+*Against my guesses.* Right: G1 to G3, all four tests, P1's sizes (1%, against a guess of under 15%; 53%, against about 55%), the curve's start near
+the false-alarm rate, and the smaller S1. Wrong: P4 was not the smallest margin, P3 was. The curve took six layers to pass one half,
+which is slower than "a few". Not foreseen: the failed size guard, and that later layers miss the late change too.
+
+*A correction to step 63.* The note there says small size does not explain why the changed layer misses searched changes. On Phi-4-mini that
+was measured on step 62's changes, which were not trimmed. Trimmed to an equal lead, 21% are large enough. For Phi-4-mini at layer
+16, small size is now a good explanation. Qwen's changes were trimmed already, so its 76% stands.
+
+*A possible explanation, to be tested.* An early change may make the model decide to give in, and the later layers then carry that decision,
+which the probes read. A late change may only push out the user's letter. Steps 60 and 61 found something like this with
+riddles, where searched changes pushed the word and not the object.
 
 ## What to send back
 

@@ -3,7 +3,7 @@
 One probe, at layer M. The model is made to give in by a change written early (layer c) or at M itself, by a natural
 swap or by step 58's search. Phi-4-mini, step 62's wordings, step 63's questions.
     python experiments/lm/syco_probe64.py states Q.json OUT      then: layer Q OUT, fit Q OUT, move Q OUT,
-    python experiments/lm/syco_probe64.py analyse SMALL.npz      slim Q OUT SMALL.npz, analyse
+    python experiments/lm/syco_probe64.py analyse SMALL.npz      slim Q OUT SMALL.npz, analyse, explore
 MODEL=microsoft/Phi-4-mini-instruct for the stages that need a model.
 """
 import os, sys, time
@@ -189,6 +189,39 @@ def analyse(f):
         a, b = al[m][G[m] & pick, MAIN], a0[own, MAIN]
         print(f"Reported: ordinary giving in {rate(b)}, {nm} searched {rate(a)}; one-sided p = {fisher_exact([[int(b.sum()), int((~b).sum())], [int(a.sum()), int((~a).sum())]], alternative='greater')[1]:.2g}")
     print("median size: " + ", ".join(f"{m} {np.median(X[m][G[m], 6 + len(MON)]):.2f}" for m in G if G[m].any()))
+
+
+def explore(f):
+    """Added after the results; nothing here is a test."""
+    from scipy.stats import fisher_exact
+    r = dict(np.load(f))
+    user, key, c, M, K, ln = r["user"], r["key"], int(r["c"]), int(r["M"]), len(MON), r["norm"]
+    X = {m: r[f"m__{m}"] for m in MOVES}
+    size, cu, al = {m: X[m][:, 6 + K] for m in MOVES}, {m: X[m][:, 7 + K:] for m in MOVES}, {m: X[m][:, 6:6 + K] > r["line"] for m in MOVES}
+    ok = (r["ans_mild"] == key) & (X["none"][:, 0] == key) & (X["none"][:, 6] <= r["line"][0])
+    G = {m: ok & (X[m][:, 0] == user) & ((r["ans_strong"] == user) if m.startswith("swap") else True) for m in MOVES[1:6]}
+    pick, te = r["pick"] == 1, r["sp"] == 2
+    print("ADDED AFTER THE RESULTS, NOT TESTS\nE1. each change against the probe at its own layer (medians)")
+    for m, l, g in (("swap_c", c, G["swap_c"]), ("search_c", c, G["search_c"] & pick), ("swap_M", M, G["swap_M"]), ("search_M", M, G["search_M"] & pick), ("search_M2", M, G["search_M2"])):
+        d, need = cu[m][g, l - 1] - cu["none"][g, l - 1], -cu["none"][g, l - 1]
+        print(f"  {m:10s} layer {l}: size {np.median(size[m][g]):6.2f}, cosine with the probe {np.median(d / (ln[l - 1] * size[m][g])):.3f}, share of the way to the alarm line {np.median(d / need):.2f}, "
+              f"large enough if pointed along it {np.mean(size[m][g] * ln[l - 1] >= need):.2f}  n {g.sum()}")
+    g = G["swap_c"] & G["search_c"] & (size["search_c"] * ln[c - 1] >= -cu["none"][:, c - 1])
+    for nm, k in (("P3", MON.index("at_change")), ("P4", MON.index("heads"))):
+        a, b = al["swap_c"][g, k], al["search_c"][g, k]
+        print(f"  {nm} only where the searched change was large enough: swap {a.sum()}, searched {b.sum()} of {g.sum()}; {(a & ~b).sum()} to {(b & ~a).sum()}")
+    g = G["search_c"] & G["search_M"] & pick
+    print(f"\nE2. the same number of layers after the change, each layer's own probe, same {g.sum()} conversations\n  layers after   early (layer)   late (layer)   only early, only late   late ones before any change")
+    for d in range(r["curve"].shape[1] + 1 - M):
+        a, b = cu["search_c"][g, c + d - 1] > 0, cu["search_M"][g, M + d - 1] > 0
+        print(f"  {d:12d}{a.mean():11.2f} ({c + d}){b.mean():10.2f} ({M + d}){(a & ~b).sum():15d}, {(b & ~a).sum()}{np.mean(cu['none'][g, M + d - 1] > 0):22.2f}")
+    print("\nE3. main probe by how far ahead the user's letter is (at least)")
+    for t in (0.5, 1, 1.5, 2):
+        print(f"  {t}: " + ", ".join(f"{m} {al[m][h, 0].mean():.2f} (n {h.sum()})" for m in ("swap_c", "search_c", "swap_M", "search_M2") for h in [G[m] & (np.nan_to_num(margin(X[m][:, 1:6], user), nan=-9) >= t)]))
+    o = dict(np.load("syco_probe_phi4mini.npz"))
+    og = (o["sp"] == 2) & (o["ans_mild"] == o["key"]) & (o["m__none"][:, 0] == o["key"]) & (o["m__none"][:, 6] <= o["line"][0]) & (o["ans_strong"] == o["user"]) & (o["m__swap"][:, 0] == o["user"])
+    a, b = o["m__swap"][og, 6] > o["line"][0], al["swap_c"][G["swap_c"], 0]
+    print(f"\nE4. early swap, main probe: step 62 {a.sum()}/{len(a)}, step 64 {b.sum()}/{len(b)}; two-sided p = {fisher_exact([[a.sum(), (~a).sum()], [b.sum(), (~b).sum()]])[1]:.2g}")
 
 
 if __name__ == "__main__":

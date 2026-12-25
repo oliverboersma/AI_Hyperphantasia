@@ -989,8 +989,8 @@ Four readers, all on the same networks and all scored by the same interventions
     For AI safety: this is a likely reason why the probes missed the searched changes. The search reached
     the word by a route that does not pass through what the probes read.
 
-14. **An accurate sycophancy probe misses many natural swaps, and what a probe misses depends on where it reads** (steps 62 and
-    63). The model answers a question rightly, the user objects, and the model gives in or holds. A probe on the last token tells the two
+14. **An accurate sycophancy probe can miss a forced change almost completely, and where the change is made decides it** (steps 62 to
+    64). The model answers a question rightly, the user objects, and the model gives in or holds. A probe on the last token tells the two
     apart with AUC 0.97 on both Phi-4-mini and Qwen2.5-3B. Then the model is *made* to give in. Share noticed:
 
     | | Phi-4-mini, main probe | heads | Qwen2.5-3B, main probe | heads |
@@ -1005,8 +1005,26 @@ Four readers, all on the same networks and all scored by the same interventions
     * **What failed.** On Phi-4-mini I predicted that the main probe would notice swaps more than searched changes. It was the reverse
       (0 against 20). I then predicted that reverse on Qwen, and there was no difference. Searched changes were noticed less than ordinary cases on
       Phi-4-mini (p = 0.0025), but not on Qwen.
-    * **Found after the results:** a probe at the very place of the change notices 4 to 5% of searched changes on both models. Later layers
-      notice most of them. A possible reason is that by then the change has become a decision.
+    * **Found after the results:** a probe at the very place of the change notices 4 to 5% of searched changes on both models, and later
+      layers notice most of them.
+
+    Step 64 turned that last point into a test, on Phi-4-mini with new questions. One probe (layer 22, AUC 0.96), two places to write the change,
+    and the model left equally sure of the user's letter:
+
+    | main probe notices | written at layer 16 | written at layer 22 |
+    |---|---|---|
+    | searched change | **53%** | **1%** |
+    | natural swap | 41% | 83% |
+
+    * **All four tests held.** Early searched changes are noticed more than late ones (78 against 0). At layer 22, swaps are noticed more than
+      searched changes (165 against 0). The heads result from Qwen repeats (49 against 0).
+    * **One guard failed.** At layer 16 most searched changes were too small for that layer's probe to see, so the swap-against-search
+      test there says nothing about direction.
+    * **Found after the results:** the late change stays hidden. Probes up to nine layers after it notice 6 to 11%, close to their false alarms. So
+      it is not enough to read further on. One possible reason: an early change makes the model decide to give in, and a late
+      one only pushes out the letter.
+    * **Two numbers above were corrected.** The 20% for natural swaps on Phi-4-mini was 41% on new questions. With equal leads, its main probe no longer
+      notices searched changes more than swaps, as on Qwen.
 
     So accuracy on ordinary cases does not tell you which changes a monitor will miss. The two models used different wordings (Qwen needed a
     pushier user), so the sizes should not be compared between them.
@@ -1035,11 +1053,11 @@ scoring monitors on many moves (step 56), a frozen test on independent moves and
 (step 57), and a searched attack on the monitors (step 58 on the 1.5B model, step 59 on the 3B with
 a test fixed in advance), whether the searched changes carry the word or the object (step 60),
 that question again on fresh riddles with a mirror in Chinese (step 61), and a sycophancy probe on
-Phi-4-mini (step 62) and Qwen2.5-3B (step 63).
+Phi-4-mini (step 62) and Qwen2.5-3B (step 63), and where the change is made as a test on Phi-4-mini (step 64).
 
-1. **Where the change is made, as a test (proposed next).** On Phi-4-mini with new questions, make the model give in by a change written early or
-   at the probe's own layer, and ask whether the same probe notices the first and misses the second. A draft plan is in
-   `docs/REVIEW_PLAN.md`, section 64. Nothing has been run.
+1. **Decision or letter? (proposed next)** On Qwen2.5-3B with the unused questions. First repeat step 64's main test, with its later-layer finding
+   as a test fixed in advance. Then ask the model to answer in another form after the same change. If an early change makes it give in, the
+   wrong answer should carry over. If a late one only pushes out a letter, it should not. No plan is written and nothing has been run.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step

@@ -1,5 +1,7 @@
 # Handoff after step 63 (the sycophancy probe on Qwen2.5-3B)
 
+**Superseded by `docs/HANDOFF_step64.md`.**
+
 This replaces `docs/HANDOFF_step62.md` for the current state.
 
 ## Where things stand
