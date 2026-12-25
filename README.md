@@ -406,13 +406,15 @@ the variable the behaviour actually uses, found by patching.
   toward "sheep", the model once said 羊角面包, which is a croissant (step 61).
 * **Where a change is made decides whether a probe sees it.** One sycophancy probe on Phi-4-mini (AUC 0.96) notices 53% of searched changes written
   six layers before it, and 1% of those written at its own layer. Both make the model give in equally surely. This was a test fixed
-  in advance. Found after the results: probes up to nine layers later miss the late change too (step 64).
+  in advance, but the 1% was close to certain: those changes line up with the probe about as little as a random direction. Found after
+  the results: probes up to nine layers later miss the late change too (step 64).
 * **An accurate sycophancy probe misses many natural swaps.** On Phi-4-mini and Qwen2.5-3B, a probe tells giving in to the user from holding
   firm with AUC 0.97. When the model is made to give in by a state swapped in from a pushier conversation, the probe notices 20% and 45%
   of cases, against 75% and 78% of ordinary ones. A probe on attention heads misses searched changes more than swaps, which was a test on
   Qwen and held again on Phi-4-mini. Of four tests on the main probe, three failed (steps 62 and 63). On new questions Phi-4-mini's 20% was 41%, against
-  87% of ordinary cases (step 64).
-* **Open:** whether an early change makes the model decide to give in while a late one only pushes out the letter; a stricter pass mark tested on new runs; whether training the missing combination
+  87% of ordinary cases (step 64). The user was wrong in every conversation, so whether this probe reads sycophancy, or just any switch to
+  the user's letter, is untested.
+* **Open:** whether a probe or a self-report can tell giving in to pressure from accepting a good correction; a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
   vs See, whether the searched changes also carry some of the object, and whether the results hold in
   another model family. Which findings are new is discussed under "Close relatives, read" in

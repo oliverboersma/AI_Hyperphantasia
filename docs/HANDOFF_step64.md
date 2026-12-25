@@ -8,7 +8,8 @@ This replaces `docs/HANDOFF_step63.md` for the current state.
 * All four tests hold. The same probe notices 53% of searched changes written at layer 16 and 1% of those written at its own layer, 22.
 * P3 fails its size guard, so it says nothing about direction.
 * The summary of steps 62 to 64 is finding 14 in `docs/PROBES_AND_SELF_REPORT.md`. The proposed next step is item 1 of its Next list.
-  Its draft plan is section 65 of `docs/REVIEW_PLAN.md`. Nothing is built or run, and it needs the reviewer's approval.
+  No plan is written for it, and it needs the reviewer's approval. The draft in
+  section 65 is withdrawn. Read the recheck just before it first: it corrects how steps 62 to 64 were read.
 
 ## Files, in `experiments/lm/`
 

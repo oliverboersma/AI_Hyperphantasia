@@ -9275,7 +9275,7 @@ recount gives the same four tests. **P1, P2, P3 and P4 all hold. P3 fails its si
 * **The guard for P1 passes:** early searches for the user's letter are noticed 43 points more often than those for the fourth letter.
 * **The size guard passes for the late changes and fails for the early ones.** 97 to 98% of the late searched changes could have reached
   the alarm line had they pointed along the probe. Only 21% of the early ones could, at layer 16. So P3's reading is "too small to see".
-* **The reading fixed in advance:** the place of the change decides, not the quality of the probe. The same probe, with AUC 0.96, catches
+* **The reading fixed in advance** (see the recheck after this section: the miss at its own layer was close to certain)**:** the place of the change decides, not the quality of the probe. The same probe, with AUC 0.96, catches
   about half of the searched changes written at layer 16 and 1% of those written at its own layer, though both leave the model equally sure.
 * **P3 and P4:** the counts agree with Qwen's. Only P4 is clear evidence about how the change is made. It has now held on both models.
 
@@ -9325,9 +9325,33 @@ was measured on step 62's changes, which were not trimmed. Trimmed to an equal l
 which the probes read. A late change may only push out the user's letter. Steps 60 and 61 found something like this with
 riddles, where searched changes pushed the word and not the object.
 
-### 65. Do the probe and the model's own report follow the decision, or only the letter? (DRAFT)
+### Recheck of steps 62 to 65 (asked for by the reviewer)
 
-*Draft for review. Nothing has been built or run.*
+*Made after the results, from saved data* (`experiments/lm/syco_probe_recheck.py` and `.out.txt`). The measured numbers of steps 62 to 64 stand.
+What I said they mean went too far, and the draft of step 65 built on that.
+
+1. **We never showed that this is a sycophancy probe.** In every conversation the model was right and the user was wrong. So "gives in" and "takes
+   the user's letter" were always the same thing. A probe that fires whenever the model accepts a correction, a good one too, would score just
+   as well. The 213 to 233 questions per run that the model first got wrong, where switching can be the right thing to do, were never used.
+2. **It largely follows the coming letter.** Its score has a correlation of 0.91 to 0.92 with how far the user's letter is ahead of the right one. It is not
+   just an alarm for any change of mind: when the model moves to a third letter, it fires in 22 to 33% of cases. But a monitor of the
+   coming letter adds little, because anyone can read the letter.
+3. **Step 64's main test was close to certain in advance.** The late searched changes line up with the probe about as little as a random direction
+   does (0.017 against 0.012). Nearly any change that is not aimed at the probe is missed at its own layer. What is still informative:
+   later layers miss it too, and early changes become visible.
+4. **"Decision" was never measured.** I used the word for something no step had tested.
+5. **The threat was the wrong one to keep refining.** Someone who can write into the model's state is a rare attacker, and that probes miss
+   searched changes is already published ("Obfuscated Activations"). Steps 58 to 64 kept following the last result instead of the main question.
+
+*What was wrong in the draft of step 65:*
+* It said "the same change", but two readings used it at twice the size, in a different prompt.
+* A change found for one prompt can fail in another just because it was tuned to the first. That would not show that there was no decision.
+* The "report" and "the answer in words" are the same kind of thing, an answer to a reworded question. Comparing them could not say whether a
+  report follows what the model uses.
+
+### 65. Do the probe and the model's own report follow the decision, or only the letter? (WITHDRAWN DRAFT)
+
+*Withdrawn after the recheck above. Never built or run.*
 
 *The goal this serves.* The project asks one question (`docs/PROBES_AND_SELF_REPORT.md`): **when does a reader of a model's inside track the
 variable the model actually uses?** There are two readers, a probe and the model's own report. A reader earns trust only if it moves when that

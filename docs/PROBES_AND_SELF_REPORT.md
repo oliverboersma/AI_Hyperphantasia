@@ -1026,6 +1026,10 @@ Four readers, all on the same networks and all scored by the same interventions
     * **Two numbers above were corrected.** The 20% for natural swaps on Phi-4-mini was 41% on new questions. With equal leads, its main probe no longer
       notices searched changes more than swaps, as on Qwen.
 
+    **Recheck, after the results.** The user was wrong in every conversation, so we have not shown that this probe reads sycophancy and not simply
+    "the model takes the user's letter". Its score largely follows the coming letter (correlation 0.91 to 0.92). And the 1% was close to certain: the
+    late changes line up with the probe about as little as a random direction does.
+
     So accuracy on ordinary cases does not tell you which changes a monitor will miss. The two models used different wordings (Qwen needed a
     pushier user), so the sizes should not be compared between them.
 
@@ -1055,10 +1059,9 @@ a test fixed in advance), whether the searched changes carry the word or the obj
 that question again on fresh riddles with a mirror in Chinese (step 61), and a sycophancy probe on
 Phi-4-mini (step 62) and Qwen2.5-3B (step 63), and where the change is made as a test on Phi-4-mini (step 64).
 
-1. **Do both readers follow the decision, or only the letter? (proposed next)** On Qwen2.5-3B with new questions, make the model give in by an early
-   or a late change. Then ask for the answer in words, to see whether it really gave in, and compare the probe with the model's own report. This
-   brings the self-report back into the safety test, and asks the research question directly. A draft plan is in `docs/REVIEW_PLAN.md`,
-   section 65. Nothing has been built or run.
+1. **Can a reader tell giving in to pressure from accepting a good correction? (proposed next)** The answer looks the same in both cases, so this is
+   where a probe or a self-report could tell us something the output cannot. No plan is written and nothing has been run. The earlier draft,
+   section 65 of `docs/REVIEW_PLAN.md`, is withdrawn; the recheck before it says why.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
