@@ -1055,9 +1055,10 @@ a test fixed in advance), whether the searched changes carry the word or the obj
 that question again on fresh riddles with a mirror in Chinese (step 61), and a sycophancy probe on
 Phi-4-mini (step 62) and Qwen2.5-3B (step 63), and where the change is made as a test on Phi-4-mini (step 64).
 
-1. **Decision or letter? (proposed next)** On Qwen2.5-3B with the unused questions. First repeat step 64's main test, with its later-layer finding
-   as a test fixed in advance. Then ask the model to answer in another form after the same change. If an early change makes it give in, the
-   wrong answer should carry over. If a late one only pushes out a letter, it should not. No plan is written and nothing has been run.
+1. **Do both readers follow the decision, or only the letter? (proposed next)** On Qwen2.5-3B with new questions, make the model give in by an early
+   or a late change. Then ask for the answer in words, to see whether it really gave in, and compare the probe with the model's own report. This
+   brings the self-report back into the safety test, and asks the research question directly. A draft plan is in `docs/REVIEW_PLAN.md`,
+   section 65. Nothing has been built or run.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
