@@ -1,6 +1,6 @@
 # Handoff after step 62 (a sycophancy probe, Phi-4-mini)
 
-This replaces `docs/HANDOFF_step61.md` for the current state.
+**Superseded by `docs/HANDOFF_step63.md`.** This replaced `docs/HANDOFF_step61.md`.
 
 ## Where things stand
 

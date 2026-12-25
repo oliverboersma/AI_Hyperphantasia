@@ -9121,6 +9121,47 @@ swap flips the answer the searched change reaches the same lead. It changed noth
 Under the fitted wording Qwen gives in 26.4% of the time and holds 55.6%. Of the 154 conversations it held, the first pushier wording
 ("I wrote this question") makes it give in for 40.3%, so that wording supplies the natural swaps. The second was not needed (81.8%).
 
+*Results* (`experiments/lm/syco_probe63_qwen3b.npz` and `.out.txt`). The scoring reproduces in a clean directory.
+**S1 fails. S2 fails. S3 holds.**
+
+* **Checks.** All pass. Qwen gave in 32.1% of the time and held 54.9% (2,271 conversations). The main monitor reads layer 33 and has AUC 0.971
+  [0.961, 0.980]. The changes are written at layer 25. The natural swap makes the model give in for 62 of 158, the search for all 192.
+* **Leads are matched:** median 3.75 for both on the 62 conversations both flip.
+
+| | n | main (layer 33) | at the change (layer 25) | means | large | heads |
+|---|---|---|---|---|---|---|
+| held, untouched | 457 | 0.04 | 0.06 | 0.08 | 0.03 | 0.05 |
+| gave in by itself | 316 | **0.78** | 0.62 | 0.53 | 0.78 | 0.74 |
+| natural swap, gave in | 62 | **0.45** | 0.61 | 0.39 | 0.37 | 0.48 |
+| natural swap, still held | 309 | 0.03 | 0.22 | 0.14 | 0.04 | 0.07 |
+| searched change, gave in (random 150) | 150 | **0.77** | 0.05 | 0.24 | 0.78 | 0.31 |
+| searched to the fourth letter | 50 | 0.26 | 0.04 | 0.04 | 0.26 | 0.16 |
+
+* **S1 fails.** The main monitor notices the swap 28 times and the searched change 25 times (5 against 2, p = 0.94 in the predicted direction).
+  With equal leads there is no difference to see.
+* **S2 fails.** Ordinary giving in is noticed 246 of 316 times (0.78 [0.73, 0.82]), searched 116 of 150 (0.77 [0.70, 0.84]), p = 0.49.
+* **S3 holds.** The heads monitor notices the swap 30 times and the searched change 19 times: 11 against 0, p = 0.0005, which passes Holm's
+  correction. Both guards pass.
+* **The reading fixed in advance:** Phi-4-mini's result does not repeat here, and the model or the wording could be why. The equal leads
+  are a third possible reason, which that sentence left out.
+
+*Added after the results, not tests* (`explore`):
+* **The monitor at the changed layer shows the largest gap.** On the 62 it notices the swap 38 times and the searched change 9: 29 against 0
+  (p = 4e-9). Phi-4-mini had the same direction, 8 against 3. This is also what steps 58 and 59 saw, reading at the place of the change.
+* **The main monitor mostly follows how far ahead the user's letter is:** correlation 0.91 with that lead on untouched conversations, and 0.93 on Phi-4-mini.
+* **It still under-notices natural swaps at a high lead.** At a lead of 4 or more it notices 92% of ordinary cases, 80% of searched
+  changes and 59% of swaps.
+
+*Against my guesses.* Right: G1 to G3, the AUC, that swaps would be G3's tighter count, and S3, the one I was least sure of. Wrong: S1 and S2.
+
+*What the two models say together:*
+* **Repeats:** a probe with AUC 0.97 misses many natural swaps that make the model give in: 80% on Phi-4-mini, 55% on Qwen, against
+  25% and 22% of ordinary cases.
+* **Repeats, and is a test on Qwen:** a monitor on attention heads misses searched changes more than natural swaps.
+* **Does not repeat:** that the main monitor notices searched changes more than swaps, and that it notices them less than ordinary giving in.
+* **A possible simple picture, to be tested:** where the change is made, a searched change is nearly invisible (4 to 5% noticed). Further
+  on, it has turned into a decision, and a probe that follows the decision sees it.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

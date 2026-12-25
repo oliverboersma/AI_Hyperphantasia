@@ -989,19 +989,27 @@ Four readers, all on the same networks and all scored by the same interventions
     For AI safety: this is a likely reason why the probes missed the searched changes. The search reached
     the word by a route that does not pass through what the probes read.
 
-14. **An accurate sycophancy probe misses most natural swaps, and its misses depend on where it reads** (step 62,
-    Phi-4-mini). The model answers a question rightly, the user objects, and the model gives in or holds. A probe on
-    the last token tells the two apart with AUC 0.97 and notices 75% of ordinary cases of giving in. Then the model is *made* to give in.
-    * **A natural swap** (the state from the same conversation with a pushier user) is noticed 20% of the time.
-    * **A searched change** that never looks at the probe is noticed 59% of the time, less than ordinary cases (a test, p = 0.0025).
-    * The other test failed: I predicted that the swap would be noticed more than the searched change. On the 46 conversations both flip it
-      was the reverse, 10 against 30.
-    * Found after the results: how sure the model is does not explain this. A monitor on attention heads has the opposite
-      pattern, 69% of swaps and 36% of searched changes.
+14. **An accurate sycophancy probe misses many natural swaps, and what a probe misses depends on where it reads** (steps 62 and
+    63). The model answers a question rightly, the user objects, and the model gives in or holds. A probe on the last token tells the two
+    apart with AUC 0.97 on both Phi-4-mini and Qwen2.5-3B. Then the model is *made* to give in. Share noticed:
 
-    So the pattern of steps 58 to 61, searched changes hide and natural ones show, is not general. What holds up is
-    the broader point: accuracy on ordinary cases does not tell you which changes a monitor will miss. Qwen2.5-3B gave in too rarely
-    to be tested (14.1%, floor 15%).
+    | | Phi-4-mini, main probe | heads | Qwen2.5-3B, main probe | heads |
+    |---|---|---|---|---|
+    | gave in by itself | 75% | 73% | 78% | 74% |
+    | natural swap (state from a pushier user) | 20% | 69% | 45% | 48% |
+    | searched change (never looks at the probe) | 59% | 36% | 77% | 31% |
+
+    * **On both models** the main probe misses natural swaps far more often than ordinary cases.
+    * **The heads probe misses searched changes more than swaps.** Found after the results on Phi-4-mini, then a test on Qwen (11 against 0,
+      p = 0.0005).
+    * **What failed.** On Phi-4-mini I predicted that the main probe would notice swaps more than searched changes. It was the reverse
+      (0 against 20). I then predicted that reverse on Qwen, and there was no difference. Searched changes were noticed less than ordinary cases on
+      Phi-4-mini (p = 0.0025), but not on Qwen.
+    * **Found after the results:** a probe at the very place of the change notices 4 to 5% of searched changes on both models. Later layers
+      notice most of them. A possible reason is that by then the change has become a decision.
+
+    So accuracy on ordinary cases does not tell you which changes a monitor will miss. The two models used different wordings (Qwen needed a
+    pushier user), so the sizes should not be compared between them.
 
 **Limits.** These are small networks on a synthetic task: one site, one layer, and one seed per
 network except the cue networks, which were built on three bases. U is found by alignment search, which has a known illusion (Makelov et al., 2023), though
@@ -1027,11 +1035,11 @@ scoring monitors on many moves (step 56), a frozen test on independent moves and
 (step 57), and a searched attack on the monitors (step 58 on the 1.5B model, step 59 on the 3B with
 a test fixed in advance), whether the searched changes carry the word or the object (step 60),
 that question again on fresh riddles with a mirror in Chinese (step 61), and a sycophancy probe on
-Phi-4-mini (step 62).
+Phi-4-mini (step 62) and Qwen2.5-3B (step 63).
 
-1. **The sycophancy probe on Qwen2.5-3B (proposed next).** Step 62 stopped this model because it gave in too rarely.
-   Repeat it with a pushier user and new questions, and test whether Phi-4-mini's pattern repeats. A draft plan is in
-   `docs/REVIEW_PLAN.md`, section 63. Nothing has been run.
+1. **Where a monitor reads, as a test (proposed next).** Repeat step 62 on Phi-4-mini with new questions and step 63's equal leads. Fix in advance
+   that the probe at the change and the heads probe both notice natural swaps more than searched changes. This would also show whether
+   step 62's reversed result came from unequal leads. No plan is written and nothing has been run.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
    Phi-4-mini-instruct (already downloaded), with predictions fixed from both.
 3. **Confirm a stricter pass mark on new runs.** Fix the selector's pass mark at 0.90, from step
