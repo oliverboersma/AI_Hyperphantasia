@@ -1,3 +1,6 @@
 48 replies with a full first row
 Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  45%|████▌     | 197/434 [00:00<00:00, 1969.32it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 3063.23it/s]
 picture batch 1/6: right 6/24, no answer 0, longest 593; 344s
+picture batch 2/6: right 7/24, no answer 0, longest 520; 606s
+picture batch 3/6: right 9/24, no answer 1, longest 600; 888s
+picture batch 4/6: right 10/24, no answer 1, longest 600; 1151s
