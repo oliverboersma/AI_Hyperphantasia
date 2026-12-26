@@ -391,6 +391,10 @@ The language model does perception (ENVISION), a fast verbal impression (an extr
 perception re-check, and voice (TRANSLATE). Structured engines do imagination. Every call is
 schema-constrained and validated (`backends/claude.py`, `schema.py`).
 
+*Tested in a bare form (step 66 in [REVIEW_PLAN.md](REVIEW_PLAN.md)).* Two small models listed the facts of a puzzle, with no re-check, and the engine answered. That got 40%
+and 53% right, no better than the same models thinking in words (41% and 57%). The engine gets 100% on the true facts, so what fails is the reading. A scaffold is only as good
+as its ENVISION stage.
+
 ### Stage B: General imagination engines
 Add channels with strong media:
 
@@ -412,6 +416,9 @@ renderings, the counterexample search and the calibrated verdict. Then apply RL 
 rewards whose terms mirror the signal bus: correctness, Brier score on stated confidence,
 counterexample-search success on indeterminate problems, cross-channel consistency, and the
 honesty invariant. The signals give dense, process-level reward without human labels.
+
+*Why training may be needed (step 66).* Only told to draw, two small models drew mostly wrong rows, and their answers mostly did not depend on them. Whether training fixes that is
+untested.
 
 ### Stage D: Native latent imagination ("Phantasm Slots")
 A new architectural component for a decoder-only transformer. **This is a specification; it has

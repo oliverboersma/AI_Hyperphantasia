@@ -9517,6 +9517,62 @@ gives that answer. Its code is kept outside this repository. It reuses the same 
 no answer agrees with the row the model has just drawn in only 14 of 33 replies. So it seems to draw a row and then not use it. If Phi does the same, its
 yes and no answers will agree with its own rows about half the time. If Phi uses its rows, they will agree in most replies, 80% or more. My guess: Phi uses them.
 
+#### Results of part A: picturing did not help either model
+
+*150 new puzzles per model with 6 things, scored as fixed in advance.* Share right (guessing scores 33%):
+
+| | straight | words | picture | only list facts, the engine answers |
+|---|---|---|---|---|
+| Qwen2.5-3B | 33% | **41%** | 33% | 40% |
+| Phi-4-mini | 33% | **57%** | 40% | 53% |
+
+| test | Qwen2.5-3B | Phi-4-mini |
+|---|---|---|
+| **M1:** picture right where words is wrong, against the reverse | 25 against 37, p = 0.95, **fails** | 16 against 41, p = 1.0, **fails** |
+| **M2:** the same on "can't tell" puzzles | 14 against 0, **does not count**: wrong "can't tell" elsewhere rose by 27 points | 5 against 8, p = 0.87, **fails** |
+| **M3:** only swapping the asked-about two changes the answer, against only swapping two others | 7 against 13, 45 replies, p = 0.94, **fails** | 7 against 4, 35 replies, p = 0.27, **fails** |
+| **H1:** the trust learner with the picture beats words alone | p = 0.92, **fails** | p = 1.0, **fails** |
+| **H2:** the picture adds something to straight and words | slightly worse with it, p = 0.99, **fails** | slightly worse with it, p = 0.84, **fails** |
+
+*The reading fixed in advance:* on these models, instructions to picture things do not help. It is now at the top of the README. Qwen's extra "can't tell" answers are
+no insight: it says so more often everywhere, right or wrong.
+
+*Reported, not tested:*
+* **The drawings are mostly wrong.** A first row that fits every fact: 3 of the 69 rows that could be read on Qwen, 17 of 98 on Phi.
+* **Reading is a large part of the trouble.** Of 900 facts, Qwen wrote 286 the right way round and 131 backwards; Phi 608 and 167. All six facts
+  exactly right: 1 and 9 puzzles of 150. The engine gets 100% when given the true facts.
+* **Neither model knows when it is wrong.** Mean confidence with words is 99% on Qwen and 91% on Phi, against 41% and 57% right. With pictures the gap is wider: 98% and
+  90%, against 33% and 40%.
+
+*Added after the results (`path_explore.py`): is the drawing used?* Written after Qwen's test was scored and before Phi's was opened.
+
+| | Qwen2.5-3B | Phi-4-mini |
+|---|---|---|
+| a yes or no answer agrees with the row just drawn | 14 of 33 | 39 of 63 |
+| right, when the row has the two in the true order | 9 of 26 | 24 of 52 |
+| "words" on those same puzzles | 18 of 26 | 40 of 52 |
+| after the asked-about two are swapped, a yes or no answer agrees with the new row | 12 of 24 | 7 of 31 |
+| after two others are swapped | 16 of 27 | 26 of 35 |
+
+* **They draw, but mostly do not look.** Even a row with the two in the true order leads to a right answer less often than plain words do on the same puzzles.
+* **Phi goes with what it worked out before the row.** When the row is changed to say the opposite, 24 of its 31 yes or no answers go against the row. The facts, and often its
+  own earlier reasoning, are still in the text, so this may be sensible. It does mean that the row is not what decides the answer.
+* **Phi's 62% is between my two forecasts** (about half, or 80% and more). My guess that Phi uses its rows was wrong, or at best half right.
+* **Words are better than pictures on Phi,** not just equal: p = 0.001, two-sided. On Qwen the same direction is not clear (p = 0.16).
+
+*A flaw in my instructions, found by reading replies.* They end with "Answer: yes, no or can't tell". Phi copies that line word for word in 13 picture replies and 2 words
+replies, and the fixed scoring counts them as no answer. Counting them as "can't tell" instead gives picture 44% and words 57%. No verdict changes. M3 on Phi comes
+closest: 14 against 6 on 60 replies, p = 0.058.
+
+*Checks:* scoring from a clean copy of the repository gives the same output. In the 9 picture replies I picked at random and read, the code read each answer as I did.
+
+*My guesses.* Right: M1 fails on both. Wrong: M2 holds on at least one; M3 holds on both; "outside" is best, near 85% (it is 40% and 53%, below words); H2 holds on Phi.
+
+*What this does not say.* It covers two small models, one kind of puzzle, and one short wording of the path, not all eleven steps. These models misread the facts, so their pictures
+start out wrong. It does not show that a model that reads well, or one trained to use its drawings, would gain nothing. Part B could not show it for me either.
+
+*How to repeat it,* from `experiments/mental_models`: `python path_test.py score results/qwen results/phi`, then `python path_explore.py results/qwen results/phi`.
+
 #### Part B: testing myself
 
 *The try-out* (18 puzzles with 6, 10 and 14 things, answers hidden from me; `experiments/self_test/self_test2.py` and `tryout/`). I wrote my first

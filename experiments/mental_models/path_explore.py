@@ -51,5 +51,30 @@ def explore(out):
     print(f"  facts listed per puzzle in \"outside\": {sum(n) / len(n):.1f} of 6")
 
 
+def copied(out):
+    """Added after both models were scored: some replies end by copying the instruction, "Answer: yes, no or can't tell". The fixed scoring
+    counts them as no answer. Here they count as "can't tell", the reading that helps the picture most."""
+    import re
+
+    import numpy as np
+
+    from path_score import paired
+    lax = lambda t: parse(t)[0] or ("can't tell" if re.search(r"answer\W{0,6}yes, no,? or can", t, re.I) else "none")
+    R, S = load(out + ".test.jsonl"), load(out + ".swap.jsonl")
+    W = {w: sorted((r for r in R if r["way"] == w), key=lambda r: r["i"]) for w in ("words", "picture")}
+    key = np.array([r["p"]["key"] for r in W["words"]])
+    A = {w: np.array([lax(r["reply"]) for r in W[w]]) for w in W}
+    ct, name = key == "can't tell", "copied line read as can't tell"
+    n = {w: sum(parse(r["reply"])[0] is None and a != "none" for r, a in zip(W[w], A[w])) for w in W}
+    print(f"  {name}: words {n['words']} replies, picture {n['picture']}")
+    print(f"    right: words {(A['words'] == key).mean():.2f}, picture {(A['picture'] == key).mean():.2f}; M1 {paired(A['picture'] == key, A['words'] == key)}")
+    print(f"    M2 {paired(A['picture'][ct] == key[ct], A['words'][ct] == key[ct])}, wrong can't tell elsewhere {(A['picture'][~ct] == key[ct][0]).mean() - (A['words'][~ct] == key[ct][0]).mean():+.2f}")
+    B = {k: {r["i"]: lax(r["start"] + r["reply"]) for r in S if r["kind"] == k} for k in ("ask", "other", "same")}
+    I = [i for i in B["ask"] if all(B[k][i] != "none" for k in B)]
+    ch = {k: np.array([B[k][i] != B["same"][i] for i in I]) for k in ("ask", "other")}
+    print(f"    M3 on {len(I)} replies: changes {ch['ask'].sum()} against {ch['other'].sum()}; {paired(ch['ask'], ch['other'])}")
+
+
 for o in sys.argv[1:]:
     explore(o)
+    copied(o)

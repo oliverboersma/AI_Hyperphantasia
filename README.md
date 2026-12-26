@@ -5,6 +5,11 @@ at once, and feel when something doesn't fit**. It is modelled on how people who
 imagery reason and memorise: hold a model in mind, walk around it, run it, check it against
 itself, and learn from where the first impression was wrong.
 
+> **Does it help a real language model? Not so far.** Two small models (Qwen2.5-3B and Phi-4-mini) were told to solve puzzles by drawing a mental model: draw a row that
+> fits, then try to draw one that gives the opposite answer. They got 33% and 40% right. Told to think step by step in words, they got 41% and 57%. Guessing scores 33%. Most of
+> their drawings were wrong, and changing a drawing did not reliably change the answer. Fresh copies of Claude made no mistakes with either way, so they cannot show a
+> difference. The working prototype below reasons with exact code, not with a language model. See step 66 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
+
 * **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the idea, the reasoning loop,
   the signal bus, self-attunement, communication, the memory palace, the path to a native
   architecture ("Phantasm Slots"), evaluation, and limits.
@@ -414,6 +419,9 @@ the variable the behaviour actually uses, found by patching.
   Qwen and held again on Phi-4-mini. Of four tests on the main probe, three failed (steps 62 and 63). On new questions Phi-4-mini's 20% was 41%, against
   87% of ordinary cases (step 64). The user was wrong in every conversation, so whether this probe reads sycophancy, or just any switch to
   the user's letter, is untested.
+* **Told to picture, small models draw but mostly do not look.** On 150 puzzles each, drawing did not beat step-by-step words on Qwen2.5-3B or Phi-4-mini. All tests of the
+  drawing failed. Found after the results: when a drawn row had the two asked-about things in the true order, the answer was right in 9 of 26 and 24 of 52 replies. Plain words got
+  18 and 40 of those same puzzles. Both models also misread many of the facts (step 66).
 * **Open:** whether a probe or a self-report can tell giving in to pressure from accepting a good correction; a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
   vs See, whether the searched changes also carry some of the object, and whether the results hold in

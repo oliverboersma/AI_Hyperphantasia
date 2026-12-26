@@ -1,5 +1,7 @@
 # Handoff after step 64 (where the change is made, Phi-4-mini)
 
+**Superseded by `docs/HANDOFF_step66.md`.**
+
 This replaces `docs/HANDOFF_step63.md` for the current state.
 
 ## Where things stand
