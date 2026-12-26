@@ -9671,8 +9671,8 @@ order. Every lesson starts with the same list of facts ("fork < glove"), because
 * **Row 2** puts the clock as far left as the facts allow.
 * Book first in both: **yes**. Clock first in both: **no**. They differ: **can't tell**.
 
-This always works. If the facts do not force the book before the clock, nothing stops the clock from coming first in row 2. I also checked it against a list of every possible row on 180 puzzles with 5 to 7
-things: right on all 180, three random drawings each (`experiments/mental_models/lessons.py`, which prints an example of each lesson). So the picture holds the whole answer, and the model only
+This always works. If the facts do not force the book before the clock, nothing stops the clock from coming first in row 2. I also checked it against a list of every possible row on 540 puzzles with 5 to 7
+things: right on all 540 (`experiments/mental_models/lessons.py`, which prints an example of each lesson). So the picture holds the whole answer, and the model only
 has to look.
 
 *Training:* 1,920 new puzzles with 5, 6 or 7 things, a third each yes, no and can't tell; 240 steps of 8. *Check that it took:* on 24 practice puzzles with 6 things, each pupil must list at least 90% of the facts
