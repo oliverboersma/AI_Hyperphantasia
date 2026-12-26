@@ -1,2 +1,9 @@
 Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 72/434 [00:00<00:00, 712.20it/s]Loading weights:  40%|███▉      | 173/434 [00:00<00:00, 877.16it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 1453.20it/s]
 straight batch 1/25: right 9/24, no answer 0, longest 12; 32s
+straight batch 2/25: right 11/24, no answer 0, longest 12; 62s
+straight batch 3/25: right 7/24, no answer 0, longest 12; 87s
+straight batch 4/25: right 6/24, no answer 0, longest 12; 117s
+straight batch 5/25: right 5/24, no answer 0, longest 12; 143s
+straight batch 6/25: right 8/24, no answer 0, longest 12; 169s
+straight batch 7/25: right 13/24, no answer 0, longest 531; 436s
+words batch 8/25: right 8/24, no answer 0, longest 506; 643s
