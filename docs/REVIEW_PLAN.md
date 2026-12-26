@@ -9487,6 +9487,32 @@ sure the model says it is against how often it is right.
 * **M1 fails, M2 holds:** it helps only where one picture misleads, and costs something elsewhere.
 * **M1 and M2 fail:** on these models, instructions to picture things do not help. I will say so at the top of the README.
 
+*Practice results, and what was fixed before any test reply was looked at* (`experiments/mental_models/results/`). "Right" at 6 things, 24 puzzles per way:
+
+| | straight | words | picture | outside | "words" at 4, 5, 6, 8 things |
+|---|---|---|---|---|---|
+| Qwen2.5-3B | 33% | 50% | 33% | 25% | 46, 42, 50, 42% |
+| Phi-4-mini | 33% | 58% | 42% | 58% | 50, 46, 58, 58% |
+
+* **Both pass at 6 things,** with at least 96% of replies readable in every way. No wording was changed. More things do not make it harder: they get even
+  short rows wrong about half the time.
+* **"Straight" is no thought at all:** both models say "can't tell" to every puzzle.
+* **"Outside" looks far below my guess of 85%.** The models misread plain sentences. Of 144 facts, Qwen wrote 56 the right way round and 28 backwards, and
+  left out most of the rest. Phi wrote 105 the right way and 32 backwards. (A few facts are written both ways and count in both.)
+* **Many "picture" replies draw no usable row.** The code that reads drawn rows also missed rows written as a list or with tags like "Fork (F)". It now
+  reads those, which gives a full row in 5 of 24 replies for Qwen (2 before) and 15 of 24 for Phi (10 before). No answer is read differently. The reader for
+  confidence now also accepts "certainty level: 100%" and "100% sure". Both changes were made on practice replies while Qwen's test was already running,
+  with none of its replies opened. M3 may still have too few rows on Qwen.
+
+*Added at the reviewer's request, fixed before any test reply was looked at: a learner that decides whom to trust.* It treats each way of answering as a
+witness. For each puzzle it forms a belief from what the witnesses say, then sees the right answer, then updates how often each witness is right when it
+gives that answer. Its code is kept outside this repository. It reuses the same replies, and M1 to M3 are unchanged.
+* **H2, the main one:** with straight, words and picture it is less far from the truth (squared error of its beliefs) than with straight and words only. This
+  asks if the picture holds anything that words do not. On made-up data it found a useful picture in 60 of 60 runs and gave no false alarm in 120.
+* **H1:** with those three it gets more puzzles right than "words" alone. This is weak: it found a real gain in a third of made-up runs. It also learns from the
+  right answers, which the models never see, so a plain majority vote is reported beside it.
+* One-sided, Holm's correction over the two models. My guess: both fail on Qwen, and H2 holds on Phi.
+
 #### Part B: testing myself
 
 *The try-out* (18 puzzles with 6, 10 and 14 things, answers hidden from me; `experiments/self_test/self_test2.py` and `tryout/`). I wrote my first

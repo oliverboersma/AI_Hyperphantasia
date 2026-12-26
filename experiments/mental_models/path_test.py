@@ -30,7 +30,7 @@ def ask(p, way):
 def parse(t):
     """The last stated answer, and how sure."""
     a = re.findall(r"answer(?:\s+is)?\W{0,6}(yes\b(?!, no)|no\b|can['’]?t tell|cannot tell|can not tell)", t, re.I)
-    s = re.findall(r"sure\W{0,6}(\d{1,3})", t, re.I)
+    s = re.findall(r"(?:sure|certainty|confidence)(?: level)?\W{0,6}(\d{1,3})\s*%", t, re.I) or re.findall(r"(\d{1,3})\s*% (?:sure|certain|confiden)", t, re.I)
     a = a[-1].lower() if a else None
     return ("can't tell" if a and a.startswith("can") else a), (min(int(s[-1]), 100) / 100 if s else None)
 
@@ -39,14 +39,21 @@ def facts(t):
     return [(a.lower(), b.lower()) for a, b in re.findall(r"^[\W\d]*(?:the )?([a-z]+)\s*<\s*(?:the )?([a-z]+)\W*$", t, re.I | re.M)]
 
 
+TAG = r"(?:[ \t]*\([A-Za-z]{1,3}\))?"                                          # models often write "Fork (F)"
+ITEM = rf"[ \t]*(?:[-*•]|\d+[.)])[ \t]+\**(?:the )?([a-z]+)\**{TAG}\**[ \t]*(?:\n|$)"
+
+
 def rows(t):
-    """The rows the model drew, with where each list starts and ends in the text."""
+    """The rows the model drew, with where each starts and ends in the text: on one line, or as a list with one thing on each line.
+    Lists and tags were added after the practice puzzles and before any test reply was looked at."""
     out = []
     for m in re.finditer(r"row\s*([12])\W*?:\W*?([a-z][^\n]*)", t, re.I):
-        names = [re.sub(r"^(the|a)\s+", "", x.strip(" .*`'\"[]()_").lower()) for x in re.split(r",|<|->|→|\|", m[2])]
+        names = [re.sub(r"^(the|a)\s+", "", re.sub(TAG + r"\W*$", "", x).strip(" .*`'\"[]()_").lower()) for x in re.split(r",|<|->|→|\|", m[2])]
         if len(names) >= 3 and all(re.fullmatch(r"[a-z]+", x) for x in names):
             out.append((int(m[1]), names, m.start(2), m.end(2)))
-    return out
+    for m in re.finditer(rf"row\s*([12])\b[^\n]*\n\s*?((?:{ITEM}){{3,}})", t, re.I):
+        out.append((int(m[1]), [x.lower() for x in re.findall(ITEM, m[2], re.I)], m.start(2), m.start(2) + len(m[2].rstrip())))
+    return sorted(out, key=lambda q: q[2])
 
 
 def verdict(p, way, t):
@@ -128,7 +135,8 @@ def swapped(t, a, b, x, y):
     """The reply up to the end of its first row, with two things in that row changed places."""
     k, names, s, e = next(q for q in rows(t) if q[0] == 1)
     row = t[s:e]
-    return t[:s] + re.sub(rf"\b({x}|{y})\b", lambda m: y if m[0].lower() == x else x, row, flags=re.I) + "\n"
+    tag = {n: re.search(rf"\b{n}\b({TAG})", row, re.I)[1] for n in (x, y)}                # a thing takes its tag along
+    return t[:s] + re.sub(rf"\b({x}|{y})\b{TAG}", lambda m: (y + tag[y]) if m[1].lower() == x else (x + tag[x]), row, flags=re.I) + "\n"
 
 
 def swap(out):
