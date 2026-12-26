@@ -3,3 +3,6 @@
 Loading weights:   0%|          | 0/194 [00:00<?, ?it/s]Loading weights: 100%|██████████| 194/194 [00:00<00:00, 3649.40it/s]
 picture batch 1/8: right 9/24, no answer 7, longest 297; 231s
 picture batch 2/8: right 6/24, no answer 7, longest 239; 419s
+picture batch 3/8: right 11/24, no answer 5, longest 301; 658s
+picture batch 4/8: right 7/24, no answer 3, longest 260; 852s
+picture batch 5/8: right 10/24, no answer 7, longest 244; 1036s
