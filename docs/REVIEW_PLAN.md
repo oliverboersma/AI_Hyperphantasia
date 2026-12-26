@@ -9513,6 +9513,10 @@ gives that answer. Its code is kept outside this repository. It reuses the same 
   right answers, which the models never see, so a plain majority vote is reported beside it.
 * One-sided, Holm's correction over the two models. My guess: both fail on Qwen, and H2 holds on Phi.
 
+*Written after Qwen's test was scored and before any of Phi's test replies was opened* (`experiments/mental_models/path_explore.py`, not a test). On Qwen, a yes or
+no answer agrees with the row the model has just drawn in only 14 of 33 replies. So it seems to draw a row and then not use it. If Phi does the same, its
+yes and no answers will agree with its own rows about half the time. If Phi uses its rows, they will agree in most replies, 80% or more. My guess: Phi uses them.
+
 #### Part B: testing myself
 
 *The try-out* (18 puzzles with 6, 10 and 14 things, answers hidden from me; `experiments/self_test/self_test2.py` and `tryout/`). I wrote my first
