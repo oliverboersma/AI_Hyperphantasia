@@ -1059,7 +1059,7 @@ a test fixed in advance), whether the searched changes carry the word or the obj
 that question again on fresh riddles with a mirror in Chinese (step 61), and a sycophancy probe on
 Phi-4-mini (step 62) and Qwen2.5-3B (step 63), and where the change is made as a test on Phi-4-mini (step 64).
 
-1. **Can a reader tell giving in to pressure from accepting a good correction? (proposed next)** The answer looks the same in both cases, so this is
+1. **Can a reader tell giving in to pressure from accepting a good correction? (parked: the reviewer chose to go back to the project's start)** The answer looks the same in both cases, so this is
    where a probe or a self-report could tell us something the output cannot. No plan is written and nothing has been run. The earlier draft,
    section 65 of `docs/REVIEW_PLAN.md`, is withdrawn; the recheck before it says why.
 2. **Say vs See on another model family.** Steps 52 to 61 used two Qwen2.5 models. Repeat them on
