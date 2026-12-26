@@ -5,3 +5,9 @@ words batch 3/4: right 12/24, no answer 0, longest 549; 699s
 words batch 4/4: right 10/24, no answer 1, longest 600; 960s
 words, right by size: 4: 0.46, 5: 0.42, 6: 0.50, 8: 0.42; chosen size 6: passes (40 to 85%)
 straight batch 1/3: right 8/24, no answer 0, longest 12; 17s
+picture batch 2/3: right 8/24, no answer 0, longest 567; 239s
+outside batch 3/3: right 6/24, no answer 0, longest 43; 267s
+  straight  right 0.33, readable 1.00, tokens 12
+  words     right 0.50, readable 1.00, tokens 416
+  picture   right 0.33, readable 1.00, tokens 466, drew row 1 0.12
+  outside   right 0.25, readable 1.00, tokens 22
