@@ -1,0 +1,10 @@
+tryout/first.txt all 17/18
+   6 things: yes 2/2, no 2/2, can't tell 2/2
+  10 things: yes 2/2, no 2/2, can't tell 1/2
+  14 things: yes 2/2, no 2/2, can't tell 2/2
+  wrong: 7 (said n, is c)
+tryout/worked.txt all 18/18
+   6 things: yes 2/2, no 2/2, can't tell 2/2
+  10 things: yes 2/2, no 2/2, can't tell 2/2
+  14 things: yes 2/2, no 2/2, can't tell 2/2
+  wrong: none

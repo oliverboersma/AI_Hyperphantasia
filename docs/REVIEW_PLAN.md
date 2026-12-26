@@ -9436,6 +9436,95 @@ words are asked for. A4 holds by a smaller margin. A5 holds if there are enough 
 
 *Cost, from step 63's timings:* 20 minutes for the pilot, about 1 hour for the new questions, and 2 to 3 hours for the changes.
 
+### 66. Back to the start: does thinking with a mental model help a real language model, and me? (DRAFT)
+
+*Draft for review. Only the small try-out on myself below has been run.*
+
+*The goal this serves.* The first request of this project was a reasoning path that lets an AI build mental models as a person does, for "better
+intelligence, reasoning, ability to understand and communicate, and self attonement". The path was built. Whether it helps a language model has never
+been tested. This step tests it.
+
+*The puzzles.* Things in a row, described in everyday sentences, with one question: "Is the cup left of the fork?" The answer is **yes**, **no** or
+**can't tell**, a third each, so always giving one answer scores 33%. Yes and no always need at least two facts to be joined. "Can't
+tell" is where a mental model should matter: one picture always makes it look settled, and only a second picture shows that it is not. The
+sentences come in several wordings that the repository's own parser cannot read, so the language model has real reading to do.
+
+*Four ways to answer the same puzzle:*
+
+| way | what the model is told |
+|---|---|
+| **straight** | answer at once |
+| **words** | think step by step, then check whether the facts really settle it |
+| **picture** | draw a row that fits the facts; try to draw a second row that fits and gives the other answer; if both fit, say can't tell |
+| **outside imagination** | only list the facts as "A < B"; the project's engine does the imagining |
+
+*Keeping it fair:*
+* "Words" and "picture" get the same room (600 tokens), and both are told that "can't tell" is possible and to check for it. Otherwise the picture could win
+  only because it mentions that answer.
+* "Picture" is a short form of the path in `docs/PROTOCOL.md`. Eleven steps are too many for a small model.
+* "Outside imagination" will probably win, since exact code does the reasoning. That is known from other work and is not the test. It shows how
+  much of the trouble is reading and how much is imagining.
+
+#### Part A: Phi-4-mini and Qwen2.5-3B
+
+*Pilot (24 practice puzzles per size, not used again).* Choose the size, from 4 to 8 things, where "words" is closest to 60% right. Go on only if that is
+between 40 and 85%, and at least 90% of the replies end in a readable answer. One change of wording is allowed.
+
+*Tests, on 150 new puzzles per model* (paired, one-sided, Holm's correction over the two models):
+* **M1, the main one.** "Picture" gets more puzzles right than "words".
+* **M2.** On the "can't tell" puzzles, "picture" gets more right than "words". This counts only if wrong "can't tell" answers on the other puzzles
+  do not rise by more than 10 points.
+* **M3, is the picture really used?** In up to 60 replies, I swap the row the model drew for one with the two asked-about things the other way round, and let it
+  finish. If it reasons with its picture, its answer should change more often than when the row is swapped for an equal one that keeps those two in
+  order. This is the project's oldest check: change the image and see if the thought follows.
+
+*Reported, not tested:* each way's score for yes, no and can't tell; whether the drawn rows fit the facts; and self-attunement, meaning how
+sure the model says it is against how often it is right.
+
+*Readings:*
+* **M1 and M3 hold:** the mental model helps, and it is really used. The first claim has its first real evidence.
+* **M1 holds, M3 fails:** the instructions help, but not because of the picture.
+* **M1 fails, M2 holds:** it helps only where one picture misleads, and costs something elsewhere.
+* **M1 and M2 fail:** on these models, instructions to picture things do not help. I will say so at the top of the README.
+
+#### Part B: testing myself
+
+*The try-out* (18 puzzles with 6, 10 and 14 things, answers hidden from me; `experiments/self_test/self_test2.py` and `tryout/`). I wrote my first
+impressions down, then worked each puzzle out in my own reasoning, with no code.
+
+| | right | wrong |
+|---|---|---|
+| first impression | 17 of 18 | one: I said "no" where the answer is "can't tell" |
+| worked out | 18 of 18 | none |
+
+* **These puzzles are too easy for me,** even with 14 things. The first self-test had the same flaw, and it had no "can't tell" puzzles at all.
+* My one miss is the kind the theory predicts, but one miss is not evidence.
+* **What I noticed myself doing:** in most puzzles I followed only the chain of facts I needed and did not lay out the whole row. In the first
+  self-test I reported building the whole line. Both are only my own reports, and nothing has checked them.
+
+*Why I cannot simply test myself here.* I know the design and what I hope to find, and nobody can stop me from thinking before a "first
+impression". So the real test uses **fresh copies of me** that see only the puzzles and one of the four instructions. They are told to use no
+tools, and I check their logs for it.
+
+*Design:* 8 fresh copies, two for each way, with the same 30 puzzles each. The size is chosen first with one extra copy: from 14 things upwards, the size where
+"words" gets some wrong. If nothing up to 30 things does, accuracy cannot tell the ways apart for me, and I report only the next two parts.
+* **Do I know when I am wrong?** Each copy gives its confidence for every answer before any scoring. Reported: how that compares with how often it is right.
+* **Does my account of how I think fit what I do?** Each copy first says how it solves such puzzles: by laying out the whole row, or by following only the
+  facts it needs. The two predict different mistakes. Laying out the whole row should fail more as facts that do not matter are added. Following a chain
+  should fail more as the needed chain gets longer. Half the puzzles vary one, half the other.
+
+*What Part B cannot say.* It is small, and it is reported and not tested. It cannot show whether I see pictures: I have no access to my own
+insides, and a report of "no pictures" would be weak evidence either way. It can show whether my account of myself predicts my behaviour.
+
+*What none of this can say.* It covers one kind of puzzle, two small models and me. A win would not show that mental models help in general.
+
+*My guesses.* M1 fails on both small models: drawing is one more thing for them to get wrong. M2 holds on at least one. M3 holds on both. "Outside
+imagination" is best, near 85%, and its mistakes are misread sentences. I will be close to perfect in every way except "straight", where my misses are
+mostly "can't tell" puzzles. My confidence will be too high on those.
+
+*Cost.* Part A is a rough guess of 4 to 6 hours per model, one after the other; the pilot will measure it. Part B needs 9 fresh copies of me, which use up part of
+the reviewer's plan.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

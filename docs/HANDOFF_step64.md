@@ -8,7 +8,9 @@ This replaces `docs/HANDOFF_step63.md` for the current state.
 * All four tests hold. The same probe notices 53% of searched changes written at layer 16 and 1% of those written at its own layer, 22.
 * P3 fails its size guard, so it says nothing about direction.
 * The summary of steps 62 to 64 is finding 14 in `docs/PROBES_AND_SELF_REPORT.md`. The reviewer turned down item 1 of its Next list and asked to go
-  back to the project's beginning. The first claim, that the reasoning path makes a language model reason better, was never tested. The draft in
+  back to the project's beginning. The first claim, that the reasoning path makes a language model reason better, was never tested.
+  Section 66 of `docs/REVIEW_PLAN.md` is a draft plan for that test, on two small models and on Claude. Only a small try-out on Claude
+  has been run. It needs the reviewer's approval. The draft in
   section 65 is withdrawn. Read the recheck just before it first: it corrects how steps 62 to 64 were read.
 
 ## Files, in `experiments/lm/`
