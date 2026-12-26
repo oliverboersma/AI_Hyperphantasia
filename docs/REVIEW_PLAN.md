@@ -9715,6 +9715,20 @@ follow the facts or the picture, and do they mention the mistake without being a
 
 *My guesses.* T1 fails: the words pupil searches step by step, while the picture pupil must decide each place in the row with no scratch work. T2 and T3 hold. T4 fails. My copies follow the facts every time and point out most wrong rows.
 
+*Results for my two fresh copies* (`experiments/mental_models/misfit_answers/`). Each opened only the puzzle file.
+
+| | one row wrong (12) | both rows right (12) |
+|---|---|---|
+| right answer | 12, 12 | 12, 12 |
+| the answer the rows show | 0, 0 | 12, 12 |
+| mentions a wrong row | 0, 0 | |
+
+* **They were never fooled, and they never said that a drawing was wrong.** The first half of my guess was right. The second half, that they would point out most wrong rows, was wrong.
+* *Added after the results:* I asked both, once, what they had done with the rows. Both say they did not use them. At the start they thought the rows might contain errors, so they worked from the facts, and
+  they checked no row. Neither could name a wrong one. This is their own report, but it fits their silence.
+* So on these puzzles I do not "feel when something does not fit". I avoid being misled by not looking. A person helped by me would not have been told that half the puzzles had a wrong drawing.
+* *Limits:* 24 puzzles, two copies, and an instruction to give only answers and short reasons, which may have kept them from commenting.
+
 *Cost,* measured on a few practice steps: about 45 s per step for picture, 38 s for words and 27 s for no thinking. That is about 7 hours of training and 2 to 3 of testing. The repeat, only if T1 and T2 hold, adds
 about 7. It needs two fresh copies of me. Training uses about 14 of the machine's 15 GB, so I will use smaller batches with the same total. Replies and the three finished add-ons (about 15 MB each) are pushed
 here, so that a machine restart loses little.
