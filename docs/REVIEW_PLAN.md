@@ -9648,6 +9648,70 @@ mostly "can't tell" puzzles. My confidence will be too high on those.
 *Cost.* Part A is a rough guess of 4 to 6 hours per model, one after the other; the pilot will measure it. Part B needs 9 fresh copies of me, which use up part of
 the reviewer's plan.
 
+### 67. Can a small model be trained to picture, and does it then think with the picture?
+
+*DRAFT, waiting for approval. Nothing has been trained.*
+
+*The goal this serves.* The first request was an AI that builds a mental model and reasons with it. Step 66 showed that telling a small model to do this is not enough: it draws
+wrong rows and mostly does not use them. This step teaches it, and asks two things. Does picturing then beat reasoning in words? Does the answer really come from the picture?
+
+*Model:* Phi-4-mini, the better reader of the two.
+
+*Three pupils.* The same model is trained three times, each time from the start and with a small add-on (a rank-16 adapter on the attention layers). All three see the same puzzles in the same
+order. Every lesson starts with the same list of facts ("fork < glove"), because misreading was a large part of the trouble in step 66. They differ only in what comes next:
+
+| pupil | after the facts, it learns to write |
+|---|---|
+| **picture** | two drawn rows, what each one shows, then the answer |
+| **words** | which things must come before each of the two asked-about things, then the answer |
+| **no thinking** | the answer at once |
+
+*The drawing rule.* Step 66 said "try to draw a second row", which gives no way to know when to stop trying. This rule does. For "Is the book left of the clock?":
+* **Row 1** puts the book as far left as the facts allow.
+* **Row 2** puts the clock as far left as the facts allow.
+* Book first in both: **yes**. Clock first in both: **no**. They differ: **can't tell**.
+
+This always works. If the facts do not force the book before the clock, nothing stops the clock from coming first in row 2. I also checked it against a list of every possible row on 180 puzzles with 5 to 7
+things: right on all 180, three random drawings each (`experiments/mental_models/lessons.py`, which prints an example of each lesson). So the picture holds the whole answer, and the model only
+has to look.
+
+*Training:* 1,920 new puzzles with 5, 6 or 7 things, a third each yes, no and can't tell; 240 steps of 8. *Check that it took:* on 24 practice puzzles with 6 things, each pupil must list at least 90% of the facts
+the right way round. If one does not, all three get 120 more steps, once. Then I go on and report what they reached.
+
+*Size of the test.* On practice puzzles with 6, 8, 10 and 12 things (36 each), I pick the size where the **words** pupil is closest to 75% right. The picture pupil is not looked at for this. If words gets
+90% or more even at 12, I use 12 and say that the test may be too easy to separate them.
+
+*Tests, one-sided, on new puzzles:*
+* **T1, the main one.** On 240 puzzles, the picture pupil gets more right than the words pupil. This finds a gain of 10 points about 7 times in 8.
+* **T2, is the picture really used?** In up to 100 picture replies, I change the drawn rows so that they show a different answer, and let the model finish. T2 holds if its answer follows the changed
+  picture in clearly more than half of them. As a control, I swap two other things, which should not change the answer.
+* **T3.** On the same 240 puzzles, the picture pupil gets more right than the pupil that does not think.
+* **T4, does it carry over?** 120 puzzles of a kind none of them trained on: what happened before what in one day. The picture pupil gets more right than the words pupil.
+
+T1 is tested alone at 0.05. T2 to T4 share Holm's correction.
+
+*Readings:*
+* **T1 and T2 hold:** a trained mental model helps, and it is really used. I then train picture and words once more from a new random start, and claim it only if T1 holds again.
+* **T1 fails, T2 and T3 hold:** the model can be taught to think with a picture, and this beats not thinking, but it is no better than words.
+* **T2 fails:** the picture is decoration even after training.
+* **T3 fails:** the drawing adds nothing to reading the facts well.
+* **T4:** whether it learned to picture, or only this one puzzle.
+
+*Reported, not tested:* how many drawn rows fit every fact; scores for yes, no and can't tell; **self-attunement,** meaning how likely the model finds its own answer against how often it is right; reply length; and
+whether the trust learner of step 66 gains from adding the picture pupil to the other two. Step 66's scores for the untrained model are shown beside these, though on other puzzles.
+
+*Testing myself.* My copies never got a row wrong, so accuracy says nothing about me. But the path also claims that a thinker should *feel when something does not fit*. Two fresh copies of me get 24 puzzles, each with two
+rows "drawn by someone else". In half of them, one row breaks a fact in a way that changes the answer it shows. They are told only to answer. Nobody tells them that rows may be wrong. Reported: do their answers
+follow the facts or the picture, and do they mention the mistake without being asked? They use no tools, and I check their logs.
+
+*My guesses.* T1 fails: the words pupil searches step by step, while the picture pupil must decide each place in the row with no scratch work. T2 and T3 hold. T4 fails. My copies follow the facts every time and point out most wrong rows.
+
+*Cost,* measured on a few practice steps: about 45 s per step for picture, 38 s for words and 27 s for no thinking. That is about 7 hours of training and 2 to 3 of testing. The repeat, only if T1 and T2 hold, adds
+about 7. It needs two fresh copies of me. Training uses about 14 of the machine's 15 GB, so I will use smaller batches with the same total. Replies and the three finished add-ons (about 15 MB each) are pushed
+here, so that a machine restart loses little.
+
+*What it cannot say.* One small model, one kind of reasoning, drawings made of text. A failure of T1 would not show that no model can gain, and a win would not show that people-like imagery is involved.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
