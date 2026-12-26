@@ -9650,7 +9650,7 @@ the reviewer's plan.
 
 ### 67. Can a small model be trained to picture, and does it then think with the picture?
 
-*DRAFT, waiting for approval. Nothing has been trained.*
+*Approved with "Yes". Everything up to "What it cannot say" was fixed before any pupil was trained.*
 
 *The goal this serves.* The first request was an AI that builds a mental model and reasons with it. Step 66 showed that telling a small model to do this is not enough: it draws
 wrong rows and mostly does not use them. This step teaches it, and asks two things. Does picturing then beat reasoning in words? Does the answer really come from the picture?
@@ -9700,9 +9700,18 @@ T1 is tested alone at 0.05. T2 to T4 share Holm's correction.
 *Reported, not tested:* how many drawn rows fit every fact; scores for yes, no and can't tell; **self-attunement,** meaning how likely the model finds its own answer against how often it is right; reply length; and
 whether the trust learner of step 66 gains from adding the picture pupil to the other two. Step 66's scores for the untrained model are shown beside these, though on other puzzles.
 
+*Details fixed before training* (`experiments/mental_models/pupils.py`):
+* **The pupils see only the puzzle text,** with no instruction. Each has learned one way of answering. Learning rate 0.0002 after 10 warm-up steps; the last step is used, not the best one.
+* **The day puzzles have 6 things,** a length the pupils trained on, so that only the story is new. 26 events and 6 wordings, none used in training.
+* **The changed pictures:** I swap the two asked-about things in one row or both, so that the rows show an answer that differs from the one the pupil gave. The pair "clock first in row 1, book first in row 2" is
+  never used, because no lesson shows it. The control swaps two other things in the same rows. T2 counts a reply with no readable answer as not following.
+* **How sure** is the chance the model gives to its own answer among the three, not something it says.
+* **The scoring was tried on made-up pupils** with known skill, and it found the differences I had put in. No test puzzle is in the training set.
+
 *Testing myself.* My copies never got a row wrong, so accuracy says nothing about me. But the path also claims that a thinker should *feel when something does not fit*. Two fresh copies of me get 24 puzzles, each with two
 rows "drawn by someone else". In half of them, one row breaks a fact in a way that changes the answer it shows. They are told only to answer. Nobody tells them that rows may be wrong. Reported: do their answers
-follow the facts or the picture, and do they mention the mistake without being asked? They use no tools, and I check their logs.
+follow the facts or the picture, and do they mention the mistake without being asked? They use no tools, and I check their logs. The puzzles have
+12 things (`misfit.py`). The copies give one short reason per answer, which leaves room to mention a wrong row, and the instruction does not hint at one.
 
 *My guesses.* T1 fails: the words pupil searches step by step, while the picture pupil must decide each place in the row with no scratch work. T2 and T3 hold. T4 fails. My copies follow the facts every time and point out most wrong rows.
 
