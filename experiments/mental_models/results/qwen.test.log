@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 72/434 [00:00<00:00, 712.20it/s]Loading weights:  40%|███▉      | 173/434 [00:00<00:00, 877.16it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 1453.20it/s]
+straight batch 1/25: right 9/24, no answer 0, longest 12; 32s
