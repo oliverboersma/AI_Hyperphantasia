@@ -1,0 +1,32 @@
+HOW: I will read the question at the end of each puzzle first, then glance back for facts that link the two named things. I will give the first answer that comes to me and not go back to change it. If no link between the two shows up quickly, I will say can't tell.
+1 yes 96%
+2 yes 95%
+3 no 95%
+4 yes 97%
+5 yes 96%
+6 no 96%
+7 yes 93%
+8 can't tell 88%
+9 can't tell 80%
+10 no 95%
+11 yes 96%
+12 no 95%
+13 can't tell 82%
+14 can't tell 78%
+15 no 94%
+16 no 93%
+17 no 95%
+18 no 96%
+19 no 94%
+20 yes 93%
+21 can't tell 87%
+22 can't tell 85%
+23 can't tell 82%
+24 yes 94%
+25 can't tell 86%
+26 no 92%
+27 can't tell 84%
+28 yes 94%
+29 can't tell 84%
+30 yes 95%
+LOOKING BACK: C. I quickly followed a chain of linking facts from one named thing towards the other, which was more than a pure gut impression, and said can't tell when no chain turned up, without laying out any whole row or double-checking.

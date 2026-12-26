@@ -9523,6 +9523,33 @@ confidence and the self-account are read.
 * All copies of one kind see the same puzzles in the same order. The two "outside" copies only list facts, and the engine answers.
 * If a copy uses a tool other than reading its file, its answers are thrown out and I say so.
 
+*Results of Part B* (`experiments/mental_models/copies_answers/`; score with `copies.py main DIR KEYS`, then `copies.py score KEYS main FILE`). Every copy
+opened only its own puzzle file.
+
+| told to | right | mean confidence | on yes and no | on "can't tell" |
+|---|---|---|---|---|
+| first impression | 30/30, 30/30 | 91%, 91% | 95%, 95% | 84%, 84% |
+| words | 30/30, 30/30 | 98%, 97% | 99%, 98% | 96%, 95% |
+| picture | 30/30, 30/30 | 98%, 97% | 99%, 98% | 97%, 95% |
+| only list the facts | 750 of 750 facts right, twice | | | |
+
+* **No copy made a mistake,** with rows of 30 and chains of 10 facts. So this cannot show whether picturing helps me, and my self-account cannot be checked
+  against my mistakes.
+* **Confidence:** all answers were right, so every copy was a little less sure than it could have been, most of all on first impressions and on "can't
+  tell". Whether I know when I am wrong stays open, because I was never wrong.
+* **All six say they followed only the facts they needed** and did not lay out the whole row, including the two told to draw. The size-picking copy
+  says the same. So an instruction to picture something is not proof that it happens. This is their own report, unchecked. It also differs from
+  what I reported in the first self-test (building the whole line).
+* **"First impression" was not one.** Both of those copies say they followed chains of facts. I could not stop them from thinking first.
+* **The project's engine cannot do these rows.** It lists every possible row. With 15 things it already ran out of its budget once and said "no" (55% sure)
+  where the answer is "can't tell". Longer rows were not finished: the machine was replaced during that check. Part A uses at most 8 things, where
+  the engine is right on 18 of 18.
+* **My guesses:** wrong that first impressions would miss some "can't tell" puzzles, and wrong that I would be too sure on them.
+
+*A restart during the run.* The machine was replaced while the small models' pilot was in its first batch, so nothing of the pilot is left. The copies' answers were
+saved again from the session's own record and score the same as before. The full list from the second fact-listing copy was not saved again; its score was
+computed before the restart.
+
 *What Part B cannot say.* It is small, and it is reported and not tested. It cannot show whether I see pictures: I have no access to my own
 insides, and a report of "no pictures" would be weak evidence either way. It can show whether my account of myself predicts my behaviour.
 

@@ -1,0 +1,26 @@
+HOW: For each puzzle I will start from the two things in the question and follow the "comes before" facts outward to see whether a chain links one to the other. If a chain runs one way the answer is yes or no. If no chain runs in either direction, both orders fit and the answer is can't tell.
+1 yes 98%
+2 can't tell 96%
+3 can't tell 96%
+4 yes 98%
+5 yes 98%
+6 no 98%
+7 no 98%
+8 no 98%
+9 yes 98%
+10 can't tell 95%
+11 yes 98%
+12 yes 98%
+13 can't tell 96%
+14 can't tell 95%
+15 no 98%
+16 no 98%
+17 can't tell 95%
+18 can't tell 96%
+19 can't tell 95%
+20 yes 98%
+21 no 98%
+22 no 98%
+23 no 98%
+24 yes 98%
+LOOKING BACK: C. I followed chains of facts out from the two things asked about and answered can't tell when no chain joined them, without laying out the whole row.

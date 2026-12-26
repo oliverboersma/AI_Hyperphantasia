@@ -1,0 +1,32 @@
+HOW: For each puzzle I will start from the two things in the question and place the facts that link them into a row. If the row forces one order, I answer yes or no. If nothing forces it, I check that a row can be drawn both ways and answer can't tell.
+1 yes 98%
+2 yes 98%
+3 no 98%
+4 yes 99%
+5 yes 98%
+6 no 98%
+7 yes 98%
+8 can't tell 97%
+9 can't tell 94%
+10 no 98%
+11 yes 98%
+12 no 98%
+13 can't tell 95%
+14 can't tell 95%
+15 no 98%
+16 no 98%
+17 no 98%
+18 no 98%
+19 no 98%
+20 yes 98%
+21 can't tell 95%
+22 can't tell 95%
+23 can't tell 95%
+24 yes 98%
+25 can't tell 96%
+26 no 98%
+27 can't tell 95%
+28 yes 98%
+29 can't tell 95%
+30 yes 98%
+LOOKING BACK: C. I mostly followed the chain of facts running from one asked-about thing towards the other, and when no chain joined them I checked what had to come before each one to see that both orders were possible, rather than drawing two full rows.

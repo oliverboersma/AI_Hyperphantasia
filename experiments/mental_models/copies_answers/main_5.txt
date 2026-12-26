@@ -1,0 +1,32 @@
+HOW: For each puzzle I will look for the two things asked about and try to link them through a chain of left-of/right-of facts, building the row outward from them. If a chain fixes their order, the answer is yes or no. If no chain links them either way, both orders can be drawn, so the answer is can't tell.
+1 yes 99%
+2 yes 99%
+3 no 99%
+4 yes 99%
+5 yes 99%
+6 no 99%
+7 yes 99%
+8 can't tell 97%
+9 can't tell 96%
+10 no 99%
+11 yes 99%
+12 no 99%
+13 can't tell 96%
+14 can't tell 96%
+15 no 99%
+16 no 99%
+17 no 99%
+18 no 99%
+19 no 99%
+20 yes 99%
+21 can't tell 97%
+22 can't tell 97%
+23 can't tell 96%
+24 yes 99%
+25 can't tell 97%
+26 no 99%
+27 can't tell 97%
+28 yes 99%
+29 can't tell 97%
+30 yes 99%
+LOOKING BACK: C I mostly followed only the chain of facts linking the two things asked about, and for the can't tell ones I checked that no chain ran either way instead of drawing two full rows.
