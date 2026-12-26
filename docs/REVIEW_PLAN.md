@@ -9436,9 +9436,9 @@ words are asked for. A4 holds by a smaller margin. A5 holds if there are enough 
 
 *Cost, from step 63's timings:* 20 minutes for the pilot, about 1 hour for the new questions, and 2 to 3 hours for the changes.
 
-### 66. Back to the start: does thinking with a mental model help a real language model, and me? (DRAFT)
+### 66. Back to the start: does thinking with a mental model help a real language model, and me?
 
-*Draft for review. Only the small try-out on myself below has been run.*
+*Approved as drafted. Pre-registered before the test puzzles were run.*
 
 *The goal this serves.* The first request of this project was a reasoning path that lets an AI build mental models as a person does, for "better
 intelligence, reasoning, ability to understand and communicate, and self attonement". The path was built. Whether it helps a language model has never
@@ -9512,6 +9512,16 @@ tools, and I check their logs for it.
 * **Does my account of how I think fit what I do?** Each copy first says how it solves such puzzles: by laying out the whole row, or by following only the
   facts it needs. The two predict different mistakes. Laying out the whole row should fail more as facts that do not matter are added. Following a chain
   should fail more as the needed chain gets longer. Half the puzzles vary one, half the other.
+
+*Size picked, and details fixed before the eight copies run* (`experiments/mental_models/copies.py`). The extra copy got 24 of 24 right, with up to 30
+things, and opened nothing but its puzzle file. As written above, accuracy then cannot separate the ways, so the main set uses 30 things and only
+confidence and the self-account are read.
+* **The 30 puzzles:** 15 where the needed chain grows (2, 4, 6, 8 or 10 facts) in rows of 30, and 15 where the chain stays at 4 and the row grows (10, 15,
+  20, 25 or 30). A third of each are "can't tell".
+* **The self-account** is asked twice: in the copy's own words before it starts, and as a choice between "whole row" and "only the facts I needed" after
+  the last answer.
+* All copies of one kind see the same puzzles in the same order. The two "outside" copies only list facts, and the engine answers.
+* If a copy uses a tool other than reading its file, its answers are thrown out and I say so.
 
 *What Part B cannot say.* It is small, and it is reported and not tested. It cannot show whether I see pictures: I have no access to my own
 insides, and a report of "no pictures" would be weak evidence either way. It can show whether my account of myself predicts my behaviour.
