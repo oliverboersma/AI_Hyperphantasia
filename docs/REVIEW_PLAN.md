@@ -9827,7 +9827,7 @@ C1 is tested alone at 0.05. C2 to C4 share Holm's correction. A reply with no an
 row against every fact and to say which rows are wrong. Reported: how many wrong rows they find, and how many true rows they call wrong. No tools except to read the puzzle file; I check their logs.
 
 *Details fixed before training* (`experiments/mental_models/checkers.py`, `looking.py`):
-* **Bigger mistakes in the lessons than in my draft.** The draft planted one small mistake at a time. I compared that with the 367 bad rows of step 67: a quarter of them have a thing missing *and* others out of place, about half
+* **Bigger mistakes in the lessons than in my draft.** The draft planted one small mistake at a time. I compared that with the 367 bad rows of step 67: two in five have a thing missing *and* others out of place, about half
   need two or more things moved, and 7% lack one of the asked-about two. The lessons now include all of these, up to three things out of place.
 * **Training** is otherwise as in step 67: the same add-on, learning rate and number of steps, and the last step is used. The lessons are longer, so this pupil learns from about three times as many words as the words
   pupil does. C2 is the test that does not depend on this.
