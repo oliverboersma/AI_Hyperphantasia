@@ -9776,6 +9776,63 @@ here, so that a machine restart loses little.
 
 *What it cannot say.* One small model, one kind of reasoning, drawings made of text. A failure of T1 would not show that no model can gain, and a win would not show that people-like imagery is involved.
 
+### 68. Can a small model learn to notice when its picture does not fit, and mend it?
+
+*Draft, waiting for approval. Nothing has been trained.*
+
+*The goal this serves.* The first request was an AI that builds a mental model, reasons with it, and is attuned to itself. Step 67 taught a small model the first two: it draws rows and answers from them. But it draws
+long rows badly, trusts them anyway, and is as sure when wrong as when right. My own copies never mentioned a wrong drawing either. This step teaches the missing part: check the picture against the facts, and mend it
+when something does not fit.
+
+*Is there anything to gain?* Yes. I took step 67's 240 drawings and worked out the best case (a look back at old replies, not a test). If every bad row had been noticed and mended correctly, the picture pupil
+would have had 99% right instead of 77%. The words pupil had 85%.
+
+*The new pupil: check.* It is Phi-4-mini again, trained from the start on the same 1,920 puzzles in the same order as in step 67. After the facts it learns to:
+1. **Draw** the two rows, by the rule of step 67, with a number for each place: "1 book, 2 key, 3 clock".
+2. **Check** every fact against both rows, by comparing numbers: "coin < lamp: 5<1 no". A missing thing gets a "?".
+3. **Say** which row is wrong, and **mend** it. The mended row keeps the order of the old one and moves only what has to move.
+4. **Check again.** A row can be drawn three times at most. The third is not checked.
+5. **Answer** from the rows.
+
+*It has to see mistakes to learn this.* So 30% of the first rows in the lessons are wrong, and 20% of the mended ones. The mistakes are the two kinds from step 67: things left out, or one thing in a wrong place. The
+wrong rows are shown but do not count in the training, so the pupil is never rewarded for drawing one. A draft of the lessons is in `experiments/mental_models/check_lessons.py`. On 1,800 lessons, a "no" appears exactly when a row
+is wrong. All 3,600 rows I spoiled and mended came out true, with about one thing put in or moved each.
+
+*Compared with* the words and picture pupils of step 67, as they are. They are not trained again. All three get the same **480 new puzzles with 12 things**. That is twice as many as last time, because words is already at
+about 85%. If the new pupil reaches 90%, this finds the difference about 3 times in 4; at 92%, about 19 times in 20.
+
+*Check that it took:* the same as in step 67. On 24 practice puzzles it must list at least 90% of the facts the right way round. If not, it gets 120 more steps, once.
+
+*Tests, one-sided:*
+* **C1, the main one.** The check pupil gets more right than the words pupil.
+* **C2, does the mending do the work?** In the check pupil's own replies, the final answer is right more often than the answer its *first* two rows show. A first drawing without both asked-about things counts as wrong.
+  Without C2, a gain in C1 could come from the numbers or from the longer text.
+* **C3, does it feel that something does not fit?** I take up to 100 of its replies whose first two rows are both true, spoil one row, and let it go on from there. It passes a case if it says that this row is wrong and that
+  the other one fits. C3 holds if it passes in clearly more than half. A pupil that calls every row wrong would pass none.
+* **C4.** The check pupil gets more right than the picture pupil of step 67.
+
+C1 is tested alone at 0.05. C2 to C4 share Holm's correction. A reply with no answer after 1,200 tokens counts as wrong.
+
+*Readings:*
+* **C1 and C2 hold:** a mental model that is checked and mended beats reasoning in words, and the mending is why. I then train check and words once more from a new random start, and claim it only if C1 holds again.
+* **C1 fails, C2 and C4 hold:** checking helps the picture, but not enough to pass words.
+* **C1 holds, C2 fails:** it is better, but not because of the mending.
+* **C3 holds, C2 fails:** it notices what is wrong, but cannot mend it.
+* **C3 fails:** it goes through the motions of checking without noticing.
+
+*Reported, not tested:* how many rows are true at the first, second and third drawing; how often it calls a true row wrong; **self-attunement,** meaning whether it is right more often when its last check was clean than when it was not;
+120 new day puzzles for all three pupils; and reply length. This pupil writes about three to six times as much as the words pupil on these puzzles, so a gain has a price.
+
+*Testing myself.* In step 67 my copies said nothing about wrong drawings, and said later that they had not looked. Was it that they did not look, or that they could not see it? Two new copies get 24 new puzzles of the same kind, and this time they are told to check each drawn
+row against every fact and to say which rows are wrong. Reported: how many wrong rows they find, and how many true rows they call wrong. No tools except to read the puzzle file; I check their logs.
+
+*My guesses.* C2, C3 and C4 hold. C1 holds too, but I am least sure of that one: the pupil never saw a row longer than 7, so it never had to use the numbers 8 to 12. My copies find every wrong row and accuse no true one.
+
+*Cost, estimated from step 67:* about 7 hours of training and 4 of testing on this machine. The repeat, only if C1 and C2 hold, adds about 13. The longer lessons need more memory, so I use smaller batches with the same
+total. It needs two fresh copies of me.
+
+*What it cannot say.* One small model, one kind of puzzle, drawings made of text. The check is taught step by step, so passing C3 would show that it can learn to notice this kind of mistake, not that it notices mistakes in general.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

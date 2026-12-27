@@ -38,6 +38,7 @@ python pupils.py train $O picture 240 && python pupils.py write $O picture main 
 
 ## Unresolved
 
-* Whether a model that checks its drawing against the facts, and redraws it, would beat words. This is the suggested next step. It has no approved plan.
+* Whether a model that checks its drawing against the facts, and redraws it, would beat words. Section 68 of `docs/REVIEW_PLAN.md`
+  is a draft plan for this, waiting for approval, with draft lessons in `check_lessons.py`. Nothing has been trained.
 * Whether training on longer rows is enough to fix the drawing.
 * `pupils.py score` reports 0 complete drawings on day puzzles, because it does not know the pupil's new wording. `pupils_explore.py` does. No test is affected.
