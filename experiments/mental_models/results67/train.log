@@ -1,0 +1,27 @@
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+picture step 10/240: loss 1.0711; 344s
+picture step 20/240: loss 0.2540; 963s
+picture step 30/240: loss 0.0706; 2062s
+picture step 40/240: loss 0.0595; 2680s
+picture step 50/240: loss 0.0520; 3265s
+picture step 60/240: loss 0.0522; 3820s
+picture step 70/240: loss 0.0478; 4310s
+picture step 80/240: loss 0.0482; 4787s
+picture step 90/240: loss 0.0499; 5330s
+picture step 100/240: loss 0.0417; 5889s
+picture step 110/240: loss 0.0405; 6447s
+picture step 120/240: loss 0.0431; 7082s
+picture step 130/240: loss 0.0676; 7709s
+picture step 140/240: loss 0.0357; 8279s
+picture step 150/240: loss 0.0400; 8771s
+picture step 160/240: loss 0.0406; 9232s
+picture step 170/240: loss 0.0360; 9729s
+picture step 180/240: loss 0.0330; 10162s
+picture step 190/240: loss 0.0387; 10548s
+picture step 200/240: loss 0.0336; 10946s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+picture: going on from step 200
+picture step 210/240: loss 0.0391; 244s
+picture step 220/240: loss 0.0314; 735s
+picture step 230/240: loss 0.0381; 1322s
+picture step 240/240: loss 0.0365; 2028s
