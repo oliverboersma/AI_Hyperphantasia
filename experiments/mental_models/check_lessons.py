@@ -1,4 +1,4 @@
-"""DRAFT for step 68 of docs/REVIEW_PLAN.md: draw two rows, check every fact against them, mend a row that fails. Nothing has been trained.
+"""Step 68 of docs/REVIEW_PLAN.md: lessons that draw two rows, check every fact against them, and mend a row that fails.
 
     python check_lessons.py          checks the rule on made-up lessons, counts how often each mistake is planted, and prints one example
 """
@@ -24,14 +24,17 @@ def fits(p, q): return sorted(q) == names(p) and all(q.index(x) < q.index(y) for
 
 
 def spoil(p, q, rng):
-    """A wrong row of the two kinds the picture pupil of step 67 made: one or two things left out (never the asked-about two), or a thing in a wrong place."""
-    if rng.random() < .5:
-        gone = rng.sample([x for x in q if x not in (p["a"], p["b"])], 2 if rng.random() < .25 else 1)
-        return [x for x in q if x not in gone]
+    """A wrong row like those the picture pupil of step 67 drew: one or two things left out, one to three things in a wrong place, or both."""
+    kind = rng.choice(("out", "place", "both"))
     while True:
-        r = list(q)
-        x = r.pop(rng.randrange(len(r)))
-        r.insert(rng.randrange(len(r) + 1), x)
+        r, ask = list(q), [p["a"], p["b"]]
+        if kind != "out":
+            for _ in range(rng.choices((1, 2, 3), (.5, .35, .15))[0]):
+                x = r.pop(rng.randrange(len(r)))
+                r.insert(rng.randrange(len(r) + 1), x)
+        if kind != "place":
+            gone = [rng.choice(ask)] if rng.random() < .1 else rng.sample([x for x in q if x not in ask], 2 if rng.random() < .25 else 1)
+            r = [x for x in r if x not in gone]
         if not fits(p, r):
             return r
 

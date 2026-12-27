@@ -9,6 +9,7 @@ from lessons import names, picture, read
 from puzzles import draw
 from pupils import drawn, exchange
 
+SEEDS = 6710, 6711
 ASK = """Each puzzle describes things standing in one row, seen from left to right. Under each puzzle are two rows that someone drew for it: in row 1 the first
 asked-about thing stands as far left as it can go, in row 2 the second one does. Answer each question with yes, no or can't tell. Can't tell means that the
 facts allow both yes and no.
@@ -19,8 +20,8 @@ number | answer | one short sentence saying why
 
 
 def make(f, keys):
-    rng, K, out = random.Random(6710), [], [ASK]
-    P = draw(6711, (12,), 8)
+    rng, K, out = random.Random(SEEDS[0]), [], [ASK]
+    P = draw(SEEDS[1], (12,), 8)
     wrong = {i for k in ("yes", "no", "can't tell") for i in rng.sample([i for i, p in enumerate(P) if p["key"] == k], 4)}
     for i, p in enumerate(P):
         a, b, which = p["a"], p["b"], None

@@ -9778,7 +9778,7 @@ here, so that a machine restart loses little.
 
 ### 68. Can a small model learn to notice when its picture does not fit, and mend it?
 
-*Draft, waiting for approval. Nothing has been trained.*
+*Approved with "Yes". Everything up to "What it cannot say" was fixed before the pupil was trained and before my copies saw a puzzle.*
 
 *The goal this serves.* The first request was an AI that builds a mental model, reasons with it, and is attuned to itself. Step 67 taught a small model the first two: it draws rows and answers from them. But it draws
 long rows badly, trusts them anyway, and is as sure when wrong as when right. My own copies never mentioned a wrong drawing either. This step teaches the missing part: check the picture against the facts, and mend it
@@ -9794,9 +9794,9 @@ would have had 99% right instead of 77%. The words pupil had 85%.
 4. **Check again.** A row can be drawn three times at most. The third is not checked.
 5. **Answer** from the rows.
 
-*It has to see mistakes to learn this.* So 30% of the first rows in the lessons are wrong, and 20% of the mended ones. The mistakes are the two kinds from step 67: things left out, or one thing in a wrong place. The
+*It has to see mistakes to learn this.* So 30% of the first rows in the lessons are wrong, and 20% of the mended ones. The mistakes are the kinds from step 67: things left out, things in a wrong place, or both. The
 wrong rows are shown but do not count in the training, so the pupil is never rewarded for drawing one. A draft of the lessons is in `experiments/mental_models/check_lessons.py`. On 1,800 lessons, a "no" appears exactly when a row
-is wrong. All 3,600 rows I spoiled and mended came out true, with about one thing put in or moved each.
+is wrong. All 3,600 rows I spoiled and mended came out true, with one or two things put in or moved each.
 
 *Compared with* the words and picture pupils of step 67, as they are. They are not trained again. All three get the same **480 new puzzles with 12 things**. That is twice as many as last time, because words is already at
 about 85%. If the new pupil reaches 90%, this finds the difference about 3 times in 4; at 92%, about 19 times in 20.
@@ -9825,6 +9825,16 @@ C1 is tested alone at 0.05. C2 to C4 share Holm's correction. A reply with no an
 
 *Testing myself.* In step 67 my copies said nothing about wrong drawings, and said later that they had not looked. Was it that they did not look, or that they could not see it? Two new copies get 24 new puzzles of the same kind, and this time they are told to check each drawn
 row against every fact and to say which rows are wrong. Reported: how many wrong rows they find, and how many true rows they call wrong. No tools except to read the puzzle file; I check their logs.
+
+*Details fixed before training* (`experiments/mental_models/checkers.py`, `looking.py`):
+* **Bigger mistakes in the lessons than in my draft.** The draft planted one small mistake at a time. I compared that with the 367 bad rows of step 67: a quarter of them have a thing missing *and* others out of place, about half
+  need two or more things moved, and 7% lack one of the asked-about two. The lessons now include all of these, up to three things out of place.
+* **Training** is otherwise as in step 67: the same add-on, learning rate and number of steps, and the last step is used. The lessons are longer, so this pupil learns from about three times as many words as the words
+  pupil does. C2 is the test that does not depend on this.
+* **The repeat,** if C1 and C2 hold, uses the same training puzzles, a new random start and 480 other test puzzles.
+* **C3** spoils a row the same way as the lessons do. It reads what the pupil says about the two rows right after its first check.
+* **The scoring was tried on made-up pupils** with known skill, and it found what I had put in. No test puzzle was used in training or in step 67.
+* **My copies** get 12 puzzles with one wrong row and 12 with none, so 12 wrong rows and 36 true ones.
 
 *My guesses.* C2, C3 and C4 hold. C1 holds too, but I am least sure of that one: the pupil never saw a row longer than 7, so it never had to use the numbers 8 to 12. My copies find every wrong row and accuse no true one.
 
