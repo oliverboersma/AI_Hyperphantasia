@@ -62,3 +62,12 @@ bare day batch 2/5: right 17/24, longest 38; 51s
 bare day batch 3/5: right 17/24, longest 40; 75s
 bare day batch 4/5: right 18/24, longest 41; 99s
 bare day batch 5/5: right 20/24, longest 42; 126s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+picture swap batch 1/8: right 2/24, longest 29; 53s
+picture swap batch 2/8: right 10/24, longest 29; 101s
+picture swap batch 3/8: right 5/24, longest 29; 144s
+picture swap batch 4/8: right 8/24, longest 29; 190s
+picture swap batch 5/8: right 22/24, longest 29; 237s
+picture swap batch 6/8: right 18/24, longest 29; 285s
+picture swap batch 7/8: right 18/24, longest 29; 330s
+picture swap batch 8/8: right 7/12, longest 29; 354s
