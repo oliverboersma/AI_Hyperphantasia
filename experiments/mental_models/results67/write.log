@@ -4,3 +4,10 @@ picture practice batch 1/1: right 23/24, longest 109; 55s
 words practice batch 1/1: right 24/24, longest 90; 48s
 [transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
 bare practice batch 1/1: right 21/24, longest 35; 26s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+words sizes batch 1/6: right 21/24, longest 154; 88s
+words sizes batch 2/6: right 24/24, longest 154; 167s
+words sizes batch 3/6: right 22/24, longest 158; 250s
+words sizes batch 4/6: right 23/24, longest 137; 322s
+words sizes batch 5/6: right 21/24, longest 174; 411s
+words sizes batch 6/6: right 24/24, longest 140; 485s
