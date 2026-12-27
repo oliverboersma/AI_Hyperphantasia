@@ -56,3 +56,9 @@ words day batch 2/5: right 20/24, longest 93; 95s
 words day batch 3/5: right 22/24, longest 120; 150s
 words day batch 4/5: right 20/24, longest 99; 196s
 words day batch 5/5: right 21/24, longest 113; 250s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+bare day batch 1/5: right 19/24, longest 40; 27s
+bare day batch 2/5: right 17/24, longest 38; 51s
+bare day batch 3/5: right 17/24, longest 40; 75s
+bare day batch 4/5: right 18/24, longest 41; 99s
+bare day batch 5/5: right 20/24, longest 42; 126s
