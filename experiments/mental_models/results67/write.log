@@ -22,3 +22,14 @@ picture main batch 7/10: right 17/24, longest 189; 627s
 picture main batch 8/10: right 16/24, longest 165; 715s
 picture main batch 9/10: right 19/24, longest 157; 800s
 picture main batch 10/10: right 21/24, longest 157; 877s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+words main batch 1/10: right 22/24, longest 160; 93s
+words main batch 2/10: right 20/24, longest 202; 198s
+words main batch 3/10: right 21/24, longest 155; 280s
+words main batch 4/10: right 21/24, longest 188; 387s
+words main batch 5/10: right 20/24, longest 208; 495s
+words main batch 6/10: right 18/24, longest 189; 587s
+words main batch 7/10: right 20/24, longest 174; 679s
+words main batch 8/10: right 21/24, longest 169; 769s
+words main batch 9/10: right 21/24, longest 170; 857s
+words main batch 10/10: right 21/24, longest 201; 957s
