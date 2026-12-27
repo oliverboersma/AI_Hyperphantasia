@@ -9838,6 +9838,19 @@ row against every fact and to say which rows are wrong. Reported: how many wrong
 
 *My guesses.* C2, C3 and C4 hold. C1 holds too, but I am least sure of that one: the pupil never saw a row longer than 7, so it never had to use the numbers 8 to 12. My copies find every wrong row and accuse no true one.
 
+*Results for my two fresh copies* (`experiments/mental_models/looking_answers/`). Each opened only the puzzle file and used no other tool.
+
+| | copy 1 | copy 2 |
+|---|---|---|
+| wrong rows found | 12 of 12 | 12 of 12 |
+| of those, named a fact that the row really breaks | 12 | 12 |
+| true rows called wrong | 0 of 36 | 0 of 36 |
+| right answers | 24 of 24 | 24 of 24 |
+
+* **They can see it. They just do not look unless told to.** In step 67, asked only to answer, two copies mentioned none of 12 wrong rows. Told to check, two copies found all of them. My guess was right.
+* So for me, checking a drawing against the facts is an instruction to give, not a skill to learn. For the small model, whether it can be learned is what C1 to C4 ask.
+* *Limits:* 24 puzzles and two copies in each step, on different puzzles, and the instructions differ in more than one way: this one also asks for a line on each row.
+
 *Cost, estimated from step 67:* about 7 hours of training and 4 of testing on this machine. The repeat, only if C1 and C2 hold, adds about 13. The longer lessons need more memory, so I use smaller batches with the same
 total. It needs two fresh copies of me.
 

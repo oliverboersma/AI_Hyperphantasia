@@ -1,0 +1,24 @@
+1 | row 1: ok | row 2: ok | yes
+2 | row 1: ok | row 2: wrong, breaks "The basket stands further right than the bowl" (also "Starting at the basket, you look right to find the rope") | yes
+3 | row 1: ok | row 2: ok | no
+4 | row 1: ok | row 2: wrong, breaks "The mirror is somewhere to the left of the coin" | can't tell
+5 | row 1: ok | row 2: wrong, breaks "You see the shell before you see the stamp" (also "The pen is somewhere to the left of the stamp" and "By the time you see the pen, you have already seen the drum") | yes
+6 | row 1: ok | row 2: ok | yes
+7 | row 1: ok | row 2: ok | can't tell
+8 | row 1: wrong, breaks "By the time you see the shell, you have already seen the spoon" (also "The whistle stands further right than the radio") | row 2: ok | can't tell
+9 | row 1: wrong, breaks "Starting at the radio, you look right to find the book" | row 2: ok | can't tell
+10 | row 1: wrong, breaks "Starting at the hat, you look right to find the fork" (also "The ring is somewhere to the left of the candle") | row 2: ok | no
+11 | row 1: ok | row 2: ok | no
+12 | row 1: wrong, breaks "Starting at the mug, you look right to find the clock" (also "The ball comes earlier in the row than the spoon") | row 2: ok | no
+13 | row 1: ok | row 2: ok | no
+14 | row 1: ok | row 2: wrong, breaks "Starting at the candle, you look right to find the coin" (also "The vase comes earlier in the row than the cup") | yes
+15 | row 1: ok | row 2: wrong, breaks "Starting at the mirror, you look right to find the ring" | can't tell
+16 | row 1: ok | row 2: ok | can't tell
+17 | row 1: ok | row 2: wrong, breaks "The ball comes earlier in the row than the book" (also "By the time you see the spoon, you have already seen the fork") | yes
+18 | row 1: ok | row 2: ok | no
+19 | row 1: ok | row 2: ok | can't tell
+20 | row 1: ok | row 2: ok | yes
+21 | row 1: wrong, breaks "By the time you see the plate, you have already seen the spoon" (also "The stamp comes earlier in the row than the kite") | row 2: ok | no
+22 | row 1: ok | row 2: ok | can't tell
+23 | row 1: wrong, breaks "You see the mirror before you see the book" (also "By the time you see the hat, you have already seen the fork") | row 2: ok | no
+24 | row 1: ok | row 2: ok | yes
