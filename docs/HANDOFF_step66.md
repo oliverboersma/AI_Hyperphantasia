@@ -1,5 +1,7 @@
 # Handoff after step 66 (does thinking with a mental model help?)
 
+**Superseded by `docs/HANDOFF_step67.md`.**
+
 This replaces `docs/HANDOFF_step64.md` for the current state. Section 65 of `docs/REVIEW_PLAN.md` is a withdrawn draft.
 
 ## Where things stand

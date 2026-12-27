@@ -6,7 +6,8 @@ nothing enforces the constraints except the model's care. **There is no evidence
 a language model reason better than ordinary step-by-step thinking.** A short version (draw a row that
 fits, then try to draw one that gives the opposite answer) was tested on two small models and did not
 help: 33% and 40% right, against 41% and 57% for step-by-step words (step 66 in
-[REVIEW_PLAN.md](REVIEW_PLAN.md)). The full version below is untested. (An earlier version of this page
+[REVIEW_PLAN.md](REVIEW_PLAN.md)). Training one of them to draw helped it against not thinking, but words were
+still better (step 67). The full version below is untested. (An earlier version of this page
 called it a large improvement, with no evidence.) It could also be used to collect traces for
 training (Stage C).
 

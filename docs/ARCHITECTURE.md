@@ -417,8 +417,10 @@ rewards whose terms mirror the signal bus: correctness, Brier score on stated co
 counterexample-search success on indeterminate problems, cross-channel consistency, and the
 honesty invariant. The signals give dense, process-level reward without human labels.
 
-*Why training may be needed (step 66).* Only told to draw, two small models drew mostly wrong rows, and their answers mostly did not depend on them. Whether training fixes that is
-untested.
+*Why training may be needed (step 66).* Only told to draw, two small models drew mostly wrong rows, and their answers mostly did not depend on them. 
+*What training did (step 67).* Phi-4-mini, trained on 1,920 lessons to draw two rows and answer from them, does use its drawings: when they are changed, the answer follows in 68 of 90 cases. It beats the same
+model trained to answer at once, but not the one trained to reason in words. It leaves things out of long rows and does not notice. This was plain imitation of correct lessons. The rewards above, and checking the
+picture against the facts, are untested.
 
 ### Stage D: Native latent imagination ("Phantasm Slots")
 A new architectural component for a decoder-only transformer. **This is a specification; it has

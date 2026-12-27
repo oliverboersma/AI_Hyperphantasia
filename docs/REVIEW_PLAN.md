@@ -9729,6 +9729,47 @@ follow the facts or the picture, and do they mention the mistake without being a
 * So on these puzzles I do not "feel when something does not fit". I avoid being misled by not looking. A person helped by me would not have been told that half the puzzles had a wrong drawing.
 * *Limits:* 24 puzzles, two copies, and an instruction to give only answers and short reasons, which may have kept them from commenting.
 
+*Results for the three pupils* (`experiments/mental_models/results67/`). All three passed the practice check with every fact right, so none got extra training. The words pupil got 89% or more at every size, so the
+test uses 12 things. That is close to the limit I had set for "too easy", and also well past the 5 to 7 things they trained on. Guessing scores 33%.
+
+| pupil | row puzzles, 12 things (240) | day puzzles, 6 things (120) |
+|---|---|---|
+| **picture** | 77% [71, 82] | 91% [84, 95] |
+| **words** | 85% [80, 90] | 86% [78, 92] |
+| **no thinking** | 62% [56, 69] | 76% [67, 83] |
+
+| test | result |
+|---|---|
+| **T1** picture beats words | **fails:** picture alone right on 26, words alone right on 47 |
+| **T2** the answer follows the changed picture | **holds:** 68 of 90 (p = 0.0000006). With two other things swapped, the answer stayed the same in 87 of 90 |
+| **T3** picture beats no thinking | **holds:** 54 against 20 (p = 0.00005) |
+| **T4** picture beats words on day puzzles | **fails:** 15 against 9 (p = 0.15) |
+
+* **The reading fixed in advance:** the model can be taught to think with a picture, and this beats not thinking, but it is no better than words. All four of my guesses were right. T1 and T2 did not both hold, so the
+  repeat was not run.
+* **The picture is really used now.** In step 66 a changed drawing mostly did not change the untrained model's answer (5 against 8). Here it changed 68 of 90. T2 could only use the 90 replies in which both rows were complete.
+* *Reported, not tested:*
+  * **Drawings.** On row puzzles, both rows were complete in 90 of 240 replies, and 90 of those 180 rows fit every fact.
+  * **Self-attunement is poor.** The picture pupil gave its own answer a chance of 100% on average and was right 77% of the time. Words: 99% and 85%. No thinking: 74% and 62%.
+  * **Kinds of answer.** The pupil that does not think got 34% of the "no" puzzles right, and mostly called them "can't tell".
+  * **Length.** 153 tokens for picture, 129 for words, 58 for no thinking.
+  * **The trust learner.** Adding the picture pupil to the other two took it from 85% to 84% on row puzzles and from 85% to 91% on day puzzles.
+  * **The untrained model** got 40% with pictures, 57% with words and 33% straight in step 66, on other puzzles.
+
+*Added after the results* (`experiments/mental_models/pupils_explore.py`). None of this was fixed in advance:
+* **Words was better than picture on the long rows,** not just equal (26 against 47, two-sided p = 0.019).
+* **The trouble is in drawing, not in looking.** On row puzzles, 150 of 240 replies left something out of a row or named it twice. When the picture pupil was wrong and both asked-about things were in both rows, its answer was what its own
+  wrong rows showed in 37 of 52 cases. Over all such replies, right or wrong, the answer matched its own rows in 196 of 218. In step 66 that was 39 of 63 for the same model untrained, measured on single rows.
+* **At a length it trained on, nothing was left out.** On day puzzles, 96 of 120 drawings were complete and true, and the pupil got 99% of those right. Words got 84% of the same 96. This comparison favours the picture pupil,
+  because the puzzles were chosen by its own success. On the 23 where a row broke a fact, picture got 61% and words 96%.
+* **It does not notice a bad drawing.** On row puzzles it gave its answer a chance of 99.9% when right and 98.4% when wrong. Telling the two apart from this is close to a coin toss (0.58, where 0.5 is a coin). Words: 0.78.
+* **It reworded its own picture.** On day puzzles it wrote "as early as it can go" where every lesson said "as far left as it can go". Nobody taught it that. The scorer fixed in advance only knows the old wording,
+  so it reports 0 complete drawings of 120 there. The right number is 119. No test uses it.
+* **When it did not follow a changed picture,** it had usually misdescribed the new rows. The answer was what its own sentences said in 86 of 90.
+
+*What this means for the goal.* A small model can learn to build a mental model and to reason from it. That was missing in step 66. It is not better than words yet, because the model draws long rows badly and does not notice.
+Checking the picture against the facts is the part of the path that this step did not teach.
+
 *Cost,* measured on a few practice steps: about 45 s per step for picture, 38 s for words and 27 s for no thinking. That is about 7 hours of training and 2 to 3 of testing. The repeat, only if T1 and T2 hold, adds
 about 7. It needs two fresh copies of me. Training uses about 14 of the machine's 15 GB, so I will use smaller batches with the same total. Replies and the three finished add-ons (about 15 MB each) are pushed
 here, so that a machine restart loses little.

@@ -8,7 +8,9 @@ itself, and learn from where the first impression was wrong.
 > **Does it help a real language model? Not so far.** Two small models (Qwen2.5-3B and Phi-4-mini) were told to solve puzzles by drawing a mental model: draw a row that
 > fits, then try to draw one that gives the opposite answer. They got 33% and 40% right. Told to think step by step in words, they got 41% and 57%. Guessing scores 33%. Most of
 > their drawings were wrong, and changing a drawing did not reliably change the answer. Fresh copies of Claude made no mistakes with either way, so they cannot show a
-> difference. The working prototype below reasons with exact code, not with a language model. See step 66 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
+> difference. **Training changes part of this.** After 1,920 lessons, Phi-4-mini reasons from its own drawings: change the drawing and the answer follows in 68 of 90 cases. It then beats the same model trained
+> to answer at once (77% against 62%), but not the one trained to reason in words (85%). The working prototype below reasons with exact code, not with a language model.
+> See steps 66 and 67 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
 
 * **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the idea, the reasoning loop,
   the signal bus, self-attunement, communication, the memory palace, the path to a native
@@ -422,6 +424,10 @@ the variable the behaviour actually uses, found by patching.
 * **Told to picture, small models draw but mostly do not look.** On 150 puzzles each, drawing did not beat step-by-step words on Qwen2.5-3B or Phi-4-mini. All tests of the
   drawing failed. Found after the results: when a drawn row had the two asked-about things in the true order, the answer was right in 9 of 26 and 24 of 52 replies. Plain words got
   18 and 40 of those same puzzles. Both models also misread many of the facts (step 66).
+* **Trained to picture, a small model does look.** Phi-4-mini was trained in three copies: to draw, to reason in words, or to answer at once. When a drawing was changed, the answer followed it in 68 of 90
+  cases. Drawing beat answering at once (77% against 62% on 240 puzzles), but not words (85%). All were tests fixed in advance. Found after the results: it draws long rows badly, leaves things out, and is just as
+  sure of its answer when it is wrong (step 67).
+* **Claude ignored wrong drawings and did not say so.** Two fresh copies solved 24 puzzles that came with drawn rows, half of them wrong. Both got all 24 right and never mentioned a wrong row (step 67).
 * **Open:** whether a probe or a self-report can tell giving in to pressure from accepting a good correction; a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
   vs See, whether the searched changes also carry some of the object, and whether the results hold in

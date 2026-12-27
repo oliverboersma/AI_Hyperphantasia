@@ -1,4 +1,4 @@
-"""DRAFT for step 67 of docs/REVIEW_PLAN.md: the same puzzles worked out in three styles, to train on. Nothing has been trained.
+"""Step 67 of docs/REVIEW_PLAN.md: the same puzzles worked out in three styles, to train on.
 
     python lessons.py          checks the drawing rule against listing every row, and prints one example of each style
 """
