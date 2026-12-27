@@ -9851,6 +9851,8 @@ row against every fact and to say which rows are wrong. Reported: how many wrong
 * So for me, checking a drawing against the facts is an instruction to give, not a skill to learn. For the small model, whether it can be learned is what C1 to C4 ask.
 * *Limits:* 24 puzzles and two copies in each step, on different puzzles, and the instructions differ in more than one way: this one also asks for a line on each row.
 
+**A technical fault during training, fixed.** The first run slowed to a crawl after step 20: the math library kept a cache entry for every new lesson length, so memory grew by about 0.35 GB a step until the machine spent its time re-reading the model from disk. I stopped it, limited that cache, handed freed memory back after each group of lessons, and went on from the save at step 20 (under 10 steps were lost). Steps 21 to 25, run with and without each of the two fixes, gave the same losses to six decimals. The lessons, their order, the settings and the tests are unchanged, and no answers had been looked at.
+
 *Cost, estimated from step 67:* about 7 hours of training and 4 of testing on this machine. The repeat, only if C1 and C2 hold, adds about 13. The longer lessons need more memory, so I use smaller batches with the same
 total. It needs two fresh copies of me.
 

@@ -26,6 +26,11 @@ def sets(name, seed=6801):
     return P[:4] if SMOKE else P
 
 
+def own():
+    """GB of memory this program holds itself (the weights, read from disk, not counted)."""
+    return next(int(l.split()[1]) / 1e6 for l in open("/proc/self/status") if l.startswith("RssAnon"))
+
+
 def encode(tok, ask, L):
     """Token ids and labels. Tokens that touch the puzzle or a planted wrong row are not learned."""
     t, spans, at = ask, [], len(ask)
@@ -40,7 +45,9 @@ def encode(tok, ask, L):
 
 
 def train(out, steps, seed=68):
-    import torch
+    os.environ["ONEDNN_PRIMITIVE_CACHE_CAPACITY"] = "16"                         # else memory grows with every new lesson length until the machine stalls; losses are the same
+    import ctypes, torch
+    trim = ctypes.CDLL("libc.so.6").malloc_trim
     steps, seed, f, ck = int(steps), int(seed), f"{out}.check.pt", f"{out}.check.keep.pt"
     P = puzzles.draw(6700, (5, 6, 7), 320)                                       # the training puzzles of step 67, in the same order
     u = Pupil(seed=seed)
@@ -70,11 +77,13 @@ def train(out, steps, seed=68):
             l = torch.nn.functional.cross_entropy(z[:, :-1].float().flatten(0, 1), y[:, 1:].flatten(), ignore_index=-100, reduction="sum") / total
             l.backward()
             loss += l.item()
+            del z, l
+            trim(0)                                                              # hand freed memory back
         torch.nn.utils.clip_grad_norm_(par, 1.0)
         opt.step(), opt.zero_grad()
         L.append(loss)
         if (s + 1) % 10 == 0 or s + 1 == steps:
-            print(f"check step {s + 1}/{steps}: loss {np.mean(L):.4f}; {time.time() - t0:.0f}s", flush=True)
+            print(f"check step {s + 1}/{steps}: loss {np.mean(L):.4f}; {time.time() - t0:.0f}s; {own():.1f} GB", flush=True)
             L = []
         if (s + 1) % KEEP == 0 or s + 1 == steps:
             torch.save(dict(addon=u.addon(), opt=opt.state_dict(), step=s + 1), ck + ".tmp")
