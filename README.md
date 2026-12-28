@@ -9,8 +9,9 @@ itself, and learn from where the first impression was wrong.
 > fits, then try to draw one that gives the opposite answer. They got 33% and 40% right. Told to think step by step in words, they got 41% and 57%. Guessing scores 33%. Most of
 > their drawings were wrong, and changing a drawing did not reliably change the answer. Fresh copies of Claude made no mistakes with either way, so they cannot show a
 > difference. **Training changes part of this.** After 1,920 lessons, Phi-4-mini reasons from its own drawings: change the drawing and the answer follows in 68 of 90 cases. It then beats the same model trained
-> to answer at once (77% against 62%), but not the one trained to reason in words (85%). The working prototype below reasons with exact code, not with a language model.
-> See steps 66 and 67 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
+> to answer at once (77% against 62%), but not the one trained to reason in words (85%). **Teaching it to check its drawing did not help.** On 480 new puzzles it got 71%, against 84% for words and 79% for drawing without checking. It
+> noticed 95% of its own wrong rows, and then mostly drew the same wrong row again. The working prototype below reasons with exact code, not with a language model.
+> See steps 66 to 68 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
 
 * **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the idea, the reasoning loop,
   the signal bus, self-attunement, communication, the memory palace, the path to a native
@@ -427,7 +428,10 @@ the variable the behaviour actually uses, found by patching.
 * **Trained to picture, a small model does look.** Phi-4-mini was trained in three copies: to draw, to reason in words, or to answer at once. When a drawing was changed, the answer followed it in 68 of 90
   cases. Drawing beat answering at once (77% against 62% on 240 puzzles), but not words (85%). All were tests fixed in advance. Found after the results: it draws long rows badly, leaves things out, and is just as
   sure of its answer when it is wrong (step 67).
-* **Claude ignored wrong drawings and did not say so.** Two fresh copies solved 24 puzzles that came with drawn rows, half of them wrong. Both got all 24 right and never mentioned a wrong row (step 67).
+* **It notices its mistakes but does not mend them.** A fourth copy was taught to check its drawn rows against every fact and redraw a wrong one. It did worse than words and than plain drawing (71% against 84% and 79%, both
+  fixed in advance). It found all 62 rows that I spoiled. Found after the results: it called 704 of its own 741 wrong rows wrong, but mended 4% of them and copied 78% unchanged. Of the mistakes that I planted it mended 65%. Others
+  have reported the same gap in arithmetic and Sudoku (step 68).
+* **Claude ignored wrong drawings and did not say so.** Two fresh copies solved 24 puzzles that came with drawn rows, half of them wrong. Both got all 24 right and never mentioned a wrong row (step 67). Told to check, two other copies found all 12 wrong rows and accused no true one (step 68).
 * **Open:** whether a probe or a self-report can tell giving in to pressure from accepting a good correction; a stricter pass mark tested on new runs; whether training the missing combination
   keeps the blind spot closed between checkpoints; which training examples flip it; and, for Say
   vs See, whether the searched changes also carry some of the object, and whether the results hold in

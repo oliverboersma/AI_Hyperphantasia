@@ -9853,6 +9853,60 @@ row against every fact and to say which rows are wrong. Reported: how many wrong
 
 **A technical fault during training, fixed.** The first run slowed to a crawl after step 20: the math library kept a cache entry for every new lesson length, so memory grew by about 0.35 GB a step until the machine spent its time re-reading the model from disk. I stopped it, limited that cache, handed freed memory back after each group of lessons, and went on from the save at step 20 (under 10 steps were lost). Steps 21 to 25, run with and without each of the two fixes, gave the same losses to six decimals. The lessons, their order, the settings and the tests are unchanged, and no answers had been looked at.
 
+**Results.** The pupil passed the practice check after 240 steps (100% of the facts the right way round), so it got no extra training.
+
+| right answers | row puzzles, 12 things (480) | day puzzles, 6 things (120) | tokens, row puzzles |
+|---|---|---|---|
+| words | **84%** (80 to 87) | 82% | 132 |
+| picture | 79% (75 to 82) | **89%** | 153 |
+| check | 71% (67 to 75) | 46% | 818 |
+
+| test | result | |
+|---|---|---|
+| **C1** check beats words | 50 against 112, p = 1 | **fails** |
+| **C2** final answer beats the first drawing | 94 against 30, p = 4e-9 | **holds, but not for the reason it was meant to test** (see below) |
+| **C3** it finds the row I spoiled | 62 of 62, p = 2e-19 | **holds** |
+| **C4** check beats picture | 43 against 80, p = 1 | **fails** |
+
+* **My guesses:** right on C2 and C3, wrong on C1 and C4. I expected the check to help, and it did harm. The repeat was only for the case that C1 and C2 both hold, so it was not run.
+* **None of the readings I wrote down fits exactly.** The nearest is "it notices what is wrong, but cannot mend it", which I had tied to C2 failing. C2 passed, but only because my rule counts a first drawing without both asked-about
+  things as wrong. That happened in 133 of 480 replies, and there the final answer was right in 62%. In the other 347, where the first drawing does show an answer, that answer was right in 80% and the final one in 75% (12 better, 30 worse).
+  So C2 is not evidence that mending works. The rule was fixed in advance, so the test stands as passed; the flaw is in my test.
+* **C3 had 62 cases, not 100,** because only 62 replies began with two true rows.
+* *Reported, not tested:*
+  * **It notices its own wrong rows.** At the first check it called 704 of 741 wrong rows wrong, and 3 of 215 true ones.
+  * **It does not mend them.** True rows: 215 of 956 at the first drawing, 32 of 707 at the second, 7 of 640 at the third. Both rows were true at the end in 81 of 480 replies.
+  * **Self-attunement.** Right in 92% when its last check was clean (87 replies) and in 66% when it was not. That is the clearest sign of knowing when it is wrong that any pupil has given, though part of it is that those puzzles are easier:
+    where both rows fit at the first check, words is right in 90% too.
+  * **Day puzzles.** It falls apart: 46%. In 27 of 120 replies it gave no answer, nearly always because it kept redrawing until the space ran out.
+  * **The trust learner.** Words and picture together: 86% on rows, 88% on day. With check added: 86% and 89%. It adds nothing clear.
+
+*Added after the results* (`experiments/mental_models/checkers_explore.py`). None of this was fixed in advance:
+
+| a wrong row, drawn again | mended | the same wrong row copied | changed, still wrong |
+|---|---|---|---|
+| its own mistakes, 12 things (704) | **4%** | **78%** | 17% |
+| its own mistakes, day puzzles, 6 things (86) | 9% | 85% | 6% |
+| mistakes I planted, 12 things (62) | **65%** | 13% | 23% |
+
+* **It can mend my mistakes but not its own.** It writes "Row 2 is wrong" and then draws the same row 2 again. This is true for every kind of mistake: for a wrong order, 2% of its own and 72% of mine are mended.
+* **It is not only the length.** The day puzzles have 6 things, a length it trained on, and it copies there as well. But the day puzzles are also a new setting.
+* **A possible reason, not shown yet.** In the lessons every mistake was planted by me, so the row to draw next was one that the pupil would have drawn anyway. When the mistake is its own, the row that it would draw anyway *is* the
+  mistake. One thing against the simplest form of this: of the 40 planted mistakes it mended, only 20 came out exactly as the row it had drawn before, so it does more than draw its first idea again.
+* **The comparison is not fair in one way.** I could only plant mistakes where both its rows were true, and those are likely easier puzzles. The same puzzles with both kinds of mistake would settle it.
+* **Its first drawings are no better than the picture pupil's** (215 against 207 true of 956), and they lack an asked-about thing more often. The first drawing shows the right answer in 58% of puzzles, against 72% for picture. So part of the
+  loss comes before any checking.
+* **The fixed scorer misses many day rows,** because the pupil slips into another form there ("class as 1, wedding as 2"). It finds 118 of them, and the later script 218. Answers are not affected, and no test uses these rows.
+
+*Others found this before us.* [Wu and others (2025)](https://arxiv.org/abs/2512.02389) trained three small models to fix planted mistakes in multiplication and Sudoku, also without learning from the planted steps themselves. It did not
+carry over to the models' own mistakes, and they write that a model that catches its own error "often parrots the original mistake". [Tsui (2025)](https://arxiv.org/abs/2507.02778) reports that 14 models fix a mistake shown as someone else's more often than
+the same mistake shown as their own. [Kumar and others (2025)](https://arxiv.org/abs/2409.12917) report that learning from fixed examples of corrections is often not enough, and use rewards on the model's own attempts. I found these papers after the results and
+should have looked before planning. I read Wu and others through a reading helper and the other two only as search summaries. What this step adds is small: the same thing happens with a drawn mental model, and here the *noticing* does carry over (95% of its own wrong rows), so the
+gap sits in the mending alone. In Wu and others the noticing mostly dropped too.
+
+*What this means for the goal.* "Feel when something does not fit" can be taught to a small model, and it carries over to its own drawings. "Change the picture because of it" is a separate skill, and my lessons did not teach it for the mistakes that matter.
+A model that knows it is wrong and says the same thing again is not self-attuned in a useful way.
+
 *Cost, estimated from step 67:* about 7 hours of training and 4 of testing on this machine. The repeat, only if C1 and C2 hold, adds about 13. The longer lessons need more memory, so I use smaller batches with the same
 total. It needs two fresh copies of me.
 

@@ -1,5 +1,7 @@
 # Handoff after step 67 (can a small model be trained to think with a picture?)
 
+**Superseded by `docs/HANDOFF_step68.md`.**
+
 This replaces `docs/HANDOFF_step66.md` for the current state.
 
 ## Where things stand
