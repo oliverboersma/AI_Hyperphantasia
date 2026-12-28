@@ -94,3 +94,8 @@ picture main batch 27/30: right 12/16, longest 157; 2817s
 picture main batch 28/30: right 13/16, longest 156; 2889s
 picture main batch 29/30: right 11/16, longest 158; 2962s
 picture main batch 30/30: right 14/16, longest 156; 3035s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+check plant batch 1/4: right 15/16, longest 504; 300s
+check plant batch 2/4: right 12/16, longest 503; 627s
+check plant batch 3/4: right 14/16, longest 503; 921s
+check plant batch 4/4: right 12/14, longest 509; 1180s
