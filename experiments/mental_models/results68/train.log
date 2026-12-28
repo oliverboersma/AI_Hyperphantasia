@@ -1,0 +1,27 @@
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+check step 10/240: loss 0.7651; 874s
+check step 20/240: loss 0.2512; 3523s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+check: going on from step 20
+check step 30/240: loss 0.0617; 500s; 1.2 GB
+check step 40/240: loss 0.0333; 1027s; 1.5 GB
+check step 50/240: loss 0.0251; 1660s; 1.6 GB
+check step 60/240: loss 0.0235; 2306s; 1.8 GB
+check step 70/240: loss 0.0213; 2962s; 1.9 GB
+check step 80/240: loss 0.0225; 3634s; 2.0 GB
+check step 90/240: loss 0.0213; 4297s; 2.0 GB
+check step 100/240: loss 0.0219; 4954s; 2.0 GB
+check step 110/240: loss 0.0189; 5544s; 2.0 GB
+check step 120/240: loss 0.0182; 6081s; 2.0 GB
+check step 130/240: loss 0.0183; 6702s; 2.1 GB
+check step 140/240: loss 0.0193; 7352s; 2.0 GB
+check step 150/240: loss 0.0186; 7989s; 2.1 GB
+check step 160/240: loss 0.0193; 8639s; 2.1 GB
+check step 170/240: loss 0.0140; 9193s; 2.1 GB
+check step 180/240: loss 0.0139; 9779s; 2.1 GB
+check step 190/240: loss 0.0161; 10326s; 2.1 GB
+check step 200/240: loss 0.0156; 10966s; 2.1 GB
+check step 210/240: loss 0.0145; 11596s; 2.1 GB
+check step 220/240: loss 0.0144; 12238s; 2.1 GB
+check step 230/240: loss 0.0157; 12899s; 2.1 GB
+check step 240/240: loss 0.0137; 13541s; 2.1 GB
