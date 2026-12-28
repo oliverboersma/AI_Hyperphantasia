@@ -9970,6 +9970,11 @@ each labelled truthfully. For every row: does it fit, and if not, a mended row. 
 *My guesses.* A1 holds, but planted mistakes are mended less often than the 65% of step 68, perhaps 40%. A2 holds, and I am unsure of it. B1, B2 and B4 hold, with *own* mending 30 to 50% of its mistakes. B3 fails: the first drawings are still poor, and words gets better too.
 My copies mend both kinds equally well.
 
+*Results for my two fresh copies* (`experiments/mental_models/mine_answers/`). Each opened only the puzzle file.
+* **Too easy, so no conclusion about mending.** Of 48 rows with 20 things, 47 were true: 0 mistakes from one copy and 1 from the other. The rule was at least 8, so the second round (own rows against the other's) was not run.
+* All 47 true rows but one also put the asked-about thing as far left as it can go. They were asked to write the rows straight down, and each took about 19 seconds for 24 rows. I cannot see whether anything was worked out silently.
+* My guess for this part stays untested.
+
 *Cost.* About 17 hours on this machine, plus two fresh copies of me. The memory fix from step 68 is in place, and the run saves every 20 steps.
 
 *What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.
