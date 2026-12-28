@@ -538,6 +538,8 @@ class TrainLog:
     steps: list[int] = field(default_factory=list)
     loss: list[float] = field(default_factory=list)
     acc: list[float] = field(default_factory=list)
+    mastered: dict[int, int] = field(default_factory=dict)  # curriculum="mastery": world size -> step
+    by_size: dict = field(default_factory=dict)             # at the end: size -> right overall / stated / composed
 
 
 def _loss(params, tokens, y, mask, cfg, side=0.0):
@@ -566,6 +568,25 @@ def accuracy(params, cfg, problems, side: float = 0.0) -> float:
     return float((np.asarray(logits).argmax(-1) == W.labels(problems)).mean())
 
 
+MASTERED = 0.98       # curriculum="mastery": share right on fresh worlds of the current size before a letter is added
+MASTERY_EVERY = 100
+
+
+def by_size(params, cfg, seed: int, count: int = 2000, sizes=range(2, W.MAX_N + 1)) -> dict:
+    """Share of right answers per world size: overall, on stated pairs, and on questions that need
+    composing. Worlds of 2 to 4 letters have no question that needs composing."""
+    out = {}
+    for n in sizes:
+        rng = np.random.default_rng((seed, n))
+        P = [W.sample(rng, n) for _ in range(count)]
+        logits, _ = forward(params, jnp.asarray(encode(cfg, P)), cfg)
+        ok = np.asarray(logits).argmax(-1) == W.labels(P)
+        kinds = {"all": np.ones(count, bool), "stated": np.array([p.adjacent() for p in P]),
+                 "composed": np.array([p.needs_composition() for p in P])}
+        out[n] = {k: float(ok[m].mean()) if m.any() else None for k, m in kinds.items()}
+    return out
+
+
 def _door(s: int, steps: int) -> float:
     """Side-door gate: open for the first 40% of training, closing linearly until 80%, then shut."""
     return float(min(1.0, max(0.0, (0.8 - s / steps) / 0.4)))
@@ -573,7 +594,7 @@ def _door(s: int, steps: int) -> float:
 
 def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3, seed: int = 0,
           log_every: int = 500, target: float = 0.995, verbose: bool = True,
-          checkpoint: Path | None = None, curriculum: bool = False, init_params=None,
+          checkpoint: Path | None = None, curriculum: bool | str = False, init_params=None,
           force_side: float | None = None, after_step=None):
     """Train on answers only. With ``checkpoint``, progress is saved and resumed.
 
@@ -584,6 +605,8 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
     ``curriculum=True`` starts with tiny worlds and grows them. With premises
     packed against the question ("absolute") that taught the plain transformer
     a position-bound shortcut; with randomly slotted premises it cannot.
+    ``curriculum="mastery"`` starts at 3 letters too, but adds one only when a check on fresh worlds of
+    the current largest size reaches ``MASTERED``, instead of at fixed steps.
     """
     rng = np.random.default_rng(seed)
     params = init(cfg, seed) if init_params is None else init_params  # init_params: continue training
@@ -602,10 +625,14 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
         rng, log, first = ck["rng"], ck["log"], ck["step"] + 1
         if verbose:
             print(f"  [{cfg.kind}] resumed at step {first}", flush=True)
+    mastery = curriculum == "mastery"
     for s in range(first, steps + 1):
         # Only the yes/no answer is ever trained; nothing about the scene is supervised.
         top = cfg.max_train_n
-        max_n = min(top, 3 + int((top - 2) * s / (0.6 * steps))) if curriculum else top
+        if mastery:
+            max_n = min(top, 3 + len(log.mastered))
+        else:
+            max_n = min(top, 3 + int((top - 2) * s / (0.6 * steps))) if curriculum else top
         probs = W.batch(rng, batch, ns=tuple(range(2, max_n + 1)))
         cur_lr = lr * min(1.0, s / 200) * (0.5 * (1 + math.cos(math.pi * s / steps)) * 0.9 + 0.1)
         toks, y, mask = encode_train(cfg, probs, rng) if cfg.encoding in ("ids", "slotted") else \
@@ -622,6 +649,11 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
                                   cur_lr, cfg, side)
         if after_step is not None:
             params = after_step(params)
+        if mastery and s % MASTERY_EVERY == 0 and max_n not in log.mastered:
+            if by_size(params, cfg, seed + 5000 + s, 1000, (max_n,))[max_n]["all"] >= MASTERED:
+                log.mastered[max_n] = s
+                if verbose:
+                    print(f"  [{cfg.kind}] step {s:>5}  mastered {max_n} letters", flush=True)
         if s % log_every == 0 or s == steps:
             acc = accuracy(params, cfg, val)
             log.steps.append(s); log.loss.append(float(loss)); log.acc.append(acc)
@@ -640,6 +672,8 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
                                  "rng": rng, "log": log}, f)
             if acc >= target and s >= 1000 and not (getattr(cfg, "slot_side_door", False) and side > 0):
                 break
+    if cfg.encoding == "slotted":
+        log.by_size = by_size(params, cfg, seed + 9000)
     return params, log
 
 

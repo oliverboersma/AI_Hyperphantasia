@@ -9979,6 +9979,37 @@ My copies mend both kinds equally well.
 
 *What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.
 
+## 70. Notes from the VLM project: a fairer imagination detector *(item 1 running)*
+
+The user sent seven notes from another project on introspection in image models. They were written against an older version of this code, so first: what is already done?
+
+| note | state |
+|---|---|
+| 1. Fix training first; report "not trained enough" separately | **open.** The packed network that the note measured was replaced (section 5 of IMAGINATION_DETECTOR.md), but of three seeds of its successor only one passes the gate (0.905, 0.833, 0.731) |
+| 2. Mean-difference directions, not probe weights | **done in version 2,** under another name. Its "pattern" subspace (covariance times ridge weights) is the span of the class means: the overlap is 1.0000 in all four directions, against 0.20 to 0.46 for the weights. It was already run on two networks that pass the gate: 71% and 96%, with 69% and 96% for the whole site. The note reached the same conclusion independently |
+| 3. Match the random control's size, average 20 draws | open |
+| 4. Same-answer transplants, and questions about unmoved letters | open |
+| 5. Log-odds as a share of the full swap, mean ± SE over seeds | open |
+| 6. Source and site of a vector apart | open in the detector |
+| 7. Real models: first token, typical size, forced choice apart from free text | to check against steps 51 to 61 |
+
+**Item 1.** *A point about the task, found while reading it:* no question about a world of 2, 3 or 4 letters needs composing. The pair is stated, or a letter is at an end. At 5 letters 10% of questions need it, at 6 letters 20%, at 7 letters 28%. So mastering a small
+size cannot teach composing by itself.
+* *Training.* The plain network with its usual settings and 8,000 steps, seeds 0, 1 and 2, twice: **fixed** adds letters at fixed steps, as before; **mastery** adds one when 98% of 1,000 fresh worlds of the current size are right, checked every 100 steps. Nothing else differs. Right answers are kept for every size.
+* *What counts.* The gate as it is: 90% on questions that need composing, on the detector's own test. **The idea works if mastery passes on all three seeds.** With three seeds this is a description, not a test. If it does not, the next recipe is the one that passed before: worlds of up to 7 letters and 12,000 steps, on three seeds.
+* *Verdict, version 3.* "No imagination" now needs stated pairs at 95% or more **and** composing at 60% or less: it knows the facts and is at chance on what needs putting together. Any other failure of the gate is **"not trained enough"**, with no verdict about imagination. I had seen the older networks' scores when I
+  chose these numbers. Two new known subjects must get "not trained enough": one that knows the stated pairs only 70% of the time, and one that composes 75% of the time.
+* *My guess.* Mastery helps little: it passes on one or two seeds, because the small sizes do not need composing.
+
+**Items 3 to 5, fixed now, before any network from item 1 is examined.** "The part" is the pattern subspace at x's site, and only x moves:
+* **Random control:** 20 random subspaces with as many dimensions. Each change is rescaled, puzzle by puzzle, to the size of the part's own change. The average counts.
+* **Same answer:** the same transplant from a world where x has another place but the answer is the same. **Unmoved letters:** x and another letter swap places, the question is about two letters that did not move, and the whole site is transplanted. Neither should change the answer.
+* **Log-odds:** the change towards the other world's answer, as a share of what swapping the whole input does.
+* **"Used" then needs all of these:** the answer follows the other world in at least 70% (as before) and at least 40 points more than the matched random control (as before, now matched); the same-answer transplant makes at most 10 points more answers wrong than no transplant; at least 90% of the answers about unmoved letters stay; and at
+  least half of the full swap's log-odds change.
+* All known subjects must get their right verdict before any network is examined. If one does not, I report that and do not adjust the numbers on networks.
+* Results are then given for each seed, with mean ± standard error.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.

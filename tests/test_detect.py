@@ -5,7 +5,7 @@ import pytest
 
 from hyperphantasia.detect import battery, verdict
 from hyperphantasia.detect import world as W
-from hyperphantasia.detect.subjects import Patch, SceneEngine, SurfaceHeuristic
+from hyperphantasia.detect.subjects import Beginner, PartComposer, Patch, SceneEngine, SurfaceHeuristic
 
 
 def test_world_counterfactuals_do_what_they_claim():
@@ -39,6 +39,22 @@ def test_detector_is_not_fooled_by_a_surface_heuristic():
     # the detector must not mistake that for imagination: ranks are not decodable beyond counts.
     assert ev.tracing[(1, "scene")] > 0.8
     assert ev.probes[(1, "scene")]["acc"] - ev.probes[(1, "scene")]["surface"] < 0.05
+
+
+@pytest.mark.parametrize("subject", [Beginner(), PartComposer()])
+def test_undertrained_is_not_called_no_imagination(subject):
+    ev = battery.examine(subject, quick=True)
+    assert verdict.judge(ev).label == "not trained enough"
+    assert verdict.judge(ev, version=2).label == "no imagination"  # what earlier versions said
+
+
+def test_mastery_curriculum_waits_for_mastery():
+    pytest.importorskip("jax")
+    from hyperphantasia.detect import nets
+    cfg = nets.NetConfig(d=16, heads=2, layers=1)
+    _, log = nets.train(cfg, steps=100, batch=8, log_every=100, curriculum="mastery", verbose=False)
+    assert log.mastered == {}  # nothing is mastered in 100 steps, so no letter is added
+    assert log.by_size[4]["composed"] is None and log.by_size[5]["composed"] is not None
 
 
 def test_rank_subspace_patch_moves_the_engine():

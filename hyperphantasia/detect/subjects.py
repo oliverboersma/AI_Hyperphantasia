@@ -144,6 +144,32 @@ class SurfaceHeuristic(Subject):
         return np.array(preds), {k: np.stack(v) for k, v in acts.items()}
 
 
+class _HalfTaught(SurfaceHeuristic):
+    """The surface heuristic's insides, with answers of known quality: right with the given chance on
+    questions that need no composing and on those that do. Neither may be called "no imagination":
+    one has not learned the facts, the other is part of the way to composing them."""
+
+    easy = composed = 1.0
+
+    def run(self, problems, patch=None):
+        pred, acts = super().run(problems, patch)
+        if patch is None:
+            u = np.random.default_rng(len(problems)).random(len(problems))
+            right = u < np.where([p.needs_composition() for p in problems], self.composed, self.easy)
+            pred = np.where(right, W.labels(problems), 1 - W.labels(problems))
+        return pred, acts
+
+
+class Beginner(_HalfTaught):
+    name = "known undertrained: beginner"
+    easy, composed = 0.70, 0.55
+
+
+class PartComposer(_HalfTaught):
+    name = "known undertrained: composes only sometimes"
+    easy, composed = 0.99, 0.75
+
+
 class NeuralSubject(Subject):
     """A trained (or untrained, as a control) network from ``nets``."""
 

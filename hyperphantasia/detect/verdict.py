@@ -5,6 +5,11 @@ span of the rank probe's weights. Those weights also cancel noise and correlated
 trained networks they pointed away from the direction the answer uses, and version 1 called them
 "epiphenomenal" (experiments/readers/probe_vs_used.py). Version 2 transplants the probe's pattern
 subspace instead: where the activations vary with rank. Thresholds are unchanged.
+
+Version 3 splits "no imagination". Failing the composition gate says nothing about imagination in a
+subject that has not learned the task. "No imagination" now needs a subject that knows the stated
+pairs and is still at chance on questions that need composing. Every other failure of the gate is
+"not trained enough", and no verdict about imagination is given.
 """
 
 from __future__ import annotations
@@ -14,6 +19,8 @@ from dataclasses import dataclass
 from .battery import Evidence
 
 COMPOSE_OK = 0.90        # behaviour: questions needing composition
+STATED_OK = 0.95         # version 3: ... below that gate, "no imagination" needs stated pairs known ...
+COMPOSE_CHANCE = 0.60    # ... and composed questions near chance (0.50); otherwise "not trained enough"
 DECODE_ABS = 0.80        # representation: probe accuracy ...
 DECODE_MARGIN = 0.20     # ... and margin over the best control (untrained net, surface counts)
 TRANSFER_OK = 0.80       # causation: transplant makes the answer follow the other world
@@ -32,6 +39,8 @@ VERDICTS = {
                       "directly, or encode positions non-linearly).",
     "no imagination": "No working imagination: questions that need premises combined are not "
                       "answered, so behaviour is explained by stated pairs and surface statistics.",
+    "not trained enough": "No verdict about imagination: the subject has not learned the task well enough "
+                          "for its insides to say anything.",
 }
 
 
@@ -47,7 +56,7 @@ def _decodable(p) -> bool:
     return p["acc"] >= DECODE_ABS and p["acc"] - max(controls, default=p["chance"]) >= DECODE_MARGIN
 
 
-VERSION = 2
+VERSION = 3
 
 
 def _used(s: dict, version: int) -> tuple[float, float, int, str]:
@@ -60,6 +69,11 @@ def _used(s: dict, version: int) -> tuple[float, float, int, str]:
 def judge(ev: Evidence, version: int = VERSION) -> Verdict:
     b = ev.behaviour
     reasons = [f"composition accuracy {b['composition']:.2f} (threshold {COMPOSE_OK})"]
+    if b["composition"] < COMPOSE_OK and version >= 3 and (
+            b["stated_pairs"] < STATED_OK or b["composition"] > COMPOSE_CHANCE):
+        reasons.append(f"stated pairs {b['stated_pairs']:.2f} (known from {STATED_OK}); composition is near chance "
+                       f"up to {COMPOSE_CHANCE}")
+        return Verdict("not trained enough", VERDICTS["not trained enough"], reasons)
     if b["composition"] < COMPOSE_OK:
         return Verdict("no imagination", VERDICTS["no imagination"], reasons)
 

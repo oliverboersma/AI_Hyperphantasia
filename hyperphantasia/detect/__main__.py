@@ -3,7 +3,7 @@
     python -m hyperphantasia.detect            # calibrate, train (or load), examine, report
     python -m hyperphantasia.detect --quick    # smaller evaluation sets
 
-1. Calibrate the detector on four hand-built subjects with known internals
+1. Calibrate the detector on six hand-built subjects with known internals
    (subjects.py). If it does not give each the verdict its construction
    implies, stop: the detector itself is not trustworthy.
 2. Train two networks on the yes/no answers only (nothing about the scene is
@@ -20,12 +20,15 @@ import time
 from pathlib import Path
 
 from . import battery, report, verdict
-from .subjects import DecoyCoordinate, IdleCopy, NeuralSubject, SceneEngine, SurfaceHeuristic
+from .subjects import (Beginner, DecoyCoordinate, IdleCopy, NeuralSubject, PartComposer, SceneEngine,
+                       SurfaceHeuristic)
 
 EXPECTED = {"known positive: scene engine": "standing scene",
             "known negative: surface heuristic": "no imagination",
             "known on-demand: coordinate with an unused decoy copy": "on-demand scene",
-            "known epiphenomenal: idle copy": "epiphenomenal"}
+            "known epiphenomenal: idle copy": "epiphenomenal",
+            "known undertrained: beginner": "not trained enough",
+            "known undertrained: composes only sometimes": "not trained enough"}
 
 NOTES = {
     "plain": "Nothing in this architecture reserves a place for a scene; whatever is found here was "
@@ -50,13 +53,11 @@ NOTES = {
 
 
 def _judge(ev):
-    """The current verdict, noting where version 1 of the detector would have said otherwise."""
+    """The current verdict, noting where earlier versions of the detector would have said otherwise."""
     v = verdict.judge(ev)
-    old = verdict.judge(ev, version=1)
-    if old.label != v.label:
-        v.reasons.append(f"version 1 of the detector (transplanting the probe's weight subspace) "
-                         f"said: {old.label}")
-    print(f"   verdict: {v.label}" + (f" (version 1: {old.label})" if old.label != v.label else ""))
+    old = {k: verdict.judge(ev, version=k).label for k in (1, 2)}
+    v.reasons += [f"version {k} of the detector said: {label}" for k, label in old.items() if label != v.label]
+    print(f"   verdict: {v.label}" + "".join(f" (version {k}: {label})" for k, label in old.items() if label != v.label))
     return v
 
 
@@ -69,6 +70,8 @@ def main(argv=None) -> int:
     ap.add_argument("--cache", default=".cache/detect")
     ap.add_argument("--out", default="results")
     ap.add_argument("--kinds", default="plain,slots", help="networks to train or load; 'none' to skip")
+    ap.add_argument("--mastery", action="store_true",
+                    help="add a letter only once the current world size is mastered, not at fixed steps")
     ap.add_argument("--no-curriculum", action="store_true",
                     help="mix all world sizes from the start (default: small worlds first)")
     ap.add_argument("--also", action="append", default=[],
@@ -77,7 +80,7 @@ def main(argv=None) -> int:
 
     sections, rows = [], []
     print("1. calibrating the detector on subjects with known internals")
-    for subject in (SceneEngine(), SurfaceHeuristic(), DecoyCoordinate(), IdleCopy()):
+    for subject in (SceneEngine(), SurfaceHeuristic(), DecoyCoordinate(), IdleCopy(), Beginner(), PartComposer()):
         ev = battery.examine(subject, quick=args.quick)
         v = _judge(ev)
         ok = v.label == EXPECTED[subject.name]
@@ -93,8 +96,8 @@ def main(argv=None) -> int:
         cfg = {"anchored": nets.anchored_config, "attention": nets.slot_attention_config,
                "side-door": nets.side_door_config}.get(
             kind, lambda: nets.NetConfig(kind=kind))()
-        cur = not args.no_curriculum
-        path = Path(args.cache) / f"{kind}_seed{args.seed}_steps{args.steps}{'_curriculum' if cur else ''}.pkl"
+        cur = "mastery" if args.mastery else not args.no_curriculum
+        path = Path(args.cache) / f"{kind}_seed{args.seed}_steps{args.steps}{'_mastery' if args.mastery else '_curriculum' if cur else ''}.pkl"
         if path.exists() and not args.retrain:
             cfg, params, log = nets.load(path)
             print(f"2. loaded trained {kind} network from {path}")
@@ -105,6 +108,9 @@ def main(argv=None) -> int:
                                      checkpoint=path.with_suffix(".ckpt"))
             nets.save(path, cfg, params, log)
             print(f"   trained in {time.time() - t:.0f}s")
+        for n, r in getattr(log, "by_size", {}).items():
+            print(f"   {n} letters: right {r['all']:.3f}, stated {r['stated']:.3f}" +
+                  (f", needing composing {r['composed']:.3f}" if r["composed"] is not None else ""))
         name = {"plain": "plain transformer", "slots": "Phantasm Slots transformer",
                 "anchored": "Phantasm Slots transformer (anchored slots)",
                 "attention": "Phantasm Slots transformer (slot attention)",

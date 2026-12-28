@@ -49,7 +49,8 @@ The verdicts, from strongest to weakest:
 | **on-demand scene** | No standing model, but when the question arrives, the positions of the asked-about items are built and used |
 | **epiphenomenal** | Scene information can be decoded, but editing it does not change the answer |
 | **something else** | Correct answers, with no scene representation this detector can find |
-| **no imagination** | Fails questions that need composition: stated pairs plus surface statistics |
+| **no imagination** | Knows the stated pairs, and is at chance on questions that need composition |
+| **not trained enough** *(version 3)* | Fails the composition gate in any other way. It has not learned the task, so nothing is said about imagination |
 
 Thresholds are fixed in `detect/verdict.py`, chosen before any trained network was examined.
 
@@ -62,6 +63,13 @@ weights, where the activations actually vary with rank (Haufe et al., 2014). Two
 subjects were added to test exactly this step (section 4). Reports show both transplants, and
 note where version 1 would have given another verdict. Evidence:
 `experiments/readers/probe_vs_used*.out.txt` and `results/detector_v2/`.
+
+**Version 3** (step 70 in [REVIEW_PLAN.md](REVIEW_PLAN.md)). Versions 1 and 2 said "no imagination" about every network below the
+composition gate, also when it had simply not learned the task. Version 3 keeps that verdict for a subject that knows at least 95% of the
+stated pairs and is right on at most 60% of the questions that need composition. **By this rule every network that this page calls "no
+imagination" is "not trained enough"**: packed premises, seeds 1 and 2, the side-door network, and the two networks trained on mixed questions
+(`experiments/detector_followups/rejudge_v3.out.txt`). Only the hand-built surface heuristic keeps the old verdict. The sections below are left as they were
+written. Version 2's pattern subspace is the span of the differences between class means.
 
 ## 2. The test bed: hidden-order worlds
 
@@ -130,6 +138,7 @@ The command refuses to examine any network until every hand-built subject passes
 | **Scene engine** | Builds every letter's rank first, then reads the answer off it | **standing scene** ✓ |
 | **Surface heuristic** | Looks up stated pairs; otherwise compares how often each letter is on the "smaller" side; ties go to mention order | **no imagination** ✓ |
 | **Decoy coordinate** (version 2) | Keeps only the premises until asked. Then it builds x's and y's ranks as one noisy coordinate each and compares them. Beside each coordinate sits a clean one-hot copy of the rank that nothing reads | **on-demand scene** ✓ (version 1: epiphenomenal ✗) |
+| **Beginner**, **part composer** (version 3) | Know the stated pairs 70% of the time; or know them and compose 75% of the time | **not trained enough** ✓ (versions 1 and 2: no imagination ✗) |
 | **Idle copy** (version 2) | The same activations at x and y, but the answer comes from the premises directly and never reads them | **epiphenomenal** ✓ |
 
 The decoy coordinate is the trap for the use test. The clean copy draws the probe's weights onto
