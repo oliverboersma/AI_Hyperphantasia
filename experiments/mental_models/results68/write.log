@@ -108,3 +108,12 @@ check day batch 5/8: right 8/16, longest 1200; 3096s
 check day batch 6/8: right 6/16, longest 1200; 3644s
 check day batch 7/8: right 9/16, longest 1200; 4227s
 check day batch 8/8: right 3/8, longest 1200; 4638s
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+words day batch 1/8: right 15/16, longest 89; 44s
+words day batch 2/8: right 11/16, longest 97; 87s
+words day batch 3/8: right 14/16, longest 91; 127s
+words day batch 4/8: right 13/16, longest 97; 169s
+words day batch 5/8: right 14/16, longest 90; 211s
+words day batch 6/8: right 12/16, longest 98; 253s
+words day batch 7/8: right 12/16, longest 98; 297s
+words day batch 8/8: right 7/8, longest 81; 323s
