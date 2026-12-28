@@ -9912,7 +9912,7 @@ total. It needs two fresh copies of me.
 
 *What it cannot say.* One small model, one kind of puzzle, drawings made of text. The check is taught step by step, so passing C3 would show that it can learn to notice this kind of mistake, not that it notices mistakes in general.
 
-## 69. Can it learn to mend its own mistakes? (Phi-4-mini, and me) *(plan, waiting for approval)*
+## 69. Can it learn to mend its own mistakes? (Phi-4-mini, and me) *(approved, running)*
 
 *Why this matters for the goal.* The project wants a model that builds a mental model, feels when something does not fit, and changes the picture because of it. Step 68 taught the feeling: the pupil noticed 95% of its own wrong rows. It did not teach the change:
 4% of its own mistakes were mended and 78% were copied. It mended 65% of the mistakes that I planted. All its lessons used planted mistakes. This step asks whether lessons made from **its own** mistakes close that gap, and whether that makes it reason better.
@@ -9956,6 +9956,16 @@ B2 to B4 share Holm's correction. No answer after 1,200 tokens counts as wrong.
 
 **Testing myself.** The same question, asked fairly: am I worse at mending my own mistakes? Two fresh copies of me each get 12 puzzles with 20 things and write the rows straight down, without working them out. Then each gets two sets of rows for new checking: its own and the other copy's,
 each labelled truthfully. For every row: does it fit, and if not, a mended row. Reported: wrong rows found and mended, own against other. If the two copies make fewer than 8 wrong rows together, I report that it was too easy and draw no conclusion. I cannot see whether a copy works a row out silently.
+
+*Details fixed before the run* (`experiments/mental_models/own.py`, `mine.py`):
+* **"Mended"** means that the next drawing of that row is true. A row that is never drawn again counts as not mended.
+* **Part A.** If both rows are wrong, chance picks which one is tested. The other row is its own if that was true, and otherwise its own row mended by the rule. The planted row starts from its own wrong row *mended by the rule*, which I then spoil in
+  other places. So the two differ only in where the mistake sits. On 376 wrong rows of step 68, the planted ones had exactly the same number of asked-about things missing, other things missing, and broken facts. The room is 1,000 tokens after the rows.
+* **The stop rule** uses A1 as tested, with Holm's correction.
+* **Part B.** Both pupils start from the add-on of step 68, and their lessons differ only in the wrong rows. If a reply has no two complete rows, both get true ones. Learning rate, warm-up and batch size are those of step 67, and the last step is used.
+* **B1** swaps the two pupils' results puzzle by puzzle 20,000 times, and compares the share of wrong first rows that are mended.
+* **Checks passed:** given the same first rows, a lesson is the same as in step 68, word for word (360 of 360). No puzzle was used before. On made-up pupils the scoring found the differences I had put in, and none where there was none.
+* **My copies** each draw their own 12 puzzles and then check 24: one starts with its own rows, the other with the other copy's.
 
 *My guesses.* A1 holds, but planted mistakes are mended less often than the 65% of step 68, perhaps 40%. A2 holds, and I am unsure of it. B1, B2 and B4 hold, with *own* mending 30 to 50% of its mistakes. B3 fails: the first drawings are still poor, and words gets better too.
 My copies mend both kinds equally well.

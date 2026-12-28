@@ -39,5 +39,5 @@ python checkers.py train $O 240 && python checkers.py write $O check main
 ## Unresolved
 
 * Whether it copies because the mistake is its own, or because those puzzles are harder. Both kinds of mistake on the same puzzles would tell.
-* Whether lessons made from its own mistakes teach it to mend them. Section 69 of `docs/REVIEW_PLAN.md` is a plan for both questions. It is waiting for approval.
+* Whether lessons made from its own mistakes teach it to mend them. Section 69 of `docs/REVIEW_PLAN.md` is a plan for both questions. It was approved and is running (`own.py`, `mine.py`).
 * `checkers.py score` misses many rows on day puzzles, because the pupil writes them in another form. `checkers_explore.py` reads both. No test and no answer is affected.
