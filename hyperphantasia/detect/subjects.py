@@ -52,6 +52,7 @@ class Patch:
 class Subject:
     name = "subject"
     layers: list[int] = [1]
+    logodds: np.ndarray | None = None  # after run(): log-odds of "yes"; None if it only gives yes or no
 
     def run(self, problems, patch: Patch | None = None):
         """Return (predicted answers [B], activations {(layer, role): [B, P, d]})."""
@@ -181,7 +182,7 @@ class NeuralSubject(Subject):
 
     def run(self, problems, patch=None, chunk: int = 1000):
         import jax.numpy as jnp
-        preds, acts = [], {}
+        preds, acts, odds = [], {}, []
         for start in range(0, len(problems), chunk):
             part = problems[start:start + chunk]
             tokens = jnp.asarray(self.nets.encode(self.cfg, part))
@@ -194,10 +195,12 @@ class NeuralSubject(Subject):
                 vals = jnp.asarray(patch.values[start:start + chunk])
                 logits, resid = self.nets.forward(self.params, tokens, self.cfg, patch.layer, pos, vals, proj)
             preds.append(np.asarray(logits).argmax(-1))
+            odds.append(np.asarray(logits)[:, 1] - np.asarray(logits)[:, 0])
             for layer, h in enumerate(resid):
                 h = np.asarray(h)
                 for role, pos in self.positions.items():
                     acts.setdefault((layer, role), []).append(h[:, pos])
+        self.logodds = np.concatenate(odds)
         return np.concatenate(preds), {k: np.concatenate(v) for k, v in acts.items()}
 
 
@@ -213,10 +216,11 @@ class _PremisesThenCoordinate(Subject):
     """Scene = the stated premises (adjacency matrix). At x and y: a noisy rank coordinate along
     one direction, a clean one-hot copy of the rank, and noise dimensions, all rotated."""
 
-    D = 1 + W.MAX_N + 4
+    SPARE, SPARE_NOISE = 4, 0.3  # dimensions that carry only noise
     NOISE = 0.15
 
     def __init__(self, seed: int = 0):
+        self.D = 1 + W.MAX_N + self.SPARE
         self.Q = np.linalg.qr(np.random.default_rng(seed).normal(size=(self.D, self.D)))[0].astype(np.float32)
         self.rng = np.random.default_rng(seed + 1)
 
@@ -224,7 +228,7 @@ class _PremisesThenCoordinate(Subject):
         v = np.zeros(self.D, dtype=np.float32)
         v[0] = rank + self.NOISE * self.rng.normal()
         v[1 + rank] = 1.0
-        v[1 + W.MAX_N:] = 0.3 * self.rng.normal(size=4)
+        v[1 + W.MAX_N:] = self.SPARE_NOISE * self.rng.normal(size=self.SPARE)
         return v @ self.Q
 
     def _coordinate(self, v):
@@ -276,3 +280,41 @@ class IdleCopy(_PremisesThenCoordinate):
 
     def _answer(self, x, y, ranks, qx, qy):
         return float(ranks[qx] < ranks[qy])
+
+
+class _Trap(_PremisesThenCoordinate):
+    """Answers from the premises, like IdleCopy, but gives the wrong answer when x's site is disturbed.
+    It never compares x's rank with y's, so the rank there is not what the answer comes from. Swapping
+    in an x from a world with the other answer looks like a hit, because wrong and "follows the other
+    world" are the same thing when there are only two answers.
+
+    The site has 64 dimensions, as in the networks, so a random subspace rarely touches the rank. In a
+    small site every random patch hits it too, and then the random control alone catches everything."""
+
+    SPARE, SPARE_NOISE = 63 - W.MAX_N, 0.15
+
+    def _disturbed(self, x, rank) -> bool:
+        raise NotImplementedError
+
+    def _answer(self, x, y, ranks, qx, qy):
+        return float((ranks[qx] < ranks[qy]) != self._disturbed(x, int(ranks[qx])))
+
+
+class BreaksOnSize(_Trap):
+    """Any large change breaks it. A random patch that is smaller than the real one looks harmless."""
+
+    name = "known trap: breaks when x's site changes much"
+
+    def _disturbed(self, x, rank):
+        mean = np.zeros(self.D, dtype=np.float32)
+        mean[0], mean[1 + rank] = rank, 1.0
+        return bool(np.linalg.norm(x @ self.Q.T - mean) > 1.6)
+
+
+class BreaksOnRank(_Trap):
+    """Any change of x's rank breaks it, also one that leaves the answer as it is."""
+
+    name = "known trap: breaks when x's rank changes at all"
+
+    def _disturbed(self, x, rank):
+        return abs(self._coordinate(x) - rank) > 0.6

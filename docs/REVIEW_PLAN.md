@@ -9979,7 +9979,7 @@ My copies mend both kinds equally well.
 
 *What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.
 
-## 70. Notes from the VLM project: a fairer imagination detector *(item 1 running)*
+## 70. Notes from the VLM project: a fairer imagination detector *(item 1 running, items 3 to 5 built)*
 
 The user sent seven notes from another project on introspection in image models. They were written against an older version of this code, so first: what is already done?
 
@@ -9987,9 +9987,9 @@ The user sent seven notes from another project on introspection in image models.
 |---|---|
 | 1. Fix training first; report "not trained enough" separately | **open.** The packed network that the note measured was replaced (section 5 of IMAGINATION_DETECTOR.md), but of three seeds of its successor only one passes the gate (0.905, 0.833, 0.731) |
 | 2. Mean-difference directions, not probe weights | **done in version 2,** under another name. Its "pattern" subspace (covariance times ridge weights) is the span of the class means: the overlap is 1.0000 in all four directions, against 0.20 to 0.46 for the weights. It was already run on two networks that pass the gate: 71% and 96%, with 69% and 96% for the whole site. The note reached the same conclusion independently |
-| 3. Match the random control's size, average 20 draws | open |
-| 4. Same-answer transplants, and questions about unmoved letters | open |
-| 5. Log-odds as a share of the full swap, mean ± SE over seeds | open |
+| 3. Match the random control's size, average 20 draws | built and calibrated |
+| 4. Same-answer transplants, and questions about unmoved letters | built and calibrated |
+| 5. Log-odds as a share of the full swap, mean ± SE over seeds | built; seeds once item 1 is done |
 | 6. Source and site of a vector apart | open in the detector |
 | 7. Real models: first token, typical size, forced choice apart from free text | to check against steps 51 to 61 |
 
@@ -10009,6 +10009,15 @@ size cannot teach composing by itself.
   least half of the full swap's log-odds change.
 * All known subjects must get their right verdict before any network is examined. If one does not, I report that and do not adjust the numbers on networks.
 * Results are then given for each seed, with mean ± standard error.
+
+**Items 3 to 5: built and calibrated. No network has been examined with them yet.** The thresholds are the ones above. All eight known subjects get the right verdict (`results/detector_v3/`).
+* *Two traps were added.* Both know every answer from the premises and never compare the rank at x's site with y's, but they answer wrongly when that site is disturbed: one by any large change, one by any change of x's rank. **Version 2 calls both an on-demand scene. Version 3 calls neither one.** With two possible answers, "wrong" and
+  "follows the other world" are the same thing, which is note 4's point.
+* *Which control catches which.* Changes by size: 100% follow the matched random changes too (42% with version 2's single unmatched draw). Changes of rank: the matched random control lets it through (53%, 47 points below the part), and **only the same-answer transplant catches it** (100% wrong, 0% without).
+* *Corrected on the way.* My first traps had a site of 12 numbers, where a random part of 4 nearly always touches the rank, so version 2 caught them as well; my own test failed and showed it. They now have 64 numbers, like the networks. The first trap's breaking point was also moved, from 1.45 to 1.6, because it sat too near its normal noise. Only the
+  traps changed, not the detector's thresholds.
+* *What this does not show.* No known subject fails only the unmoved-letters control or only the log-odds control, so those two are untested as alarms. The known subjects say only yes or no, so log-odds means something new only for networks. In very small sites the matched random control is too strict: the scene engine's follows in
+  84% of cases. It keeps its verdict because a standing scene is judged at the scene itself.
 
 ## What to send back
 

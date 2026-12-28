@@ -5,7 +5,8 @@ import pytest
 
 from hyperphantasia.detect import battery, verdict
 from hyperphantasia.detect import world as W
-from hyperphantasia.detect.subjects import Beginner, PartComposer, Patch, SceneEngine, SurfaceHeuristic
+from hyperphantasia.detect.subjects import (Beginner, BreaksOnRank, BreaksOnSize, DecoyCoordinate, PartComposer, Patch,
+                                             SceneEngine, SurfaceHeuristic)
 
 
 def test_world_counterfactuals_do_what_they_claim():
@@ -46,6 +47,31 @@ def test_undertrained_is_not_called_no_imagination(subject):
     ev = battery.examine(subject, quick=True)
     assert verdict.judge(ev).label == "not trained enough"
     assert verdict.judge(ev, version=2).label == "no imagination"  # what earlier versions said
+
+
+def test_new_counterfactuals_do_what_they_claim():
+    rng = np.random.default_rng(3)
+    for _ in range(300):
+        p = W.sample(rng, 5)
+        c = W.same_answer_counterfactual(p, rng)
+        if c is not None:
+            assert c.answer == p.answer and c.rank[p.query[0]] != p.rank[p.query[0]] and c.rank[p.query[1]] == p.rank[p.query[1]]
+        q, u = W.unmoved_counterfactual(p, rng)
+        assert u.order != q.order and u.query == q.query and all(u.rank[t] == q.rank[t] for t in q.query)
+
+
+@pytest.mark.parametrize("subject,control", [(BreaksOnSize(), "beats random changes of the same size"),
+                                             (BreaksOnRank(), "harmless when the answer is the same")])
+def test_traps_fool_version_2_but_not_version_3(subject, control):
+    ev = battery.examine(subject, quick=True)
+    assert verdict.judge(ev, version=2).label == "on-demand scene"  # wrong: the answer never comes from x's rank
+    assert verdict.judge(ev).label == "epiphenomenal"
+    assert not verdict._passes(ev.controls[1])[control]
+
+
+def test_real_coordinate_passes_every_control():
+    ev = battery.examine(DecoyCoordinate(), quick=True)
+    assert verdict.judge(ev).label == "on-demand scene" and all(verdict._passes(ev.controls[1]).values())
 
 
 def test_mastery_curriculum_waits_for_mastery():

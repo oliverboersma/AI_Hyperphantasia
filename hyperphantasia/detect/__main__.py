@@ -3,7 +3,7 @@
     python -m hyperphantasia.detect            # calibrate, train (or load), examine, report
     python -m hyperphantasia.detect --quick    # smaller evaluation sets
 
-1. Calibrate the detector on six hand-built subjects with known internals
+1. Calibrate the detector on eight hand-built subjects with known internals
    (subjects.py). If it does not give each the verdict its construction
    implies, stop: the detector itself is not trustworthy.
 2. Train two networks on the yes/no answers only (nothing about the scene is
@@ -20,13 +20,15 @@ import time
 from pathlib import Path
 
 from . import battery, report, verdict
-from .subjects import (Beginner, DecoyCoordinate, IdleCopy, NeuralSubject, PartComposer, SceneEngine,
+from .subjects import (Beginner, BreaksOnRank, BreaksOnSize, DecoyCoordinate, IdleCopy, NeuralSubject, PartComposer, SceneEngine,
                        SurfaceHeuristic)
 
 EXPECTED = {"known positive: scene engine": "standing scene",
             "known negative: surface heuristic": "no imagination",
             "known on-demand: coordinate with an unused decoy copy": "on-demand scene",
             "known epiphenomenal: idle copy": "epiphenomenal",
+            "known trap: breaks when x's site changes much": "epiphenomenal",
+            "known trap: breaks when x's rank changes at all": "epiphenomenal",
             "known undertrained: beginner": "not trained enough",
             "known undertrained: composes only sometimes": "not trained enough"}
 
@@ -80,7 +82,8 @@ def main(argv=None) -> int:
 
     sections, rows = [], []
     print("1. calibrating the detector on subjects with known internals")
-    for subject in (SceneEngine(), SurfaceHeuristic(), DecoyCoordinate(), IdleCopy(), Beginner(), PartComposer()):
+    for subject in (SceneEngine(), SurfaceHeuristic(), DecoyCoordinate(), IdleCopy(), BreaksOnSize(), BreaksOnRank(),
+                    Beginner(), PartComposer()):
         ev = battery.examine(subject, quick=args.quick)
         v = _judge(ev)
         ok = v.label == EXPECTED[subject.name]

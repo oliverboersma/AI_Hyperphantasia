@@ -39,6 +39,8 @@ class Evidence:
     # layer -> {"full", "rank" (weight subspace), "random", "dims", "pattern", "pattern_random",
     # "pattern_dims"} at role X
     subspace: dict = field(default_factory=dict)
+    # layer -> the controls of version 3 for the pattern subspace at role X (see controls())
+    controls: dict = field(default_factory=dict)
 
 
 def _problems(seed, n, count):
@@ -188,6 +190,72 @@ def subspace(subject: Subject, fitted: dict, seed: int = 41, count: int = 800) -
     return out
 
 
+DRAWS = 20
+
+
+def controls(subject: Subject, fitted: dict, seed: int = 51, count: int = 800) -> dict:
+    """Version 3: is it x's rank that the pattern subspace carries, or does any change there break the answer?
+
+    Only x moves, and the pattern subspace at x's site is transplanted. Reported per layer:
+    follows      answers that follow the other world
+    random       the same for random subspaces of equal dimension, each change rescaled per puzzle to
+                 the size of the pattern's own change; mean of 20 draws
+    same_wrong   wrong answers after the same transplant from a world where x has another place but
+                 the answer is the same; base_wrong: wrong answers with no transplant
+    stay         questions about two letters that did not move: answers that stay as they were when the
+                 whole site is transplanted
+    share        change in log-odds towards the other world's answer, as a share of swapping the whole
+                 input; share_site and share_random likewise for the whole site and the random draws
+    """
+    base, cf = _pairs(seed, count, W.rank_counterfactual)
+    sbase, scf = _pairs(seed + 1, count, W.same_answer_counterfactual)
+    rng = np.random.default_rng(seed + 2)
+    ubase, ucf = zip(*(W.unmoved_counterfactual(W.sample(rng, N_EVAL), rng) for _ in range(count)))
+    ubase, ucf = list(ubase), list(ucf)
+
+    def run(probs, patch=None):
+        pred, acts = subject.run(probs, patch)
+        odds = subject.logodds if subject.logodds is not None else 2.0 * pred - 1.0
+        return pred, acts, np.asarray(odds, dtype=np.float64)
+
+    _, a0, o0 = run(base)
+    _, a1, o1 = run(cf)
+    spred, s0, _ = run(sbase)
+    _, s1, _ = run(scf)
+    upred, _, _ = run(ubase)
+    _, u1, _ = run(ucf)
+    target, sign = W.labels(cf), 2.0 * W.labels(cf) - 1.0
+    whole = float((sign * (o1 - o0)).mean())
+    out = {}
+    for layer in subject.layers:
+        key = (layer, "X")
+        if key not in a1 or key not in fitted:
+            continue
+        P = fitted[key].pattern
+        full = a1[key] - a0[key]
+        part = full @ (P @ P.T)
+        size = np.linalg.norm(part, axis=-1, keepdims=True)
+
+        def moved(change):
+            pred, _, odds = run(base, Patch(layer, "X", (a0[key] + change).astype(np.float32)))
+            return float((pred == target).mean()), float((sign * (odds - o0)).mean()) / whole
+
+        draws = []
+        for _ in range(DRAWS):
+            R = probes.random_subspace(full.shape[-1], P.shape[1], rng)
+            r = full @ (R @ R.T)
+            draws.append(moved(r * size / np.maximum(np.linalg.norm(r, axis=-1, keepdims=True), 1e-9)))
+        (follows, share), (_, share_site), draws = moved(part), moved(full), np.array(draws)
+        change = (s1[key] - s0[key]) @ (P @ P.T)
+        same, _, _ = run(sbase, Patch(layer, "X", (s0[key] + change).astype(np.float32)))
+        kept, _, _ = run(ubase, Patch(layer, "X", u1[key]))
+        out[layer] = {"follows": follows, "random": float(draws[:, 0].mean()), "random_sd": float(draws[:, 0].std(ddof=1)),
+                      "same_wrong": float((same != W.labels(sbase)).mean()), "base_wrong": float((spred != W.labels(sbase)).mean()),
+                      "stay": float((kept == upred).mean()), "share": share, "share_site": share_site,
+                      "share_random": float(draws[:, 1].mean())}
+    return out
+
+
 def examine(subject: Subject, control: Subject | None = None, quick: bool = False) -> Evidence:
     scale = 0.25 if quick else 1.0
     ev = Evidence(subject.name)
@@ -195,4 +263,5 @@ def examine(subject: Subject, control: Subject | None = None, quick: bool = Fals
     ev.probes, fitted = representation(subject, control, count=int(6000 * scale))
     ev.tracing = tracing(subject, count=int(800 * scale))
     ev.subspace = subspace(subject, fitted, count=int(800 * scale))
+    ev.controls = controls(subject, fitted, count=int(800 * scale))
     return ev

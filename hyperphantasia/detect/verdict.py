@@ -9,7 +9,8 @@ subspace instead: where the activations vary with rank. Thresholds are unchanged
 Version 3 splits "no imagination". Failing the composition gate says nothing about imagination in a
 subject that has not learned the task. "No imagination" now needs a subject that knows the stated
 pairs and is still at chance on questions that need composing. Every other failure of the gate is
-"not trained enough", and no verdict about imagination is given.
+"not trained enough", and no verdict about imagination is given. Version 3 also asks more before it
+calls decoded rank *used*: see ``_passes`` and ``battery.controls``.
 """
 
 from __future__ import annotations
@@ -26,6 +27,9 @@ DECODE_MARGIN = 0.20     # ... and margin over the best control (untrained net, 
 TRANSFER_OK = 0.80       # causation: transplant makes the answer follow the other world
 SUBSPACE_OK = 0.70       # transplanting only the rank subspace suffices ...
 SUBSPACE_MARGIN = 0.40   # ... and beats a random subspace of the same size by this much
+SAME_ANSWER_MAX = 0.10   # version 3: moving x without changing the answer may add this many wrong answers ...
+STAY_OK = 0.90           # ... questions about letters that did not move must keep this many answers ...
+SHARE_OK = 0.50          # ... and the part must give this share of the whole input's change in log-odds
 
 VERDICTS = {
     "standing scene": "Imagination in the mechanism: a model of the whole scene exists before the "
@@ -66,6 +70,15 @@ def _used(s: dict, version: int) -> tuple[float, float, int, str]:
     return s["pattern"], s["pattern_random"], s["pattern_dims"], "probe-pattern"
 
 
+def _passes(c: dict) -> dict[str, bool]:
+    """Version 3's requirements for "the answer is produced from x's rank", at one layer."""
+    return {"follows the other world": c["follows"] >= SUBSPACE_OK,
+            "beats random changes of the same size": c["follows"] - c["random"] >= SUBSPACE_MARGIN,
+            "harmless when the answer is the same": c["same_wrong"] - c["base_wrong"] <= SAME_ANSWER_MAX,
+            "leaves unmoved letters alone": c["stay"] >= STAY_OK,
+            "carries the log-odds": c["share"] >= SHARE_OK}
+
+
 def judge(ev: Evidence, version: int = VERSION) -> Verdict:
     b = ev.behaviour
     reasons = [f"composition accuracy {b['composition']:.2f} (threshold {COMPOSE_OK})"]
@@ -93,6 +106,15 @@ def judge(ev: Evidence, version: int = VERSION) -> Verdict:
     causal_x = [layer for layer, (score, rand, _, _) in used.items()
                 if score >= SUBSPACE_OK and score - rand >= SUBSPACE_MARGIN
                 and _decodable(ev.probes[(layer, "X")])]
+    if version >= 3 and ev.controls:
+        near = [layer for layer, c in ev.controls.items() if _decodable(ev.probes[(layer, "X")]) and c["follows"] >= SUBSPACE_OK]
+        causal_x = [layer for layer in near if all(_passes(ev.controls[layer]).values())]
+        for layer in near:
+            c = ev.controls[layer]
+            failed = [k for k, ok in _passes(c).items() if not ok]
+            reasons.append(f"controls at layer {layer}: random changes of the same size {c['random']:.0%}; wrong after a same-answer "
+                           f"transplant {c['same_wrong']:.0%} (without: {c['base_wrong']:.0%}); unmoved letters keep {c['stay']:.0%}; "
+                           f"{c['share']:.0%} of the whole input's log-odds" + (f"; FAILS: {', '.join(failed)}" if failed else ""))
     if causal_x:
         layer = max(causal_x, key=lambda l: used[l][0])
         score, rand, dims, what = used[layer]
@@ -105,7 +127,7 @@ def judge(ev: Evidence, version: int = VERSION) -> Verdict:
         return Verdict("on-demand scene", VERDICTS["on-demand scene"], reasons)
 
     if scene_sites or any(_decodable(p) for k, p in ev.probes.items() if k[1] in ("X", "Y")):
-        reasons.append("decodable rank information exists, but transplanting it does not move the answer")
+        reasons.append("decodable rank information exists, but the answer does not come from it by the tests above")
         return Verdict("epiphenomenal", VERDICTS["epiphenomenal"], reasons)
     reasons.append("no site carries decodable rank information beyond the controls")
     return Verdict("something else", VERDICTS["something else"], reasons)

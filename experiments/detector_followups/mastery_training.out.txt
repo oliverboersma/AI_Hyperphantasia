@@ -1,0 +1,18 @@
+  [plain] step   500  loss 0.6931  val acc 0.500
+  [plain] step  1000  loss 0.6928  val acc 0.489
+  [plain] step  1500  mastered 3 letters
+  [plain] step  1500  loss 0.0265  val acc 0.880
+  [plain] step  1800  mastered 4 letters
+  [plain] step  2000  loss 0.0394  val acc 0.977
+  [plain] step  2500  loss 0.0301  val acc 0.980
+  [plain] step  3000  loss 0.0214  val acc 0.986
+  [plain] step  3500  loss 0.0189  val acc 0.989
+  [plain] step  4000  loss 0.0138  val acc 0.990
+  [plain] step  4100  mastered 5 letters
+  [plain] step  4500  loss 0.0194  val acc 0.991
+  [plain] step  5000  loss 0.0129  val acc 0.994
+  [plain] step  5500  loss 0.0136  val acc 0.990
+  [plain] step  6000  loss 0.0077  val acc 0.993
+  [plain] step  6500  loss 0.0017  val acc 0.993
+  [plain] step  7000  loss 0.0124  val acc 0.997
+mastery seed 0: mastered {3: 1500, 4: 1800, 5: 4100}; {2: {'all': 1.0, 'stated': 1.0, 'composed': None}, 3: {'all': 1.0, 'stated': 1.0, 'composed': None}, 4: {'all': 1.0, 'stated': 1.0, 'composed': None}, 5: {'all': 0.988, 'stated': 0.9948320413436692, 'composed': 0.8913043478260869}, 6: {'all': 0.9295, 'stated': 0.9719188767550702, 'composed': 0.7132530120481928}, 7: {'all': 0.876, 'stated': 0.9450354609929078, 'composed': 0.625}}

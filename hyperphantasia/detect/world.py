@@ -116,6 +116,27 @@ def rank_counterfactual(p: Problem, rng) -> Problem | None:
     return cf
 
 
+def same_answer_counterfactual(p: Problem, rng) -> Problem | None:
+    """Move only x, to another place on the same side of y: x's rank changes, the answer does not."""
+    x, y = p.query
+    r = p.rank
+    side = [z for z in p.order if z not in (x, y) and (r[z] > r[y]) == (r[x] > r[y])]
+    return _swapped(p, x, int(rng.choice(side)), rng) if side else None
+
+
+def unmoved_counterfactual(p: Problem, rng) -> tuple[Problem, Problem]:
+    """A question about two letters, and the same question in a world where two *other* letters have
+    swapped places: nothing that the question asks about has changed."""
+    a, b, u, v = (int(t) for t in rng.choice(p.order, size=4, replace=False))
+    q = requery(p, (u, v))
+    return q, _swapped(q, a, b, rng)
+
+
+def _swapped(p: Problem, a: int, b: int, rng) -> Problem:
+    order = tuple(b if t == a else a if t == b else t for t in p.order)
+    return Problem(order, premises_for(order, rng), p.query)
+
+
 # ------------------------------------------------------------------ encodings
 def encode_sequence(problems: list[Problem], length: int = 1 + MAX_PREMISE_TOKENS + 4) -> np.ndarray:
     """[PAD.. BOS premises ? x y =] left-padded so the question block is always last."""

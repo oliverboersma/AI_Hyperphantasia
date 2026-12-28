@@ -70,6 +70,9 @@ stated pairs and is right on at most 60% of the questions that need composition.
 imagination" is "not trained enough"**: packed premises, seeds 1 and 2, the side-door network, and the two networks trained on mixed questions
 (`experiments/detector_followups/rejudge_v3.out.txt`). Only the hand-built surface heuristic keeps the old verdict. The sections below are left as they were
 written. Version 2's pattern subspace is the span of the differences between class means.
+Version 3 also asks more before it calls decoded rank *used*: random changes are matched in size and averaged over 20 draws, a transplant that
+leaves the answer the same must do no harm, questions about letters that did not move must keep their answers, and the part must carry at least half of the
+log-odds change. The networks below have not been examined with these controls yet.
 
 ## 2. The test bed: hidden-order worlds
 
@@ -139,6 +142,7 @@ The command refuses to examine any network until every hand-built subject passes
 | **Surface heuristic** | Looks up stated pairs; otherwise compares how often each letter is on the "smaller" side; ties go to mention order | **no imagination** ✓ |
 | **Decoy coordinate** (version 2) | Keeps only the premises until asked. Then it builds x's and y's ranks as one noisy coordinate each and compares them. Beside each coordinate sits a clean one-hot copy of the rank that nothing reads | **on-demand scene** ✓ (version 1: epiphenomenal ✗) |
 | **Beginner**, **part composer** (version 3) | Know the stated pairs 70% of the time; or know them and compose 75% of the time | **not trained enough** ✓ (versions 1 and 2: no imagination ✗) |
+| **Two traps** (version 3) | Answer from the premises, but wrongly when x's site is disturbed: by any large change, or by any change of rank | **epiphenomenal** ✓ (version 2: on-demand scene ✗) |
 | **Idle copy** (version 2) | The same activations at x and y, but the answer comes from the premises directly and never reads them | **epiphenomenal** ✓ |
 
 The decoy coordinate is the trap for the use test. The clean copy draws the probe's weights onto
