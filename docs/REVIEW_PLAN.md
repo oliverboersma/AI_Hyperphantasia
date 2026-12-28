@@ -9912,6 +9912,58 @@ total. It needs two fresh copies of me.
 
 *What it cannot say.* One small model, one kind of puzzle, drawings made of text. The check is taught step by step, so passing C3 would show that it can learn to notice this kind of mistake, not that it notices mistakes in general.
 
+## 69. Can it learn to mend its own mistakes? (Phi-4-mini, and me) *(plan, waiting for approval)*
+
+*Why this matters for the goal.* The project wants a model that builds a mental model, feels when something does not fit, and changes the picture because of it. Step 68 taught the feeling: the pupil noticed 95% of its own wrong rows. It did not teach the change:
+4% of its own mistakes were mended and 78% were copied. It mended 65% of the mistakes that I planted. All its lessons used planted mistakes. This step asks whether lessons made from **its own** mistakes close that gap, and whether that makes it reason better.
+
+*What others found* (looked up before planning this time). [Wu and others (2025)](https://arxiv.org/abs/2512.02389) report that lessons with planted mistakes do not carry over to a model's own, and name the model's own mistakes as the natural next thing to try, with rewards; they did
+not try it. [Kumar and others (2025)](https://arxiv.org/abs/2409.12917) report that learning from fixed examples of corrections is often not enough. So failure is a real possibility here. I found no study of exactly this on a small model, after two searches.
+
+**Part A. Is it because the mistake is its own?** *No training, about 3 hours.* In step 68 the planted mistakes were on easier puzzles, so the comparison was not fair. Here every kind of mistake is put on the same puzzles.
+The step 68 pupil draws 200 new puzzles with 12 things. I take up to 100 where it drew a wrong row, and let it go on from its facts and two rows, three times. One row is true and is the same each time. The other one is:
+1. **its own** wrong row;
+2. **planted:** a true row that I spoil until it has as many things missing and as many broken facts as its own wrong row, or as near as possible;
+3. **another pupil's:** the wrong row that the picture pupil of step 67 drew for the same puzzle, when that is a different one.
+
+* **A1.** It mends the planted row more often than its own. **A2.** It mends the other pupil's row more often than its own. Mended means that the next drawing of that row is true. Paired, one-sided, Holm over the two.
+* *Readings.* Both hold: it is about whose mistake it is. Only A1: real mistakes are harder than planted ones, whoever made them. Neither: these puzzles are just harder, and step 68's comparison misled me.
+* **If A1 fails, I stop there and report,** because the reason for part B is gone.
+
+**Part B. Lessons from its own mistakes.** *About 14 hours.* The step 68 pupil draws 960 new puzzles with 10 and 11 things. Not shorter ones, because there it makes too few mistakes: in a small trial on practice puzzles, 4 of 32 rows were wrong with 8 things and
+34 of 64 with 10 or 11. Then three pupils get 120 more training steps on these same 960 puzzles:
+* **own:** goes on from the step 68 pupil. The lesson shows the two rows as it really drew them, then the check, then the wrong row mended by the rule.
+* **planted:** the same, except that each of its wrong rows is replaced by a planted one of the same size, as in part A. This is the control: same puzzles, same number of mistakes, same amount of training. Only whose mistake it is differs.
+* **words:** the words pupil of step 67 goes on with the same puzzles, so that it has also seen rows of 10 and 11.
+
+Wrong rows are shown but never learned, as in step 68. Mended rows are always true this time, and there is no second planted mistake. All three then get the same **300 new puzzles with 12 things**, a length that none has trained on.
+
+* **B1, the main one.** *Own* mends more of its own wrong first rows than *planted* mends of its own. Tested by swapping the two pupils' results puzzle by puzzle, by chance. Alone at 0.05.
+* **B2.** *Own* gets more puzzles right than *planted*.
+* **B3.** *Own* gets more right than *words*.
+* **B4, does the mending do the work?** In *own*'s replies, only where the first two rows show an answer: the final answer is right more often than that first one. This repairs the flaw in step 68's C2, where drawings that show no answer counted as wrong.
+
+B2 to B4 share Holm's correction. No answer after 1,200 tokens counts as wrong.
+
+*Readings:*
+* **B1 and B3 hold:** it learned to mend its own picture, and thinking that way beats words. Each pupil is trained only once, so before claiming this I would ask you for a repeat with a new random start.
+* **B1 and B2 hold, B3 fails:** its own mistakes are the right teacher, but the picture still does not beat words.
+* **B1 holds, B2 and B4 fail:** it mends more, and that does not help it answer.
+* **B1 fails, and both mend much more than in step 68:** longer lessons were what was missing, not its own mistakes.
+* **B1 fails, and both still copy:** imitating lessons does not teach this. The next thing to try would be rewards on its own attempts, or a different way to mend, such as moving one thing at a time.
+
+*Reported, not tested:* wrong rows mended, copied, or changed and still wrong, for each kind of mistake; how often a wrong row is noticed; how often a true row is called wrong; true first rows; self-attunement; reply length; and the trust learner with *own* added.
+
+**Testing myself.** The same question, asked fairly: am I worse at mending my own mistakes? Two fresh copies of me each get 12 puzzles with 20 things and write the rows straight down, without working them out. Then each gets two sets of rows for new checking: its own and the other copy's,
+each labelled truthfully. For every row: does it fit, and if not, a mended row. Reported: wrong rows found and mended, own against other. If the two copies make fewer than 8 wrong rows together, I report that it was too easy and draw no conclusion. I cannot see whether a copy works a row out silently.
+
+*My guesses.* A1 holds, but planted mistakes are mended less often than the 65% of step 68, perhaps 40%. A2 holds, and I am unsure of it. B1, B2 and B4 hold, with *own* mending 30 to 50% of its mistakes. B3 fails: the first drawings are still poor, and words gets better too.
+My copies mend both kinds equally well.
+
+*Cost.* About 17 hours on this machine, plus two fresh copies of me. The memory fix from step 68 is in place, and the run saves every 20 steps.
+
+*What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.
+
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
