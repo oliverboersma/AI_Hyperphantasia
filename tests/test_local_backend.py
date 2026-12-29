@@ -34,3 +34,7 @@ def test_the_same_slip_in_both_readings_is_still_noticed():
 def test_the_question_can_be_asked_the_other_way_round():
     assert think(GOOD, GOOD, story=STORY.replace("Is Ana in front of Cleo?", "Is Cleo behind Ana?")).status is Status.NECESSARY
     assert think(GOOD, GOOD, story=STORY.replace("Is Ana in front of Cleo?", "Is Cleo in front of Ana?")).status is Status.IMPOSSIBLE
+
+
+def test_one_reading_alone_works_too():
+    assert think(GOOD).status is Status.NECESSARY

@@ -10234,3 +10234,5 @@ So good reasoning is not proof of a mental model, and "something else" was the r
 can mean "addresses" and not only "damage". Copying x and y with and without the facts tells the two apart.
 
 *Limits.* Two networks, 5-letter worlds, middle questions only. "Address" is my reading of the copying results: x's and y's state must come from the same text as the facts. I have not traced the attention that would follow the address.
+
+*Note to step 71, before its run:* in the trial with 8 puzzles, the scoring stopped with an error where only one reading was used. That is mended (`scene_from` with a single reading). Nothing changes for two readings. Step 72 therefore runs first.

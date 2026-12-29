@@ -79,7 +79,7 @@ def scene_from(text: str, replies: list[str]) -> Scene:
     for a, b in R[k]:
         scene.add("left_of", scene.entity(a), scene.entity(b),
                   source=next((s for s in told if {a, b} <= words_of(s) and not s.endswith("?")), f"{a} < {b}"))
-    scene.unparsed = H[k] + sorted(f"readings differ on: {a} < {b}" for a, b in set.symmetric_difference(*map(set, R)))
+    scene.unparsed = H[k] + sorted(f"readings differ on: {a} < {b}" for a, b in set().union(*R) - set.intersection(*map(set, R)))
     if Q[k]:
         scene.query = Query("left_of", tuple(scene.entity(x) for x in Q[k]), next(s for s in reversed(told) if s.endswith("?")))
     clean = sum(not h and q is not None for h, q in zip(H, Q))
