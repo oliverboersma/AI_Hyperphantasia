@@ -1,0 +1,3 @@
+seven_seed0: layer 2; the part 0.696, whole site 0.684: 102% of it; log-odds 0.655, 0.647: 101%; other controls pass; relative rule: used
+seven_seed2: layer 2; the part 0.866, whole site 0.875: 99% of it; log-odds 0.894, 0.897: 100%; other controls FAIL; relative rule: not used
+mean ± SE over seeds: part 0.781 ± 0.085; whole site 0.779 ± 0.096; part/site 1.004 ± 0.014; random 0.170 ± 0.101; extra wrong 0.068 ± 0.032; unmoved stay 0.958 ± 0.041; log-odds part 0.775 ± 0.120; log-odds part/site 1.005 ± 0.008

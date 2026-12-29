@@ -10000,7 +10000,7 @@ My copies mend both kinds equally well.
 
 *What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.
 
-## 70. Notes from the VLM project: a fairer imagination detector *(item 1: second recipe running; items 3 to 5 built)*
+## 70. Notes from the VLM project: a fairer imagination detector *(items 1 to 5 and 7 done; item 6 next)*
 
 The user sent seven notes from another project on introspection in image models. They were written against an older version of this code, so first: what is already done?
 
@@ -10053,6 +10053,36 @@ pass are examined with version 3. The others are reported as "not trained enough
 * *What is wrong with the rule.* 0.70 is an absolute mark that I took over from version 2. Here the part does all that the whole site does, and the whole site does not reach 0.70 either on 800 puzzles. So the mark asks for more than this site carries, and a sampling error of 0.016 decides the verdict. The note that started this step warned of exactly this: a real scene called "epiphenomenal".
 * **Written now, after seed 0 was examined and before seeds 1 and 2 have finished training:** for each network that passes the gate I also report the part's effect as a share of the whole site's, for followed answers and for log-odds, on the same puzzles. Where all the other controls pass, the part gives at least 90% of the whole site's effect, and the whole site moves at least half of the answers, I
   call it "used, by the relative rule", next to the official verdict and marked as added later. On seed 0 (`relative.py`: the part 0.696, the whole site 0.684; log-odds 0.655 and 0.647) this rule was written knowing the answer, so only seeds 1 and 2 can test it.
+
+**All three 7-letter networks** (`mastery_score.out.txt`, `relative.out.txt`, `results/detector_v3/seven_seed2/`). *2 of 3 pass the gate, against 0 of 6 before.* Seed 1 is "not trained enough" (0.811). I had doubted seed 2, and it is the best one.
+
+| | seed 0 | seed 2 |
+|---|---|---|
+| composing (gate 0.90) | 0.981 | **0.992** |
+| x's place, read at x's site in layer 2 (0.80 needed; surface counts give 0.59) | 0.80 | **0.58** |
+| the part: answers that follow | 0.696 | 0.866 |
+| the whole site: answers that follow | 0.684 | 0.875 |
+| random changes of the same size | 0.07 | 0.27 |
+| wrong after a same-answer transplant (without) | 0.04 (0.00) | 0.10 (0.00) |
+| answers about unmoved letters that stay | 1.00 | 0.92 |
+| log-odds: the part, whole site | 0.66, 0.65 | 0.89, 0.90 |
+| official verdict | epiphenomenal, by 3 answers | **something else** |
+| relative rule, added after seed 0 | used | not used: x's place cannot be read |
+
+* Mean ± standard error, two networks only: the part 0.78 ± 0.09, the whole site 0.78 ± 0.10, the part's share of the site's effect 1.00 ± 0.01, random 0.17 ± 0.10.
+* **Neither has a standing scene.** Before the question is asked, a transplant moves at most 1% of the answers in layers 0 to 2 (8% in layer 3 of seed 2).
+* The relative rule got no fair test. It needs a place that can be read, and seed 2 has none.
+
+*Added after the results: what does seed 2 hold instead?* Two guesses of mine, both wrong:
+1. **"The reader misses the middle of a line"** (`reader_check.py`). A reader without that weakness gives the same 0.60. The averages of the 2nd, 3rd and 4th place lie at 0.41, 0.41 and 0.40 between first and last. So this site tells first, middle and last apart, which counts can do as well.
+2. **"It holds who stands left of whom"** (`relation_check.py`). Where x and z are 2nd and 4th, "z is left of x" is read rightly in 0.51 on seed 2, which is a coin toss, and in 0.91 on seed 0.
+
+So the best network answers the middle questions rightly, and I have not found where it works them out. **That is open.** It also shows a limit of the detector: "something else" means that these readers found nothing, not that there is no mental model.
+
+**Item 6, fixed before the run: where a change comes from, and where it is put in.** (`source_site.py`, seeds 0 and 2, layer 2, 800 puzzles where only x moves.) From other worlds I take, for each letter and place, the average activation at the scene site (before the question) and at x's site. The change is the average for x's new place minus that for its old one.
+* Four combinations: taken from the scene or from x's site, put in at the scene or at x's site. Every change is given the size, puzzle by puzzle, of the natural change of the part at the site where it is put in. 20 random directions of the same size are the control. Reported: answers that follow, and log-odds as a share of swapping the whole input.
+* *"Moves the answer"* means at least 40 points more than random, as before.
+* *The VLM project found that the site decides and the source does not.* That would mean here: both sources move the answer at x's site, and neither does at the scene. *My guess:* the source matters as well. Only x's own direction works, and only at x's site, because the scene site holds no usable place in these networks.
 
 *An option for later, not used here.* Training can stop early when 99.5% of all answers are right, while many composed ones are still wrong (seed 0 did, at step 7,000). `nets.train(..., judge="composed")` makes early stopping, and mastery from 5 letters on, wait for 95% of the composed questions. It is off by default, so earlier
 networks can still be trained as they were. The idea came from the branch `fix/step67-70-bugs`.
