@@ -9912,7 +9912,7 @@ total. It needs two fresh copies of me.
 
 *What it cannot say.* One small model, one kind of puzzle, drawings made of text. The check is taught step by step, so passing C3 would show that it can learn to notice this kind of mistake, not that it notices mistakes in general.
 
-## 69. Can it learn to mend its own mistakes? (Phi-4-mini, and me) *(approved, running)*
+## 69. Can it learn to mend its own mistakes? (Phi-4-mini, and me) *(part A done, part B running)*
 
 *Why this matters for the goal.* The project wants a model that builds a mental model, feels when something does not fit, and changes the picture because of it. Step 68 taught the feeling: the pupil noticed 95% of its own wrong rows. It did not teach the change:
 4% of its own mistakes were mended and 78% were copied. It mended 65% of the mistakes that I planted. All its lessons used planted mistakes. This step asks whether lessons made from **its own** mistakes close that gap, and whether that makes it reason better.
@@ -9974,6 +9974,23 @@ My copies mend both kinds equally well.
 * **Too easy, so no conclusion about mending.** Of 48 rows with 20 things, 47 were true: 0 mistakes from one copy and 1 from the other. The rule was at least 8, so the second round (own rows against the other's) was not run.
 * All 47 true rows but one also put the asked-about thing as far left as it can go. They were asked to write the rows straight down, and each took about 19 seconds for 24 rows. I cannot see whether anything was worked out silently.
 * My guess for this part stays untested.
+
+**Results of part A.** Both tests hold, so part B goes ahead. A recount with separate code gives the same numbers.
+
+| whose wrong row, on the same puzzles | rows | mended | copied unchanged | changed, still wrong | not drawn again |
+|---|---|---|---|---|---|
+| its own | 100 | **10%** | **68%** | 17% | 5% |
+| planted, exactly the same size of mistake | 100 | **39%** | 15% | 43% | 3% |
+| the picture pupil's | 82 | 21% | 48% | 32% | 0% |
+
+* **A1 holds:** 33 puzzles where only the planted row was mended against 4 where only its own was, p = 0.0000005.
+* **A2 holds:** 12 against 3, p = 0.018. On these 82 puzzles it mended 8 of its own (10%).
+* **It is not that it fails to notice.** It called 95 of its 100 own rows wrong. Then it wrote 68 of them down again, letter for letter.
+* *What this says.* By the reading fixed beforehand, it matters whose mistake it is. A plain explanation fits: the wrong row is what this pupil would draw for this puzzle anyway, so when asked to draw again it draws the same. The picture pupil learned from the same lessons, so its mistakes should lie in between, and they do. This explanation was not tested.
+* *Mending is weak in general.* Of the planted rows, 43% were changed and were still wrong.
+* *My guesses:* A1 at about 40% was right (39%), and so was A2.
+
+*Added after the results: is A2 only a matter of size?* The picture pupil's mistakes were a little smaller: 0.88 things missing against 1.20, though 0.84 broken facts against 0.63. On the 54 puzzles where its mistake was at least as large in total, the direction is the same but there is no longer a clear difference: 8 against 3, p = 0.11. So A1 is solid and A2 is not.
 
 *Cost.* About 17 hours on this machine, plus two fresh copies of me. The memory fix from step 68 is in place, and the run saves every 20 steps.
 
