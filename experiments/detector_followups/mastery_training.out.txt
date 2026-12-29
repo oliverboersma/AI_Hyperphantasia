@@ -69,3 +69,31 @@ mastery seed 2: mastered {3: 2100}; {2: {'all': 1.0, 'stated': 1.0, 'composed': 
   [plain] step  7000  loss 0.0154  val acc 0.993
   [plain] step  7500  loss 0.0097  val acc 0.996
 fixed seed 0: mastered {}; {2: {'all': 1.0, 'stated': 1.0, 'composed': None}, 3: {'all': 1.0, 'stated': 1.0, 'composed': None}, 4: {'all': 1.0, 'stated': 1.0, 'composed': None}, 5: {'all': 0.992, 'stated': 0.9987080103359173, 'composed': 0.9184782608695652}, 6: {'all': 0.931, 'stated': 0.9734789391575663, 'composed': 0.7228915662650602}, 7: {'all': 0.8695, 'stated': 0.950354609929078, 'composed': 0.5960144927536232}}
+  [plain] step   500  loss 0.6926  val acc 0.495
+  [plain] step  1000  loss 0.6972  val acc 0.496
+  [plain] step  1500  loss 0.2809  val acc 0.705
+  [plain] step  2000  loss 0.0355  val acc 0.932
+  [plain] step  2500  loss 0.0161  val acc 0.960
+  [plain] step  3000  loss 0.0070  val acc 0.952
+  [plain] step  3500  loss 0.0448  val acc 0.960
+  [plain] step  4000  loss 0.0287  val acc 0.961
+  [plain] step  4500  loss 0.0398  val acc 0.958
+  [plain] step  5000  loss 0.0264  val acc 0.964
+  [plain] step  5500  loss 0.0425  val acc 0.955
+  [plain] step  6000  loss 0.0251  val acc 0.959
+  [plain] step  6500  loss 0.0303  val acc 0.967
+  [plain] step  7000  loss 0.0297  val acc 0.961
+  [plain] step  7500  loss 0.0349  val acc 0.969
+  [plain] step  8000  loss 0.0328  val acc 0.964
+fixed seed 1: mastered {}; {2: {'all': 1.0, 'stated': 1.0, 'composed': None}, 3: {'all': 1.0, 'stated': 1.0, 'composed': None}, 4: {'all': 0.978, 'stated': 0.9557788944723619, 'composed': None}, 5: {'all': 0.9305, 'stated': 0.8817610062893082, 'composed': 0.7815533980582524}, 6: {'all': 0.884, 'stated': 0.8466165413533835, 'composed': 0.6741854636591479}, 7: {'all': 0.828, 'stated': 0.8035714285714286, 'composed': 0.5958549222797928}}
+  [plain] step   500  loss 0.6985  val acc 0.493
+  [plain] step  1000  loss 0.2704  val acc 0.640
+  [plain] step  1500  loss 0.1230  val acc 0.724
+  [plain] step  2000  loss 0.1355  val acc 0.827
+  [plain] step  2500  loss 0.1289  val acc 0.845
+  [plain] step  3000  loss 0.1085  val acc 0.857
+  [plain] step  3500  loss 0.1444  val acc 0.861
+  [plain] step  4000  loss 0.1537  val acc 0.873
+  [plain] step  4500  loss 0.1316  val acc 0.909
+  [plain] step  5000  loss 0.1121  val acc 0.914
+  [plain] step  5500  loss 0.1022  val acc 0.944
