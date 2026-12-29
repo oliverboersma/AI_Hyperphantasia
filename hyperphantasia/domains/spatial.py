@@ -21,7 +21,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 from itertools import combinations
-from typing import Iterator
+from typing import Iterable, Iterator
 
 from ..scene import Relation, Scene
 from .base import ChannelView, Domain, Imagination, Status, Verdict
@@ -106,11 +106,62 @@ class AxisSpace:
             elif a.op == "eq":
                 self.eqs.append(a)
 
+    @property
+    def simple(self) -> bool:
+        """Only "before" and "same place" premises: one arrangement can then be built directly, without a search."""
+        return all(a.op in ("lt", "eq") for a in self.atoms)
+
+    def arrange(self, extra: Iterable[Atom] = ()) -> dict[str, int] | None:
+        """Build one placement that satisfies every "before" and "same place" premise, and the extra ones too.
+
+        Things in the same place are merged, then each merged group is put down once everything that must come
+        before it is down. None means that no placement exists: something would have to come before itself.
+        """
+        atoms = [a for a in (*self.atoms, *extra) if a.op in ("lt", "eq")]
+        head = {e: e for e in self.ents}
+
+        def root(e: str) -> str:
+            while head[e] != e:
+                e = head[e]
+            return e
+
+        for a in atoms:
+            if a.op == "eq" and root(a.ents[0]) != root(a.ents[1]):
+                if self.slots:
+                    return None  # two things cannot share a seat
+                head[root(a.ents[1])] = root(a.ents[0])
+        before: dict[str, set[str]] = {root(e): set() for e in self.ents}
+        for a in atoms:
+            if a.op == "lt":
+                before[root(a.ents[1])].add(root(a.ents[0]))
+        place: dict[str, int] = {}
+        while len(place) < len(before):
+            g = next((g for g in before if g not in place and before[g] <= place.keys()), None)
+            if g is None:
+                return None
+            place[g] = len(place)
+        return {e: place[root(e)] for e in self.ents}
+
+    def one_where(self, query: list[Atom], holds_: bool) -> dict[str, int] | None:
+        """One placement in which the query holds, or one in which it does not (only for simple premises and queries)."""
+        if holds_:
+            return self.arrange(query)
+        for a in query:
+            x, y = a.ents
+            options = [Atom("lt", a.axis, (y, x))] + ([Atom("lt", a.axis, (x, y))] if a.op == "eq" else
+                                                      [] if self.slots else [Atom("eq", a.axis, (x, y))])
+            for o in options:
+                if (w := self.arrange([o])) is not None:
+                    return w
+        return None
+
     def _leaf_ok(self, pos: dict[str, int]) -> bool:
         return all(holds(a, pos) for a in self.atoms)
 
     def worlds(self, limit: int) -> Iterator[dict[str, int]]:
         """Yield placements in 'preferred' order: crisp, mention-ordered first."""
+        if self.arrange() is None:
+            return  # the simple premises already clash; trying every order would only take long to say so
         count = 0
         order = {e: i for i, e in enumerate(self.ents)}
 
@@ -204,18 +255,42 @@ class SpatialDomain(Domain):
     def envision(self, scene: Scene, budget: int) -> Imagination:
         spaces = self._spaces(scene, scene.relations)
         worlds: dict[str, list[dict[str, int]]] = {}
-        complete = True
+        complete, listed = True, {}
         for axis, sp in spaces.items():
             worlds[axis] = list(sp.worlds(budget))
-            if len(worlds[axis]) >= budget:
+            listed[axis] = len(worlds[axis]) < budget
+            # A partial list is enough where the deciding arrangements can be built directly.
+            if not listed[axis] and not (sp.simple and self._simple_query(scene)):
                 complete = False
         im = Imagination(scene=scene, worlds=worlds, complete=complete)
-        im.data["spaces"] = spaces
+        im.data["spaces"], im.data["listed"] = spaces, listed
         im.data["inconsistent"] = any(not w for w in worlds.values())
         if not im.data["inconsistent"]:
             im.preferred = {axis: ws[0] for axis, ws in worlds.items()}
+            if complete:
+                for axis, sp in spaces.items():
+                    if not listed[axis]:
+                        worlds[axis] += self._extremes(sp)
         im.vividness = self._vividness(worlds)
         return im
+
+    @staticmethod
+    def _simple_query(scene: Scene) -> bool:
+        q = scene.query
+        return q is None or q.kind == "relative" or (
+            q.kind in EXPANSION and all(op in ("lt", "eq") for op, *_ in EXPANSION[q.kind]))
+
+    @staticmethod
+    def _extremes(sp: AxisSpace) -> list[dict[str, int]]:
+        """For each pair and each way it can stand, one arrangement: with these, a partial list settles every pair."""
+        out, seen = [], set()
+        for a, b in combinations(sp.ents, 2):
+            for atom in (Atom("lt", sp.axis, (a, b)), Atom("lt", sp.axis, (b, a)), Atom("eq", sp.axis, (a, b))):
+                w = sp.arrange([atom])
+                if w is not None and (key := tuple(w.values())) not in seen:
+                    seen.add(key)
+                    out.append(w)
+        return out
 
     @staticmethod
     def _vividness(worlds: dict[str, list[dict[str, int]]]) -> dict[str, float]:
@@ -267,6 +342,9 @@ class SpatialDomain(Domain):
             ws = im.worlds[axis]
             true_w = next((w for w in ws if all(holds(a, w) for a in axatoms)), None)
             false_w = next((w for w in ws if not all(holds(a, w) for a in axatoms)), None)
+            if im.complete and not im.data["listed"][axis]:
+                sp = im.data["spaces"][axis]
+                true_w, false_w = true_w or sp.one_where(axatoms, True), false_w or sp.one_where(axatoms, False)
             if true_w is None:
                 counter = dict(im.preferred, **{axis: ws[0]})
                 return Status.IMPOSSIBLE, None, counter
@@ -299,7 +377,8 @@ class SpatialDomain(Domain):
                 poss_verdict = self._space_status(im)[0]
             lines = []
             for axis, ws in im.worlds.items():
-                tag = "" if im.complete else " (budget reached; partial)"
+                tag = ("" if im.data["listed"][axis] else " listed, more exist; the deciding ones were built directly"
+                       if im.complete else " (budget reached; partial)")
                 lines.append(f"{axis}-axis: {len(ws)} arrangement(s){tag}")
                 for w in ws[:4]:
                     lines.append("   " + self._order_string(scene, w, axis))

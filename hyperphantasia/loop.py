@@ -283,6 +283,8 @@ class PhantasiaLoop:
         if sig.surprise:
             return f"counterexample found among {n} imagined model(s): the first impression does not hold"
         if st in (Status.NECESSARY, Status.IMPOSSIBLE):
+            if not all(im.data.get("listed", {}).values()):
+                return "tried to build a counterexample directly: none can exist"
             return f"searched {n} imagined model(s) for a counterexample: none exists"
         return f"{n} imagined model(s) considered"
 
