@@ -142,7 +142,8 @@ def train(out, way, steps, seed=67):
     torch.save(u.addon(half=True), f)
 
 
-ROW = re.compile(r"^Row ([12]), ([a-z]+) as far left as it can go: ([^\n]*)", re.M)
+# The lessons say "as far left as it can go"; on day puzzles the pupils reword it ("as early as it can go"). Rows drawn "again" do not match: they are not the first drawing.
+ROW = re.compile(r"^Row ([12]), ([a-z]+) as [^:\n]*: ([^\n]*)", re.M)
 
 
 def drawn(t):

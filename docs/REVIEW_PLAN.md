@@ -9764,7 +9764,7 @@ test uses 12 things. That is close to the limit I had set for "too easy", and al
   because the puzzles were chosen by its own success. On the 23 where a row broke a fact, picture got 61% and words 96%.
 * **It does not notice a bad drawing.** On row puzzles it gave its answer a chance of 99.9% when right and 98.4% when wrong. Telling the two apart from this is close to a coin toss (0.58, where 0.5 is a coin). Words: 0.78.
 * **It reworded its own picture.** On day puzzles it wrote "as early as it can go" where every lesson said "as far left as it can go". Nobody taught it that. The scorer fixed in advance only knows the old wording,
-  so it reports 0 complete drawings of 120 there. The right number is 119. No test uses it.
+  so it reports 0 complete drawings of 120 there. The right number is 119. No test uses it. *(Fixed during step 70: the scorer now finds the 119, and every other number of this step is unchanged.)*
 * **When it did not follow a changed picture,** it had usually misdescribed the new rows. The answer was what its own sentences said in 86 of 90.
 
 *What this means for the goal.* A small model can learn to build a mental model and to reason from it. That was missing in step 66. It is not better than words yet, because the model draws long rows badly and does not notice.
