@@ -10181,3 +10181,26 @@ A third of the follow-ups each has the answer yes, no and can't tell. The listen
 *My guesses:* C1 holds for both. C2 holds for at least one. *old* makes listeners falsely certain on "can't tell" follow-ups more often than *twice* does.
 
 *What it cannot say.* The listeners are models, not people. The engine explains from the true facts, so this tests the explaining and not the reading.
+
+## 73. How does the best network answer the middle questions? *(part A is an exploration; part B fixed before the run)*
+
+**A. The map** (`experiments/detector_followups/middle_map.py`, output next to it). Questions about the 2nd and the 4th of 5 letters, 600 worlds. The other world has the two letters swapped in every fact. One group of tokens at one layer is copied from it.
+Answers that follow, seed 0 and seed 2:
+
+| copied | layer 1 | layer 2 | layer 3 |
+|---|---|---|---|
+| all facts | 0.95, 1.00 | 0.03, 0.00 | 0.03, 0.00 |
+| x | 0.03, 0.00 | 0.79, 0.47 | 0.03, 0.01 |
+| y | 0.03, 0.01 | 0.24, 0.53 | 0.03, 0.54 |
+| x and y | 0.03, 0.00 | **0.97, 1.00** | 0.03, 0.54 |
+| the token of the answer | 0.03, 0.01 | 0.03, 0.01 | **0.98**, 0.47 |
+
+So everything about a middle question passes through x's and y's sites in layer 2, in both networks. The information leaves the facts before layer 2 and is at the answer after it. Section 70's checks looked at x's site alone, one letter at a time.
+
+**B. Place or neighbours?** Two codes would fit the map. *Place:* each site says where its letter stands, and the two are compared. *Neighbours:* each site says who stands next to its letter and on which side ("z is right of x", "z is left of y"),
+and the shared neighbour gives the answer. Section 70 found no readable place in seed 2 and did not look for neighbours.
+* **Reading** (`neighbours.py`): which letter is x's right neighbour, and which its left one (26 choices, a linear reader), at x's site in layer 2, x 2nd to 4th of 5, with an untrained copy as control.
+* **Moving, the deciding test.** x's state is copied from a world in which x has *the same place* but the 3rd letter is replaced by a letter that this world does not have. *Place* says that the answer stays. *Neighbours* says that there is nothing shared any more and
+  the log-odds of the right answer fall towards zero. Control: x's state from the same world with its facts in another order. **N1:** in seed 2, the median share of the log-odds that is left is below 0.50 with the new neighbour and above 0.80 in the control.
+  **N2:** in seed 0, above 0.80 in both.
+* *My guess:* N1 holds. N2 is doubtful: seed 0 answers 97% of the middle questions, and its place code is blurred there.
