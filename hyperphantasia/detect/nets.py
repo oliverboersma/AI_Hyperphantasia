@@ -650,7 +650,7 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
         if after_step is not None:
             params = after_step(params)
         if mastery and s % MASTERY_EVERY == 0 and max_n not in log.mastered:
-            if by_size(params, cfg, seed + 5000 + s, 1000, (max_n,))[max_n]["all"] >= MASTERED:
+            if (metrics := by_size(params, cfg, seed + 5000 + s, 1000, (max_n,))[max_n]) is not None and (metrics["composed"] if max_n >= 5 else metrics["all"]) is not None and (metrics["composed"] if max_n >= 5 else metrics["all"]) >= MASTERED:
                 log.mastered[max_n] = s
                 if verbose:
                     print(f"  [{cfg.kind}] step {s:>5}  mastered {max_n} letters", flush=True)
@@ -670,7 +670,7 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
                                  "params": jax.tree_util.tree_map(np.asarray, params), "step": s,
                                  "opt": (int(opt[0]), *(jax.tree_util.tree_map(np.asarray, x) for x in opt[1:])),
                                  "rng": rng, "log": log}, f)
-            if acc >= target and s >= 1000 and not (getattr(cfg, "slot_side_door", False) and side > 0):
+            if acc >= target and s >= 1000 and not (getattr(cfg, "slot_side_door", False) and side > 0) and (cfg.max_train_n < 5 or (comp := by_size(params, cfg, seed + 5000 + s, 1000, (cfg.max_train_n,))[cfg.max_train_n]["composed"]) is not None and comp >= 0.95):
                 break
     if cfg.encoding == "slotted":
         log.by_size = by_size(params, cfg, seed + 9000)
