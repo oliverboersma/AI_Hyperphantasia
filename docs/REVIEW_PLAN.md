@@ -9991,7 +9991,7 @@ The user sent seven notes from another project on introspection in image models.
 | 4. Same-answer transplants, and questions about unmoved letters | built and calibrated |
 | 5. Log-odds as a share of the full swap, mean ± SE over seeds | built; seeds once item 1 is done |
 | 6. Source and site of a vector apart | open in the detector |
-| 7. Real models: first token, typical size, forced choice apart from free text | to check against steps 51 to 61 |
+| 7. Real models: first token, typical size, forced choice apart from free text | checked: the first two do not affect Say vs See; the third is a **gap** in the other real-model steps (below) |
 
 **Item 1.** *A point about the task, found while reading it:* no question about a world of 2, 3 or 4 letters needs composing. The pair is stated, or a letter is at an end. At 5 letters 10% of questions need it, at 6 letters 20%, at 7 letters 28%. So mastering a small
 size cannot teach composing by itself.
@@ -10009,6 +10009,12 @@ size cannot teach composing by itself.
   least half of the full swap's log-odds change.
 * All known subjects must get their right verdict before any network is examined. If one does not, I report that and do not adjust the numbers on networks.
 * Results are then given for each seed, with mean ± standard error.
+
+**Item 7, checked by reading the code (nothing was run).**
+* *First token.* Say vs See never reads or moves it. Step 51 averages over the riddle's own tokens, which start after the chat header and "Picture this: ". Steps 52 to 61 use only the last token of the prompt.
+* *Size.* A riddle token's state in step 51 averages 46.7, so no giant token is among them. Later changes are sized against the same riddle's own move to the other object's average, not against an average over all tokens.
+* *Forced choice and free text.* Say vs See scores words that the model writes itself, and step 51 scores the short answer and the full sentence apart. **The other real-model steps do not:** of their scripts, only `reason_check.py` (step 38) lets the model write. The position and self-report steps score yes against no, and steps 62 to 64 score one letter of four. So what those
+  steps say about moving a report holds for forced choices. Whether the same moves change what the model writes freely has not been tested, and the VLM project's 1 in 96 is a reason to doubt it.
 
 **Items 3 to 5: built and calibrated. No network has been examined with them yet.** The thresholds are the ones above. All eight known subjects get the right verdict (`results/detector_v3/`).
 * *Two traps were added.* Both know every answer from the premises and never compare the rank at x's site with y's, but they answer wrongly when that site is disturbed: one by any large change, one by any change of x's rank. **Version 2 calls both an on-demand scene. Version 3 calls neither one.** With two possible answers, "wrong" and
