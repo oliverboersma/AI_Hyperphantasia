@@ -10204,3 +10204,20 @@ and the shared neighbour gives the answer. Section 70 found no readable place in
   the log-odds of the right answer fall towards zero. Control: x's state from the same world with its facts in another order. **N1:** in seed 2, the median share of the log-odds that is left is below 0.50 with the new neighbour and above 0.80 in the control.
   **N2:** in seed 0, above 0.80 in both.
 * *My guess:* N1 holds. N2 is doubtful: seed 0 answers 97% of the middle questions, and its place code is blurred there.
+
+**Results of part B** (`neighbours.out.txt`). *N1 fails, so my neighbour idea is wrong too.* With a new neighbour, seed 2 keeps 0.76 of the log-odds (below 0.50 was predicted), and the control, the same facts in another order, keeps only 0.45. x's neighbour can be read
+less well than in an untrained copy (0.16 against 0.28). *N2 holds:* seed 0 keeps 0.98 and 1.00. The control was the clue: seed 2's state at x depends on how the text is laid out.
+
+**C. What the clue led to** *(exploration; `layout.py`, `address.py`)*. Now one thing in the text is changed at a time. The world, the question and the right answer stay the same, and the networks answer every changed text rightly (96% or more). The state of x and y in layer 2 is copied from the changed text.
+Seed 0 does not react to any change. Seed 2 does not react to new names for the middle or the end letters. It reacts to *where the end facts stand and which way round they are written.* Its middle questions, share right:
+
+| changed in the text | copied: x and y | copied: the facts | copied: both |
+|---|---|---|---|
+| both end facts written the other way | **0.29** | **0.30** | **0.99** |
+| the two end facts trade places | 0.74 | 0.74 | 1.00 |
+| other names for the end letters | 1.00 | 1.00 | 1.00 |
+
+x and y on their own do not hold what the answer needs, and neither do the facts. They have to come from the same text. That is how an **address** behaves: x's state says where in the text to look, and the answer looks there.
+Seed 0's state means the same in every text, as a place in a row does.
+
+**D. Repeated on 800 new worlds** *(fixed before the run: `SEED=7475 python address.py ...`)*. In seed 2, with both end facts written the other way: at most 0.50 right with x and y alone and with the facts alone, at least 0.95 with both. In seed 0, at least 0.95 in all three.
