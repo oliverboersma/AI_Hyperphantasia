@@ -77,7 +77,8 @@ log-odds change. The older networks below have not been examined with these cont
 Adding letters only once a size is mastered did not help either (0 of 3 seeds pass).
 **Version 3 on networks that pass the gate.** Trained on worlds of up to 7 letters, 2 of 3 seeds pass. Neither has a standing scene. Seed 0 holds each letter's place where the question names it, and
 answers from it by every control, but is officially "epiphenomenal" because 557 of 800 answers follow and the mark is 560. Seed 2 is the best network (0.992) and is "something else": its place code
-tells only ends from middle, and how it answers the middle questions is not known.
+tells only ends from middle. **It holds addresses instead** (step 73): x's state says where in the text to look, and the answer looks there. Copy x and y from the same world written another way and only 27% of the middle
+answers stay right; copy the facts along with them and 99% do. Seed 0 stays at 97% either way, as a place does.
 
 ## 2. The test bed: hidden-order worlds
 

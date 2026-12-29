@@ -195,7 +195,8 @@ This writes `results/imagination_report.md`. Results from our run (one seed, CPU
     premises without composing anything. The more of the line a run builds, the better it composes
     (73%, 83%, 90.5%).
     *This does not hold for every network (step 70):* one trained later on larger worlds composes at 99%,
-    yet its code at x tells only the ends from the middle. How it answers the middle questions is not known.
+    yet it holds no place at all. It notes *where in the text* to look, and looks there when it answers (step 73).
+    So one network forms a mental point, another keeps a finger on the page, and the second is slightly better.
   * **Two routes, and a gap.** The best run answers through two routes:
     * the number line at x, for any question with a letter at an end;
     * a lookup at y of the premise that names both letters, for stated pairs.

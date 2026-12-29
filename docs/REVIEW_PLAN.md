@@ -10221,3 +10221,16 @@ x and y on their own do not hold what the answer needs, and neither do the facts
 Seed 0's state means the same in every text, as a place in a row does.
 
 **D. Repeated on 800 new worlds** *(fixed before the run: `SEED=7475 python address.py ...`)*. In seed 2, with both end facts written the other way: at most 0.50 right with x and y alone and with the facts alone, at least 0.95 with both. In seed 0, at least 0.95 in all three.
+
+**Results of D** (`address_new.out.txt`). *Holds in full.* Seed 2: 0.27 with x and y alone, 0.33 with the facts alone, 0.99 with both. Seed 0: 0.97 in all three.
+
+**What it means.** Two networks with the same shape and the same training reach nearly the same score in two different ways.
+* *Seed 0 forms a mental point.* When asked about x, it builds "x stands about here", and this no longer depends on the text.
+* *Seed 2 keeps a finger on the page.* When asked about x, it notes where in the text to look, and looks there when it answers. It has no picture, on this evidence, and it is the better of the two (0.99 against 0.97 on these questions).
+
+So good reasoning is not proof of a mental model, and "something else" was the right verdict for seed 2. This is also why the readers of section 70 found nothing: they looked for places and for neighbours, and an address is neither.
+
+*For the detector.* Its transplants come from a world whose facts are written in another order. For a network that uses addresses this breaks more than the one thing that was meant to change. So a low score in "answers about unmoved letters stay" or a high one in "wrong after a same-answer transplant"
+can mean "addresses" and not only "damage". Copying x and y with and without the facts tells the two apart.
+
+*Limits.* Two networks, 5-letter worlds, middle questions only. "Address" is my reading of the copying results: x's and y's state must come from the same text as the facts. I have not traced the attention that would follow the address.
