@@ -5,3 +5,16 @@ phi.mend.jsonl batch 3/18: longest 702; 1151s; 4.6 GB
 phi.mend.jsonl batch 4/18: longest 506; 1475s; 4.9 GB
 phi.mend.jsonl batch 5/18: longest 507; 3371s; 5.0 GB
 phi.mend.jsonl batch 6/18: longest 688; 5084s; 5.0 GB
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+phi.mend.jsonl batch 7/18: longest 1000; 965s; 4.2 GB
+phi.mend.jsonl batch 8/18: longest 509; 1351s; 4.6 GB
+phi.mend.jsonl batch 9/18: longest 508; 1755s; 4.8 GB
+phi.mend.jsonl batch 10/18: longest 507; 2190s; 5.2 GB
+phi.mend.jsonl batch 11/18: longest 505; 2581s; 5.3 GB
+phi.mend.jsonl batch 12/18: longest 673; 3110s; 5.6 GB
+phi.mend.jsonl batch 13/18: longest 540; 3509s; 5.7 GB
+phi.mend.jsonl batch 14/18: longest 505; 3872s; 5.7 GB
+phi.mend.jsonl batch 15/18: longest 510; 4230s; 5.7 GB
+phi.mend.jsonl batch 16/18: longest 506; 4598s; 5.7 GB
+phi.mend.jsonl batch 17/18: longest 637; 5086s; 6.1 GB
+phi.mend.jsonl batch 18/18: longest 504; 5369s; 6.1 GB
