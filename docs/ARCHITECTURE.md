@@ -359,7 +359,7 @@ Noisy perception: half the scenes have one premise read backwards (feedback afte
   last 400              80.5%     97.1%       78.9%     0.1889            0.1576
 ```
 
-The test suite (`pytest`, 26 tests) checks more:
+The test suite (`pytest`) checks more:
 
 * Across all 256 syllogistic forms, the engine finds **exactly the 24 classically valid
   syllogisms with existential import, and exactly 15 without**, including Barbara, Celarent,
@@ -424,8 +424,9 @@ model trained to answer at once, but not the one trained to reason in words. It 
 without the check. So noticing and mending need separate training, and the mending probably has to be learned from the model's own mistakes. That is untested.
 
 ### Stage D: Native latent imagination ("Phantasm Slots")
-A new architectural component for a decoder-only transformer. **This is a specification; it has
-not been trained or run here.**
+A new architectural component for a decoder-only transformer. **This is a specification for a
+full language model, and has not been trained at that size.** Small networks with such slots were trained on ordering puzzles (see
+[IMAGINATION_DETECTOR.md](IMAGINATION_DETECTOR.md)): one learned the task with a side door open early in training, and its scene is only partly used.
 
 * **Imagination buffer** `M ∈ ℝ^{P×K×d}`: P parallel *possible worlds*, each with K slots,
   persistent across decoding steps and separate from the KV cache.

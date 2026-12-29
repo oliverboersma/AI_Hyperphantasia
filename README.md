@@ -16,6 +16,7 @@ itself, and learn from where the first impression was wrong.
 * **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the idea, the reasoning loop,
   the signal bus, self-attunement, communication, the memory palace, the path to a native
   architecture ("Phantasm Slots"), evaluation, and limits.
+* **What the project wanted, and what the evidence says:** [docs/WANTS.md](docs/WANTS.md).
 * **Portable prompt:** [docs/PROTOCOL.md](docs/PROTOCOL.md) is the same path as instructions any
   language model can follow.
 * **Working prototype:** the `hyperphantasia` package runs the full loop. It has no dependencies,
@@ -153,7 +154,7 @@ Noisy perception: half the scenes have one premise read backwards (feedback afte
 python -m pytest
 ```
 
-This runs 26 tests and needs no network.
+This needs no network connection and downloads no model.
 
 ## Does imagination exist in the architecture, the mechanism, or neither?
 
