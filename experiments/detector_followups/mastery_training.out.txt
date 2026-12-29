@@ -97,3 +97,9 @@ fixed seed 1: mastered {}; {2: {'all': 1.0, 'stated': 1.0, 'composed': None}, 3:
   [plain] step  4500  loss 0.1316  val acc 0.909
   [plain] step  5000  loss 0.1121  val acc 0.914
   [plain] step  5500  loss 0.1022  val acc 0.944
+  [plain] step  6000  loss 0.0618  val acc 0.956
+  [plain] step  6500  loss 0.0578  val acc 0.969
+  [plain] step  7000  loss 0.0337  val acc 0.972
+  [plain] step  7500  loss 0.0356  val acc 0.976
+  [plain] step  8000  loss 0.0371  val acc 0.977
+fixed seed 2: mastered {}; {2: {'all': 1.0, 'stated': 1.0, 'composed': None}, 3: {'all': 0.9995, 'stated': 0.9992383853769993, 'composed': None}, 4: {'all': 0.9935, 'stated': 0.9865145228215768, 'composed': None}, 5: {'all': 0.9245, 'stated': 0.8730904817861339, 'composed': 0.8009478672985783}, 6: {'all': 0.87, 'stated': 0.8052147239263804, 'composed': 0.6683544303797468}, 7: {'all': 0.8045, 'stated': 0.7477638640429338, 'composed': 0.5897435897435898}}

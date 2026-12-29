@@ -10000,7 +10000,7 @@ My copies mend both kinds equally well.
 
 *What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.
 
-## 70. Notes from the VLM project: a fairer imagination detector *(item 1 running, items 3 to 5 built)*
+## 70. Notes from the VLM project: a fairer imagination detector *(item 1: second recipe running; items 3 to 5 built)*
 
 The user sent seven notes from another project on introspection in image models. They were written against an older version of this code, so first: what is already done?
 
@@ -10021,6 +10021,25 @@ size cannot teach composing by itself.
 * *Verdict, version 3.* "No imagination" now needs stated pairs at 95% or more **and** composing at 60% or less: it knows the facts and is at chance on what needs putting together. Any other failure of the gate is **"not trained enough"**, with no verdict about imagination. I had seen the older networks' scores when I
   chose these numbers. Two new known subjects must get "not trained enough": one that knows the stated pairs only 70% of the time, and one that composes 75% of the time.
 * *My guess.* Mastery helps little: it passes on one or two seeds, because the small sizes do not need composing.
+
+**Results of item 1.** (`mastery.py score`, output `mastery_score.out.txt`.) On the detector's own test, the share right on questions that need composing; the gate is 0.90:
+
+| seed | mastery | fixed | sizes mastered (letters: step) |
+|---|---|---|---|
+| 0 | 0.890 | 0.879 | 3: 1,500; 4: 1,800; 5: 4,100 |
+| 1 | 0.795 | 0.826 | 3: 1,700; 4: 3,300 |
+| 2 | 0.773 | 0.814 | 3: 2,100 |
+
+* **The idea does not work here: 0 of 3 pass. The fixed schedule does not pass either: 0 of 3.** The seed matters more than the schedule. My guess was that mastery would pass on one or two.
+* *Why it cannot do much.* These networks train on at most 5 letters. Small sizes hold no question that needs composing, and 5 letters only 10%. On seed 2 mastery waited at 4 letters from step 2,100 to the end, so the network never saw such a question in training.
+* *A correction to section 5 of IMAGINATION_DETECTOR.md.* The fixed schedule with seed 0 once gave 0.905 and passed. Trained again with the default settings and the same seed (the software was installed afresh, and its version may differ), it gives 0.879 and fails. That pass was a narrow one and does not repeat.
+* All six are "not trained enough", so none is examined further.
+
+**Next recipe, as fixed above:** the fixed schedule, worlds of up to 7 letters, 12,000 steps, seeds 0, 1 and 2 (`mastery.py train seven SEED`). *My guess, written before the first one finished:* seed 0 passes, as it did before (0.970), and seeds 1 and 2 are doubtful, because in step 12 networks from the same recipe and seeds were near chance on the hardest middle pair. The networks that
+pass are examined with version 3. The others are reported as "not trained enough".
+
+*An option for later, not used here.* Training can stop early when 99.5% of all answers are right, while many composed ones are still wrong (seed 0 did, at step 7,000). `nets.train(..., judge="composed")` makes early stopping, and mastery from 5 letters on, wait for 95% of the composed questions. It is off by default, so earlier
+networks can still be trained as they were. The idea came from the branch `fix/step67-70-bugs`.
 
 **Items 3 to 5, fixed now, before any network from item 1 is examined.** "The part" is the pattern subspace at x's site, and only x moves:
 * **Random control:** 20 random subspaces with as many dimensions. Each change is rescaled, puzzle by puzzle, to the size of the part's own change. The average counts.

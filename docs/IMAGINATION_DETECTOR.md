@@ -73,6 +73,8 @@ written. Version 2's pattern subspace is the span of the differences between cla
 Version 3 also asks more before it calls decoded rank *used*: random changes are matched in size and averaged over 20 draws, a transplant that
 leaves the answer the same must do no harm, questions about letters that did not move must keep their answers, and the part must carry at least half of the
 log-odds change. The networks below have not been examined with these controls yet.
+**Seed 0's pass below (0.905) is narrow and did not repeat:** trained again in step 70 with the default settings and the same seed, it gives 0.879, under the 0.90 gate.
+Adding letters only once a size is mastered did not help either (0 of 3 seeds pass).
 
 ## 2. The test bed: hidden-order worlds
 

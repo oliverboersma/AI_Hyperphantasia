@@ -1,0 +1,7 @@
+kind     seed  right  stated  composed  gate   7 letters   composed by size 5, 6, 7    letters mastered at step
+fixed    0     0.987   0.996     0.879  FAIL      0.866   0.918, 0.723, 0.596    -
+fixed    1     0.939   0.885     0.826  FAIL      0.833   0.782, 0.674, 0.596    -
+fixed    2     0.929   0.868     0.814  FAIL      0.789   0.801, 0.668, 0.590    -
+mastery  0     0.989   0.998     0.890  FAIL      0.852   0.891, 0.713, 0.625    {3: 1500, 4: 1800, 5: 4100}
+mastery  1     0.937   0.887     0.795  FAIL      0.826   0.738, 0.639, 0.575    {3: 1700, 4: 3300}
+mastery  2     0.878   0.805     0.773  FAIL      0.694   0.730, 0.595, 0.552    {3: 2100}

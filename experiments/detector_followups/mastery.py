@@ -1,6 +1,7 @@
 """Step 70, item 1: does adding a letter only once the current size is mastered get networks through the gate?
 
-    python mastery.py train KIND SEED      KIND is mastery or fixed; 8,000 steps, the plain network's default settings
+    python mastery.py train KIND SEED      KIND is mastery or fixed: 8,000 steps, the plain network's default settings;
+                                           or seven: fixed, worlds of up to 7 letters, 12,000 steps (the earlier `plain7` recipe)
     python mastery.py score                all finished networks, on the detector's own behaviour test
 Networks are kept in results/detector_v3/nets/.
 """
@@ -15,10 +16,10 @@ DIR = Path(__file__).resolve().parents[2] / "results/detector_v3/nets"
 
 
 def train(kind, seed):
-    f, cfg = DIR / f"{kind}_seed{seed}.pkl", nets.NetConfig()
+    f, cfg = DIR / f"{kind}_seed{seed}.pkl", nets.NetConfig(max_train_n=7) if kind == "seven" else nets.NetConfig()
     if f.exists():
         return
-    params, log = nets.train(cfg, steps=8000, seed=int(seed), curriculum="mastery" if kind == "mastery" else True,
+    params, log = nets.train(cfg, steps=12000 if kind == "seven" else 8000, seed=int(seed), curriculum="mastery" if kind == "mastery" else True,
                              checkpoint=Path(__file__).resolve().parents[2] / f".cache/detect/{kind}_seed{seed}.ckpt")
     nets.save(f, cfg, params, log)
     print(f"{kind} seed {seed}: mastered {log.mastered}; {log.by_size}", flush=True)

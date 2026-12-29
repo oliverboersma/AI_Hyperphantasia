@@ -570,6 +570,7 @@ def accuracy(params, cfg, problems, side: float = 0.0) -> float:
 
 MASTERED = 0.98       # curriculum="mastery": share right on fresh worlds of the current size before a letter is added
 MASTERY_EVERY = 100
+COMPOSED = 0.95       # judge="composed": share right on questions that need composing, before a letter is added or training stops early
 
 
 def by_size(params, cfg, seed: int, count: int = 2000, sizes=range(2, W.MAX_N + 1)) -> dict:
@@ -595,7 +596,7 @@ def _door(s: int, steps: int) -> float:
 def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3, seed: int = 0,
           log_every: int = 500, target: float = 0.995, verbose: bool = True,
           checkpoint: Path | None = None, curriculum: bool | str = False, init_params=None,
-          force_side: float | None = None, after_step=None):
+          force_side: float | None = None, after_step=None, judge: str = "all"):
     """Train on answers only. With ``checkpoint``, progress is saved and resumed.
 
     ``after_step(params) -> params`` runs after every update, e.g. to hold some weights fixed
@@ -607,7 +608,17 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
     a position-bound shortcut; with randomly slotted premises it cannot.
     ``curriculum="mastery"`` starts at 3 letters too, but adds one only when a check on fresh worlds of
     the current largest size reaches ``MASTERED``, instead of at fixed steps.
+
+    ``judge="composed"``: from 5 letters on, mastery and stopping early need ``COMPOSED`` right on the
+    questions that need composing. They are a small part of all questions, so by default a network can
+    stop at ``target`` while it still gets many of them wrong.
     """
+    if judge not in ("all", "composed"):
+        raise ValueError(f"judge must be 'all' or 'composed', not {judge!r}")
+
+    def composes(n: int, s: int) -> bool:
+        return by_size(params, cfg, seed + 5000 + s, 6000, (n,))[n]["composed"] >= COMPOSED  # about 600 such questions at 5 letters
+
     rng = np.random.default_rng(seed)
     params = init(cfg, seed) if init_params is None else init_params  # init_params: continue training
     zeros = jax.tree_util.tree_map(jnp.zeros_like, params)
@@ -618,7 +629,8 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
     if checkpoint and Path(checkpoint).exists():
         with open(checkpoint, "rb") as f:
             ck = pickle.load(f)
-        if _fill_defaults(ck["cfg"]) != cfg or ck.get("curriculum") != curriculum:
+        if _fill_defaults(ck["cfg"]) != cfg or ck.get("curriculum") != curriculum \
+                or ck.get("judge", "all") != judge:
             raise ValueError(f"{checkpoint} was saved for a different network; delete it to start over")
         params = jax.tree_util.tree_map(jnp.asarray, ck["params"])
         opt = (ck["opt"][0], *(jax.tree_util.tree_map(jnp.asarray, x) for x in ck["opt"][1:]))
@@ -650,7 +662,8 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
         if after_step is not None:
             params = after_step(params)
         if mastery and s % MASTERY_EVERY == 0 and max_n not in log.mastered:
-            if by_size(params, cfg, seed + 5000 + s, 1000, (max_n,))[max_n]["all"] >= MASTERED:
+            if composes(max_n, s) if judge == "composed" and max_n >= 5 else \
+                    by_size(params, cfg, seed + 5000 + s, 1000, (max_n,))[max_n]["all"] >= MASTERED:
                 log.mastered[max_n] = s
                 if verbose:
                     print(f"  [{cfg.kind}] step {s:>5}  mastered {max_n} letters", flush=True)
@@ -666,11 +679,12 @@ def train(cfg: NetConfig, steps: int = 8000, batch: int = 256, lr: float = 2e-3,
             if checkpoint:
                 Path(checkpoint).parent.mkdir(parents=True, exist_ok=True)
                 with open(checkpoint, "wb") as f:
-                    pickle.dump({"cfg": cfg, "curriculum": curriculum,
+                    pickle.dump({"cfg": cfg, "curriculum": curriculum, "judge": judge,
                                  "params": jax.tree_util.tree_map(np.asarray, params), "step": s,
                                  "opt": (int(opt[0]), *(jax.tree_util.tree_map(np.asarray, x) for x in opt[1:])),
                                  "rng": rng, "log": log}, f)
-            if acc >= target and s >= 1000 and not (getattr(cfg, "slot_side_door", False) and side > 0):
+            if acc >= target and s >= 1000 and not (getattr(cfg, "slot_side_door", False) and side > 0) \
+                    and (judge == "all" or top < 5 or composes(top, s)):
                 break
     if cfg.encoding == "slotted":
         log.by_size = by_size(params, cfg, seed + 9000)

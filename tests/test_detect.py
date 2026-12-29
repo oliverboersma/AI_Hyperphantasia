@@ -83,6 +83,22 @@ def test_mastery_curriculum_waits_for_mastery():
     assert log.by_size[4]["composed"] is None and log.by_size[5]["composed"] is not None
 
 
+def test_judging_by_composed_questions(monkeypatch):
+    pytest.importorskip("jax")
+    from hyperphantasia.detect import nets
+    cfg = nets.NetConfig(d=16, heads=2, layers=1)
+    go = lambda **k: nets.train(cfg, steps=1100, batch=2, log_every=1000, target=0.0, verbose=False, **k)[1].steps[-1]
+    share = {}
+    monkeypatch.setattr(nets, "by_size", lambda params, cfg, seed, count=2000, sizes=range(2, 8):
+                        {n: {"all": 1.0, "stated": 1.0, "composed": share["composed"]} for n in sizes})
+    share["composed"] = 0.94
+    assert go() == 1000 and go(judge="composed") == 1100  # by default it stops at step 1000 all the same
+    share["composed"] = 0.96
+    assert go(judge="composed") == 1000
+    with pytest.raises(ValueError):
+        go(judge="composd")
+
+
 def test_rank_subspace_patch_moves_the_engine():
     rng = np.random.default_rng(1)
     base, cf = [], []
