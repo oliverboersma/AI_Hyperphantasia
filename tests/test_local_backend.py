@@ -1,0 +1,36 @@
+"""The local reader without its model: how two readings become one scene."""
+import pytest
+
+from hyperphantasia import PhantasiaLoop, Status
+from hyperphantasia.backends.local import scene_from
+
+STORY = ("Some people wait in one line. The first in the line is served first. Ben stands behind Ana. Ben is closer to the front of the line than Cleo. "
+         "Dora is served later than Ana. Is Ana in front of Cleo?")
+GOOD = "\nFacts:\nana < ben\nben < cleo\nana < dora\nRow 1, ana as far left as it can go: ana, ben"
+
+
+def think(*replies, story=STORY):
+    return PhantasiaLoop().think(scene_from(story, list(replies)))
+
+
+def test_two_equal_readings_are_trusted():
+    r = think(GOOD, GOOD.replace("ana < ben\nben < cleo", "ben < cleo\nana < ben"))
+    assert r.status is Status.NECESSARY and r.confidence > 0.9 and not r.scene.unparsed
+
+
+@pytest.mark.parametrize("bad", [GOOD.replace("ben < cleo\n", ""), GOOD.replace("ana < dora", "ana < dora\ndora < ana"), ""],
+                         ids=["a fact left out", "a contradiction", "nothing"])
+def test_a_faulty_reading_is_set_aside_and_lowers_the_confidence(bad):
+    for pair in ((bad, GOOD), (GOOD, bad)):
+        r = think(*pair)
+        assert r.status is Status.NECESSARY and r.confidence <= 0.6 and r.scene.unparsed
+
+
+def test_the_same_slip_in_both_readings_is_still_noticed():
+    bad = GOOD.replace("ben < cleo\n", "")
+    assert think(bad, bad).confidence <= 0.6
+
+
+def test_the_question_can_be_asked_the_other_way_round():
+    assert think(GOOD, GOOD, story=STORY.replace("Is Ana in front of Cleo?", "Is Cleo behind Ana?")).status is Status.NECESSARY
+    assert think(GOOD, GOOD, story=STORY.replace("Is Ana in front of Cleo?", "Is Cleo in front of Ana?")).status is Status.IMPOSSIBLE

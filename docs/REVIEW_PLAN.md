@@ -10130,3 +10130,35 @@ networks can still be trained as they were. The idea came from the branch `fix/s
 ## What to send back
 
 For each step: anything that looks wrong, with the line or number. "Fine" is a useful answer too.
+
+## 71. A small model reads, exact code imagines *(fixed before the run)*
+
+**Why.** The project wants better reasoning that can really be used, and a system that knows when it may be wrong. So far a small model does not reason better with a mental model of its own (steps 66 to 69).
+Step 66 had already tried the other way round: the model only lists the facts and the engine does the imagining. That scored 40% and 53%, because the untrained models misread plain sentences. The pupils of step 68
+have since learned to read. I scored their saved replies again, with the engine answering from the facts they had written:
+
+| step 68's replies | the pupil's own answer | the engine, from its facts |
+|---|---|---|
+| words, 12 things / days | 84%, 82% | 95%, 90% |
+| picture, 12 things / days | 79%, 89% | 98%, 93% |
+| check, 12 things / days | 71%, 46% | 99%, 96% |
+
+*This was found by looking at old replies, so it is an idea and not a result.* That a model and an exact solver do well together is known from other work (Logic-LM, SatLM). New here are the two readings as a warning signal, a small model on a
+plain computer, and stories of a kind that no lesson had.
+
+**Two faults in the engine, found on the way and mended** (`tests/test_spatial.py`). Contradictory facts among many things made it try every order: 3 seconds with 8 other things, about five times more with each further one.
+And past 200,000 arrangements it could call something certain that is not. It now builds the one arrangement that would prove or break the answer. That takes 0.1 seconds, also with 24 things. The benchmark gives the same numbers as before.
+
+**The system, as shipped** (`hyperphantasia/backends/local.py`, `python -m hyperphantasia "..." --local`). Phi-4-mini reads the story twice, with the add-ons of step 68's picture pupil and check pupil, and stops once the facts are written. Plain code
+checks that each statement about two known things has its fact, and that the facts do not contradict each other. The engine answers from the better reading. Where the readings differ or a check fails, the scene gets a hole and the confidence drops.
+On step 68's replies, which I used to build it, this gives 597 of 600, and all three mistakes have a confidence of 0.60 or less.
+
+**The test** (`experiments/mental_models/reader.py`): 450 new puzzles, none seen before. *main*: 240 with 12 things. *long*: 90 with 20 things. *line*: 120 with 8 people waiting in a line, in sentences that no lesson and no earlier test had. The lessons had 5 to 7 things.
+The opponent is step 68's words pupil, the best trained reasoner so far, on the same puzzles.
+* **V1, V2, V3:** the system is right more often than the words pupil on main, long and line (one-sided paired tests).
+* **V4:** answers are right more often where the two readings agree. To call it "knows when it is wrong", the readings must also agree on at least 80% of the puzzles and be right on at least 97% of those.
+* Holm over the four. Also reported: one reading alone, stated confidence and its Brier score.
+
+*My guesses:* V1, V2 and V4 hold. V3 holds too, but line will be the weakest of the three for the system, near 90%, because of the new sentences. The words pupil falls below 70% on long.
+
+*What it cannot say.* The opponent gets one reading and no plain-code checks, so this compares two ways of building a system, not two ways of thinking. All stories are about one thing coming before another.
