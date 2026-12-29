@@ -10038,6 +10038,22 @@ size cannot teach composing by itself.
 **Next recipe, as fixed above:** the fixed schedule, worlds of up to 7 letters, 12,000 steps, seeds 0, 1 and 2 (`mastery.py train seven SEED`). *My guess, written before the first one finished:* seed 0 passes, as it did before (0.970), and seeds 1 and 2 are doubtful, because in step 12 networks from the same recipe and seeds were near chance on the hardest middle pair. The networks that
 pass are examined with version 3. The others are reported as "not trained enough".
 
+**First 7-letter network, seed 0** (`results/detector_v3/seven_seed0/`). It passes the gate: 0.981. All known subjects got their right verdict in the same run. Layer 2, at x's site, only x moves:
+
+| | value | needed |
+|---|---|---|
+| answers that follow the other world, the part | **0.696** (557 of 800) | 0.70 (560) |
+| the same for the whole site | 0.680 (on another 800 puzzles, where the part gives 0.703) | |
+| random changes of the same size | 0.07 | 0.40 lower |
+| wrong after a same-answer transplant (without) | 0.04 (0.00) | at most 0.10 more |
+| answers about unmoved letters that stay | 1.00 | 0.90 |
+| log-odds: the part, whole site, random | 0.66, 0.65, 0.11 | 0.50 |
+
+* **The official verdict is "epiphenomenal", by 3 answers of 800. I do not believe it, and I do not change it.** Every control says that the change is specific: it is not disruption, not size, and it leaves other questions alone. Version 2 said "on-demand scene" on a slightly different sample.
+* *What is wrong with the rule.* 0.70 is an absolute mark that I took over from version 2. Here the part does all that the whole site does, and the whole site does not reach 0.70 either on 800 puzzles. So the mark asks for more than this site carries, and a sampling error of 0.016 decides the verdict. The note that started this step warned of exactly this: a real scene called "epiphenomenal".
+* **Written now, after seed 0 was examined and before seeds 1 and 2 have finished training:** for each network that passes the gate I also report the part's effect as a share of the whole site's, for followed answers and for log-odds, on the same puzzles. Where all the other controls pass, the part gives at least 90% of the whole site's effect, and the whole site moves at least half of the answers, I
+  call it "used, by the relative rule", next to the official verdict and marked as added later. On seed 0 (`relative.py`: the part 0.696, the whole site 0.684; log-odds 0.655 and 0.647) this rule was written knowing the answer, so only seeds 1 and 2 can test it.
+
 *An option for later, not used here.* Training can stop early when 99.5% of all answers are right, while many composed ones are still wrong (seed 0 did, at step 7,000). `nets.train(..., judge="composed")` makes early stopping, and mastery from 5 letters on, wait for 95% of the composed questions. It is off by default, so earlier
 networks can still be trained as they were. The idea came from the branch `fix/step67-70-bugs`.
 

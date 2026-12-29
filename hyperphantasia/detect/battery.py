@@ -197,7 +197,7 @@ def controls(subject: Subject, fitted: dict, seed: int = 51, count: int = 800) -
     """Version 3: is it x's rank that the pattern subspace carries, or does any change there break the answer?
 
     Only x moves, and the pattern subspace at x's site is transplanted. Reported per layer:
-    follows      answers that follow the other world
+    follows      answers that follow the other world; site: the same for the whole site
     random       the same for random subspaces of equal dimension, each change rescaled per puzzle to
                  the size of the pattern's own change; mean of 20 draws
     same_wrong   wrong answers after the same transplant from a world where x has another place but
@@ -245,11 +245,11 @@ def controls(subject: Subject, fitted: dict, seed: int = 51, count: int = 800) -
             R = probes.random_subspace(full.shape[-1], P.shape[1], rng)
             r = full @ (R @ R.T)
             draws.append(moved(r * size / np.maximum(np.linalg.norm(r, axis=-1, keepdims=True), 1e-9)))
-        (follows, share), (_, share_site), draws = moved(part), moved(full), np.array(draws)
+        (follows, share), (site, share_site), draws = moved(part), moved(full), np.array(draws)
         change = (s1[key] - s0[key]) @ (P @ P.T)
         same, _, _ = run(sbase, Patch(layer, "X", (s0[key] + change).astype(np.float32)))
         kept, _, _ = run(ubase, Patch(layer, "X", u1[key]))
-        out[layer] = {"follows": follows, "random": float(draws[:, 0].mean()), "random_sd": float(draws[:, 0].std(ddof=1)),
+        out[layer] = {"follows": follows, "site": site, "random": float(draws[:, 0].mean()), "random_sd": float(draws[:, 0].std(ddof=1)),
                       "same_wrong": float((same != W.labels(sbase)).mean()), "base_wrong": float((spred != W.labels(sbase)).mean()),
                       "stay": float((kept == upred).mean()), "share": share, "share_site": share_site,
                       "share_random": float(draws[:, 1].mean())}
