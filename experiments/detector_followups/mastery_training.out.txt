@@ -135,3 +135,32 @@ seven seed 0: mastered {}; {2: {'all': 1.0, 'stated': 1.0, 'composed': None}, 3:
   [plain] step  2500  loss 0.0049  val acc 0.910
   [plain] step  3000  loss 0.0621  val acc 0.905
   [plain] step  3500  loss 0.0435  val acc 0.910
+  [plain] step  4000  loss 0.0480  val acc 0.916
+  [plain] step  4500  loss 0.0737  val acc 0.920
+  [plain] step  5000  loss 0.0585  val acc 0.924
+  [plain] step  5500  loss 0.0428  val acc 0.924
+  [plain] step  6000  loss 0.1019  val acc 0.926
+  [plain] step  6500  loss 0.1105  val acc 0.915
+  [plain] step  7000  loss 0.1112  val acc 0.916
+  [plain] step  7500  loss 0.0975  val acc 0.918
+  [plain] step  8000  loss 0.1089  val acc 0.921
+  [plain] step  8500  loss 0.1098  val acc 0.916
+  [plain] step  9000  loss 0.0940  val acc 0.920
+  [plain] step  9500  loss 0.1089  val acc 0.915
+  [plain] step 10000  loss 0.0946  val acc 0.926
+  [plain] step 10500  loss 0.1041  val acc 0.922
+  [plain] step 11000  loss 0.0741  val acc 0.924
+  [plain] step 11500  loss 0.0985  val acc 0.926
+  [plain] step 12000  loss 0.0948  val acc 0.924
+seven seed 1: mastered {}; {2: {'all': 1.0, 'stated': 1.0, 'composed': None}, 3: {'all': 1.0, 'stated': 1.0, 'composed': None}, 4: {'all': 0.987, 'stated': 0.9738693467336683, 'composed': None}, 5: {'all': 0.932, 'stated': 0.8930817610062893, 'composed': 0.7524271844660194}, 6: {'all': 0.871, 'stated': 0.8270676691729323, 'composed': 0.6416040100250626}, 7: {'all': 0.832, 'stated': 0.7839285714285714, 'composed': 0.6286701208981001}}
+  [plain] step   500  loss 0.6985  val acc 0.505
+  [plain] step  1000  loss 0.1797  val acc 0.640
+  [plain] step  1500  loss 0.1100  val acc 0.795
+  [plain] step  2000  loss 0.0453  val acc 0.864
+  [plain] step  2500  loss 0.0437  val acc 0.877
+  [plain] step  3000  loss 0.0802  val acc 0.863
+  [plain] step  3500  loss 0.0762  val acc 0.864
+  [plain] step  4000  loss 0.0762  val acc 0.876
+  [plain] step  4500  loss 0.1023  val acc 0.863
+  [plain] step  5000  loss 0.1145  val acc 0.864
+  [plain] step  5500  loss 0.1207  val acc 0.884
