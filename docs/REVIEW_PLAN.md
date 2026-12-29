@@ -10000,18 +10000,18 @@ My copies mend both kinds equally well.
 
 *What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.
 
-## 70. Notes from the VLM project: a fairer imagination detector *(items 1 to 5 and 7 done; item 6 next)*
+## 70. Notes from the VLM project: a fairer imagination detector *(done)*
 
 The user sent seven notes from another project on introspection in image models. They were written against an older version of this code, so first: what is already done?
 
 | note | state |
 |---|---|
-| 1. Fix training first; report "not trained enough" separately | **open.** The packed network that the note measured was replaced (section 5 of IMAGINATION_DETECTOR.md), but of three seeds of its successor only one passes the gate (0.905, 0.833, 0.731) |
+| 1. Fix training first; report "not trained enough" separately | **done, see the results below.** At the start: The packed network that the note measured was replaced (section 5 of IMAGINATION_DETECTOR.md), but of three seeds of its successor only one passes the gate (0.905, 0.833, 0.731) |
 | 2. Mean-difference directions, not probe weights | **done in version 2,** under another name. Its "pattern" subspace (covariance times ridge weights) is the span of the class means: the overlap is 1.0000 in all four directions, against 0.20 to 0.46 for the weights. It was already run on two networks that pass the gate: 71% and 96%, with 69% and 96% for the whole site. The note reached the same conclusion independently |
 | 3. Match the random control's size, average 20 draws | built and calibrated |
 | 4. Same-answer transplants, and questions about unmoved letters | built and calibrated |
-| 5. Log-odds as a share of the full swap, mean ± SE over seeds | built; seeds once item 1 is done |
-| 6. Source and site of a vector apart | open in the detector |
+| 5. Log-odds as a share of the full swap, mean ± SE over seeds | done, on the two networks that pass |
+| 6. Source and site of a vector apart | done: both matter |
 | 7. Real models: first token, typical size, forced choice apart from free text | checked: the first two do not affect Say vs See; the third is a **gap** in the other real-model steps (below) |
 
 **Item 1.** *A point about the task, found while reading it:* no question about a world of 2, 3 or 4 letters needs composing. The pair is stated, or a letter is at an end. At 5 letters 10% of questions need it, at 6 letters 20%, at 7 letters 28%. So mastering a small
@@ -10083,6 +10083,22 @@ So the best network answers the middle questions rightly, and I have not found w
 * Four combinations: taken from the scene or from x's site, put in at the scene or at x's site. Every change is given the size, puzzle by puzzle, of the natural change of the part at the site where it is put in. 20 random directions of the same size are the control. Reported: answers that follow, and log-odds as a share of swapping the whole input.
 * *"Moves the answer"* means at least 40 points more than random, as before.
 * *The VLM project found that the site decides and the source does not.* That would mean here: both sources move the answer at x's site, and neither does at the scene. *My guess:* the source matters as well. Only x's own direction works, and only at x's site, because the scene site holds no usable place in these networks.
+
+**Results of item 6** (`source_site.out.txt`). Answers that follow (the same for random changes of the same size):
+
+| taken from | put in at | seed 0 | seed 2 |
+|---|---|---|---|
+| x's site | x's site | **0.76** (0.03) | **0.83** (0.15) |
+| the scene | x's site | 0.09 (0.03) | 0.24 (0.15) |
+| x's site | the scene | 0.00 (0.00) | 0.01 (0.00) |
+| the scene | the scene | 0.00 (0.00) | 0.00 (0.00) |
+
+* **Both the source and the site matter here, in both networks.** My guess held. The VLM project's pattern, where only the site decides, does not appear. It asked another question there (whether a concept is *reported as seen*), of a much larger model, so the two do not contradict each other.
+* *It also makes the change at x's site more believable.* An average change for "this letter, from this place to that one", taken from other worlds, does what the change taken from the matching world does. A change of the same size from the scene does almost nothing.
+* *Limits.* Natural changes at the scene are small (about 3, against 25 and 46 at x's site), so what was put in there was small too. But a transplant of the whole scene site moves at most 1% as well. Seed 2 counts as moved mostly by the difference between ends and middle, which is all that its site shows.
+
+**Step 70 in short.** All seven notes are done. What changed: "not trained enough" is now a verdict of its own; a match in size, a same-answer transplant and unmoved letters guard against mistaking damage for use; and training on larger worlds, not mastery of small ones, gets networks through the gate (2 of 3). What did not work: the 0.70 mark, which calls a used place
+"epiphenomenal" by 3 answers, and the reading of the best network, where the detector finds nothing to read.
 
 *An option for later, not used here.* Training can stop early when 99.5% of all answers are right, while many composed ones are still wrong (seed 0 did, at step 7,000). `nets.train(..., judge="composed")` makes early stopping, and mastery from 5 letters on, wait for 95% of the composed questions. It is off by default, so earlier
 networks can still be trained as they were. The idea came from the branch `fix/step67-70-bugs`.

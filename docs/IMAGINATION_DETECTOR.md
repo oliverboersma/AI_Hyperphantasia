@@ -72,9 +72,12 @@ imagination" is "not trained enough"**: packed premises, seeds 1 and 2, the side
 written. Version 2's pattern subspace is the span of the differences between class means.
 Version 3 also asks more before it calls decoded rank *used*: random changes are matched in size and averaged over 20 draws, a transplant that
 leaves the answer the same must do no harm, questions about letters that did not move must keep their answers, and the part must carry at least half of the
-log-odds change. The networks below have not been examined with these controls yet.
+log-odds change. The older networks below have not been examined with these controls.
 **Seed 0's pass below (0.905) is narrow and did not repeat:** trained again in step 70 with the default settings and the same seed, it gives 0.879, under the 0.90 gate.
 Adding letters only once a size is mastered did not help either (0 of 3 seeds pass).
+**Version 3 on networks that pass the gate.** Trained on worlds of up to 7 letters, 2 of 3 seeds pass. Neither has a standing scene. Seed 0 holds each letter's place where the question names it, and
+answers from it by every control, but is officially "epiphenomenal" because 557 of 800 answers follow and the mark is 560. Seed 2 is the best network (0.992) and is "something else": its place code
+tells only ends from middle, and how it answers the middle questions is not known.
 
 ## 2. The test bed: hidden-order worlds
 

@@ -1,0 +1,10 @@
+seven_seed0: at least 316 worlds per average
+  from x     into x     (size 24.69): follows 0.760, random 0.033; log-odds 0.710, random 0.061; moves the answer
+  from scene into x     (size 24.69): follows 0.085, random 0.033; log-odds 0.086, random 0.061; does not
+  from x     into scene (size 3.17): follows 0.003, random 0.003; log-odds 0.001, random 0.000; does not
+  from scene into scene (size 3.17): follows 0.003, random 0.003; log-odds 0.000, random 0.000; does not
+seven_seed2: at least 316 worlds per average
+  from x     into x     (size 45.55): follows 0.834, random 0.149; log-odds 0.889, random 0.205; moves the answer
+  from scene into x     (size 45.55): follows 0.239, random 0.149; log-odds 0.280, random 0.205; does not
+  from x     into scene (size 3.10): follows 0.005, random 0.001; log-odds 0.005, random 0.001; does not
+  from scene into scene (size 3.10): follows 0.000, random 0.001; log-odds 0.001, random 0.001; does not
