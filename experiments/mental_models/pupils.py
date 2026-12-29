@@ -142,7 +142,7 @@ def train(out, way, steps, seed=67):
     torch.save(u.addon(half=True), f)
 
 
-ROW = re.compile(r"^Row ([12]), ([a-z]+) as far left as it can go: ([^\n]*)", re.M)
+ROW = re.compile(r"^Row ([12])(?: again| one last time)?, ([a-z]+) as [^:\n]*: ([^\n]*)", re.M)
 
 
 def drawn(t):
