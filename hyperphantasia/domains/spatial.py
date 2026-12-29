@@ -585,6 +585,42 @@ class SpatialDomain(Domain):
             return "(empty)"
         return "\n".join(self._order_string(im.scene, w, axis) for axis, w in world.items())
 
+    def fixed(self, im: Imagination) -> str:
+        """Everything the premises settle, as chains, and an open word about the rest.
+
+        One picture shows more than is known. Without this, a listener takes every neighbour in it for a fact.
+        """
+        scene, out, loose = im.scene, [], False
+        for axis, sp in im.data.get("spaces", {}).items():
+            rel = im.data.get("closure", {}).get(axis)
+            if rel is None or not sp.simple:
+                return ""  # "next to" and "between" say more than chains can show
+            group = {e: [f for f in sp.ents if rel.get((e, f)) == "="] or [e] for e in sp.ents}
+            heads = [e for e in sp.ents if group[e][0] == e]
+            less = {(a, b) for a in heads for b in heads if rel.get((a, b)) == "<"}
+            loose |= any((a, b) not in less and (b, a) not in less for a, b in combinations(heads, 2))
+            step = {(a, b) for a, b in less if not any((a, k) in less and (k, b) in less for k in heads)}
+            todo, chains = {k: None for k in sorted(step, key=lambda s: (heads.index(s[0]), heads.index(s[1])))}, []
+            while todo:
+                # begin where nothing unsaid comes before, then follow unsaid steps, then said ones
+                a, b = next((s for s in todo if not any(t[1] == s[0] for t in todo)), next(iter(todo)))
+                chain = [a, b]
+                todo.pop((a, b))
+                while nxt := next((t for t in todo if t[0] == chain[-1]), None):
+                    chain.append(nxt[1])
+                    todo.pop(nxt)
+                chains.append(chain)
+            name = lambda e: " = ".join(scene.label(x) for x in group[e])
+            said = {e for c in chains for e in c}
+            chains += [[e] for e in heads if e not in said and len(group[e]) > 1]
+            if chains:
+                out.append(("left to right: " if axis == "x" else "bottom to top: ") + "; ".join("  <  ".join(map(name, c)) for c in chains))
+        if not out:
+            return ""
+        rest = ("Two things that no chain connects, going one way, could stand either way round." if loose
+                else "Nothing else is possible: every position is settled.")
+        return "\n".join(out) + "\n" + rest
+
     def render_world(self, im: Imagination, world: dict | None) -> str:
         if not world:
             return "(empty)"

@@ -155,3 +155,22 @@ def _all_places(ents, slots):
     n = len(ents)
     for v in itertools.permutations(range(n)) if slots else itertools.product(range(n), repeat=n):
         yield dict(zip(ents, v))
+
+
+def test_the_explanation_says_exactly_what_is_fixed():
+    """Follow the printed chains: they must connect the pairs that hold in every arrangement, and no others."""
+    rng = random.Random(8)
+    for _ in range(200):
+        ents = list("abcdef")
+        rank = rng.sample(ents, 6)
+        facts = {tuple(sorted(rng.sample(ents, 2), key=rank.index)) for _ in range(rng.randint(1, 8))}
+        r = _row(facts, next(iter(facts)))
+        text = r.explanation.split("What is really fixed:\n")[1].split("\n\n")[0]
+        chains = [c.replace(" ", "").split("<") for c in text.splitlines()[0].split("right:")[1].split(";")]
+        reach = {(c[i], c[i + 1]) for c in chains for i in range(len(c) - 1)}
+        while more := {(a, d) for a, b in reach for c, d in reach if b == c} - reach:
+            reach |= more
+        used = {x for f in facts for x in f}
+        every = [w for w in _all_places(sorted(used), True) if all(w[a] < w[b] for a, b in facts)]
+        assert reach == {(a, b) for a in used for b in used if a != b and all(w[a] < w[b] for w in every)}
+        assert ("either way round" in text) == (len(every) > 1)

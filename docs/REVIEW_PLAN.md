@@ -10162,3 +10162,22 @@ The opponent is step 68's words pupil, the best trained reasoner so far, on the 
 *My guesses:* V1, V2 and V4 hold. V3 holds too, but line will be the weakest of the three for the system, near 90%, because of the new sentences. The words pupil falls below 70% on long.
 
 *What it cannot say.* The opponent gets one reading and no plain-code checks, so this compares two ways of building a system, not two ways of thinking. All stories are about one thing coming before another.
+
+## 72. Do the explanations pass on understanding? *(fixed before the run)*
+
+**Why.** "Able to understand and communicate" is one of the project's first wants. The design (section 7 of ARCHITECTURE.md) says that communicating means building a matching model in someone else's head, and names the measure:
+can the listener answer *follow-up questions* after the explanation? That has never been tested.
+
+**A fault, found by reading the explanations.** The engine shows one row that fits, for instance `cup < key < radio < vase < mug < clock`. For listeners who prefer words, nothing said that most of this order is only one possibility. A listener would
+take every neighbour in it for a fact. The explanation now also says "What is really fixed", as chains, and that all else could stand either way round. A test with 200 random rows checks that the chains
+connect exactly the pairs that hold in every arrangement.
+
+**The test** (`experiments/mental_models/listener.py`): 180 rows of 7 things. The engine explains one question, from the true facts. The listener then gets *another* question about the same row and answers at once. Neither pair is stated outright.
+A third of the follow-ups each has the answer yes, no and can't tell. The listeners are Qwen2.5-3B and Phi-4-mini as downloaded, without any lessons. Four versions of the same prompt:
+* *story:* the story only. *twice:* the story two times, so that length and repetition alone cannot explain a gain. *old:* the story and the explanation without the new part. *fixed:* the story and the explanation as shipped now.
+* **C1:** *fixed* beats *twice*. **C2:** *fixed* beats *old*. Each for both listeners, one-sided paired tests, Holm over the four.
+* 36 other rows are run first, only to see that at least 95% of the replies can be read as yes, no or can't tell. If not, the test does not run until the prompt is mended.
+
+*My guesses:* C1 holds for both. C2 holds for at least one. *old* makes listeners falsely certain on "can't tell" follow-ups more often than *twice* does.
+
+*What it cannot say.* The listeners are models, not people. The engine explains from the true facts, so this tests the explaining and not the reading.
