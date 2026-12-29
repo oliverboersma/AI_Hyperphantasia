@@ -56,3 +56,11 @@ mastery seed 2: mastered {3: 2100}; {2: {'all': 1.0, 'stated': 1.0, 'composed': 
   [plain] step   500  loss 0.6931  val acc 0.500
   [plain] step  1000  loss 0.6928  val acc 0.489
   [plain] step  1500  loss 0.0265  val acc 0.880
+  [plain] step  2000  loss 0.0312  val acc 0.971
+  [plain] step  2500  loss 0.0029  val acc 0.983
+  [plain] step  3000  loss 0.0006  val acc 0.984
+  [plain] step  3500  loss 0.0270  val acc 0.986
+  [plain] step  4000  loss 0.0190  val acc 0.989
+  [plain] step  4500  loss 0.0064  val acc 0.988
+  [plain] step  5000  loss 0.0152  val acc 0.992
+  [plain] step  5500  loss 0.0090  val acc 0.990
