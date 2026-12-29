@@ -10163,6 +10163,24 @@ The opponent is step 68's words pupil, the best trained reasoner so far, on the 
 
 *What it cannot say.* The opponent gets one reading and no plain-code checks, so this compares two ways of building a system, not two ways of thinking. All stories are about one thing coming before another.
 
+**Results of step 71** (`experiments/mental_models/results71/`). *V1 and V2 hold by a wide margin. V3 fails. V4 holds as a test, but not the stricter condition for "knows when it is wrong".*
+
+| new puzzles | the system | words pupil | only one of them right (system, pupil) | |
+|---|---|---|---|---|
+| main, 12 things | **239 of 240** | 201 | 38 against 0, p = 4e-12 | V1 holds |
+| long, 20 things | **90 of 90** | 61 | 29 against 0, p = 2e-9 | V2 holds |
+| line, a new kind of story | 91 of 120 | 91 | 21 against 21, p = 0.56 | **V3 fails** |
+
+* **The longer the row, the bigger the gain.** The words pupil falls from 84% to 68%. The engine does not care how long the row is, only the reading does, and it holds.
+* **V4.** Where the two readings agree the system is right in 331 of 335, where they do not in 89 of 115 (p = 4e-13). But they agree on only 74% of the puzzles, and 80% was required. So the warning works and is given too often. All 26 other mistakes were flagged; 4 were not, all in line.
+* On main and long, whenever the system says it is more than 90% sure, it is right: 293 of 293. The words pupil says 99% and 96% there, and is right in 84% and 68%.
+* *My guesses:* V1, V2 and V4 right. V3 wrong: I expected 90% on line, and it is 76%. The words pupil fell below 70% on long, as guessed.
+* The 8 puzzles of the trial run are among the 450, and I had seen their scores before the run. Without them: 235 against 198 of 236, 88 against 59 of 88, 89 against 90 of 118. Nothing changes.
+
+*Added after the results: why line fails* (`reader_explore.py`). The engine makes no mistakes; the reading does. Three of the six new sentence forms are written the wrong way round in about a quarter of cases: "Looking back from A, you can see B further down the line" (30% and 20%), "A is closer to the front of the
+line than B" (25%, 22%) and "When A is served, B is still waiting" (25%, 9%). The other three are nearly always read rightly. The words pupil stumbles over the same forms. So a small model that reads and an engine that imagines reason better than the best trained reasoner, **as long as
+the sentences are of a kind that it has learned to read.**
+
 ## 72. Do the explanations pass on understanding? *(fixed before the run)*
 
 **Why.** "Able to understand and communicate" is one of the project's first wants. The design (section 7 of ARCHITECTURE.md) says that communicating means building a matching model in someone else's head, and names the measure:

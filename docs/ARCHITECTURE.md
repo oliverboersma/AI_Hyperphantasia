@@ -393,7 +393,7 @@ schema-constrained and validated (`backends/claude.py`, `schema.py`).
 
 *Tested in a bare form (step 66 in [REVIEW_PLAN.md](REVIEW_PLAN.md)).* Two small models listed the facts of a puzzle, with no re-check, and the engine answered. That got 40%
 and 53% right, no better than the same models thinking in words (41% and 57%). The engine gets 100% on the true facts, so what fails is the reading. A scaffold is only as good
-as its ENVISION stage.
+as its ENVISION stage. *With a reader that has learned to read (step 71)*, the same split gets 239 of 240 new puzzles right, against 201 for the best trained reasoner.
 
 ### Stage B: General imagination engines
 Add channels with strong media:
