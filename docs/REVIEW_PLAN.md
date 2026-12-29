@@ -9992,6 +9992,10 @@ My copies mend both kinds equally well.
 
 *Added after the results: is A2 only a matter of size?* The picture pupil's mistakes were a little smaller: 0.88 things missing against 1.20, though 0.84 broken facts against 0.63. On the 54 puzzles where its mistake was at least as large in total, the direction is the same but there is no longer a clear difference: 8 against 3, p = 0.11. So A1 is solid and A2 is not.
 
+**A change to part B, made before any training.** The run stopped while building the lessons, after all 960 puzzles were drawn. In 29 "can't tell" puzzles the pupil drew a row that breaks no fact but does not have the asked-about thing as far left as it can go. Then both rows agree, and they cannot show "can't tell". I had not thought of this case, and a safety check refused to build a lesson with a wrong answer.
+* *The fix:* where the rows of a lesson would not show the right answer, a true row that is not as far left as it can go is put right, in the same way for *own* and *planted*. That changes 31 rows in 29 puzzles.
+* *Checked on all lessons:* all 1,055 wrong rows are shown as really drawn, and each has a planted partner of exactly the same size. The 865 true rows are the same for both pupils. Every lesson ends with the right answer.
+
 *Cost.* About 17 hours on this machine, plus two fresh copies of me. The memory fix from step 68 is in place, and the run saves every 20 steps.
 
 *What it cannot say.* One small model, one kind of puzzle, each pupil trained once. The mistakes in the lessons are the ones it made before this training. It will make somewhat different ones afterwards, and the lessons do not follow along.

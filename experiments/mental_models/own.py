@@ -95,6 +95,8 @@ def lessons(out, way):
     for i, p in enumerate(P):
         rng, ask = random.Random(69000 + i), (p["a"], p["b"])
         R = two(p, D[i]) or [pull(p, x, rng) for x in ask]                       # no two complete rows: true ones, for both pupils
+        if read(*(r if fits(p, r) else mend(p, r, x) for r, x in zip(R, ask)), *ask) != p["key"]:
+            R = [mend(p, r, x) if fits(p, r) else r for r, x in zip(R, ask)]     # a true row that is not as far left as it can go hides a "can't tell": put it right, for both pupils
         if way == "planted":
             R = [r if fits(p, r) else like(p, r, x, rng) for r, x in zip(R, ask)]
         L.append((p, taught(p, R)))
