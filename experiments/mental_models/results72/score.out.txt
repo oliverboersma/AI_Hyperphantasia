@@ -1,0 +1,17 @@
+
+microsoft/Phi-4-mini-instruct: 180 follow-ups
+  story  right 0.33; yes 0.00; no 0.28; can't tell 0.72; says can't tell 0.68, nothing readable 0.00; falsely certain 0.28
+  twice  right 0.34; yes 0.00; no 0.18; can't tell 0.83; says can't tell 0.80, nothing readable 0.00; falsely certain 0.17
+  old    right 0.31; yes 0.00; no 0.63; can't tell 0.28; says can't tell 0.37, nothing readable 0.00; falsely certain 0.72
+  fixed  right 0.29; yes 0.00; no 0.37; can't tell 0.50; says can't tell 0.57, nothing readable 0.00; falsely certain 0.50
+
+Qwen/Qwen2.5-3B-Instruct: 180 follow-ups
+  story  right 0.33; yes 0.00; no 0.07; can't tell 0.92; says can't tell 0.93, nothing readable 0.00; falsely certain 0.08
+  twice  right 0.31; yes 0.00; no 0.05; can't tell 0.88; says can't tell 0.91, nothing readable 0.00; falsely certain 0.12
+  old    right 0.33; yes 0.00; no 0.00; can't tell 1.00; says can't tell 1.00, nothing readable 0.00; falsely certain 0.00
+  fixed  right 0.33; yes 0.00; no 0.00; can't tell 1.00; says can't tell 1.00, nothing readable 0.00; falsely certain 0.00
+
+  C1 explained beats the story twice, Qwen2.5-3B-Instruct: 7 against 3, p = 0.17: fails
+  C2 with what is fixed beats without, Phi-4-mini-instruct: 14 against 17, p = 0.76: fails
+  C1 explained beats the story twice, Phi-4-mini-instruct: 19 against 28, p = 0.93: fails
+  C2 with what is fixed beats without, Qwen2.5-3B-Instruct: 0 against 0, p = 1: fails

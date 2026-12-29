@@ -15,6 +15,8 @@ from path_test import load, parse
 from hyperphantasia import ListenerModel, PhantasiaLoop, Scene
 from hyperphantasia.scene import Query
 
+THINK = (" Think step by step in words. The facts may not settle the question. If yes and no could both be true, the answer is can't tell."
+         "\n\nEnd with exactly this line:\nAnswer: yes, no or can't tell")
 WAYS = ("story", "twice", "old", "fixed")
 END = " Answer at once, without any explanation. The facts may not settle the question. If yes and no could both be true, the answer is can't tell.\n\nAnswer with exactly one of: yes, no, can't tell"
 
@@ -33,7 +35,8 @@ def explain(p):
 
 def sets(name):
     """Follow-ups: another pair, not stated outright, with a third each of yes, no and can't tell; so also for the first questions."""
-    seed, k = dict(pilot=(7201, 4), test=(7202, 20))[name]
+    seed, k = dict(pilot=(7201, 4), test=(7202, 20), try2=(7203, 4), test2=(7204, 20))[name]
+    end = THINK if name.endswith("2") else END
     rng, out = random.Random(seed), []
     for first in puzzles.draw(seed, (7,), 3 * k):
         want = puzzles_kinds[sum(j["first"] == first["key"] for j in out) % 3]
@@ -50,7 +53,7 @@ def sets(name):
         old, new = explain(first)
         said = f"Someone was asked: {first['text'][len(story):].strip()} They answered:\n\n"
         T = dict(story=story, twice=f"{story}\n\nOnce more: {story}", old=f"{story}\n\n{said}{old}", fixed=f"{story}\n\n{said}{new}")
-        out.append(dict(first=first["key"], key=want, a=a, b=b, asks={w: f"{T[w]}\n\nNow another question about the same row. {q}{END}" for w in WAYS}))
+        out.append(dict(first=first["key"], key=want, a=a, b=b, asks={w: f"{T[w]}\n\nNow another question about the same row. {q}{end}" for w in WAYS}))
     return [dict(j, i=i) for i, j in enumerate(out) if "skip" not in j]
 
 
@@ -70,9 +73,9 @@ def run(out, name):
     M = os.environ["MODEL"]
     tok = AutoTokenizer.from_pretrained(M)
     tok.padding_side = "left"
-    f = f"{out}.{name}.jsonl"
+    f, think = f"{out}.{name}.jsonl", name.endswith("2")                          # the second test: the listener may think, and "story" is left out
     have = {(r["i"], r["way"]) for r in load(f)}
-    J = sorted((dict(i=j["i"], way=w, key=j["key"], first=j["first"], ask=j["asks"][w]) for j in sets(name) for w in WAYS), key=lambda r: (r["way"], r["i"]))
+    J = sorted((dict(i=j["i"], way=w, key=j["key"], first=j["first"], ask=j["asks"][w]) for j in sets(name) for w in WAYS[think:]), key=lambda r: (r["way"], r["i"]))
     G = [J[i:i + 16] for i in range(0, len(J), 16)]
     m, t0 = AutoModelForCausalLM.from_pretrained(M, dtype=torch.bfloat16).eval(), time.time()
     for k, b in enumerate(G):
@@ -80,13 +83,15 @@ def run(out, name):
             continue
         x = tok([tok.apply_chat_template([dict(role="user", content=r["ask"])], tokenize=False, add_generation_prompt=True) for r in b], return_tensors="pt", padding=True, add_special_tokens=False)
         with torch.no_grad():
-            o = m.generate(**x, max_new_tokens=12, do_sample=False, temperature=None, top_p=None, top_k=None, pad_token_id=tok.pad_token_id or tok.eos_token_id)[:, x["input_ids"].shape[1]:]
+            o = m.generate(**x, max_new_tokens=450 if think else 12, do_sample=False, temperature=None, top_p=None, top_k=None, pad_token_id=tok.pad_token_id or tok.eos_token_id)[:, x["input_ids"].shape[1]:]
         with open(f, "a") as h:
             h.write("".join(json.dumps({**{q: v for q, v in r.items() if q != "ask"}, "reply": tok.decode(z, skip_special_tokens=True), "model": M}) + "\n" for r, z in zip(b, o)))
         print(f"{f.split('/')[-1]} batch {k + 1}/{len(G)}; {time.time() - t0:.0f}s", flush=True)
 
 
 def said(t):
+    if len(t) > 60:                                                              # a reply with its thinking: only the answer line counts
+        return parse(t)[0] or "none"
     m = re.search(r"can['’]?t tell|cannot tell|can not tell|\byes\b|\bno\b", t.lower())
     return "none" if not m else "can't tell" if m[0].startswith("can") else m[0]
 
@@ -95,10 +100,11 @@ def score(*outs):
     res = {}
     for o in outs:
         T = load(o)
-        A = {w: np.array([said(r["reply"]) for r in sorted((r for r in T if r["way"] == w), key=lambda r: r["i"])]) for w in WAYS}
-        key = np.array([r["key"] for r in sorted((r for r in T if r["way"] == "story"), key=lambda r: r["i"])])
+        ways = [w for w in WAYS if any(r["way"] == w for r in T)]
+        A = {w: np.array([said(r["reply"]) for r in sorted((r for r in T if r["way"] == w), key=lambda r: r["i"])]) for w in ways}
+        key = np.array([r["key"] for r in sorted((r for r in T if r["way"] == "twice"), key=lambda r: r["i"])])
         print(f"\n{T[0]['model']}: {len(key)} follow-ups")
-        for w in WAYS:
+        for w in ways:
             print(f"  {w:6s} right {(A[w] == key).mean():.2f}; " + "; ".join(f"{k} {(A[w][key == k] == k).mean():.2f}" for k in puzzles_kinds)
                   + f"; says can't tell {(A[w] == chr(99) + 'an' + chr(39) + 't tell').mean():.2f}, nothing readable {(A[w] == 'none').mean():.2f}; falsely certain {np.isin(A[w][key == puzzles_kinds[2]], ('yes', 'no')).mean():.2f}")
         for w, n in (("twice", "C1 explained beats the story twice"), ("old", "C2 with what is fixed beats without")):

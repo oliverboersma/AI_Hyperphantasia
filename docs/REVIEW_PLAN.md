@@ -10236,3 +10236,17 @@ can mean "addresses" and not only "damage". Copying x and y with and without the
 *Limits.* Two networks, 5-letter worlds, middle questions only. "Address" is my reading of the copying results: x's and y's state must come from the same text as the facts. I have not traced the attention that would follow the address.
 
 *Note to step 71, before its run:* in the trial with 8 puzzles, the scoring stopped with an error where only one reading was used. That is mended (`scene_from` with a single reading). Nothing changes for two readings. Step 72 therefore runs first.
+
+**Results of step 72** (`experiments/mental_models/results72/`). **C1 and C2 fail for both listeners, and the test could not have shown anything.** Right answers, out of 180 follow-ups:
+
+| | story | story twice | old explanation | with what is fixed |
+|---|---|---|---|---|
+| Phi-4-mini | 0.33 | 0.34 | 0.31 | 0.29 |
+| Qwen2.5-3B | 0.33 | 0.31 | 0.33 | 0.33 |
+
+Guessing gives 0.33. Of 1,440 replies one said yes. Made to answer at once, these listeners use nothing that they are told, so this says nothing about the explanations, good or bad. *The mistake was mine:* step 66 had shown that answers given at once are close to guessing, and I had no check
+that the listener can listen. My guesses on C1 and C2 were wrong. The third, that the old explanation makes a listener falsely certain, fits Phi (0.72 of the "can't tell" follow-ups, against 0.17 for the story twice, and 0.50 with what is fixed). It was a guess without a test, and Qwen shows the opposite.
+
+**A second test, fixed before its run.** The listener is Phi-4-mini, which thinks best in words (57% in step 66), and it now thinks step by step before it answers. New rows (seeds 7203 and 7204), three versions: *twice*, *old*, *fixed*. C1 and C2 as before, Holm over the two.
+* **First it must show that it can listen:** on 36 other rows, at least 45% right over the three versions together. If not, the test does not run and the question stays open.
+* *My guesses:* it passes that check. C1 holds. C2 is a coin toss.

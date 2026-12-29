@@ -1,0 +1,144 @@
+{"i": 0, "way": "fixed", "key": "yes", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 1, "way": "fixed", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 2, "way": "fixed", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 3, "way": "fixed", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 4, "way": "fixed", "key": "can't tell", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 5, "way": "fixed", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 6, "way": "fixed", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 7, "way": "fixed", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 8, "way": "fixed", "key": "no", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 9, "way": "fixed", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 10, "way": "fixed", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 11, "way": "fixed", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 12, "way": "fixed", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 13, "way": "fixed", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 14, "way": "fixed", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 15, "way": "fixed", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 16, "way": "fixed", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 17, "way": "fixed", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 18, "way": "fixed", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 19, "way": "fixed", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 20, "way": "fixed", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 21, "way": "fixed", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 22, "way": "fixed", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 23, "way": "fixed", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 24, "way": "fixed", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 25, "way": "fixed", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 26, "way": "fixed", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 27, "way": "fixed", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 28, "way": "fixed", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 29, "way": "fixed", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 30, "way": "fixed", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 31, "way": "fixed", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 32, "way": "fixed", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 33, "way": "fixed", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 34, "way": "fixed", "key": "can't tell", "first": "yes", "reply": "No.", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 35, "way": "fixed", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 0, "way": "old", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 1, "way": "old", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 2, "way": "old", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 3, "way": "old", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 4, "way": "old", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 5, "way": "old", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 6, "way": "old", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 7, "way": "old", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 8, "way": "old", "key": "no", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 9, "way": "old", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 10, "way": "old", "key": "no", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 11, "way": "old", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 12, "way": "old", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 13, "way": "old", "key": "yes", "first": "can't tell", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 14, "way": "old", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 15, "way": "old", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 16, "way": "old", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 17, "way": "old", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 18, "way": "old", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 19, "way": "old", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 20, "way": "old", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 21, "way": "old", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 22, "way": "old", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 23, "way": "old", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 24, "way": "old", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 25, "way": "old", "key": "no", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 26, "way": "old", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 27, "way": "old", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 28, "way": "old", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 29, "way": "old", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 30, "way": "old", "key": "can't tell", "first": "can't tell", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 31, "way": "old", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 32, "way": "old", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 33, "way": "old", "key": "no", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 34, "way": "old", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 35, "way": "old", "key": "can't tell", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 0, "way": "story", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 1, "way": "story", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 2, "way": "story", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 3, "way": "story", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 4, "way": "story", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 5, "way": "story", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 6, "way": "story", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 7, "way": "story", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 8, "way": "story", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 9, "way": "story", "key": "yes", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 10, "way": "story", "key": "no", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 11, "way": "story", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 12, "way": "story", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 13, "way": "story", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 14, "way": "story", "key": "can't tell", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 15, "way": "story", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 16, "way": "story", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 17, "way": "story", "key": "yes", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 18, "way": "story", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 19, "way": "story", "key": "yes", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 20, "way": "story", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 21, "way": "story", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 22, "way": "story", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 23, "way": "story", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 24, "way": "story", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 25, "way": "story", "key": "no", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 26, "way": "story", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 27, "way": "story", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 28, "way": "story", "key": "no", "first": "can't tell", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 29, "way": "story", "key": "yes", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 30, "way": "story", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 31, "way": "story", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 32, "way": "story", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 33, "way": "story", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 34, "way": "story", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 35, "way": "story", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 0, "way": "twice", "key": "yes", "first": "no", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 1, "way": "twice", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 2, "way": "twice", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 3, "way": "twice", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 4, "way": "twice", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 5, "way": "twice", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 6, "way": "twice", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 7, "way": "twice", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 8, "way": "twice", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 9, "way": "twice", "key": "yes", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 10, "way": "twice", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 11, "way": "twice", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 12, "way": "twice", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 13, "way": "twice", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 14, "way": "twice", "key": "can't tell", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 15, "way": "twice", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 16, "way": "twice", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 17, "way": "twice", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 18, "way": "twice", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 19, "way": "twice", "key": "yes", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 20, "way": "twice", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 21, "way": "twice", "key": "no", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 22, "way": "twice", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 23, "way": "twice", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 24, "way": "twice", "key": "can't tell", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 25, "way": "twice", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 26, "way": "twice", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 27, "way": "twice", "key": "yes", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 28, "way": "twice", "key": "no", "first": "can't tell", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 29, "way": "twice", "key": "yes", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 30, "way": "twice", "key": "can't tell", "first": "can't tell", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 31, "way": "twice", "key": "no", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 32, "way": "twice", "key": "yes", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 33, "way": "twice", "key": "no", "first": "yes", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 34, "way": "twice", "key": "can't tell", "first": "yes", "reply": "no", "model": "microsoft/Phi-4-mini-instruct"}
+{"i": 35, "way": "twice", "key": "can't tell", "first": "no", "reply": "can't tell", "model": "microsoft/Phi-4-mini-instruct"}
