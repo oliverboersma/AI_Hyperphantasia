@@ -60,7 +60,7 @@ def like(p, bad, x, rng, tries=3000):
             best = d, q
             if d == 0:
                 break
-    return best[1]
+    return best[1] if best is not None else next(cand for i in range(len(base)) for j in range(i + 1, len(base)) if (cand := base[:i] + [base[j]] + base[i+1:j] + [base[i]] + base[j+1:]) != bad and not fits(p, cand))
 
 
 def label(p, k, more=""): return f"\nRow {k + 1}{more}, {(p['a'], p['b'])[k]} as far left as it can go: "
@@ -132,7 +132,7 @@ def cases(out):
         T, Q = [q if fits(p, q) else mend(p, q, x) for q, x in zip(R, ask)], {1: None, 2: None}
         for m in list(pupils.ROW.finditer(G[r["i"]]))[:2]:
             Q[int(m[1])] = items(m[3])
-        O, h = Q[k + 1], r["reply"][:r["reply"].index("\nRow 1")]
+        O, h = Q[k + 1], r["reply"][:re.search(r"(?:^|\n)Row 1", r["reply"]).start()]
         W = dict(own=R[k], planted=like(p, R[k], ask[k], rng))
         if O and not fits(p, O) and O != R[k]:
             W["other"] = O
@@ -319,7 +319,7 @@ def check():
             exact += size(p, z) == size(p, q)
             m += fits(p, mend(p, z, x)) and fits(p, mend(p, q, x))
     print(f"planted rows for {k} real wrong ones of step 68: wrong and different {wrong}, same size exactly {exact}, both kinds mended by the rule {m}")
-    old = {p["text"] for s, z, c in ((6700, (5, 6, 7), 320), (6701, (6,), 8), (6702, (6, 8, 10, 12), 12), (6703, (12,), 80), (6801, (12,), 160), (6999, (8,), 6), (6999, (10,), 6), (6999, (11,), 6)) for p in puzzles.draw(s, z, c)}
+    old = {p["text"] for s, z, c in ((6700, (5, 6, 7), 320), (6701, (6,), 8), (6702, (6, 8, 10, 12), 12), (6703, (12,), 80), (6801, (12,), 160), (6999, (8,), 6), (6999, (10,), 6), (6999, (11,), 6)) for p in puzzles.draw(s, z, c)} | {p["text"] for p in puzzles.day(6704, 40)}
     S = {k: [p["text"] for p in sets(k)] for k in ("a", "b", "test")}
     print("puzzles:", {k: len(v) for k, v in S.items()}, "; seen before or in two sets:", sum(t in old for v in S.values() for t in v) + sum(map(len, S.values())) - len({t for v in S.values() for t in v}))
 
