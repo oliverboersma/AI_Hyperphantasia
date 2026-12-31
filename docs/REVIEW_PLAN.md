@@ -10328,3 +10328,46 @@ that the listener can listen. My guesses on C1 and C2 were wrong. The third, tha
 *What it cannot say.* The public puzzles are small and their wording is plain. They test the reading of other people's sentences, not hard reasoning. Phi-4-mini may have seen them in its training, which would help it in T3.
 
 If T1 holds, `--local` looks up to three times.
+
+### What came out
+
+| | Right | Trusted | Right when trusted |
+|---|---|---|---|
+| 360 new puzzles, two looks | 344 (95.6%) | 66.7% | 238 of 240 |
+| **the same, up to three looks** | **349 (96.9%)** | **83.9%** | **300 of 302** |
+| **124 public puzzles, up to three looks** | **124 (100%)** | 100% | 124 of 124 |
+| Phi-4-mini thinking in words, on those 124 | 42 (34%) | | |
+
+* **T1 holds.** The system now passes the bar for "knows when it is wrong" that it missed in steps 71 and 74. By kind it trusts *book* 120 of 120 (all right), *race* 100 (98 right) and *line* 82 (all right).
+* **T2 holds.** It reads other people's sentences without a mistake: golfers, birds, books and old cars, "newer" and "older" included.
+* **T3 holds as written: 82 against 0, p = 2e-25. But the comparison was not a fair one, and I do not count it.** Guessing scores 34% too, so I read the replies. Phi-4-mini mostly finds the right order, then forgets which place was asked about and
+  makes up options of its own ("The quail is the leftmost", where the option said "the second from the left"). The published puzzles give only options and no question. So this measures a slip with the form at least as much as the reasoning. Two fairer versions, added after the results, are running: the options with clear instructions, and the very text and
+  yes/no question that the reader got.
+* **Prices,** which were only reported: 32 of 35 with two looks, but **28 with three**, and 4 of the wrong ones were trusted. The third look made it worse there. "More expensive" was turned round twice in a row, so the two wrong readings outvoted the right one. A vote helps against single slips, not against a sentence that is not understood.
+
+*My guesses:* T1 and T2 right. "Newer" and "older" gave no trouble. For T3 I expected a tie, because I had not seen that the form would trip the plain model.
+
+**What changed.** T1 holds, so `--local` looks up to three times. *Cost:* 31 minutes to read 519 puzzles, 15 for the plain model.
+
+## 76. Does the memory palace help a learner to remember a process? *(fixed before the run)*
+
+**Why.** The project began with "when trying to memorize a process or idea … I create mental models". The memory palace was built for that, and it has never been tried on anyone. No person can take part here, but a language model can learn: it studies a text until its weights change, the text is taken away, and it is asked from memory.
+
+**The material** (`experiments/mental_models/memory.py`): made-up processes with made-up names ("the Kalule process"), 8 steps each ("dry the tube", "count the board"). Every step needs what the step before left behind, so only one order works. 60 processes per run. The learner also practises answering on 24 of them. The other 36 it only studies, and the exam is about those.
+
+**Three ways of study:**
+* *list:* the steps, numbered.
+* *told:* the same with what each step needs and leaves behind.
+* *palace:* the route as the engine writes it: a place for each step, what it needs and leaves, and "you can only reach this room after …".
+
+**Equal study time.** Each run learns from the same number of words. A list has 50 tokens and a route 243, so a list is studied about five times as often. That is the honest comparison for a learner with one evening. The learner is Phi-4-mini with a fresh add-on, 216 steps, exams after 24, 72 and 216.
+
+**The exam,** without the text: *order* ("which comes first, X or Y?", 12 per process, guessing 0.50) and *next* ("what comes right after X?", 7 per process, guessing about 0.14). The score of a process is its mean over the three exams, so that I cannot pick the best moment.
+* **M1:** *palace* beats *list* on *order*. **M2:** *palace* beats *list* on *next*. **M3:** *palace* beats *told* on *order*, so that it is the route that helps and not only the reasons.
+* One-sided tests that swap two ways of study process by process, 72 processes from two runs, Holm over the three.
+
+**First a pilot** with other processes, *list* and *palace*. The test runs only if the list learner's mean on *order* lies between 0.55 and 0.95, so that there is room to see a difference. If not, I change the length of study once, and say so.
+
+*My guesses:* the palace does **not** win. A list five times as often is hard to beat, and the places are the same in every process, so they say little more than the numbers do. I expect M1 and M2 to fail, and M3 to be a coin toss.
+
+*What it cannot say.* People remember places far better than lists, and that is why the method works for them. A language model has no such gift, or none that we know of. If the palace fails here, that does not show that it fails for people.

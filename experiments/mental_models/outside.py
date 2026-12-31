@@ -3,6 +3,8 @@
     python outside.py check            no model
     python outside.py read OUT         the reader of step 74 with up to three looks: new puzzles, then the public ones
     python outside.py plain OUT        Phi-4-mini itself, thinking step by step, on the public ones as they were published
+    python outside.py plain OUT clear  added after the results: the same with an explicit question and the advice to check each option as it is written
+    python outside.py plain OUT same   added after the results: the very text that the reader got, with its yes/no question
     python outside.py score OUT        no model
 The public puzzles: BIG-bench Hard, "logical deduction" (Suzgun et al. 2022, MIT licence), from the Hugging Face copy lukaemon/bbh, those of its
 750 in which every sentence compares two things. PUBLIC=folder holds the downloaded pages; `check` writes them to results75/public.jsonl.
@@ -123,14 +125,26 @@ def read(out):
     reader.go(out + ".read.jsonl", 16, lambda T: [dict(readings=r) for r in u.read(T)])
 
 
-def plain(out):
+def truth(p):
+    N = p["things"]
+    R = puzzles.reach(len(N), [(N.index(a), N.index(b)) for a, b in p["facts"]])
+    a, b = N.index(p["things"][0]), N.index(p["things"][1])                   # the question is always about the first two
+    return "yes" if R[a][b] else "no" if R[b][a] else "can't tell"
+
+
+def plain(out, way=""):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     M = "microsoft/Phi-4-mini-instruct"
     tok, m = AutoTokenizer.from_pretrained(M), AutoModelForCausalLM.from_pretrained(M, dtype=torch.bfloat16).eval()
     tok.padding_side = "left"
     U = load(FILE)[::60] if os.environ.get("SMOKE") else load(FILE)
-    asks = {j["p"]["text"]: j["p"]["published"] + "\n\nThink step by step. End with exactly this line:\nAnswer: (the letter of the right option)" for j in U}
+    end = "\n\nThink step by step. End with exactly this line:\nAnswer: (the letter of the right option)"
+    if way == "clear":
+        end = ("\n\nExactly one of these options is true. Which one? Think step by step: first work out the order, then check each option word for word as it is written above."
+               " End with exactly this line:\nAnswer: (the letter of the true option)")
+    from listener import THINK
+    asks = {j["p"]["text"]: j["p"]["text"] + THINK if way == "same" else j["p"]["published"] + end for j in U}
 
     def work(T):
         x = tok([tok.apply_chat_template([dict(role="user", content=asks[t])], tokenize=False, add_generation_prompt=True) for t in T], return_tensors="pt", padding=True, add_special_tokens=False)
@@ -138,7 +152,7 @@ def plain(out):
             o = m.generate(**x, max_new_tokens=450, do_sample=False, temperature=None, top_p=None, top_k=None, pad_token_id=tok.pad_token_id)[:, x["input_ids"].shape[1]:]
         return [dict(reply=tok.decode(z, skip_special_tokens=True)) for z in o]
     reader.sets = lambda: U
-    reader.go(out + ".plain.jsonl", 16, work)
+    reader.go(f"{out}.plain{way}.jsonl", 16, work)
 
 
 def letter(t, options):
@@ -190,6 +204,16 @@ def score(out):
             show("right", w[m]), show("fruit", w[~m])
             a, b, q = paired(ok[m], w[m])
             print(f"\n  T3 reading and imagining beats thinking in words: {a} against {b}, p = {q:.2g}: {'holds' if q < .05 else 'fails'}")
+            if os.path.exists(out + ".plainclear.jsonl"):
+                from listener import said
+                P = {r["id"]: letter(r["reply"], r["p"]["options"]) for r in load(out + ".plainclear.jsonl")}
+                w = np.array([P[r["id"]] == r["p"]["key"] for r in G])
+                print("  added later: clearer instructions:", end=" "), show("right", w[m]), show("fruit", w[~m]), print("against the reader", paired(ok[m], w[m]))
+                P = {r["id"]: said(r["reply"]) for r in load(out + ".plainsame.jsonl")}
+                w = np.array([P[r["id"]] == truth(r["p"]) for r in G])
+                e = np.array([ANSWER.get(PhantasiaLoop().think(scene_from(r["p"]["text"], r["readings"])).status) == truth(r["p"]) for r in G])
+                print("  added later: the reader's own yes/no question: in words", end=" "), show("right", w[m]), show("fruit", w[~m])
+                print("reader", end=" "), show("right", e[m]), show("fruit", e[~m]), print(paired(e[m], w[m]))
 
 
 if __name__ == "__main__":

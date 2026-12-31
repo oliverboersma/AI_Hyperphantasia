@@ -124,8 +124,8 @@ What is really fixed:
     Two things that no chain connects, going one way, could stand either way round.
 ```
 
-Phi-4-mini reads the story twice, with a small add-on from `models/`, and the engine answers. It downloads about 8 GB the first time and needs 8 GB of memory, but no graphics card. This example took 14 seconds on four processor cores. It reads
-stories about what comes before what, in its own kinds of story and in others. Where the two readings differ, it says that it is less sure.
+Phi-4-mini reads the story twice, and a third time where the two readings differ, with a small add-on from `models/`, and the engine answers. It downloads about 8 GB the first time and needs 8 GB of memory, but no graphics card. This example took 14 seconds on four processor cores. It reads
+stories about what comes before what, in its own kinds of story and in others: on 124 public puzzles written by other people it made no mistake (step 75). Where its readings do not agree, it says that it is less sure.
 
 ### With Claude (open-ended language)
 

@@ -1,0 +1,26 @@
+new puzzles
+  up to 2 looks, race  right 113/120 = 0.942 [0.88,0.98]; trusted 79, of those right 77; Brier 0.105
+  up to 2 looks, book  right 119/120 = 0.992 [0.95,1.00]; trusted 103, of those right 103; Brier 0.037
+  up to 2 looks, line  right 112/120 = 0.933 [0.87,0.97]; trusted 58, of those right 58; Brier 0.128
+  up to 2 looks, all: right 344/360 = 0.956 [0.93,0.97]; trusted 0.667, right when trusted 238/240 = 0.992, else 106/120
+  up to 3 looks, race  right 114/120 = 0.950 [0.89,0.98]; trusted 100, of those right 98; Brier 0.065
+  up to 3 looks, book  right 120/120 = 1.000 [0.97,1.00]; trusted 120, of those right 120; Brier 0.005
+  up to 3 looks, line  right 115/120 = 0.958 [0.91,0.99]; trusted 82, of those right 82; Brier 0.084
+  up to 3 looks, all: right 349/360 = 0.969 [0.95,0.98]; trusted 0.839, right when trusted 300/302 = 0.993, else 49/58
+  T1 trusted on 0.80 or more and right on 0.97 or more of those: holds
+public puzzles
+  up to 2 looks, birds right 29/29 = 1.000 [0.88,1.00]; trusted 11, of those right 11; Brier 0.151
+  up to 2 looks, cars  right 24/24 = 1.000 [0.86,1.00]; trusted 9, of those right 9; Brier 0.154
+  up to 2 looks, fruit right 32/35 = 0.914 [0.77,0.98]; trusted 20, of those right 20; Brier 0.137
+  up to 2 looks, golf  right 43/43 = 1.000 [0.92,1.00]; trusted 20, of those right 20; Brier 0.182
+  up to 2 looks, books right 28/28 = 1.000 [0.88,1.00]; trusted 14, of those right 14; Brier 0.083
+  up to 2 looks, all but fruit: right 124/124 = 1.000 [0.97,1.00]; trusted 0.435, right when trusted 54/54 = 1.000, else 70/70
+  up to 3 looks, birds right 29/29 = 1.000 [0.88,1.00]; trusted 29, of those right 29; Brier 0.008
+  up to 3 looks, cars  right 24/24 = 1.000 [0.86,1.00]; trusted 24, of those right 24; Brier 0.008
+  up to 3 looks, fruit right 28/35 = 0.800 [0.63,0.92]; trusted 32, of those right 28; Brier 0.107
+  up to 3 looks, golf  right 43/43 = 1.000 [0.92,1.00]; trusted 43, of those right 43; Brier 0.007
+  up to 3 looks, books right 28/28 = 1.000 [0.88,1.00]; trusted 28, of those right 28; Brier 0.007
+  up to 3 looks, all but fruit: right 124/124 = 1.000 [0.97,1.00]; trusted 1.000, right when trusted 124/124 = 1.000, else 0/0
+  T2 right on 0.90 or more: holds
+  the same model thinking in words: right 42/124 = 0.339 [0.26,0.43]; fruit 12/35 = 0.343 [0.19,0.52]; 
+  T3 reading and imagining beats thinking in words: 82 against 0, p = 2.1e-25: holds
