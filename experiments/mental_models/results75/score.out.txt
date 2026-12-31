@@ -24,3 +24,5 @@ public puzzles
   T2 right on 0.90 or more: holds
   the same model thinking in words: right 42/124 = 0.339 [0.26,0.43]; fruit 12/35 = 0.343 [0.19,0.52]; 
   T3 reading and imagining beats thinking in words: 82 against 0, p = 2.1e-25: holds
+  added later: clearer instructions: right 45/124 = 0.363 [0.28,0.45]; fruit 12/35 = 0.343 [0.19,0.52]; against the reader (79, 0, np.float64(1.6543612251060553e-24))
+  added later: the reader's own yes/no question: in words right 40/124 = 0.323 [0.24,0.41]; fruit 23/35 = 0.657 [0.48,0.81]; reader right 124/124 = 1.000 [0.97,1.00]; fruit 27/35 = 0.771 [0.60,0.90]; (84, 0, np.float64(5.169878828456423e-26))

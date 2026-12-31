@@ -10345,6 +10345,18 @@ If T1 holds, `--local` looks up to three times.
   yes/no question that the reader got.
 * **Prices,** which were only reported: 32 of 35 with two looks, but **28 with three**, and 4 of the wrong ones were trusted. The third look made it worse there. "More expensive" was turned round twice in a row, so the two wrong readings outvoted the right one. A vote helps against single slips, not against a sentence that is not understood.
 
+*The fairer versions (added after the results).* They change little:
+
+| Right on the 124 | Phi-4-mini thinking in words | The reader and the engine |
+|---|---|---|
+| as published: options, no question | 42 | 124 |
+| the options, with a clear question and the advice to check each one word for word | 45 | 124 |
+| the very text and yes/no question that the reader got | 40 | 124 |
+
+So it is not only the form. In most of the replies I read, the model works out the right order in a few lines and then goes wrong at the last step: it checks another place than the one asked about, or it writes "the purple book is to the right of the red book, not to the left" and then answers "can't tell".
+In its yes/no replies, 79 of 159 answers are "can't tell" where the text settles the matter. It can build the order, but it does not read the answer off it reliably. The engine does just that. A score this low made me suspect a fault in how the model runs here. Its position settings are loaded as its makers intended
+(checked against its own file). Whether running 16 puzzles at a time does harm is still to be checked.
+
 *My guesses:* T1 and T2 right. "Newer" and "older" gave no trouble. For T3 I expected a tie, because I had not seen that the form would trip the plain model.
 
 **What changed.** T1 holds, so `--local` looks up to three times. *Cost:* 31 minutes to read 519 puzzles, 15 for the plain model.

@@ -12,8 +12,8 @@ itself, and learn from where the first impression was wrong.
 > to answer at once (77% against 62%), but not the one trained to reason in words (85%). **Teaching it to check its drawing did not help.** On 480 new puzzles it got 71%, against 84% for words and 79% for drawing without checking. It
 > noticed 95% of its own wrong rows, and then mostly drew the same wrong row again. The working prototype below reasons with exact code, not with a language model.
 > **Splitting the work does help.** When the small model only *reads* and the exact engine *imagines*, 239 of 240 new puzzles with 12 things are right, and 90 of 90 with 20, against 201 and 61 for the best trained reasoner. At first
-> it misread new kinds of story. After 1,280 short lessons in reading only, it gets 234 of 240 right in two kinds that no lesson had, against 158 before and 141 for the trained reasoner. Try it with `--local`.
-> See steps 66 to 68, 71 and 74 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
+> it misread new kinds of story. After 1,280 short lessons in reading only, it gets 234 of 240 right in two kinds that no lesson had, against 158 before and 141 for the trained reasoner. On 124 public puzzles written by other people it makes no mistake, where the same model thinking in words gets 45 at best. Try it with `--local`.
+> See steps 66 to 68, 71, 74 and 75 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
 
 * **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the idea, the reasoning loop,
   the signal bus, self-attunement, communication, the memory palace, the path to a native
