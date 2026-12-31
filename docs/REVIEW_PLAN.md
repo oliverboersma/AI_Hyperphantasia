@@ -10268,3 +10268,21 @@ that the listener can listen. My guesses on C1 and C2 were wrong. The third, tha
 **A second test, fixed before its run.** The listener is Phi-4-mini, which thinks best in words (57% in step 66), and it now thinks step by step before it answers. New rows (seeds 7203 and 7204), three versions: *twice*, *old*, *fixed*. C1 and C2 as before, Holm over the two.
 * **First it must show that it can listen:** on 36 other rows, at least 45% right over the three versions together. If not, the test does not run and the question stays open.
 * *My guesses:* it passes that check. C1 holds. C2 is a coin toss.
+
+## 74. Teach the reader more ways to say it *(fixed before the run)*
+
+**Why.** Step 71 showed that the engine does not fail, the reading does, and only in wording that no lesson had. The lessons knew two ways of telling a story. If a small model learns *many*, does it then read a kind that it has never seen? If so, the better reasoning of step 71 is not tied to a few sentences.
+
+**The lessons** (`experiments/mental_models/wide.py`): 1,280 stories of six kinds (things in a row, events of a day, buildings along a road, wagons of a train, jobs on a list, towns along a river), 4 to 8 things, 41 sentence forms. Only the reading is taught: the facts, then stop. Training goes on from step 67's picture pupil, 160 steps.
+
+**The second look.** One reader now reads twice, the second time with the facts told in reverse order. Two add-ons are no longer needed.
+
+**The test:** 360 new puzzles. *race* (runners of a race) and *book* (chapters of a book): 120 each with 8 things, two kinds that share no sentence and no thing with the lessons. *row:* 120 with 12 things, the old kind, to see that nothing was lost. The same puzzles go to the system as shipped in step 71 and to the words pupil.
+* **W1:** on the new kinds, the new reader is right more often than the shipped system. **W2:** and more often than the words pupil. One-sided paired tests, Holm over the two.
+* **W3:** on row it stays at 0.95 or more.
+* **W4:** on the new kinds, the two readings agree on at least 80%, and at least 97% of those are right. This is the bar for "knows when it is wrong" that step 71 missed.
+* If W1 and W3 hold, the new reader becomes the one that `--local` uses.
+
+*My guesses:* W1, W2 and W3 hold, with 90% to 95% on the new kinds. W4 is a coin toss: a sentence that is read the wrong way round once is likely to be read so twice, whatever its place in the story.
+
+*What it cannot say.* I wrote the sentences of the lessons and of the test, so they may be more alike than two people's would be. All of them say that one thing comes before another.

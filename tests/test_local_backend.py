@@ -2,7 +2,7 @@
 import pytest
 
 from hyperphantasia import PhantasiaLoop, Status
-from hyperphantasia.backends.local import scene_from
+from hyperphantasia.backends.local import scene_from, sentences, turned
 
 STORY = ("Some people wait in one line. The first in the line is served first. Ben stands behind Ana. Ben is closer to the front of the line than Cleo. "
          "Dora is served later than Ana. Is Ana in front of Cleo?")
@@ -38,3 +38,9 @@ def test_the_question_can_be_asked_the_other_way_round():
 
 def test_one_reading_alone_works_too():
     assert think(GOOD).status is Status.NECESSARY
+
+
+def test_a_second_look_keeps_the_story_and_reverses_its_facts():
+    t = turned(STORY, GOOD)
+    assert sorted(t.split(". ")) != t.split(". ") and set(sentences(t)) == set(sentences(STORY))
+    assert t.startswith("Some people wait in one line. The first in the line is served first. Dora") and t.endswith(sentences(STORY)[-1])

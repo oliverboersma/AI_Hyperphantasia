@@ -41,6 +41,16 @@ def facts_of(reply: str) -> list[tuple[str, str]]:
     return list(dict.fromkeys((a.lower(), b.lower()) for a, b in FACT.findall(head)))
 
 
+def turned(text: str, reply: str) -> str:
+    """The same story with its facts told in reverse order, for a second look by the same reader."""
+    S, things = sentences(text), {x for f in facts_of(reply) for x in f}
+    at = [i for i, s in enumerate(S) if len(things & words_of(s)) >= 2 and not s.endswith("?")]
+    T = list(S)
+    for i, j in zip(at, reversed(at)):
+        T[i] = S[j]
+    return " ".join(T)
+
+
 def left_out(text: str, facts: list[tuple[str, str]]) -> list[str]:
     """Statements that name two known things but have no fact, or a fact without a statement of its own."""
     things = {x for f in facts for x in f}
@@ -90,14 +100,16 @@ def scene_from(text: str, replies: list[str]) -> Scene:
 class LocalBackend:
     """Two trained readings of one story by a small local model."""
 
-    def __init__(self, addons: tuple[str, ...] = ("reader_a.pt", "reader_b.pt"), folder: str | Path = ADDONS):
+    def __init__(self, addons: tuple[str, ...] = ("reader_a.pt", "reader_b.pt"), folder: str | Path = ADDONS,
+                 twice: bool = False):
+        self.twice = twice  # one reader looks twice, the second time at the facts in reverse order
         import torch
         from peft import LoraConfig, get_peft_model
         from transformers import AutoModelForCausalLM, AutoTokenizer
         self.torch, self.tok = torch, AutoTokenizer.from_pretrained(MODEL)
         self.tok.padding_side = "left"
         cfg = lambda: LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, target_modules=["qkv_proj", "o_proj"])
-        self.names = [Path(a).stem for a in addons]
+        self.names = [Path(a).stem.replace(".", "_") for a in addons]
         self.m = get_peft_model(AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16), cfg(), adapter_name=self.names[0])
         for n in self.names[1:]:
             self.m.add_adapter(n, cfg())
@@ -114,7 +126,14 @@ class LocalBackend:
         self.m.eval()
 
     def read(self, texts: list[str], room: int = 400) -> list[list[str]]:
-        """Each text read once by each reader; a reader stops when it has named the first row."""
+        """Two readings of each text: by two readers, or by one that looks twice."""
+        if self.twice:
+            first = self._read(texts, self.names[0], room)
+            return [list(r) for r in zip(first, self._read([turned(t, r) for t, r in zip(texts, first)], self.names[0], room))]
+        return [list(r) for r in zip(*(self._read(texts, n, room) for n in self.names))]
+
+    def _read(self, texts: list[str], name: str, room: int) -> list[str]:
+        """A reader stops when it has named the first row."""
         from transformers import StoppingCriteria
         tok, torch = self.tok, self.torch
 
@@ -124,14 +143,12 @@ class LocalBackend:
 
         chat = [tok.apply_chat_template([dict(role="user", content=t)], tokenize=False, add_generation_prompt=True) for t in texts]
         x = tok(chat, return_tensors="pt", padding=True, add_special_tokens=False)
-        start, out = x["input_ids"].shape[1], []
-        for n in self.names:
-            self.m.set_adapter(n)
-            with torch.no_grad():
-                o = self.m.generate(**x, max_new_tokens=room, do_sample=False, temperature=None, top_p=None, top_k=None,
-                                    pad_token_id=tok.pad_token_id, stopping_criteria=[Enough()])
-            out.append([tok.decode(r[start:], skip_special_tokens=True) for r in o])
-        return [list(r) for r in zip(*out)]
+        start = x["input_ids"].shape[1]
+        self.m.set_adapter(name)
+        with torch.no_grad():
+            o = self.m.generate(**x, max_new_tokens=room, do_sample=False, temperature=None, top_p=None, top_k=None,
+                                pad_token_id=tok.pad_token_id, stopping_criteria=[Enough()])
+        return [tok.decode(r[start:], skip_special_tokens=True) for r in o]
 
     def envision(self, text: str) -> Scene:
         return scene_from(text, self.read([text])[0])
