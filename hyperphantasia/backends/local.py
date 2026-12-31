@@ -106,11 +106,15 @@ def scene_from(text: str, replies: list[str]) -> Scene:
             scene.parse_confidence = OUTVOTED
             return scene
     things = {x for f in R[k] for x in f}
-    scene = Scene("spatial", extras={"row": True, "readings": R, "chosen": R[k], "agree": same and not H[k]}, title=text[:80])
+    scene = Scene("spatial", extras={"row": True, "order": True, "readings": R, "chosen": R[k], "agree": same and not H[k]}, title=text[:80])
     told = sentences(text)
     for a, b in R[k]:
         scene.add("left_of", scene.entity(a), scene.entity(b),
                   source=next((s for s in told if {a, b} <= set(named(s, things)) and not s.endswith("?")), f"{a} < {b}"))
+    for x in things:  # names keep their capital letter
+        seen = re.findall(rf"\b{x}\b", text, re.I)
+        if seen and all(w[0].isupper() for w in seen):
+            scene.entities[scene.entity(x)] = seen[0]
     scene.unparsed = H[k] + sorted(f"readings differ on: {a} < {b}" for a, b in set().union(*R) - set.intersection(*map(set, R)))
     if Q[k]:
         scene.query = Query("left_of", tuple(scene.entity(x) for x in Q[k]), next(s for s in reversed(told) if s.endswith("?")))

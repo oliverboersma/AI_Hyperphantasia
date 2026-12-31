@@ -113,11 +113,19 @@ pip install -e ".[local]"
 ```
 
 ```bash
-python -m hyperphantasia "Some things stand in one row. The ring stands further right than the book. You see the ball before you see the book. Is the ball further left than the ring?" --local
+python -m hyperphantasia "Some people queue for a ferry. Mia got there well before Tom. Tom was already waiting when Zoe turned up. Raj arrived later than Mia. Did Mia arrive before Zoe?" --local
 ```
 
-Phi-4-mini reads the story twice, with a small add-on from `models/`, and the engine answers. It downloads about 8 GB the first time, needs about 8 GB of memory and no graphics card. It reads stories about what comes before what. Where
-the two readings differ, it says that it is less sure.
+```
+Yes. In every arrangement the premises allow, Mia comes before Zoe.
+...
+What is really fixed:
+    first to last: Mia  <  Tom  <  Zoe; Mia  <  Raj
+    Two things that no chain connects, going one way, could stand either way round.
+```
+
+Phi-4-mini reads the story twice, with a small add-on from `models/`, and the engine answers. It downloads about 8 GB the first time and needs 8 GB of memory, but no graphics card. This example took 14 seconds on four processor cores. It reads
+stories about what comes before what, in its own kinds of story and in others. Where the two readings differ, it says that it is less sure.
 
 ### With Claude (open-ended language)
 

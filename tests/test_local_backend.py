@@ -65,3 +65,8 @@ def test_a_third_look_settles_a_single_slip():
 def test_each_look_has_the_facts_in_another_order():
     looks = [STORY, turned(STORY, GOOD), turned(STORY, GOOD, 3)]
     assert len(set(looks)) == 3 and len({tuple(sorted(sentences(t))) for t in looks}) == 1
+
+
+def test_the_answer_speaks_of_before_and_keeps_names_as_written():
+    say = think(GOOD, GOOD).explanation
+    assert "Ana comes before Cleo" in say and "first to last: Ana  <  Ben  <  Cleo" in say and "left" not in say

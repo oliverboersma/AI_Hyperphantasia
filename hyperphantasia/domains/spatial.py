@@ -540,7 +540,8 @@ class SpatialDomain(Domain):
         status, witness, counter = self._space_status(im)
         a = scene.label(q.args[0])
         rest = " and ".join(scene.label(x) for x in q.args[1:])
-        claim = f"{a} {PHRASE[q.kind]} {rest}"
+        # a story about time or rank is told as one: "comes before", not "is left of"
+        claim = f"{a} {'comes before' if scene.extras.get('order') and q.kind == 'left_of' else PHRASE[q.kind]} {rest}"
         text = {
             Status.NECESSARY: f"Yes. In every arrangement the premises allow, {claim}.",
             Status.IMPOSSIBLE: f"No. In no arrangement the premises allow is it true that {claim}.",
@@ -614,7 +615,7 @@ class SpatialDomain(Domain):
             said = {e for c in chains for e in c}
             chains += [[e] for e in heads if e not in said and len(group[e]) > 1]
             if chains:
-                out.append(("left to right: " if axis == "x" else "bottom to top: ") + "; ".join("  <  ".join(map(name, c)) for c in chains))
+                out.append(("first to last: " if scene.extras.get("order") else "left to right: " if axis == "x" else "bottom to top: ") + "; ".join("  <  ".join(map(name, c)) for c in chains))
         if not out:
             return ""
         rest = ("Two things that no chain connects, going one way, could stand either way round." if loose
