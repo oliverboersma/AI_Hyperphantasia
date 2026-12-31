@@ -116,7 +116,7 @@ def train(out):
 
 
 def read(out, new):
-    u = LocalBackend(addons=(f"{out}.wide.pt",), folder="/", twice=True) if int(new) else LocalBackend(addons=("reader_a.pt", "reader_b.pt"), twice=False)
+    u = LocalBackend(addons=(f"{out}.wide.pt",), folder="/", looks=2) if int(new) else LocalBackend(addons=("reader_a.pt", "reader_b.pt"))
     go(f"{out}.{'new' if int(new) else 'old'}.jsonl", 16, lambda T: [dict(readings=r) for r in u.read(T)])
 
 

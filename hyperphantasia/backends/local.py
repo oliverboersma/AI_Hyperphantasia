@@ -1,11 +1,11 @@
 """Perception by a small open model on your own machine (Phi-4-mini, 3.8 billion weights, no GPU needed).
 
-The model only reads. Two add-ons, trained in steps 67 and 68 on puzzles about things in a row, each turn a story into a
-list of facts, "earlier thing < later thing". The engine then does the imagining. In step 68's saved replies the model's
-own answers were right on 71 to 84 of 100 puzzles, and the engine's answers from its facts on 95 to 99.
+The model only reads. An add-on, trained in step 74 on six kinds of story, turns a story into a list of facts, "earlier
+thing < later thing". The engine then does the imagining. On two kinds of story that no lesson had, this gave the right
+answer to 234 of 240 puzzles; the best pupil that was trained to reason in words got 141.
 
-Two readings are made so that the system can notice its own misreadings: where they differ, or a sentence is left out,
-the scene gets a hole and the confidence drops.
+The story is read twice, the second time with its facts in reverse order, so that the system can notice its own
+misreadings: where the readings differ, or a sentence is left out, the scene gets a hole and the confidence drops.
 
 It knows one kind of story: things that come before or after each other (in a row, a day, a line). For anything else use
 OfflineBackend or ClaudeBackend.  Needs: pip install -e ".[local]"
@@ -22,13 +22,25 @@ from ..scene import Query, Scene
 
 MODEL = "microsoft/Phi-4-mini-instruct"
 ADDONS = Path(os.environ.get("HYPERPHANTASIA_READERS", Path(__file__).resolve().parents[2] / "models"))
-FACT = re.compile(r"^(?:the )?([a-z]+) < (?:the )?([a-z]+)\s*$", re.I | re.M)
+FACT = re.compile(r"^(?:the )?([a-z]+(?: [a-z]+)*) < (?:the )?([a-z]+(?: [a-z]+)*)\s*$", re.I | re.M)
 FIRST = re.compile(r"^Row 1, (?:the )?([a-z]+) as ", re.I | re.M)
-AGREED, SETTLED, UNSURE = 0.97, 0.6, 0.4
+AGREED, OUTVOTED, SETTLED, UNSURE = 0.97, 0.9, 0.6, 0.4
 
 
 def words_of(sentence: str) -> set[str]:
     return set(re.findall(r"[a-z]+", sentence.lower()))
+
+
+def named(sentence: str, things) -> list[str]:
+    """The things that a sentence names, in its order. A name may have several words ("blue jay")."""
+    s = " " + " ".join(re.findall(r"[a-z]+", sentence.lower())) + " "
+    at = {}
+    for t in sorted(things, key=len, reverse=True):  # "blue jay" before "jay"
+        i = s.find(f" {t} ")
+        if i >= 0:
+            at[t] = i
+            s = s.replace(f" {t} ", " " + "." * len(t) + " ")
+    return sorted(at, key=at.get)
 
 
 def sentences(text: str) -> list[str]:
@@ -41,12 +53,14 @@ def facts_of(reply: str) -> list[tuple[str, str]]:
     return list(dict.fromkeys((a.lower(), b.lower()) for a, b in FACT.findall(head)))
 
 
-def turned(text: str, reply: str) -> str:
-    """The same story with its facts told in reverse order, for a second look by the same reader."""
+def turned(text: str, reply: str, look: int = 2) -> str:
+    """The same story with its facts in another order, for another look by the same reader.
+
+    The second look has them in reverse order, the third has every other fact first and then the rest."""
     S, things = sentences(text), {x for f in facts_of(reply) for x in f}
-    at = [i for i, s in enumerate(S) if len(things & words_of(s)) >= 2 and not s.endswith("?")]
+    at = [i for i, s in enumerate(S) if len(named(s, things)) >= 2 and not s.endswith("?")]
     T = list(S)
-    for i, j in zip(at, reversed(at)):
+    for i, j in zip(at, at[::-1] if look == 2 else at[::2] + at[1::2]):
         T[i] = S[j]
     return " ".join(T)
 
@@ -55,10 +69,10 @@ def left_out(text: str, facts: list[tuple[str, str]]) -> list[str]:
     """Statements that name two known things but have no fact, or a fact without a statement of its own."""
     things = {x for f in facts for x in f}
     told = [s for s in sentences(text) if not s.endswith("?")]
-    holes = [s for s in told if len(things & words_of(s)) >= 2 and not any(set(f) <= words_of(s) for f in facts)]
+    holes = [s for s in told if len(named(s, things)) >= 2 and not any(set(f) <= set(named(s, things)) for f in facts)]
     # one known thing and nothing for it to stand next to: the other thing was missed. None at all: the sentence sets the scene.
-    holes += [s for s in told if len(things & words_of(s)) == 1]
-    holes += [f"{a} < {b}" for a, b in facts if not any({a, b} <= words_of(s) for s in told)]
+    holes += [s for s in told if len(named(s, things)) == 1]
+    holes += [f"{a} < {b}" for a, b in facts if not any({a, b} <= set(named(s, things)) for s in told)]
     return holes
 
 
@@ -66,7 +80,7 @@ def asked(text: str, facts: list[tuple[str, str]]) -> tuple[str, str] | None:
     """The two things the question is about, the one asked to be earlier first."""
     q = next((s for s in reversed(sentences(text)) if s.endswith("?")), "")
     things = {x for f in facts for x in f}
-    two = list(dict.fromkeys(w for w in re.findall(r"[a-z]+", q.lower()) if w in things))
+    two = named(q, things)
     if words_of(q) & {"right", "later", "after", "behind"}:
         two.reverse()
     return (two[0], two[1]) if len(two) == 2 else None
@@ -84,11 +98,19 @@ def scene_from(text: str, replies: list[str]) -> Scene:
     Q = [asked(text, f) for f in R]
     k = min(range(len(R)), key=lambda i: (len(H[i]) + (Q[i] is None), i))
     same = all(set(f) == set(R[0]) and q == Q[0] for f, q in zip(R, Q))
-    scene = Scene("spatial", extras={"row": True, "readings": R, "agree": same and not H[k]}, title=text[:80])
+    if len(R) == 3:  # a third look was needed: two clean readings that say the same outvote the other one
+        won = next((i for i in range(3) for j in range(i + 1, 3) if not H[i] and not H[j] and Q[i] is not None and (set(R[i]), Q[i]) == (set(R[j]), Q[j])), None)
+        if won is not None:
+            scene = scene_from(text, [replies[won]])
+            scene.extras.update(readings=R, agree=True, outvoted=True)
+            scene.parse_confidence = OUTVOTED
+            return scene
+    things = {x for f in R[k] for x in f}
+    scene = Scene("spatial", extras={"row": True, "readings": R, "chosen": R[k], "agree": same and not H[k]}, title=text[:80])
     told = sentences(text)
     for a, b in R[k]:
         scene.add("left_of", scene.entity(a), scene.entity(b),
-                  source=next((s for s in told if {a, b} <= words_of(s) and not s.endswith("?")), f"{a} < {b}"))
+                  source=next((s for s in told if {a, b} <= set(named(s, things)) and not s.endswith("?")), f"{a} < {b}"))
     scene.unparsed = H[k] + sorted(f"readings differ on: {a} < {b}" for a, b in set().union(*R) - set.intersection(*map(set, R)))
     if Q[k]:
         scene.query = Query("left_of", tuple(scene.entity(x) for x in Q[k]), next(s for s in reversed(told) if s.endswith("?")))
@@ -98,11 +120,11 @@ def scene_from(text: str, replies: list[str]) -> Scene:
 
 
 class LocalBackend:
-    """Two trained readings of one story by a small local model."""
+    """Two readings of one story by a small local model with a trained add-on (or with two, one reading each)."""
 
-    def __init__(self, addons: tuple[str, ...] = ("reader_a.pt", "reader_b.pt"), folder: str | Path = ADDONS,
-                 twice: bool = False):
-        self.twice = twice  # one reader looks twice, the second time at the facts in reverse order
+    def __init__(self, addons: tuple[str, ...] = ("reader_c.pt",), folder: str | Path = ADDONS,
+                 looks: int = 2):
+        self.looks = looks  # with one add-on: how often it may look. The third look is taken only where the first two do not agree
         import torch
         from peft import LoraConfig, get_peft_model
         from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -126,11 +148,17 @@ class LocalBackend:
         self.m.eval()
 
     def read(self, texts: list[str], room: int = 400) -> list[list[str]]:
-        """Two readings of each text: by two readers, or by one that looks twice."""
-        if self.twice:
-            first = self._read(texts, self.names[0], room)
-            return [list(r) for r in zip(first, self._read([turned(t, r) for t, r in zip(texts, first)], self.names[0], room))]
-        return [list(r) for r in zip(*(self._read(texts, n, room) for n in self.names))]
+        """The readings of each text: one by each reader, or two or three by a single one."""
+        if len(self.names) > 1:
+            return [list(r) for r in zip(*(self._read(texts, n, room) for n in self.names))]
+        one = self.names[0]
+        R = [[r] for r in self._read(texts, one, room)]
+        for look in range(2, self.looks + 1):
+            I = [i for i, r in enumerate(R) if look == 2 or not scene_from(texts[i], r).extras["agree"]]
+            if I:
+                for i, r in zip(I, self._read([turned(texts[i], R[i][0], look) for i in I], one, room)):
+                    R[i].append(r)
+        return R
 
     def _read(self, texts: list[str], name: str, room: int) -> list[str]:
         """A reader stops when it has named the first row."""

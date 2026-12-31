@@ -1,7 +1,7 @@
 """Step 71 of docs/REVIEW_PLAN.md: a small model reads, exact code imagines. Does that beat the best trained reasoner, and does it know when it is wrong?
 
     python reader.py check          no model: the puzzles are new, and their key is right
-    python reader.py read OUT       the whole system (LocalBackend and the engine), as shipped
+    python reader.py read OUT       the whole system (LocalBackend and the engine), as shipped in step 71
     python reader.py words OUT      step 68's words pupil on the same puzzles (its add-on: WORDS=path)
     python reader.py score OUT      no model
 Every stage saves after each batch and resumes. Replies are greedy.
@@ -69,7 +69,7 @@ def go(f, size, work):
 
 def read(out):
     from hyperphantasia.backends.local import LocalBackend
-    u = LocalBackend()
+    u = LocalBackend(addons=("reader_a.pt", "reader_b.pt"))
     go(out + ".read.jsonl", 16, lambda T: [dict(readings=r) for r in u.read(T)])
 
 

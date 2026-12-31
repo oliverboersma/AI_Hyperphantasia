@@ -11,9 +11,9 @@ itself, and learn from where the first impression was wrong.
 > difference. **Training changes part of this.** After 1,920 lessons, Phi-4-mini reasons from its own drawings: change the drawing and the answer follows in 68 of 90 cases. It then beats the same model trained
 > to answer at once (77% against 62%), but not the one trained to reason in words (85%). **Teaching it to check its drawing did not help.** On 480 new puzzles it got 71%, against 84% for words and 79% for drawing without checking. It
 > noticed 95% of its own wrong rows, and then mostly drew the same wrong row again. The working prototype below reasons with exact code, not with a language model.
-> **Splitting the work does help.** When the small model only *reads* and the exact engine *imagines*, 239 of 240 new puzzles with 12 things are right, and 90 of 90 with 20, against 201 and 61 for the best trained reasoner. In a kind of story it
-> never learned to read, there is no gain (76% each). Try it with `--local`.
-> See steps 66 to 68 and 71 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
+> **Splitting the work does help.** When the small model only *reads* and the exact engine *imagines*, 239 of 240 new puzzles with 12 things are right, and 90 of 90 with 20, against 201 and 61 for the best trained reasoner. At first
+> it misread new kinds of story. After 1,280 short lessons in reading only, it gets 234 of 240 right in two kinds that no lesson had, against 158 before and 141 for the trained reasoner. Try it with `--local`.
+> See steps 66 to 68, 71 and 74 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
 
 * **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the idea, the reasoning loop,
   the signal bus, self-attunement, communication, the memory palace, the path to a native
@@ -116,7 +116,7 @@ pip install -e ".[local]"
 python -m hyperphantasia "Some things stand in one row. The ring stands further right than the book. You see the ball before you see the book. Is the ball further left than the ring?" --local
 ```
 
-Phi-4-mini reads the story twice, with two small add-ons from `models/`, and the engine answers. It downloads about 8 GB the first time, needs about 8 GB of memory and no graphics card. It reads stories about what comes before what. Where
+Phi-4-mini reads the story twice, with a small add-on from `models/`, and the engine answers. It downloads about 8 GB the first time, needs about 8 GB of memory and no graphics card. It reads stories about what comes before what. Where
 the two readings differ, it says that it is less sure.
 
 ### With Claude (open-ended language)

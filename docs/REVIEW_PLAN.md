@@ -10286,3 +10286,45 @@ that the listener can listen. My guesses on C1 and C2 were wrong. The third, tha
 *My guesses:* W1, W2 and W3 hold, with 90% to 95% on the new kinds. W4 is a coin toss: a sentence that is read the wrong way round once is likely to be read so twice, whatever its place in the story.
 
 *What it cannot say.* I wrote the sentences of the lessons and of the test, so they may be more alike than two people's would be. All of them say that one thing comes before another.
+
+### What came out
+
+| Right | *race* (new kind) | *book* (new kind) | *row*, 12 things (old kind) |
+|---|---|---|---|
+| **the new reader and the engine** | **115 of 120** | **119 of 120** | **120 of 120** |
+| the system as shipped in step 71 | 70 | 88 | 120 |
+| the words pupil | 67 | 74 | 94 |
+
+* **W1 holds:** 77 puzzles only the new reader gets right, 1 only the old one (p = 2.6e-22). **W2 holds:** 94 against 1 (p = 2.4e-27). **W3 holds:** nothing was lost.
+* **W4 fails, narrowly.** The two readings agree on 188 of 240 (78.3%; 80% was required). Of those, 186 are right (98.9%; 97% was required).
+* So 1,280 short lessons in *reading* were enough for kinds of story that no lesson had. The weak spot that step 71 found was a matter of wording, and it could be taught.
+
+*My guesses:* W1 to W3 right. I expected 90% to 95% on the new kinds; it was 97.5%. The coin toss W4 came down on the wrong side.
+
+*Seen after the results* (`results74/look.out.txt`, scored by separate code without the engine):
+* The first look alone gets 231 of 240 right, both together 234. The lessons bring the gain, and the second look mostly brings the doubt.
+* The worst sentence form is "When X finished, Y was still running", turned round in 14 of 322 readings. The old reader turned round "X got a better place than Y" in 210 of 336.
+* Where the two readings differ (52 puzzles), exactly one of them is free of mistakes in 43. My reason for calling W4 a coin toss was that a sentence misread once would be misread twice. That is mostly not so: they are single slips. A third look should settle many of them, and step 75 tests that.
+
+*What to keep in mind.* The words pupil had no lessons in the wider wording, so W2 compares two systems, not two ways of thinking with equal lessons. On *row*, which both had learned, it is 120 against 94. A trial run used 8 of the 360 puzzles before the full run; without its 6 from the new kinds it is 228, 154 and 141 of 234.
+
+**What changed.** W1 and W3 hold, so `--local` now uses this reader (`models/reader_c.pt`), alone and with two looks. *Cost:* 32 minutes of training, 80 minutes for the test.
+
+## 75. A third look, and puzzles that somebody else wrote *(fixed before the run)*
+
+**Why.** Two things are open after step 74. The system doubts itself too often. And I wrote the sentences of both the lessons and the tests, so perhaps it reads *me* well, and nobody else.
+
+**The third look.** Only where the first two readings do not agree, the reader looks once more, with every other fact first and then the rest. If two flawless readings say the same, they outvote the other one, with 0.90 as stated confidence (0.97 where the first two agree). A flawless reading leaves out no sentence and does not contradict itself.
+
+**Test one:** 360 new puzzles with 8 things: *race* and *book* with new drawings, and *line* (people waiting in a line), step 71's failed kind. I wrote step 74's lessons after I had seen the *line* results, so *line* is not as fresh as the other two.
+* **T1:** the system trusts its reading on at least 80%, and at least 97% of those are right.
+
+**Test two:** 159 public puzzles, "logical deduction" from BIG-bench Hard: all of its 750 in which every sentence compares two things. They are about golfers, birds, books, old cars and fruit prices, mostly with three things. Their sentences ("Amy finished below Ana") are not mine. The reader gets the story as published. I add only a question at the end, in the story's own words, because the reader expects one. The published answer counts: exactly one option must follow from the facts that were read. My table of what each sentence says gives the published answer on 159 of 159. If every fact is turned round, 52 still come out right, so that is what reading backwards would score.
+* **T2:** right on at least 90% of the 124 puzzles that are not about prices. A price has no "before", so those 35 are only reported.
+* **T3:** on the same 124, more often right than Phi-4-mini itself, thinking step by step about the puzzle as published. One-sided paired test.
+
+*My guesses:* T1 holds (two in three). T2 holds, with "newer" and "older" the likeliest to go wrong. T3 probably fails: three things are easy, so the plain model may do about as well. That would be no surprise, since the gain so far grows with the number of things.
+
+*What it cannot say.* The public puzzles are small and their wording is plain. They test the reading of other people's sentences, not hard reasoning. Phi-4-mini may have seen them in its training, which would help it in T3.
+
+If T1 holds, `--local` looks up to three times.

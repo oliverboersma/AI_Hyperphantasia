@@ -44,3 +44,24 @@ def test_a_second_look_keeps_the_story_and_reverses_its_facts():
     t = turned(STORY, GOOD)
     assert sorted(t.split(". ")) != t.split(". ") and set(sentences(t)) == set(sentences(STORY))
     assert t.startswith("Some people wait in one line. The first in the line is served first. Dora") and t.endswith(sentences(STORY)[-1])
+
+
+def test_a_thing_can_have_a_name_of_several_words():
+    story = "Three birds sit on a branch: a blue jay, a jay and a crow. The jay is to the left of the blue jay. The blue jay is to the left of the crow. Is the crow to the right of the jay?"
+    good = "Facts:\njay < blue jay\nblue jay < crow\nRow 1, jay as far left as it can go:"
+    r = think(good, good, story=story)
+    assert r.status is Status.NECESSARY and r.confidence > 0.9 and not r.scene.unparsed
+
+
+def test_a_third_look_settles_a_single_slip():
+    slip = GOOD.replace("ana < ben", "ben < ana")
+    for trio in ((slip, GOOD, GOOD), (GOOD, slip, GOOD), (GOOD, slip.replace("ben < cleo\n", ""), GOOD)):
+        r = think(*trio)
+        assert r.status is Status.NECESSARY and 0.6 < r.confidence <= 0.9 and not r.scene.unparsed
+    third = think(slip, GOOD, GOOD.replace("ana < dora", "dora < ana"))
+    assert third.confidence <= 0.6 and third.scene.unparsed
+
+
+def test_each_look_has_the_facts_in_another_order():
+    looks = [STORY, turned(STORY, GOOD), turned(STORY, GOOD, 3)]
+    assert len(set(looks)) == 3 and len({tuple(sorted(sentences(t))) for t in looks}) == 1
