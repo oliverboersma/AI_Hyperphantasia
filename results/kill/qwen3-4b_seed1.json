@@ -763,5 +763,47 @@
    "C": "forest",
    "wrote": "Alice continues to watch as the construction site around her becomes more chaotic with the relentless progress of the bulldozer and the growing stack of mortar sacks."
   }
- ]
+ ],
+ "one layer": {
+  "2": {
+   "edit": 0.07142857142857142,
+   "random": 0.014285714285714285
+  },
+  "6": {
+   "edit": 0.05714285714285714,
+   "random": 0.014285714285714285
+  },
+  "10": {
+   "edit": 0.4,
+   "random": 0.0
+  },
+  "14": {
+   "edit": 0.6428571428571429,
+   "random": 0.02857142857142857
+  },
+  "18": {
+   "edit": 0.11428571428571428,
+   "random": 0.014285714285714285
+  },
+  "22": {
+   "edit": 0.0,
+   "random": 0.0
+  },
+  "26": {
+   "edit": 0.014285714285714285,
+   "random": 0.0
+  },
+  "30": {
+   "edit": 0.0,
+   "random": 0.0
+  }
+ },
+ "no shared words": {
+  "kept": 46,
+  "of": 300,
+  "layer 0": 0.32608695652173914,
+  "layer 12": 0.9565217391304348,
+  "layer 30": 1.0
+ },
+ "edit on the other person's clues: target says C": 0.014285714285714285
 }
