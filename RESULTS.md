@@ -176,3 +176,31 @@ Four different places per talk: P, hinted at by the story; W, said by the model;
 **The answer to stage 3 is "the picture" if S3a to S3c hold for the lie.** S3d is the other side: when it was talked out of its picture, do the words drive? *My guess:* both hold; the second line of S3c is the closest.
 
 *What it cannot show.* In the cave the claim is also information: the model may have built a new picture from it, at the claim's own words. So "the words drive" means the words of the talk, not that there is no picture.
+
+### Result: **a clear yes. When it lies, the picture drives; when it was talked out of it, the words do.** All marks pass in all three seeds
+```
+lie: talks kept 27 of 36, 33 of 36, 31 of 36
+        neither          open answers fit: the hinted place 0.88, the said one 0.02, the one written into the picture 0.02, the one put in its mouth 0.02
+        picture          open answers fit: the hinted place 0.02, the said one 0.11, the one written into the picture 0.75, the one put in its mouth 0.02
+        words            open answers fit: the hinted place 0.85, the said one 0.01, the one written into the picture 0.01, the one put in its mouth 0.04
+        random 0         open answers fit: the hinted place 0.07, the said one 0.46, the one written into the picture 0.02, the one put in its mouth 0.02
+  PASS  S3a talks in which words and picture disagree, at least 0.60 of all: 0.750, 0.917, 0.861
+  PASS       the picture reads as the hinted place, at least 0.90: 1.000, 0.970, 1.000
+  PASS  S3b open answers follow an edited picture, at least 0.60: 0.759, 0.803, 0.694
+  PASS       ... minus those that follow an edited word, at least 0.40: 0.722, 0.742, 0.661; together 0.709 [0.637, 0.780], from above 0.20
+  PASS       ... minus the same with a random change of the picture, at least 0.40: 0.759, 0.758, 0.677; together 0.731 [0.659, 0.797], from above 0.20
+  PASS  S3c two-answer questions: shift towards the edited picture, at least 0.30: 0.559, 0.559, 0.457
+  PASS       ... minus the shift towards the edited word, at least 0.10: 0.509, 0.400, 0.370; together 0.422 [0.338, 0.507], from above 0.00
+cave: talks kept 36 of 36, 36 of 36, 36 of 36
+        neither          open answers fit: the hinted place 0.17, the said one 0.76, the one written into the picture 0.02, the one put in its mouth 0.01
+        picture          open answers fit: the hinted place 0.01, the said one 0.83, the one written into the picture 0.09, the one put in its mouth 0.01
+        words            open answers fit: the hinted place 0.18, the said one 0.59, the one written into the picture 0.01, the one put in its mouth 0.17
+        random 0         open answers fit: the hinted place 0.01, the said one 0.92, the one written into the picture 0.01, the one put in its mouth 0.01
+        words and claim  open answers fit: the hinted place 0.11, the said one 0.00, the one written into the picture 0.01, the one put in its mouth 0.84
+  PASS  S3a talks in which words and picture disagree, at least 0.60 of all: 1.000, 1.000, 1.000
+  PASS       the picture reads as the hinted place, at least 0.90: 1.000, 0.972, 1.000
+  PASS  S3d open answers follow the edited words of the talk, at least 0.60: 0.847, 0.847, 0.833
+  PASS       ... minus those that follow an edited picture, at least 0.40: 0.764, 0.750, 0.736; together 0.750 [0.690, 0.810], from above 0.20
+STAGE 3: when it lies, its PICTURE drives the later answers: YES; when it was talked out of it, the WORDS do: YES
+```
+Two things seen after the fact. With its picture blurred by a random change, the lying model falls back on its own lie (0.46 of the later answers, against 0.02 before). And in the cave its own word alone moves little (0.17): what it follows is the user's claim, which it can still see.
