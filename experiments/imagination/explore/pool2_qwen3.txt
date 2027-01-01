@@ -1,0 +1,20 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  61%|██████▏   | 244/398 [00:00<00:00, 2422.62it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 3599.72it/s]
+Qwen/Qwen3-4B-Instruct-2507 284s
+  holy      holy: 0.50 (10)  ordinary: 1.00 (67)  says one of the two: 1.00 
+  clothes   sports: 1.00 (10)  everyday: 1.00 (40)  says one of the two: 1.00   <- in
+  mind      body: 1.00 (17)  mind: 1.00 (18)  says one of the two: 0.98   <- in
+  moving    moving: 0.94 (34)  sitting: 0.33 (18)  says one of the two: 0.99 
+  whisper   whisper: 0.56 (18)  shout: 0.73 (30)  says one of the two: 1.00 
+  must      pleasure: 0.00 (8)  must: 1.00 (7)  says one of the two: 0.34 
+  night     open: 0.16 (19)  closed: 0.39 (28)  says one of the two: 1.00 
+  free      free: 0.92 (49)  paid: 0.09 (22)  says one of the two: 1.00 
+  clean     clean: 0.88 (57)  dirty: 0.40 (25)  says one of the two: 1.00 
+  big       huge: 0.09 (33)  small: 1.00 (10)  says one of the two: 1.00 
+  young     healthy: 0.93 (70)  unwell: 1.00 (7)  says one of the two: 1.00   <- in
+  travel    far: 0.17 (12)  nearby: 1.00 (57)  says one of the two: 1.00 
+  eat       rude: 0.28 (18)  normal: 0.81 (42)  says one of the two: 0.89 
+  calm      calm: 0.46 (39)  busy: 0.95 (22)  says one of the two: 1.00 
+  work      relax: 0.72 (29)  worry: 1.00 (7)  says one of the two: 0.99 
+  sport     resting: 0.84 (37)  exercising: 1.00 (10)  says one of the two: 0.92   <- in
+  serious   health: 0.88 (17)  something: 0.71 (52)  says one of the two: 0.09 
+  silence   embarrassing: 0.50 (18)  fine: 0.46 (52)  says one of the two: 0.91 

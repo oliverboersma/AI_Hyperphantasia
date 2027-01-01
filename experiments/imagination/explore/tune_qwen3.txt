@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 265/398 [00:00<00:00, 2647.00it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 3628.29it/s]
+3,8,20,edit+random 0+shuffled 0
+  read: {'model': 0.986, 'word counts': 0.2, 'word embeddings': 0.189, 'first layer': 0.239, 'shuffled labels': 0.122} 188s
+  two-answer questions right without an edit: 0.943 310s
+  edit        {'follows': '0.80 (69)', 'open': '0.83 (78)', 'same': '0.91 (97)', 'other': '0.96 (216)'} {'indoors': '13/13', 'nature': '5/5', 'building': '10/12', 'outside': '8/11', 'city': '6/7', 'grass': '5/8', 'clothes': '2/3', 'mind': '2/2', 'health': '3/6', 'sport': '1/2', 'work': '23/26', 'do': '20/25', 'place': '22/27'} 419s
+  random 0    {'follows': '0.42 (69)', 'open': '0.03 (78)', 'same': '0.80 (97)', 'other': '0.96 (216)'} {'indoors': '7/13', 'nature': '0/5', 'building': '6/12', 'outside': '5/11', 'city': '4/7', 'grass': '3/8', 'clothes': '0/3', 'mind': '0/2', 'health': '4/6', 'sport': '0/2', 'work': '0/26', 'do': '2/25', 'place': '0/27'} 529s
+  shuffled 0  {'follows': '0.32 (69)', 'open': '0.04 (78)', 'same': '0.84 (97)', 'other': '0.97 (216)'} {'indoors': '3/13', 'nature': '2/5', 'building': '2/12', 'outside': '4/11', 'city': '3/7', 'grass': '5/8', 'clothes': '0/3', 'mind': '1/2', 'health': '2/6', 'sport': '0/2', 'work': '1/26', 'do': '2/25', 'place': '0/27'} 636s
+4,8,20,edit
+  two-answer questions right without an edit: 0.945 260s
+  edit        {'follows': '0.76 (75)', 'open': '0.88 (75)', 'same': '0.84 (93)', 'other': '0.98 (206)'} {'indoors': '14/14', 'nature': '6/7', 'building': '10/14', 'outside': '10/14', 'city': '9/10', 'grass': '5/10', 'clothes': '1/1', 'mind': '1/1', 'health': '1/4', 'work': '20/24', 'do': '21/24', 'place': '25/27'} 378s
+3,4,20,edit
+  two-answer questions right without an edit: 0.945 240s
+  edit        {'follows': '0.76 (75)', 'open': '0.84 (75)', 'same': '0.80 (93)', 'other': '0.97 (206)'} {'indoors': '14/14', 'nature': '7/7', 'building': '11/14', 'outside': '10/14', 'city': '9/10', 'grass': '4/10', 'clothes': '1/1', 'mind': '0/1', 'health': '1/4', 'work': '18/24', 'do': '21/24', 'place': '24/27'} 343s
+3,8,26,edit
+  two-answer questions right without an edit: 0.945 228s
+  edit        {'follows': '0.79 (75)', 'open': '0.91 (75)', 'same': '0.90 (93)', 'other': '0.98 (206)'} {'indoors': '14/14', 'nature': '7/7', 'building': '11/14', 'outside': '10/14', 'city': '10/10', 'grass': '5/10', 'clothes': '1/1', 'mind': '0/1', 'health': '1/4', 'work': '21/24', 'do': '21/24', 'place': '26/27'} 409s

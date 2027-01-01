@@ -1,0 +1,15 @@
+plain, nearest mean                                0.189
+plain, cosine                                      0.297
+plain, ridge 0.01                                  0.217
+plain, ridge 1                                     0.244
+plain, ridge 100                                   0.325
+plain, likeness to the place's name                0.244
+rare words first, nearest mean                     0.211
+rare words first, cosine                           0.108
+rare words first, ridge 0.01                       0.156
+rare words first, ridge 1                          0.156
+rare words first, ridge 100                        0.108
+rare words first, likeness to the place's name     0.728
+closest single word to the place's name            0.661
+same, centred                                      0.411
+sum of likeness, centred                           0.211

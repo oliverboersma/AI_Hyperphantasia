@@ -82,6 +82,55 @@ class LM:
         return {k: np.stack(v) for k, v in out.items()}, {k: np.stack(v) for k, v in kept.items()}
 
 
+    def ask(self, stories, questions, score, edit=None, size=3):
+        """Every story is read once (under the edit, if there is one), and then asked all of its questions, each on its own. Only the story is edited.
+
+        questions[i]: the questions of story i, the same number for all. edit: {layer: function(h [B, T, d] float32, rows, shift) -> h}, where token p of
+        story b sits at shift[b] + p. score(log-probabilities [V], story, question number) is all that is kept. Returns [stories, questions]."""
+        mark = self.tok.apply_chat_template([dict(role="user", content="@@")], tokenize=False, add_generation_prompt=True)
+        before, after = mark.split("@@")
+        enc = lambda t: self.tok(t, add_special_tokens=False).input_ids
+        pad, out = self.tok.pad_token_id if self.tok.pad_token_id is not None else self.tok.eos_token_id, []
+        for i in range(0, len(stories), size):
+            rows = list(range(i, min(i + size, len(stories))))
+            ids, r = [enc(before + stories[b]) for b in rows], len(questions[0])
+            n = max(map(len, ids))
+            shift = [n - len(a) for a in ids]
+            x, att = torch.tensor([[pad] * s + a for s, a in zip(shift, ids)]), torch.tensor([[0] * s + [1] * len(a) for s, a in zip(shift, ids)])
+            self.keep, self.edit = None, {l: (lambda h, f=f: f(h.float(), rows, shift).to(h.dtype)) for l, f in edit.items()} if edit else None
+            with torch.no_grad():
+                past = self.m(input_ids=x, attention_mask=att, position_ids=(att.cumsum(1) - 1).clamp(min=0), use_cache=True, logits_to_keep=1).cache
+                self.edit = None
+                past.batch_repeat_interleave(r)
+                q = [enc("\n\n" + t + after) for b in rows for t in questions[b]]                       # padded on the right; the last real token is read
+                w = max(map(len, q))
+                y = torch.tensor([a + [pad] * (w - len(a)) for a in q])
+                att = torch.cat([att.repeat_interleave(r, 0), torch.tensor([[1] * len(a) + [0] * (w - len(a)) for a in q])], 1)
+                h = self.m.model(input_ids=y, attention_mask=att, position_ids=(att.cumsum(1) - 1).clamp(min=0)[:, n:], cache=past, use_cache=True).last_hidden_state
+                lp = self.m.lm_head(h[torch.arange(len(q)), torch.tensor([len(a) - 1 for a in q])]).float().log_softmax(-1).numpy()
+            del past
+            out += [[score(lp[j * r + k], b, k) for k in range(r)] for j, b in enumerate(rows)]
+        return out
+
+    def story(self, stories, keep, pool=None, size=16):
+        """The states of the stories' tokens, nothing asked: {layer: list of [T, d]} (layer -1: the word embeddings), and the character span of every token.
+
+        pool(states [T, d], story, spans): what to keep of each, if not everything (it saves memory)."""
+        before = self.tok.apply_chat_template([dict(role="user", content="@@")], tokenize=False, add_generation_prompt=True).split("@@")[0]
+        P = []
+        for t in stories:
+            e = self.tok(before + t, add_special_tokens=False, return_offsets_mapping=True)
+            P.append(dict(ids=e.input_ids, spans=[(a - len(before), b - len(before)) for a, b in e.offset_mapping]))
+        kept, pool = {k: [] for k in keep}, pool or (lambda h, i, spans: h)
+        for i in range(0, len(P), size):
+            for k, H in self.run(P[i:i + size], keep=[k for k in keep if k >= 0], size=size)[1].items():
+                kept[k] += [np.array(pool(h, i + j, P[i + j]["spans"])) for j, h in enumerate(H)]
+        if -1 in keep:
+            E = self.m.model.embed_tokens.weight.detach()
+            kept[-1] = [np.array(pool(E[p["ids"]].float().numpy(), i, p["spans"])) for i, p in enumerate(P)]
+        return kept, [p["spans"] for p in P]
+
+
 def put(values, where):
     """An edit that overwrites: values[row] is [P, d], where[row] the positions."""
     def f(h, rows, shift):
