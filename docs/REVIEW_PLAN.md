@@ -10269,6 +10269,25 @@ that the listener can listen. My guesses on C1 and C2 were wrong. The third, tha
 * **First it must show that it can listen:** on 36 other rows, at least 45% right over the three versions together. If not, the test does not run and the question stays open.
 * *My guesses:* it passes that check. C1 holds. C2 is a coin toss.
 
+**Results of the second test** (`results72/phi.test2.jsonl`, `score2.out.txt`). The listener can listen: 58 of 108 right (54%) in the check, where 45% was asked. **C1 and C2 fail, and this time the test could have shown a gain.** 180 new follow-ups:
+
+| | story twice | old explanation | with what is fixed |
+|---|---|---|---|
+| right | 0.48 | 0.46 | 0.44 |
+| right where the answer is yes | 0.55 | 0.50 | 0.63 |
+| right where the answer is no | 0.50 | 0.48 | 0.40 |
+| right where nothing settles it | 0.38 | 0.40 | 0.30 |
+| sure although nothing settles it | 0.58 | 0.57 | 0.67 |
+
+C1: 45 follow-ups only right with the explanation, 51 only with the story twice, p = 0.76. C2: 33 against 36, p = 0.68. My guess that C1 would hold was wrong. The differences between the three columns are small enough to be chance.
+
+*Why, found after the results* (`python listener.py why results72/phi.test2.jsonl`). In 77 of the 120 follow-ups with a yes or a no, both things stand in one chain of "What is really fixed", so **the answer is written there**. The listener is right on 44 of these 77, and on 45 with the story twice.
+The replies I read show two habits. It goes back to the story and works everything out again. And it sometimes finds the right order and then answers the wrong way round ("the plate is to the left of the stamp", so yes to "is the stamp further left than the plate?").
+Step 75 saw the same weakness in the same model: it finds the order and does not read the answer off it.
+
+*What follows.* For this listener the explanation is correct and useless. The sentence about what is fixed stays, because without it the text misleads, and a test checks that it is true. It is not shown to help anyone understand. Whether it helps a person is open, and can only be found out with people.
+A listener like this one is better served by asking the engine the follow-up question itself.
+
 ## 74. Teach the reader more ways to say it *(fixed before the run)*
 
 **Why.** Step 71 showed that the engine does not fail, the reading does, and only in wording that no lesson had. The lessons knew two ways of telling a story. If a small model learns *many*, does it then read a kind that it has never seen? If so, the better reasoning of step 71 is not tied to a few sentences.

@@ -312,11 +312,18 @@ explanation as a **guided tour of the model**, adapted by a listener model:
 * Indeterminate answers are explained with two pictures, one where the claim holds and one where
   it fails. A second picture is usually the most persuasive way to correct a confident wrong
   intuition.
+* Where the facts leave something open, the explanation says what is really fixed, so that one
+  possible arrangement is not taken for the only one.
 * Proofs cite premise ids (`fork < cup < plate < knife (via p1, p2, p3)`), so the listener can
   audit them.
 
 With `ClaudeBackend`, the language model rewrites the explanation into natural prose for that
 listener. It may not add claims, and the honesty check guards its certainty.
+
+**What was measured (step 72).** A small model that reads the explanation of one question does not
+answer the next question better: 44% right, against 48% when it is told the story twice. Often the
+answer stands in the explanation and the model does not read it off. So far these explanations are
+correct, and not shown to help a listener. No person has been tested.
 
 ---
 

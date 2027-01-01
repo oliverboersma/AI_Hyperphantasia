@@ -3,6 +3,7 @@
     python listener.py check            no model; prints one example
     python listener.py run OUT SET      MODEL picks the listener; SET is pilot or test; saves after each batch and resumes
     python listener.py score OUT...     no model
+    python listener.py why OUT          no model; added after the results of the second test
 """
 import json, os, random, re, sys, time
 
@@ -115,6 +116,27 @@ def score(*outs):
         a, b, q = res[k]
         alive = alive and q < .05 / (len(res) - i)
         print(f"  {k}: {a} against {b}, p = {q:.2g}: {'holds' if alive else 'fails'}")
+
+
+def why(out):
+    """Is the answer to the follow-up written in one of the chains of "What is really fixed"? And where nothing is settled, does the listener take the pictured row for a fact?"""
+    T, n, sure = {(r["i"], r["way"]): said(r["reply"]) for r in load(out)}, {}, {}
+    chains = lambda text: [re.findall("[a-z]+", c) for c in re.findall(r"[a-z]+(?:\s+<\s+[a-z]+)+", text)]
+    for j in sets(out.split(".")[-2]):
+        rows = chains(j["asks"]["fixed"])
+        fixed = chains(next(q for q in j["asks"]["fixed"].split("\n\n") if q.startswith("What is really fixed")))
+        written = any({j["a"], j["b"]} <= set(c) for c in fixed)
+        shown = {"yes" if r.index(j["a"]) < r.index(j["b"]) else "no" for r in rows if len(r) == 7}
+        for w in WAYS[1:]:
+            a = T[j["i"], w]
+            if j["key"] != puzzles_kinds[2]:
+                n.setdefault((written, w), []).append(a == j["key"])
+            elif a in ("yes", "no") and len(shown) == 1:
+                sure.setdefault(w, []).append(a in shown)
+    for (c, w), v in sorted(n.items()):
+        print(f"answer {'written in a chain' if c else 'needs two chains  '}, {w:6s} {sum(v)} right of {len(v)}")
+    for w, v in sure.items():
+        print(f"not settled but {w} is sure, one direction pictured: {sum(v)} of {len(v)} say what the picture shows")
 
 
 if __name__ == "__main__":
