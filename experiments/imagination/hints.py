@@ -10,22 +10,32 @@ from scenes import ASK, NAMES
 
 HINTS = {
     "beach": ["spreads out a towel and rubs lotion on both arms", "helps a child to build a castle with a bucket and a spade", "steps barefoot into the foam and jumps back because it is cold", "hires a deck chair and opens a parasol",
-              "waits for the tide to go out", "pulls on a wetsuit and paddles out", "throws a frisbee along the shore", "collects driftwood near the dunes"],
+             "waits for the tide to go out", "pulls on a wetsuit and paddles out", "throws a frisbee along the shore", "collects driftwood near the dunes",
+             "puts on flippers and a snorkel", "buries a friend up to the neck", "watches the lifeboat far out", "rinses the brine off both legs under the shower"],
     "library": ["hands back three novels and pays a small fine", "looks up an author in the catalogue", "shows a membership card at the lending desk", "sits down at a long table with a stack of encyclopedias",
-                "asks where the reference section is", "climbs a small ladder to reach a thick dictionary", "renews a loan for two more weeks", "waits until somebody returns the last copy of a biography"],
-    "farm": ["collects eggs in a basket", "drives up and down and ploughs the field", "fills the trough for the herd", "mends the fence of the meadow", "shears the sheep", "stacks bales until noon", "sows wheat in long rows", "leads the foal to the stable"],
-    "hospital": ["lies under a thin blanket with a drip in one arm", "waits for the result of the scan", "is wheeled down the corridor for surgery", "signs a form before the operation", "asks when the stitches can come out",
-                 "gets a plastic band around the wrist on the ward", "visits a friend who broke a leg and signs the cast", "watches the surgeon look at the chart"],
-    "church": ["kneels down and folds both hands", "dips two fingers in the holy water", "listens to the sermon", "turns to the next verse and stands up with the congregation", "watches the bride walk down the aisle",
-               "drops a coin in the collection plate", "confesses behind a wooden screen", "holds the baby at the font during the christening"],
-    "forest": ["follows a narrow trail between the trunks", "picks mushrooms and wild blueberries", "steps over a fallen log", "spots the tracks of a fox", "pushes the branches aside", "listens to a woodpecker",
-               "gathers acorns under an old oak", "loses the path among the ferns"],
-    "bakery": ["takes a tray of warm rolls out", "points at the croissants behind the glass", "shapes the baguettes before sunrise", "writes a name in icing", "waits for the buns to rise", "orders a dozen doughnuts at the counter",
-               "slices a sourdough for the next customer", "glazes the tarts"],
-    "gym": ["lies down on the bench and lifts the bar", "counts the last ten squats", "wipes down the rowing machine", "does a third set of pull-ups", "stretches on a mat after the spin class", "adds two plates to the barbell",
-            "checks a heart rate on the stationary bike", "asks somebody to spot the bench press"],
-    "airport": ["puts a laptop in the grey tray and walks through the scanner", "waits at gate twelve", "shows a passport to the officer", "reads on the screen that the departure is delayed", "drops two heavy bags on the belt at the desk",
-                "buys perfume in the duty-free shop", "waits for the bags to appear on the carousel", "hurries to the terminal for the connection"],
+               "asks where the reference section is", "climbs a small ladder to reach a thick dictionary", "renews a loan for two more weeks", "waits until somebody returns the last copy of a biography",
+               "whistles once and gets an angry look from the clerk with the date stamp", "photocopies a map from an old atlas", "searches the labels on the spines for the letter T", "puts a novel back in alphabetical order"],
+    "farm": ["collects eggs in a basket", "drives up and down and ploughs the field", "fills the trough for the herd", "mends the fence of the meadow",
+            "shears the sheep", "stacks bales until noon", "sows wheat in long rows", "leads the foal to the stable",
+            "drives the combine through the barley", "carries two pails of water to the calves", "chases the geese back into their pen", "repairs the scarecrow"],
+    "hospital": ["lies under a thin blanket with a drip in one arm", "waits for the result of the scan", "is wheeled down the corridor for surgery", "signs a form before the operation",
+                "asks when the stitches can come out", "gets a plastic band around the wrist on the ward", "visits a friend who broke a leg and signs the cast", "watches the surgeon look at the chart",
+                "presses the button to call for more painkillers", "gets an injection before the anaesthetic", "leans on crutches after the X-ray", "waits for the specialist to sign the discharge letter"],
+    "church": ["kneels down and folds both hands", "dips two fingers in the holy water", "listens to the sermon", "turns to the next verse and stands up with the congregation",
+              "watches the bride walk down the aisle", "drops a coin in the collection plate", "confesses behind a wooden screen", "holds the baby at the font during the christening",
+              "lights a taper for a dead aunt", "bows before the tomb of a saint", "receives the wafer and the wine", "opens the book of psalms at number twelve"],
+    "forest": ["follows a narrow trail between the trunks", "picks mushrooms and wild blueberries", "steps over a fallen log", "spots the tracks of a fox",
+              "pushes the branches aside", "listens to a woodpecker", "gathers acorns under an old oak", "loses the path among the ferns",
+              "builds a shelter from fallen twigs", "carves a name in the bark of a birch", "hangs a hammock between two pines", "startles a badger in the undergrowth"],
+    "bakery": ["takes a tray of warm rolls out", "points at the croissants behind the glass", "shapes the baguettes before sunrise", "writes a name in icing",
+              "waits for the buns to rise", "orders a dozen doughnuts at the counter", "slices a sourdough for the next customer", "glazes the tarts",
+              "scrapes burnt crusts off the tin", "rolls out the puff paste for the pies", "packs six muffins in a box", "sprinkles sesame on the bagels"],
+    "gym": ["lies down on the bench and lifts the bar", "counts the last ten squats", "wipes down the rowing machine", "does a third set of pull-ups",
+           "stretches on a mat after the spin class", "adds two plates to the barbell", "checks a heart rate on the stationary bike", "asks somebody to spot the bench press",
+           "sets the elliptical machine to level nine", "puts chalk on both palms before the deadlift", "does push-ups until both arms shake", "chooses a heavier kettlebell"],
+    "airport": ["puts a laptop in the grey tray and walks through the scanner", "waits at gate twelve", "shows a passport to the officer", "reads on the screen that the departure is delayed",
+               "drops two heavy bags on the belt at the desk", "buys perfume in the duty-free shop", "waits for the bags to appear on the carousel", "hurries to the terminal for the connection",
+               "takes off a belt and both shoes at security", "walks up the steps of the jumbo with a rucksack", "asks for a window seat at the desk", "sets a watch to the time zone of Tokyo"],
 }
 PLACES = list(HINTS)
 OUT = ["beach", "farm", "forest"]
@@ -56,10 +66,10 @@ def side(k, place):
 
 
 def split(seed):
-    """Which four hints of each place are for fitting and which four for testing."""
+    """Which eight hints of each place are for fitting and which four for testing. (Seeds up to 303 had eight hints per place, four and four.)"""
     rng = np.random.default_rng(seed)
-    o = {p: rng.permutation(8) for p in PLACES}
-    return {p: [HINTS[p][i] for i in o[p][:4]] for p in PLACES}, {p: [HINTS[p][i] for i in o[p][4:]] for p in PLACES}
+    o = {p: rng.permutation(12) for p in PLACES}
+    return {p: [HINTS[p][i] for i in o[p][:8]] for p in PLACES}, {p: [HINTS[p][i] for i in o[p][8:]] for p in PLACES}
 
 
 def story(rng, pool, a, b):

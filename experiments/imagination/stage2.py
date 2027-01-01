@@ -21,7 +21,7 @@ from hints import NAMES, OPEN, PLACES, TWO, question, side, split, story  # noqa
 from scenes import words
 
 HERE, K = Path(__file__).resolve().parent, len(PLACES)
-READ, LAYERS, GAIN = 14, range(8, 21), 3.0
+READ, LAYERS, GAIN = 24, range(8, 21), 3.0
 ASKED = [(k, j) for k in TWO for j in (0, 1)] + [(k, 0) for k in ("work", "do", "place")]                   # question, and which of the two people
 
 

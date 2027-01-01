@@ -1,0 +1,33 @@
+shrunk   (24,)                                mean 0.958 worst 0.911   0.99 1.00 0.91 0.93
+shrunk   (20, 22, 24)                         mean 0.949 worst 0.897   0.99 1.00 0.91 0.90
+shrunk   (16, 20, 24)                         mean 0.943 worst 0.894   0.99 0.99 0.89 0.90
+shrunk   (10, 12, 14, 16, 18, 20, 22, 24)     mean 0.915 worst 0.856   0.99 0.93 0.86 0.89
+cosine   (24,)                                mean 0.914 worst 0.850   0.96 0.93 0.85 0.91
+shrunk   (18,)                                mean 0.910 worst 0.833   0.98 0.94 0.89 0.83
+shrunk   (16,)                                mean 0.903 worst 0.836   0.98 0.93 0.87 0.84
+nearest  (24,)                                mean 0.897 worst 0.825   0.97 0.95 0.82 0.85
+shrunk   (20,)                                mean 0.892 worst 0.817   0.96 0.93 0.86 0.82
+shrunk   (14,)                                mean 0.881 worst 0.819   0.98 0.84 0.82 0.88
+shrunk   (22,)                                mean 0.878 worst 0.800   0.97 0.89 0.85 0.80
+shrunk   (12,)                                mean 0.865 worst 0.811   0.99 0.82 0.81 0.84
+cosine   (12,)                                mean 0.860 worst 0.789   0.95 0.85 0.79 0.84
+cosine   (16, 20, 24)                         mean 0.856 worst 0.800   0.91 0.86 0.80 0.85
+cosine   (10, 12, 14, 16, 18, 20, 22, 24)     mean 0.840 worst 0.786   0.91 0.82 0.79 0.84
+nearest  (16, 20, 24)                         mean 0.837 worst 0.764   0.94 0.85 0.79 0.76
+cosine   (16,)                                mean 0.834 worst 0.772   0.92 0.84 0.77 0.80
+cosine   (14,)                                mean 0.828 worst 0.775   0.90 0.81 0.78 0.82
+nearest  (16,)                                mean 0.824 worst 0.728   0.94 0.85 0.78 0.73
+shrunk   (10,)                                mean 0.822 worst 0.733   0.96 0.77 0.73 0.82
+cosine   (10,)                                mean 0.822 worst 0.733   0.91 0.82 0.73 0.83
+nearest  (12,)                                mean 0.819 worst 0.736   0.96 0.82 0.74 0.76
+cosine   (20, 22, 24)                         mean 0.815 worst 0.747   0.89 0.82 0.75 0.81
+nearest  (10, 12, 14, 16, 18, 20, 22, 24)     mean 0.809 worst 0.753   0.93 0.80 0.76 0.75
+nearest  (18,)                                mean 0.808 worst 0.733   0.93 0.79 0.78 0.73
+cosine   (18,)                                mean 0.806 worst 0.742   0.91 0.79 0.74 0.78
+nearest  (20, 22, 24)                         mean 0.803 worst 0.753   0.90 0.81 0.76 0.75
+nearest  (14,)                                mean 0.800 worst 0.742   0.92 0.78 0.76 0.74
+nearest  (10,)                                mean 0.777 worst 0.628   0.91 0.79 0.63 0.78
+nearest  (20,)                                mean 0.727 worst 0.681   0.82 0.71 0.69 0.68
+cosine   (20,)                                mean 0.726 worst 0.672   0.78 0.74 0.67 0.72
+cosine   (22,)                                mean 0.697 worst 0.644   0.74 0.71 0.64 0.69
+nearest  (22,)                                mean 0.694 worst 0.639   0.78 0.69 0.64 0.67

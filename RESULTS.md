@@ -110,3 +110,11 @@ Qwen/Qwen3-4B-Instruct-2507 seeds ['301', '302', '303'] | right without an edit:
 STAGE 2 FAILS
 ```
 Seed 303 reads the place at 0.883, and 0.90 was asked. So this run is a fail, and the mark stays where it is. Everything about the *edit* passes. What follows is a search for why that seed reads worse, on throwaway seeds only, and then a second run with the same marks on fresh seeds.
+
+### Why one seed read worse (throwaway seeds 101 to 104, and the burned 303)
+* The misses are two whole swaps: airport read as library (19 of 42 errors), beach as gym (19). "Shows a passport to the officer" looks like "shows a membership card at the lending desk". With four hints per place to learn from, the reader learned wording. **That is a reader that was not trained enough, not a missing picture.**
+* Two changes, both chosen on throwaway seeds. (1) Four more hints per place: eight to fit, four to test. (2) Read at layer 24 instead of 14; it was the best on each of the burned and throwaway splits but one. Together: 1.000, 0.986, 0.997, 0.986 (layer 14 with the old hints: 0.978, 0.844, 0.819 on the first three).
+* The edit is not touched: same layers, same size. The questions are not touched.
+
+### Committed before the second run: seeds 401, 402, 403, **the same nine marks**
+Same command and same table as above, with the new seeds. If it fails again, stage 2 counts as failed with this approach.
