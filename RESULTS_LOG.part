@@ -1,0 +1,46 @@
+## Every attempt, in order
+
+Exploratory work used seed 0, the original letters task, or the four DEV places (beach, ski resort,
+hospital, farm). Numbers in this section are pilots with small samples. They are here so that the path
+is visible, not as evidence.
+
+### Stage 1
+
+| # | What was tried | What happened | What was learned |
+|---|---|---|---|
+| 1 | The repository's 8-slot net, mastery curriculum starting at three letters | No better than a coin flip after 1,000 steps | Two-letter worlds are needed to teach look-up |
+| 2 | Same net, starting at two letters | 0.84 on three letters after 3,600 steps, 20 minutes | Too slow to be useful |
+| 3 | Plain 4-layer transformer, mastery curriculum | 0.94 on six letters at 5,200 steps, then drifted to 0.86 on seven | Advancing on mastery does fix the 0.65 stall |
+| 4 | Encoder that never sees the question, plus a 2-layer attention reader | **1.00 on every held-out test, but the detector said "something else"**: rank read-out 0.47, below the surface baseline of 0.50 | Perfect behaviour is not evidence of a scene. The reader could finish the work after the question arrived |
+| 5 | One 64-number vector per letter, averaged over its mentions | Stuck at 0.85 on six letters | Shared-neighbour and end-of-line shortcuts reach 0.85 to 0.91, so nothing pushed it to compose |
+| 6 | Same, with deeper (6, 8 layers) and wider (128) nets and harder questions | Still 0.85 | Not a capacity problem |
+| 7 | One 64-number vector, taken at the letter's last mention only | 1.00 by step 1,500. Rank read-out 0.77, yet exchanging two ranks moved **0.1%** of answers | Rank was present but idle. The net probably stores which letters lie to one side, not a position |
+| 8 | Four numbers per letter | Rank exchange followed 91% of the time. Verdict first "something else" | The least-squares probe hides the middle classes along a line. Added a discriminant probe and a sort-along-one-direction reading, for the net and for every baseline |
+| 9 | Two numbers per letter | 1.00 on every test, order read at 0.9997, exchange followed 99.7% | Frozen for the confirmatory run |
+| 10 | The control under the first "trained enough" rule (0.95 on stated pairs) | Called "undertrained" at the end of full training | The rule was impossible for the control. Replaced before any confirmatory seed by the best score possible without composition (0.767) |
+
+One curriculum detail cost several runs: the first mastery threshold, 0.95, trapped a net at five
+letters, where shortcuts alone reach 0.91. At 0.90 it moves on to six letters, where they do not help.
+
+### Stage 2
+
+| # | What was tried | What happened | What was learned |
+|---|---|---|---|
+| 1 | Left/right orders of 3 to 5 objects, no chain of thought, Qwen2.5-1.5B and Qwen3-4B | Near chance on most questions | These models cannot do it in one pass |
+| 2 | Headings after turns, compass positions | 0.17 to 0.72 | Same |
+| 3 | Who is taller, Qwen3-4B | Three people: 1.00. Four people: pairwise comparisons separate perfectly (AUC 1.00) but "who is tallest" is right only 50% of the time | It can compare, but there is no sign of one standing line-up. Dropped as a candidate for a picture |
+| 4 | What is around her, against what is on the postcard in her hand | AUC 0.36 to 0.56 on most questions | **Qwen3-4B confuses depicted places with real ones.** A limit on any claim here |
+| 5 | Two people in two unnamed places, three phrasings | 0.56, 0.83 and 0.85 | The third is used. The same words support opposite answers depending on whose they are |
+| 6 | Add the difference of place means at one layer | Layers 10 to 14: 62 to 67% flips. Layer 18 and later: nothing | The place is read from the clue tokens around the middle of the network |
+| 7 | Several layers together, strengths 1 to 5 | About 80% flips, random direction 12 to 29% | |
+| 8 | Strength 1.5 | Model starts to misremember its own words | Too strong. Strength fixed at 1.0, which moves the mean by exactly one difference of means |
+
+### Stage 3
+
+| # | What was tried | What happened | What was learned |
+|---|---|---|---|
+| 1 | Edit only the picture at the model's own statement, back to the clues' place | Answers went from 52% to 100% for the clues' place | **Not evidence.** A shuffled-label edit of the same size gave 81%. Any damage to the statement lets the clues win |
+| 2 | Move the picture to a third place that was neither described nor said | 65% answer with the third place, controls 0% | A third place cannot be explained by damage. Used from here on |
+| 3 | Same at strength 1.5, several wordings of the recall question | Recall of its own word fell to between 33% and 58% | The dose was overwriting the word. At strength 1.0 recall was 92%, against 96% unedited |
+| 4 | Let the model produce the statement itself in free form | It started explaining instead of naming a place (0 to 2 of 24 usable) | Replaced by a menu and a one-word answer: 92% usable |
+

@@ -133,3 +133,21 @@ words hit by a random edit of the same size).
 SmolLM3-3B (different developer, different training data), seeds 1, 2, 3, with the layers, strength,
 places and every criterion exactly as frozen for Qwen3-4B. Nothing is tuned for it and no pilot is run.
 Each criterion is reported as passed or failed. A failure here limits the claim to Qwen3-4B.
+
+---
+
+## H1b (added after H1 failed, before seeds 6 to 10 were trained)
+
+**H1 failed as committed.** Criterion 2 asked for the verdict "standing scene" in 5/5 seeds and got 4/5.
+Seed 3 was called "epiphenomenal". Its answers followed the rank exchange 0.97 of the time, but the
+shuffled-label control scored 0.70, so the margin was below 0.40.
+
+**Cause.** The control used one shuffle of the labels for the whole seed. With two numbers per letter a
+single random direction often lies close to the real axis, so the control was a lottery: 0.25, 0.17, 0.70,
+0.34 and 0.07 in the five seeds.
+
+**Repair.** The shuffled-label control is drawn from 200 independent shuffles, one per test world. Nothing
+else changes: same nets, same metrics, same thresholds, same four criteria as H1.
+
+**Seeds 6, 7, 8, 9, 10**, never trained before this was committed. Re-scoring seeds 1 to 5 with the repaired
+control will be reported too, but it does not count, because I had already seen them.

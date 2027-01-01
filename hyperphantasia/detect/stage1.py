@@ -32,6 +32,7 @@ N = 6
 # A net is "trained enough" once it scores what can be scored without combining premises. Below that it
 # has not yet learned what needs no imagination, so nothing can be concluded about imagination.
 CEILING_SLACK = 0.05
+SHUFFLES = 200            # H1 used a single shuffle, which is why it failed; see PREREGISTRATION.md, H1b
 
 
 def _worlds(seed, count, train_split=False):
@@ -85,7 +86,7 @@ def _surface(o, t):
     return np.stack([s, b, s - b, s * b, np.where(men, idx, 99).min(-1), np.where(men, idx, 0).max(-1)], -1).astype(float)
 
 
-def representation(params, cfg, seed, count=4000):
+def representation(params, cfg, seed, count=4000, shuffles=SHUFFLES):
     _, o, t = _worlds(seed, count)
     men, y = _mentions(o, t), np.tile(np.arange(N), (count, 1))
     untrained = reader.init(cfg, seed + 99)
@@ -108,9 +109,10 @@ def representation(params, cfg, seed, count=4000):
         out[name + " by reading"] = [float((q == yb).mean()) for q in preds]
     f = feats["trained"]
     sub = {"rank": probes.fit(f[tr].reshape(-1, f.shape[-1]), y[tr].ravel(), N, seed).subspace()}
-    perm = np.argsort(rng.random((len(tr), N)), axis=1)
     means = f[tr].mean(0)                                      # [N, d] mean vector at each rank
-    means_shuffled = f[tr][np.arange(len(tr))[:, None], perm].mean(0)
+    # many independent shuffles: with two numbers per letter a single one can line up with the real axis by luck
+    means_shuffled = np.stack([f[tr][np.arange(len(tr))[:, None], np.argsort(rng.random((len(tr), N)), axis=1)].mean(0)
+                               for _ in range(shuffles)])       # [shuffles, N, d]
     return out, sub, means, means_shuffled
 
 
@@ -133,7 +135,8 @@ def causation(params, cfg, sub, means, means_shuffled, seed, count=1500):
     diff = (means[j] - means[i]) @ (sub["rank"] @ sub["rank"].T)         # i's rank component becomes j's, and back
     norm = np.linalg.norm(diff, axis=1, keepdims=True)
     unit = lambda d: d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
-    shuf = means_shuffled[j] - means_shuffled[i]
+    k = rng.integers(len(means_shuffled), size=count)                    # every world draws its own shuffle
+    shuf = means_shuffled[k, j] - means_shuffled[k, i]
     deltas = {"rank": diff, "shuffled": unit(shuf) * norm, "random": unit(rng.normal(size=diff.shape)) * norm,
               "none": 0 * diff}                                          # every control has the edit's own length
     for name, d in deltas.items():
@@ -149,7 +152,7 @@ def causation(params, cfg, sub, means, means_shuffled, seed, count=1500):
 
 def examine(params, cfg, info, seed) -> dict:
     beh = mastery.evaluate(params, cfg, seed=seed + 5000)
-    rep, sub, means, ms = representation(params, cfg, seed + 6000)
+    rep, sub, means, ms = representation(params, cfg, seed + 6000, shuffles=SHUFFLES)
     cau = causation(params, cfg, sub, means, ms, seed + 7000)
     out = {"behaviour": beh, "representation": rep, "causation": cau, "steps": info["steps"],
            "ceiling_without_composition": one_premise_ceiling()}
@@ -176,7 +179,10 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     ap.add_argument("--cache", default=".cache/stage1")
     ap.add_argument("--out", default="results/stage1")
+    ap.add_argument("--shuffles", type=int, default=SHUFFLES, help="1 reproduces the failed H1 run")
     a = ap.parse_args(argv)
+    global SHUFFLES
+    SHUFFLES = a.shuffles
     Path(a.out).mkdir(parents=True, exist_ok=True)
     for seed in a.seeds:
         res = {}
