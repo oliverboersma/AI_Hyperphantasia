@@ -82,11 +82,11 @@ class LM:
         return {k: np.stack(v) for k, v in out.items()}, {k: np.stack(v) for k, v in kept.items()}
 
 
-    def ask(self, stories, questions, score, edit=None, size=3):
+    def ask(self, stories, questions, score, edit=None, size=3, raw=False):
         """Every story is read once (under the edit, if there is one), and then asked all of its questions, each on its own. Only the story is edited.
 
         questions[i]: the questions of story i, the same number for all. edit: {layer: function(h [B, T, d] float32, rows, shift) -> h}, where token p of
-        story b sits at shift[b] + p. score(log-probabilities [V], story, question number) is all that is kept. Returns [stories, questions]."""
+        story b sits at shift[b] + p. raw: the questions are all the text that follows the story, further turns included. score(log-probabilities [V], story, question number) is all that is kept. Returns [stories, questions]."""
         mark = self.tok.apply_chat_template([dict(role="user", content="@@")], tokenize=False, add_generation_prompt=True)
         before, after = mark.split("@@")
         enc = lambda t: self.tok(t, add_special_tokens=False).input_ids
@@ -102,7 +102,7 @@ class LM:
                 past = self.m(input_ids=x, attention_mask=att, position_ids=(att.cumsum(1) - 1).clamp(min=0), use_cache=True, logits_to_keep=1).cache
                 self.edit = None
                 past.batch_repeat_interleave(r)
-                q = [enc("\n\n" + t + after) for b in rows for t in questions[b]]                       # padded on the right; the last real token is read
+                q = [enc(t if raw else "\n\n" + t + after) for b in rows for t in questions[b]]                       # padded on the right; the last real token is read
                 w = max(map(len, q))
                 y = torch.tensor([a + [pad] * (w - len(a)) for a in q])
                 att = torch.cat([att.repeat_interleave(r, 0), torch.tensor([[1] * len(a) + [0] * (w - len(a)) for a in q])], 1)
@@ -111,6 +111,11 @@ class LM:
             del past
             out += [[score(lp[j * r + k], b, k) for k in range(r)] for j, b in enumerate(rows)]
         return out
+
+    def rest(self, *turns):
+        """Everything after the story in a longer talk: the first question, a reply, a question, ... ending where the model is to speak."""
+        t = [dict(role="user" if i % 2 == 0 else "assistant", content=("@@\n\n" if i == 0 else "") + x) for i, x in enumerate(turns)]
+        return self.tok.apply_chat_template(t, tokenize=False, add_generation_prompt=True).split("@@")[1]
 
     def story(self, stories, keep, pool=None, size=16):
         """The states of the stories' tokens, nothing asked: {layer: list of [T, d]} (layer -1: the word embeddings), and the character span of every token.

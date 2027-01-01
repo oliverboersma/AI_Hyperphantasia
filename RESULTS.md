@@ -92,3 +92,21 @@ All exploratory so far, on throwaway stories. Model: Qwen3-4B-Instruct-2507, on 
 | S2f | the edited person's answers stay where both places give the same one | at least 0.75 | |
 
 **Stage 2 passes only if all hold.** *My guess:* S2a, S2b, S2d and S2e pass. S2c is the risky one.
+
+### Result of the first confirmatory run: **fails, on one mark of nine**
+```
+Qwen/Qwen3-4B-Instruct-2507 seeds ['301', '302', '303'] | right without an edit: 0.940, 0.920, 0.922
+  FAIL  S2a the place is read, at least 0.90 in every seed: 0.997, 0.967, 0.883; together 0.949 [0.935, 0.962], from above 0.85
+  PASS  S2b ... above the best reading from the words, at least 0.15 in every seed: 0.428, 0.292, 0.156; together 0.292 [0.261, 0.321], from above 0.10
+        best from the words: rare words: likeness to the places' names 0.569, rare words: likeness to the places' names 0.675, rare words: likeness to the places' names 0.728; shuffled labels 0.100, 0.058, 0.192
+  PASS  S2c two-answer questions follow the edited place, at least 0.60 in every seed: 0.839, 0.777, 0.748; together 0.792 [0.742, 0.838], from above 0.60
+  PASS       ... above the better control (random), at least 0.20 in every seed: 0.464, 0.272, 0.234; together 0.334 [0.258, 0.409], from above 0.10
+        random 0.376, 0.504, 0.514; shuffled 0.299, 0.366, 0.449
+  PASS  S2d open questions follow it, at least 0.60 in every seed: 0.856, 0.867, 0.888; together 0.870 [0.837, 0.902], from above 0.60
+  PASS       ... above the better control (random), at least 0.40 in every seed: 0.808, 0.817, 0.828; together 0.818 [0.782, 0.854], from above 0.20
+        random 0.048, 0.050, 0.060; shuffled 0.020, 0.025, 0.040
+  PASS  S2e the other person's answers stay, at least 0.90 in every seed: 0.981, 0.973, 0.981
+  PASS  S2f the edited person's answers stay where both places give the same one, at least 0.75 in every seed: 0.902, 0.891, 0.930
+STAGE 2 FAILS
+```
+Seed 303 reads the place at 0.883, and 0.90 was asked. So this run is a fail, and the mark stays where it is. Everything about the *edit* passes. What follows is a search for why that seed reads worse, on throwaway seeds only, and then a second run with the same marks on fresh seeds.
