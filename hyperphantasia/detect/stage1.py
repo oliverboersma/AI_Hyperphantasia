@@ -150,9 +150,9 @@ def causation(params, cfg, sub, means, means_shuffled, seed, count=1500):
     return res
 
 
-def examine(params, cfg, info, seed) -> dict:
+def examine(params, cfg, info, seed, shuffles=SHUFFLES) -> dict:
     beh = mastery.evaluate(params, cfg, seed=seed + 5000)
-    rep, sub, means, ms = representation(params, cfg, seed + 6000, shuffles=SHUFFLES)
+    rep, sub, means, ms = representation(params, cfg, seed + 6000, shuffles=shuffles)
     cau = causation(params, cfg, sub, means, ms, seed + 7000)
     out = {"behaviour": beh, "representation": rep, "causation": cau, "steps": info["steps"],
            "ceiling_without_composition": one_premise_ceiling()}
@@ -181,8 +181,6 @@ def main(argv=None):
     ap.add_argument("--out", default="results/stage1")
     ap.add_argument("--shuffles", type=int, default=SHUFFLES, help="1 reproduces the failed H1 run")
     a = ap.parse_args(argv)
-    global SHUFFLES
-    SHUFFLES = a.shuffles
     Path(a.out).mkdir(parents=True, exist_ok=True)
     for seed in a.seeds:
         res = {}
@@ -198,7 +196,7 @@ def main(argv=None):
                 reader.save(path, cfg, params, info)
             if arm == "full":
                 clock = info["schedule"]
-            res[arm] = examine(params, cfg, info, seed)
+            res[arm] = examine(params, cfg, info, seed, a.shuffles)
             print(seed, arm, json.dumps(res[arm]), flush=True)
         Path(a.out, f"seed{seed}.json").write_text(json.dumps(res, indent=1))
 
