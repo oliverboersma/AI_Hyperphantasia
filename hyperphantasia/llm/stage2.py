@@ -101,6 +101,7 @@ def main(argv=None):
     warnings.filterwarnings("ignore")
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen3-4B")
+    ap.add_argument("--name", default=None, help="label for the output file")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--places", choices=("dev", "confirm"), default="confirm")
     ap.add_argument("--scenes", type=int, default=40)
@@ -114,8 +115,8 @@ def main(argv=None):
     rng = np.random.default_rng(a.seed)
     n_clues = len(PL.CLUES[places[0]])
     tr, te = S.split(places, a.seed, n_train=n_clues * 2 // 3)
-    out = {"model": Path(a.model).name, "seed": a.seed, "places": a.places}
-    path = Path(a.out, f"{Path(a.model).name}_{a.places}_seed{a.seed}{'_untrained' if a.random_init else ''}.json")
+    out = {"model": (a.name or Path(a.model).name), "seed": a.seed, "places": a.places}
+    path = Path(a.out, f"{out['model']}_{a.places}_seed{a.seed}{'_untrained' if a.random_init else ''}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     save = lambda: path.write_text(json.dumps(out))
     layers = (0, 12, READ_LAYER) if a.random_init else tuple(sorted({0, 2, 4, 6, *LAYERS, 18, 22, 26, 30, lm.n_layers - 2}))

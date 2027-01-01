@@ -29,8 +29,9 @@ from . import verdict as V
 from . import world as W
 
 N = 6
-TRAINED_STATED = 0.95     # a net that has not even mastered stated pairs is undertrained, not unimaginative
-PLATEAU = 0.02            # held-out accuracy gained over the last third of training
+# A net is "trained enough" once it scores what can be scored without combining premises. Below that it
+# has not yet learned what needs no imagination, so nothing can be concluded about imagination.
+CEILING_SLACK = 0.05
 
 
 def _worlds(seed, count, train_split=False):
@@ -42,6 +43,28 @@ def _worlds(seed, count, train_split=False):
 def _mentions(o, t):
     """Mask [B, N, P]: where each letter of the world occurs in the premises."""
     return t[:, None, :reader.P] == o[:, :, None]
+
+
+def one_premise_ceiling(seed: int = 0, count: int = 200000) -> float:
+    """Best possible accuracy on six-letter worlds when each letter is known from one premise only.
+
+    Exact up to sampling: the Bayes rule over everything the last premise of x and the last premise of y
+    can say (which side each is on, whether it is the same premise, whether they share a partner)."""
+    rng = np.random.default_rng(seed)
+    _, t, y = mastery.sample_arrays(rng, count, N, True)
+    prem, R, idx = t[:, :reader.P], np.arange(count), np.arange(1, reader.P + 1)
+
+    def look(letter):
+        at = ((prem == letter[:, None]) * idx).argmax(1)
+        first = (at - 1) % 3 == 0
+        op = np.where(first, prem[R, np.minimum(at + 1, reader.P - 1)], prem[R, at - 1])
+        partner = np.where(first, prem[R, np.minimum(at + 2, reader.P - 1)], prem[R, np.maximum(at - 2, 0)])
+        return (first == (op == W.LT)).astype(int), partner, (at - 1) // 3
+
+    (sx, ax, kx), (sy, ay, ky) = look(t[:, -3]), look(t[:, -2])
+    code = (((sx * 2 + sy) * 3 + np.sign(kx - ky) + 1) * 2 + ((ax == t[:, -2]) | (ay == t[:, -3]))) * 2 + (ax == ay)
+    n, k = np.bincount(code), np.bincount(code, y)
+    return float(np.maximum(k, n - k).sum() / count)
 
 
 def _letter_features(ctx, men):
@@ -128,10 +151,8 @@ def examine(params, cfg, info, seed) -> dict:
     beh = mastery.evaluate(params, cfg, seed=seed + 5000)
     rep, sub, means, ms = representation(params, cfg, seed + 6000)
     cau = causation(params, cfg, sub, means, ms, seed + 7000)
-    acc = [a for _, n, _, a in info["log"] if n == max(x[1] for x in info["log"])]
-    third = max(1, len(acc) // 3)
-    gain = float(np.mean(acc[-third:]) - np.mean(acc[-2 * third:-third])) if len(acc) >= 3 else 1.0
-    out = {"behaviour": beh, "representation": rep, "causation": cau, "late_gain": gain, "steps": info["steps"]}
+    out = {"behaviour": beh, "representation": rep, "causation": cau, "steps": info["steps"],
+           "ceiling_without_composition": one_premise_ceiling()}
     out["verdict"] = judge(out)
     return out
 
@@ -143,7 +164,7 @@ def judge(r) -> str:
     causal = (c["rank"]["follows_edit"] >= V.SUBSPACE_OK and
               c["rank"]["follows_edit"] - max(c["random"]["follows_edit"], c["shuffled"]["follows_edit"]) >= V.SUBSPACE_MARGIN)
     if b["deep6"] < V.COMPOSE_OK:
-        trained = b["stated6"] >= TRAINED_STATED and r["late_gain"] < PLATEAU
+        trained = b["all6"] >= r["ceiling_without_composition"] - CEILING_SLACK
         return "no imagination" if trained and not (decodable and causal) else "undertrained"
     if decodable:
         return "standing scene" if causal else "epiphenomenal"

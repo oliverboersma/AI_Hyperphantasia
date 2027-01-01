@@ -43,7 +43,7 @@ class LM:
             h = out[0] if isinstance(out, tuple) else out
             hit = False
             for e in self._edits:
-                if e.layer == layer:
+                if e.layer == layer and e.delta.shape[1] == h.shape[1]:      # the prompt, not later generated tokens
                     h, hit = h + e.delta.to(h.dtype).to(h.device), True
             if hit:
                 return (h, *out[1:]) if isinstance(out, tuple) else h
@@ -89,6 +89,30 @@ class LM:
         forms = {option, option[0].upper() + option[1:], " " + option, " " + option[0].upper() + option[1:]}
         return sorted({self.tok.encode(f, add_special_tokens=False)[0] for f in forms})
 
+    def _set(self, ids, off, edits):
+        per = {}
+        for r, i in enumerate(ids):
+            for layer, delta in edits(i, off[r]) or ():
+                per.setdefault(layer, torch.zeros(len(ids), off.shape[1], self.d))[r] += torch.as_tensor(delta)
+        self._edits = [Edit(l, v) for l, v in per.items()]
+
+    @torch.no_grad()
+    def write(self, prompts, edits=None, max_new_tokens=40, bs=12):
+        """Greedy continuation, with the edit applied to the prompt only."""
+        out = []
+        for s in range(0, len(prompts), bs):
+            ids = list(range(s, min(s + bs, len(prompts))))
+            e, off = self.batch([prompts[i] for i in ids])
+            if edits is not None:
+                self._set(ids, off, edits)
+            try:
+                g = self.model.generate(**e, max_new_tokens=max_new_tokens, do_sample=False,
+                                        pad_token_id=self.tok.pad_token_id)
+            finally:
+                self._edits = []
+            out += self.tok.batch_decode(g[:, e["input_ids"].shape[1]:], skip_special_tokens=True)
+        return [t.strip() for t in out]
+
     @torch.no_grad()
     def choose(self, prompts, options, edits=None, bs=16):
         """Log-probability of each option's first token. ``edits(i, offsets) -> [(layer, [T,d])]``."""
@@ -99,11 +123,7 @@ class LM:
             e, off = self.batch([prompts[i] for i in ids])
             self._edits = []
             if edits is not None:
-                per = {}
-                for r, i in enumerate(ids):
-                    for layer, delta in edits(i, off[r]) or ():
-                        per.setdefault(layer, torch.zeros(len(ids), off.shape[1], self.d))[r] += torch.as_tensor(delta)
-                self._edits = [Edit(l, v) for l, v in per.items()]
+                self._set(ids, off, edits)
             try:
                 lp = self.model(**e, logits_to_keep=1).logits[:, -1].float().log_softmax(-1).cpu()
             finally:

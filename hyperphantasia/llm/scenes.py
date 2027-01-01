@@ -128,18 +128,21 @@ def features(lm, sc, layers):
     return {l: np.stack(v) for l, v in X.items()}, y, text
 
 
-def answer(lm, pics: Pictures, items, plans=None, alpha=2.0, kind="edit", seed=0, layers=None, bs=16):
-    """Log-probabilities of each item's options. ``plans[i]`` is a list of (span name, old place, new place)."""
+def editor(lm, pics: Pictures, items, plans, alpha, kind="edit", seed=0, layers=None):
+    """``plans[i]``: list of (span name, old place, new place)."""
     rng = np.random.default_rng(seed)
-    layers = layers or pics.layers
-    if plans is None:
-        return lm.choose([i.prompt for i in items], [i.options for i in items], bs=bs)
 
     def edits(i, off):
         out = []
         for span, old, new in plans[i]:
             m = lm.span(off, *items[i].spans[span])
-            for l in layers:
+            for l in layers or pics.layers:
                 out.append((l, np.outer(m, alpha * pics.delta(l, old, new, kind, rng)).astype(np.float32)))
         return out
+    return edits
+
+
+def answer(lm, pics: Pictures, items, plans=None, alpha=1.0, kind="edit", seed=0, layers=None, bs=16):
+    """Log-probabilities of each item's options, optionally with an edit."""
+    edits = None if plans is None else editor(lm, pics, items, plans, alpha, kind, seed, layers)
     return lm.choose([i.prompt for i in items], [i.options for i in items], edits, bs=bs)

@@ -18,6 +18,12 @@ alone (`detect/reader.py`). Three arms per seed:
 **Seeds.** 1, 2, 3, 4, 5. All five count. A `full` net that has not mastered six letters by 20,000
 steps counts as a failure. Worlds used for every score are never trained on (10% hash split).
 
+**Trained enough** means: accuracy on all six-letter questions is within 0.05 of the best that is possible
+without combining premises (0.767, computed in `stage1.one_premise_ceiling`). A net below that is
+"undertrained" and nothing is concluded about imagination. *Amended after the seed 0 pilot and before
+any confirmatory seed: the first rule, 0.95 on stated pairs, cannot be met by the control, which sees one
+premise per letter, so it would have called a fully trained control undertrained.*
+
 **H1 passes if all of these hold**
 
 1. `full` scores >= 0.90 on held-out composition in 5/5 seeds, on both `comp5` (the repository's
