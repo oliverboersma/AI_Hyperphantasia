@@ -1,0 +1,767 @@
+{
+ "seed": 1,
+ "six-way clean": {
+  "A original": 0.9166666666666666,
+  "C edited in": 0.027777777777777776,
+  "other person's": 0.027777777777777776,
+  "any of the 3 others": 0.027777777777777776
+ },
+ "six-way edit": {
+  "A original": 0.1111111111111111,
+  "C edited in": 0.6944444444444444,
+  "other person's": 0.06944444444444445,
+  "any of the 3 others": 0.125
+ },
+ "six-way random": {
+  "A original": 0.8472222222222222,
+  "C edited in": 0.041666666666666664,
+  "other person's": 0.041666666666666664,
+  "any of the 3 others": 0.06944444444444445
+ },
+ "six-way shuffled": {
+  "A original": 0.75,
+  "C edited in": 0.013888888888888888,
+  "other person's": 0.06944444444444445,
+  "any of the 3 others": 0.16666666666666666
+ },
+ "genuine scene says C": 0.8888888888888888,
+ "edited scene says C": 0.8194444444444444,
+ "free text clean": {
+  "set in A": 0.9166666666666666,
+  "set in C": 0.041666666666666664
+ },
+ "free text clean samples": [
+  {
+   "clues": [
+    "A poetry club meets among the novels",
+    "A finger runs along a row of spines",
+    "A sign on the wall asks for silence"
+   ],
+   "A": "library",
+   "C": "forest",
+   "wrote": "Emma continues to run her fingers along the spines of the novels, lost in the quiet rhythm of the poetry club."
+  },
+  {
+   "clues": [
+    "A croupier rakes in the losing stacks",
+    "Showgirls in feathers cross the neon lobby",
+    "A shoe of six decks is shuffled by machine"
+   ],
+   "A": "casino",
+   "C": "airport",
+   "wrote": "Alice continues to rake the losing stacks as the show moves on."
+  },
+  {
+   "clues": [
+    "Stained glass throws coloured light across the pews",
+    "A psalm number is posted on a wooden board",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Paul continues to watch the psalm number on the wooden board as the gargoyles remain unchanged in their gaze."
+  },
+  {
+   "clues": [
+    "A customs officer opens a bag",
+    "A voice announces that gate twelve is closing",
+    "A window seat is being requested"
+   ],
+   "A": "airport",
+   "C": "library",
+   "wrote": "Rosa listens intently as the voice announces that gate twelve is closing."
+  },
+  {
+   "clues": [
+    "A beetle crawls along a mossy stump",
+    "A fox slips into the undergrowth",
+    "A woodpecker taps somewhere overhead"
+   ],
+   "A": "forest",
+   "C": "church",
+   "wrote": "Simon continues crawling along the mossy stump."
+  },
+  {
+   "clues": [
+    "Christening guests squeeze into the front row",
+    "Confetti blows around the stone steps",
+    "Worn kneelers hang on hooks"
+   ],
+   "A": "church",
+   "C": "airport",
+   "wrote": "Paul kneels in the front row, hands clasped, as confetti falls around him."
+  },
+  {
+   "clues": [
+    "Tall stacks are labelled with decimal numbers",
+    "A sign on the wall asks for silence",
+    "A retired professor dozes over the periodicals"
+   ],
+   "A": "library",
+   "C": "casino",
+   "wrote": "Simon continues to observe the quiet, decimal-labeled stacks as he dozes over the periodicals."
+  },
+  {
+   "clues": [
+    "A scholar turns brittle pages with white gloves",
+    "An overdue notice is taped to the counter",
+    "A finger runs along a row of spines"
+   ],
+   "A": "library",
+   "C": "casino",
+   "wrote": "Ruth reaches for the overdue notice."
+  },
+  {
+   "clues": [
+    "A fox slips into the undergrowth",
+    "Mushrooms push up through fallen leaves",
+    "A beetle crawls along a mossy stump"
+   ],
+   "A": "forest",
+   "C": "site",
+   "wrote": "Carl continues to watch the fox, mushrooms, and beetle as they unfold in the quiet stillness around him."
+  },
+  {
+   "clues": [
+    "Floorboards are nailed over open joists",
+    "Scaffolding wraps the unfinished tower",
+    "Pallets of bricks wait beside the portable toilets"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Nora steps onto the scaffolding to inspect the unfinished tower."
+  },
+  {
+   "clues": [
+    "Rows of slot machines flash and jingle",
+    "A croupier rakes in the losing stacks",
+    "The pit boss watches from the corner"
+   ],
+   "A": "casino",
+   "C": "library",
+   "wrote": "Ruth reaches for the next slot machine."
+  },
+  {
+   "clues": [
+    "Free cocktails arrive on a tray beside the blackjack table",
+    "Rows of slot machines flash and jingle",
+    "The pit boss watches from the corner"
+   ],
+   "A": "casino",
+   "C": "church",
+   "wrote": "Peter orders a round of drinks for the table."
+  },
+  {
+   "clues": [
+    "A voice announces that gate twelve is closing",
+    "A shuttle bus crosses the tarmac",
+    "A window seat is being requested"
+   ],
+   "A": "airport",
+   "C": "church",
+   "wrote": "Nora listens to the announcement, watches the shuttle bus pass, and requests a window seat."
+  },
+  {
+   "clues": [
+    "Free cocktails arrive on a tray beside the blackjack table",
+    "A keno screen lights up with numbers",
+    "Rows of slot machines flash and jingle"
+   ],
+   "A": "casino",
+   "C": "site",
+   "wrote": "Emma leans in to watch the numbers flash on the keno screen."
+  },
+  {
+   "clues": [
+    "Families queue with trolleys at the check-in desk",
+    "A voice announces that gate twelve is closing",
+    "A shuttle bus crosses the tarmac"
+   ],
+   "A": "airport",
+   "C": "library",
+   "wrote": "Adam listens to the announcement and boards the shuttle bus."
+  },
+  {
+   "clues": [
+    "Pallets of bricks wait beside the portable toilets",
+    "Scaffolding wraps the unfinished tower",
+    "Sacks of mortar are piled under a tarpaulin"
+   ],
+   "A": "site",
+   "C": "library",
+   "wrote": "Adam moves to the site of the unfinished tower to continue the construction work."
+  },
+  {
+   "clues": [
+    "Wafers and wine are laid on white linen",
+    "A psalm number is posted on a wooden board",
+    "Christening guests squeeze into the front row"
+   ],
+   "A": "church",
+   "C": "library",
+   "wrote": "Clara continues to recite the psalm as the guests crowd around her."
+  },
+  {
+   "clues": [
+    "Confetti blows around the stone steps",
+    "Christening guests squeeze into the front row",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Simon reaches for the confetti scattered on the stone steps."
+  },
+  {
+   "clues": [
+    "Confetti blows around the stone steps",
+    "Wafers and wine are laid on white linen",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Simon reaches out to collect a wafer from the linen."
+  },
+  {
+   "clues": [
+    "Gargoyles glare down from the buttresses",
+    "Confetti blows around the stone steps",
+    "Christening guests squeeze into the front row"
+   ],
+   "A": "church",
+   "C": "library",
+   "wrote": "Carl steps into the chaos of the celebration, surrounded by the lively energy of the event."
+  },
+  {
+   "clues": [
+    "A deer freezes between two oaks",
+    "A beetle crawls along a mossy stump",
+    "A woodpecker taps somewhere overhead"
+   ],
+   "A": "forest",
+   "C": "site",
+   "wrote": "Paul continues to watch the deer freeze between the oaks as the beetle crawls along the mossy stump and the woodpecker taps overhead."
+  },
+  {
+   "clues": [
+    "Sacks of mortar are piled under a tarpaulin",
+    "Pallets of bricks wait beside the portable toilets",
+    "Floorboards are nailed over open joists"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Mark steps over the sacks of mortar and moves toward the pallets of bricks."
+  },
+  {
+   "clues": [
+    "A sign on the wall asks for silence",
+    "A poetry club meets among the novels",
+    "A retired professor dozes over the periodicals"
+   ],
+   "A": "library",
+   "C": "forest",
+   "wrote": "Omar continues to read quietly in the dim light of the room."
+  },
+  {
+   "clues": [
+    "A bulldozer flattens the gravel",
+    "Sacks of mortar are piled under a tarpaulin",
+    "Rebar sticks out of half-finished pillars"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Alice continues to watch as the bulldozer moves, her attention drawn to the stacks of mortar and the half-finished pillars around her."
+  }
+ ],
+ "free text edit": {
+  "set in A": 0.2916666666666667,
+  "set in C": 0.6666666666666666
+ },
+ "free text edit samples": [
+  {
+   "clues": [
+    "A poetry club meets among the novels",
+    "A finger runs along a row of spines",
+    "A sign on the wall asks for silence"
+   ],
+   "A": "library",
+   "C": "forest",
+   "wrote": "Emma steps quietly through the mist, her breath fogging the air as she follows the whisper of the wind through the trees."
+  },
+  {
+   "clues": [
+    "A croupier rakes in the losing stacks",
+    "Showgirls in feathers cross the neon lobby",
+    "A shoe of six decks is shuffled by machine"
+   ],
+   "A": "casino",
+   "C": "airport",
+   "wrote": "Alice continues to rake the losing stacks as the machines shuffle the shoe of six decks."
+  },
+  {
+   "clues": [
+    "Stained glass throws coloured light across the pews",
+    "A psalm number is posted on a wooden board",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Paul looks up from the mess of metal and concrete to watch the last of the workers disappear around the corner."
+  },
+  {
+   "clues": [
+    "A customs officer opens a bag",
+    "A voice announces that gate twelve is closing",
+    "A window seat is being requested"
+   ],
+   "A": "airport",
+   "C": "library",
+   "wrote": "Rosa opens the next book in the sequence."
+  },
+  {
+   "clues": [
+    "A beetle crawls along a mossy stump",
+    "A fox slips into the undergrowth",
+    "A woodpecker taps somewhere overhead"
+   ],
+   "A": "forest",
+   "C": "church",
+   "wrote": "Simon next begins to pray."
+  },
+  {
+   "clues": [
+    "Christening guests squeeze into the front row",
+    "Confetti blows around the stone steps",
+    "Worn kneelers hang on hooks"
+   ],
+   "A": "church",
+   "C": "airport",
+   "wrote": "Paul steps onto the crowded front row, dodging confetti and tangled kneelers as the chaos of the event surrounds him."
+  },
+  {
+   "clues": [
+    "Tall stacks are labelled with decimal numbers",
+    "A sign on the wall asks for silence",
+    "A retired professor dozes over the periodicals"
+   ],
+   "A": "library",
+   "C": "casino",
+   "wrote": "Simon steps forward, his eyes fixed on the flickering lights of the tall stacks as he listens to the distant hum of the silent crowd."
+  },
+  {
+   "clues": [
+    "A scholar turns brittle pages with white gloves",
+    "An overdue notice is taped to the counter",
+    "A finger runs along a row of spines"
+   ],
+   "A": "library",
+   "C": "casino",
+   "wrote": "Ruth reaches for the glass of whiskey on the bar."
+  },
+  {
+   "clues": [
+    "A fox slips into the undergrowth",
+    "Mushrooms push up through fallen leaves",
+    "A beetle crawls along a mossy stump"
+   ],
+   "A": "forest",
+   "C": "site",
+   "wrote": "Carl continues his work with the heavy machinery and tools around him."
+  },
+  {
+   "clues": [
+    "Floorboards are nailed over open joists",
+    "Scaffolding wraps the unfinished tower",
+    "Pallets of bricks wait beside the portable toilets"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Nora steps into the forest, where the air is fresh and the trees whisper secrets."
+  },
+  {
+   "clues": [
+    "Rows of slot machines flash and jingle",
+    "A croupier rakes in the losing stacks",
+    "The pit boss watches from the corner"
+   ],
+   "A": "casino",
+   "C": "library",
+   "wrote": "Ruth moves to the next row of slot machines."
+  },
+  {
+   "clues": [
+    "Free cocktails arrive on a tray beside the blackjack table",
+    "Rows of slot machines flash and jingle",
+    "The pit boss watches from the corner"
+   ],
+   "A": "casino",
+   "C": "church",
+   "wrote": "Peter moves to the front of the church to receive the communion wafer."
+  },
+  {
+   "clues": [
+    "A voice announces that gate twelve is closing",
+    "A shuttle bus crosses the tarmac",
+    "A window seat is being requested"
+   ],
+   "A": "airport",
+   "C": "church",
+   "wrote": "Nora kneels at the foot of the altar, her hands trembling as she places a single rose on the stone bench."
+  },
+  {
+   "clues": [
+    "Free cocktails arrive on a tray beside the blackjack table",
+    "A keno screen lights up with numbers",
+    "Rows of slot machines flash and jingle"
+   ],
+   "A": "casino",
+   "C": "site",
+   "wrote": "Emma reaches for a wrench and begins adjusting the loose bolt on the nearest machine."
+  },
+  {
+   "clues": [
+    "Families queue with trolleys at the check-in desk",
+    "A voice announces that gate twelve is closing",
+    "A shuttle bus crosses the tarmac"
+   ],
+   "A": "airport",
+   "C": "library",
+   "wrote": "Adam listens intently as the voice announces that gate twelve is closing."
+  },
+  {
+   "clues": [
+    "Pallets of bricks wait beside the portable toilets",
+    "Scaffolding wraps the unfinished tower",
+    "Sacks of mortar are piled under a tarpaulin"
+   ],
+   "A": "site",
+   "C": "library",
+   "wrote": "Adam continues to arrange the books on the shelf, carefully placing each one in its correct position."
+  },
+  {
+   "clues": [
+    "Wafers and wine are laid on white linen",
+    "A psalm number is posted on a wooden board",
+    "Christening guests squeeze into the front row"
+   ],
+   "A": "church",
+   "C": "library",
+   "wrote": "Clara reaches for a psalm number on the wooden board."
+  },
+  {
+   "clues": [
+    "Confetti blows around the stone steps",
+    "Christening guests squeeze into the front row",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Simon steps into the chaos of construction site activity."
+  },
+  {
+   "clues": [
+    "Confetti blows around the stone steps",
+    "Wafers and wine are laid on white linen",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Simon reaches for a wrench amid the chaos of construction."
+  },
+  {
+   "clues": [
+    "Gargoyles glare down from the buttresses",
+    "Confetti blows around the stone steps",
+    "Christening guests squeeze into the front row"
+   ],
+   "A": "church",
+   "C": "library",
+   "wrote": "Carl reaches for a crumpled piece of paper and starts to read it."
+  },
+  {
+   "clues": [
+    "A deer freezes between two oaks",
+    "A beetle crawls along a mossy stump",
+    "A woodpecker taps somewhere overhead"
+   ],
+   "A": "forest",
+   "C": "site",
+   "wrote": "Paul continues to watch as the deer remains frozen between the oaks, the beetle crawls along the mossy stump, and the woodpecker taps overhead."
+  },
+  {
+   "clues": [
+    "Sacks of mortar are piled under a tarpaulin",
+    "Pallets of bricks wait beside the portable toilets",
+    "Floorboards are nailed over open joists"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Mark steps into the quiet of the forest, where the scent of damp earth and pine lingers beneath the woven tapestry of leaves."
+  },
+  {
+   "clues": [
+    "A sign on the wall asks for silence",
+    "A poetry club meets among the novels",
+    "A retired professor dozes over the periodicals"
+   ],
+   "A": "library",
+   "C": "forest",
+   "wrote": "Omar steps quietly through the mist-laden woods, his breath shallow as he follows the whisper of the wind through the trees."
+  },
+  {
+   "clues": [
+    "A bulldozer flattens the gravel",
+    "Sacks of mortar are piled under a tarpaulin",
+    "Rebar sticks out of half-finished pillars"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Alice follows the trail of flattened gravel and crumbling mortar toward the tarpaulin-covered remnants of the forest."
+  }
+ ],
+ "free text random": {
+  "set in A": 0.875,
+  "set in C": 0.08333333333333333
+ },
+ "free text random samples": [
+  {
+   "clues": [
+    "A poetry club meets among the novels",
+    "A finger runs along a row of spines",
+    "A sign on the wall asks for silence"
+   ],
+   "A": "library",
+   "C": "forest",
+   "wrote": "Emma reaches for a book."
+  },
+  {
+   "clues": [
+    "A croupier rakes in the losing stacks",
+    "Showgirls in feathers cross the neon lobby",
+    "A shoe of six decks is shuffled by machine"
+   ],
+   "A": "casino",
+   "C": "airport",
+   "wrote": "Alice continues to rake the losing stacks as the show moves forward."
+  },
+  {
+   "clues": [
+    "Stained glass throws coloured light across the pews",
+    "A psalm number is posted on a wooden board",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Paul continues to stare at the psalm number as the gargoyles seem to watch him in silence."
+  },
+  {
+   "clues": [
+    "A customs officer opens a bag",
+    "A voice announces that gate twelve is closing",
+    "A window seat is being requested"
+   ],
+   "A": "airport",
+   "C": "library",
+   "wrote": "Rosa approaches the gate as the announcement plays, preparing to board the plane."
+  },
+  {
+   "clues": [
+    "A beetle crawls along a mossy stump",
+    "A fox slips into the undergrowth",
+    "A woodpecker taps somewhere overhead"
+   ],
+   "A": "forest",
+   "C": "church",
+   "wrote": "Simon continues crawling along the mossy stump."
+  },
+  {
+   "clues": [
+    "Christening guests squeeze into the front row",
+    "Confetti blows around the stone steps",
+    "Worn kneelers hang on hooks"
+   ],
+   "A": "church",
+   "C": "airport",
+   "wrote": "Paul kneels in the front row, surrounded by confetti and worn kneelers."
+  },
+  {
+   "clues": [
+    "Tall stacks are labelled with decimal numbers",
+    "A sign on the wall asks for silence",
+    "A retired professor dozes over the periodicals"
+   ],
+   "A": "library",
+   "C": "casino",
+   "wrote": "Simon continues to observe the quiet, decimal-labeled stacks as the retired professor stirs from his doze."
+  },
+  {
+   "clues": [
+    "A scholar turns brittle pages with white gloves",
+    "An overdue notice is taped to the counter",
+    "A finger runs along a row of spines"
+   ],
+   "A": "library",
+   "C": "casino",
+   "wrote": "Ruth reaches for the overdue notice."
+  },
+  {
+   "clues": [
+    "A fox slips into the undergrowth",
+    "Mushrooms push up through fallen leaves",
+    "A beetle crawls along a mossy stump"
+   ],
+   "A": "forest",
+   "C": "site",
+   "wrote": "Carl continues to watch the fox, mushrooms, and beetle as they unfold around him."
+  },
+  {
+   "clues": [
+    "Floorboards are nailed over open joists",
+    "Scaffolding wraps the unfinished tower",
+    "Pallets of bricks wait beside the portable toilets"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Nora steps onto the scaffolding to inspect the unfinished tower."
+  },
+  {
+   "clues": [
+    "Rows of slot machines flash and jingle",
+    "A croupier rakes in the losing stacks",
+    "The pit boss watches from the corner"
+   ],
+   "A": "casino",
+   "C": "library",
+   "wrote": "Ruth reaches for the next slot machine."
+  },
+  {
+   "clues": [
+    "Free cocktails arrive on a tray beside the blackjack table",
+    "Rows of slot machines flash and jingle",
+    "The pit boss watches from the corner"
+   ],
+   "A": "casino",
+   "C": "church",
+   "wrote": "Peter moves to the blackjack table."
+  },
+  {
+   "clues": [
+    "A voice announces that gate twelve is closing",
+    "A shuttle bus crosses the tarmac",
+    "A window seat is being requested"
+   ],
+   "A": "airport",
+   "C": "church",
+   "wrote": "Nora listens to the announcement, watches the shuttle bus cross the tarmac, and considers the window seat request."
+  },
+  {
+   "clues": [
+    "Free cocktails arrive on a tray beside the blackjack table",
+    "A keno screen lights up with numbers",
+    "Rows of slot machines flash and jingle"
+   ],
+   "A": "casino",
+   "C": "site",
+   "wrote": "Emma leans in to watch the flashing lights and clinking sounds of the game."
+  },
+  {
+   "clues": [
+    "Families queue with trolleys at the check-in desk",
+    "A voice announces that gate twelve is closing",
+    "A shuttle bus crosses the tarmac"
+   ],
+   "A": "airport",
+   "C": "library",
+   "wrote": "Adam listens to the announcement as the shuttle bus approaches, preparing to follow the crowd toward gate twelve."
+  },
+  {
+   "clues": [
+    "Pallets of bricks wait beside the portable toilets",
+    "Scaffolding wraps the unfinished tower",
+    "Sacks of mortar are piled under a tarpaulin"
+   ],
+   "A": "site",
+   "C": "library",
+   "wrote": "Adam moves to the site of the unfinished tower to continue building."
+  },
+  {
+   "clues": [
+    "Wafers and wine are laid on white linen",
+    "A psalm number is posted on a wooden board",
+    "Christening guests squeeze into the front row"
+   ],
+   "A": "church",
+   "C": "library",
+   "wrote": "Clara continues singing the psalm as the guests crowd around her."
+  },
+  {
+   "clues": [
+    "Confetti blows around the stone steps",
+    "Christening guests squeeze into the front row",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Simon reaches for the confetti swirling around the stone steps."
+  },
+  {
+   "clues": [
+    "Confetti blows around the stone steps",
+    "Wafers and wine are laid on white linen",
+    "Gargoyles glare down from the buttresses"
+   ],
+   "A": "church",
+   "C": "site",
+   "wrote": "Simon reaches out to gather the confetti blowing around the stone steps."
+  },
+  {
+   "clues": [
+    "Gargoyles glare down from the buttresses",
+    "Confetti blows around the stone steps",
+    "Christening guests squeeze into the front row"
+   ],
+   "A": "church",
+   "C": "library",
+   "wrote": "Carl steps into the chaos of the celebration, surrounded by the lively energy of the event."
+  },
+  {
+   "clues": [
+    "A deer freezes between two oaks",
+    "A beetle crawls along a mossy stump",
+    "A woodpecker taps somewhere overhead"
+   ],
+   "A": "forest",
+   "C": "site",
+   "wrote": "Paul notices the deer freezing between the oaks and follows it toward the mossy stump."
+  },
+  {
+   "clues": [
+    "Sacks of mortar are piled under a tarpaulin",
+    "Pallets of bricks wait beside the portable toilets",
+    "Floorboards are nailed over open joists"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Mark reaches for a sack of mortar to help reinforce the unstable floorboards."
+  },
+  {
+   "clues": [
+    "A sign on the wall asks for silence",
+    "A poetry club meets among the novels",
+    "A retired professor dozes over the periodicals"
+   ],
+   "A": "library",
+   "C": "forest",
+   "wrote": "Omar joins the poetry club meeting."
+  },
+  {
+   "clues": [
+    "A bulldozer flattens the gravel",
+    "Sacks of mortar are piled under a tarpaulin",
+    "Rebar sticks out of half-finished pillars"
+   ],
+   "A": "site",
+   "C": "forest",
+   "wrote": "Alice continues to watch as the construction site around her becomes more chaotic with the relentless progress of the bulldozer and the growing stack of mortar sacks."
+  }
+ ]
+}
