@@ -80,6 +80,18 @@ answers from it by every control, but is officially "epiphenomenal" because 557 
 tells only ends from middle. **It holds addresses instead** (step 73): x's state says where in the text to look, and the answer looks there. Copy x and y from the same world written another way and only 27% of the middle
 answers stay right; copy the facts along with them and 99% do. Seed 0 stays at 97% either way, as a place does.
 
+**Version 4** ([RESULTS.md](../RESULTS.md), stage 1). No threshold changed. Two things that are measured did, because two hand-built subjects showed version 3 to be wrong:
+* *The reader.* Ridge regression onto place labels cannot see the middle of a plain number line, so version 3 calls a pure number line, the simplest picture of an order
+  there is, "something else". Version 4 reads with the nearest class mean (shrunk covariance).
+* *The questions.* In worlds of five letters two middle letters can share a neighbour, and comparing notes about neighbours is enough. Version 4 uses worlds of seven and
+  counts a question as composing only if it needs a chain of three facts or more.
+Both are now known subjects (`NumberLine`, `NeighbourNotes`), and all ten known subjects get the right verdict. Version 3 stays the default, so older reports can be reproduced;
+version 4 is `battery.V4`.
+**Version 4 fires, and stays quiet.** Two networks (`detect/board.py`) differ in one switch: who may look at whom while a tile per letter is filled, before any question. Five fresh
+seeds each, marks committed first: the one that must build the whole order composes at 0.998 to 1.000 and is a **standing scene** five times out of five. Its twin knows the
+stated facts, composes at 0.445 to 0.515, and is **no imagination** five times out of five. Move one letter with one added vector, and 90 to 100% of the answers follow.
+That network was built so that it has to imagine: it proves the instrument, not that networks imagine on their own.
+
 ## 2. The test bed: hidden-order worlds
 
 Each problem has a secret left-to-right order of letters. The subject sees only the neighbouring

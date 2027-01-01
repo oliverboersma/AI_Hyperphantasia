@@ -72,7 +72,7 @@ All exploratory so far, on throwaway stories. Model: Qwen3-4B-Instruct-2507, on 
 ### Approach 3: a place that is only hinted at. Exploration (seeds 0, 1, 11, 100; `explore/`)
 "Nina checks a heart rate on the stationary bike. Nina does a third set of pull-ups. Meanwhile, somewhere else, Leo hires a deck chair and opens a parasol." Neither place is named. No word of any answer is in the story (asserted in `hints.py`).
 * **Read.** At layer 14, before any question, the place reads at 0.91 to 0.99 for hints that the reader never saw.
-* **The first baselines were too weak** (0.19 to 0.39). Of 17 ways to guess from the words alone, the best reaches **0.73**: take the rare words, and see which place's name lies nearest in the model's own word embeddings. That is the one to beat now.
+* **The first baselines were too weak** (0.19 to 0.39). Of 15 ways to guess from the words alone, the best reaches **0.73**: take the rare words, and see which place's name lies nearest in the model's own word embeddings. That is the one to beat now.
 * **Edit.** Adding the difference of two mean states at one layer did little (yes/no answers that follow: 0.21 without an edit, 0.33 to 0.50). Taking the old place out and writing the new one in, at layers 8 to 20, works: 0.63 at twice the size, 0.72 at three times.
 * **Questions.** Some never moved because the model gives one answer whatever the place ("do most people need a ticket?"). Entry rule, on unedited stories only: right at least 80% of the time in both directions. Ten of 40 get in (`explore_pool.py`).
 * On the throwaway seed 100, with the final script: two-answer questions follow 0.80 (random 0.42, shuffled 0.32), open ones 0.83 (0.03, 0.04), the other person's answers stay at 0.96. Random changes reach 0.42 because they blur the hints, and then the model guesses. So the gap counts. Four times the size, or more layers, was no better: the first setting stays.
@@ -83,7 +83,7 @@ All exploratory so far, on throwaway stories. Model: Qwen3-4B-Instruct-2507, on 
 | | measure | every seed | all three together (95% interval over stories) |
 |---|---|---|---|
 | S2a | the place is read (chance 0.11) | at least 0.90 | lower end above 0.85 |
-| S2b | ... minus the best of the 17 readings from words, or the model's first layer, picked after the fact for each seed | at least 0.15 | lower end above 0.10 |
+| S2b | ... minus the best of the 17 readings from words, or the model's first layer, picked after the fact for each seed *(count corrected later: 16 from words, and the first layer makes 17)* | at least 0.15 | lower end above 0.10 |
 | S2c | two-answer questions whose answer differs between the places: follow the written-in place | at least 0.60 | lower end above 0.60 |
 | | ... minus the better of the two controls (random direction; shuffled places; same length, same words, same layers) | at least 0.20 | lower end above 0.10 |
 | S2d | open questions (who works there, what people do there, what place): name the written-in place's answer | at least 0.60 | lower end above 0.60 |

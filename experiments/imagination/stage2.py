@@ -3,7 +3,7 @@
     python stage2.py run MODEL SEED...     python stage2.py score MODEL SEED...
 
 READ  Two people, each somewhere else. The mean state over the words about one person, at layer READ, is given to a nearest-mean reader (shrunk covariance).
-      It is fitted on other stories with other hints. Baselines, same stories: the best of 17 ways to guess the place from the words alone (counts, word embeddings, likeness of the words
+      It is fitted on other stories with other hints. Baselines, same stories: the best of 16 ways to guess the place from the words alone (counts, word embeddings, likeness of the words
       to the places' names), chosen after the fact in their favour, and the model's first layer.
 EDIT  While the model reads the story, in the words about the first person only: take out the part that lies in the span of the nine mean states, and write in the
       mean of another place (times GAIN), at each of LAYERS. Then the story is over and the edit with it. Questions are asked afterwards. None was used to build it.
