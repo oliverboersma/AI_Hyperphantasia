@@ -1,0 +1,155 @@
+{
+ "full": {
+  "behaviour": {
+   "comp5": 1.0,
+   "deep6": 1.0,
+   "all5": 1.0,
+   "all6": 0.99975,
+   "stated6": 0.99975,
+   "longer7": 0.8575
+  },
+  "representation": {
+   "trained": 0.9776666666666667,
+   "trained by reading": [
+    0.5178333333333334,
+    0.7765,
+    0.9776666666666667
+   ],
+   "untrained": 0.17183333333333334,
+   "untrained by reading": [
+    0.167,
+    0.16383333333333333,
+    0.17183333333333334
+   ],
+   "surface": 0.5066666666666667,
+   "surface by reading": [
+    0.5066666666666667,
+    0.49816666666666665,
+    0.5045
+   ]
+  },
+  "causation": {
+   "rank": {
+    "follows_edit": 0.9836293974225009,
+    "spares_rest": 0.9968184043073911
+   },
+   "shuffled": {
+    "follows_edit": 0.3126088470916057,
+    "spares_rest": 0.9488497307880568
+   },
+   "random": {
+    "follows_edit": 0.3328108672936259,
+    "spares_rest": 0.9450155000815794
+   },
+   "none": {
+    "follows_edit": 0.00034831069313827936,
+    "spares_rest": 0.9999184206232664
+   }
+  },
+  "steps": 2800,
+  "ceiling_without_composition": 0.76656,
+  "verdict": "standing scene"
+ },
+ "isolated": {
+  "behaviour": {
+   "comp5": 0.50425,
+   "deep6": 0.49625,
+   "all5": 0.7875,
+   "all6": 0.75325,
+   "stated6": 0.7745,
+   "longer7": 0.68175
+  },
+  "representation": {
+   "trained": 0.3333333333333333,
+   "trained by reading": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.21166666666666667
+   ],
+   "untrained": 0.1845,
+   "untrained by reading": [
+    0.18066666666666667,
+    0.176,
+    0.1845
+   ],
+   "surface": 0.5066666666666667,
+   "surface by reading": [
+    0.5066666666666667,
+    0.49816666666666665,
+    0.5045
+   ]
+  },
+  "causation": {
+   "rank": {
+    "follows_edit": 0.6879136189481017,
+    "spares_rest": 0.737885462555066
+   },
+   "shuffled": {
+    "follows_edit": 0.381574364332985,
+    "spares_rest": 0.7378038831783326
+   },
+   "random": {
+    "follows_edit": 0.3883664228491815,
+    "spares_rest": 0.7315222711698482
+   },
+   "none": {
+    "follows_edit": 0.2756879136189481,
+    "spares_rest": 0.7678250938162833
+   }
+  },
+  "steps": 2800,
+  "ceiling_without_composition": 0.76656,
+  "verdict": "no imagination"
+ },
+ "early": {
+  "behaviour": {
+   "comp5": 0.503,
+   "deep6": 0.5065,
+   "all5": 0.70875,
+   "all6": 0.61425,
+   "stated6": 0.62875,
+   "longer7": 0.60025
+  },
+  "representation": {
+   "trained": 0.2645,
+   "trained by reading": [
+    0.2645,
+    0.24833333333333332,
+    0.21266666666666667
+   ],
+   "untrained": 0.17183333333333334,
+   "untrained by reading": [
+    0.167,
+    0.16383333333333333,
+    0.17183333333333334
+   ],
+   "surface": 0.5066666666666667,
+   "surface by reading": [
+    0.5066666666666667,
+    0.49816666666666665,
+    0.5045
+   ]
+  },
+  "causation": {
+   "rank": {
+    "follows_edit": 0.5222918843608498,
+    "spares_rest": 0.6254690814162179
+   },
+   "shuffled": {
+    "follows_edit": 0.3939393939393939,
+    "spares_rest": 0.6284059389786262
+   },
+   "random": {
+    "follows_edit": 0.4000348310693138,
+    "spares_rest": 0.62620329580682
+   },
+   "none": {
+    "follows_edit": 0.38610240334378265,
+    "spares_rest": 0.6272638277043563
+   }
+  },
+  "steps": 250,
+  "ceiling_without_composition": 0.76656,
+  "verdict": "undertrained"
+ }
+}
