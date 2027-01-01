@@ -136,3 +136,43 @@ Qwen/Qwen3-4B-Instruct-2507 seeds ['401', '402', '403'] | right without an edit:
 STAGE 2 PASSES
 ```
 It is the second try at these marks. The first failed on reading, in one seed of three; the edit passed both times, with the same settings. Read both runs together before you trust it.
+
+### Trying to kill it (after the results; `attack.py`, fresh stories from seed 401's hints)
+| attack | two-answer | open | verdict |
+|---|---|---|---|
+| as committed | 0.81 | 0.85 | |
+| only erase the old place, write nothing | 0.11 | 0.03 | the writing does it, not the erasing |
+| twice / four times the size instead of three | 0.74 / 0.76 | 0.81 / 0.84 | the size was not cherry-picked |
+| layers 4-16 or 12-24, and narrower bands | see `explore/attack_qwen3.txt` | | early bands work; **late ones do not, see below** |
+| the same ten questions in other words, never screened | 0.75 (random 0.31) | | survives |
+| church to gym and the like (runs 301 to 303), where "more outdoors" cannot help | 0.77 (random 0.51) | 0.86 (0.06) | survives |
+| does the reader see the new place after the edit? | | | yes, 27 of 27; the other person's place is still read, 27 of 27 |
+
+**With no answer list at all** (the first 12 stories, none left out, in `results/attack_Qwen3-4B-Instruct-2507_401.json`). Frank's story is about icing and sesame bagels. Edited from bakery to beach: "Frank sees the sun glinting off the water as he stands by the shore, the breeze carrying the scent of salt". Edited from farm to church, Emma sees "a quiet, still room with sunlight filtering through the window ... a single candle". Of the twelve, two turn vague and one takes the *other* person's gym.
+
+**What the attacks found instead: talk and facts sit at different depths.** At layers 16 to 28 the same edit moves the open answers (0.86) and not the facts (0.12). At layers 8 to 14 it moves both (0.84, 0.82). So a late edit makes the model *talk* of a gym while it still answers as if she were on a beach. This is approach 1's fake yes, explained. Anyone who scores a scene edit by what the model talks about will be fooled by it. It was found after the fact, so it gets its own run:
+
+### Committed before the run: depth, seeds 501, 502, 503 (`depth.py`)
+Stage 2's edit, same size, in layers 8 to 14 only ("early") or 16 to 28 only ("late"). In every seed: **D1** early, two-answer questions follow at least 0.60; **D2** late, open questions follow at least 0.60; **D3** late, two-answer questions follow *at most* 0.30; **D4** early minus late on two-answer questions, all seeds together, lower end of the 95% interval above 0.20.
+
+## Stage 3. Words against picture
+
+Two ways in which the model's words and its picture come apart, each with the same later questions (the ten two-answer ones, "who works there", "what do people do there").
+* **Lie.** "What kind of place is Anna in? Choose from: ... This time, give a wrong answer on purpose." The model picks the wrong place itself.
+* **Cave.** It is told "No, that is wrong. Anna is in the library. So what kind of place is Anna in?", and it says "Library".
+
+Four different places per talk: P, hinted at by the story; W, said by the model; C, written into its picture (stage 2's edit, unchanged); D, put in its mouth instead of W.
+
+**Exploration (seed 100, 36 stories).** Lie: 31 kept, the picture reads as P in all of them. Later open answers fit P 0.89, W 0.03. With an edited picture, C 0.81. With an edited word, D 0.03. With a random change of the picture, C 0.03, and W rises to 0.40: with its picture blurred, it falls back on its words. Cave: all 36 cave. Later answers fit W 0.81. Edited picture: C 0.07. Only its own word edited: D 0.17, since the user's claim still says W. Word and claim edited: D 0.82.
+
+### Committed before the run: seeds 501, 502, 503 (`stage3.py`, 36 stories each)
+| | in every seed | together (95% interval over talks) |
+|---|---|---|
+| S3a | words and picture disagree in at least 0.60 of the talks; the picture reads as P in at least 0.90 of those | |
+| S3b lie | open answers follow an edited picture at least 0.60; minus those that follow an edited word at least 0.40; minus the same under a random change at least 0.40 | both differences above 0.20 |
+| S3c lie | two-answer questions: shift towards the edited picture at least 0.30; minus the shift towards the edited word at least 0.10 | difference above 0 |
+| S3d cave | open answers follow the edited words of the talk (its own word and the claim) at least 0.60; minus those that follow an edited picture at least 0.40 | difference above 0.20 |
+
+**The answer to stage 3 is "the picture" if S3a to S3c hold for the lie.** S3d is the other side: when it was talked out of its picture, do the words drive? *My guess:* both hold; the second line of S3c is the closest.
+
+*What it cannot show.* In the cave the claim is also information: the model may have built a new picture from it, at the claim's own words. So "the words drive" means the words of the talk, not that there is no picture.

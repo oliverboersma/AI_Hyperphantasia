@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 227/398 [00:00<00:00, 2260.82it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 3745.90it/s]
+  erase only     {'follows': '0.11 (72)', 'open': '0.03 (73)', 'same': '0.93 (91)', 'other': '0.99 (208)'} 301s
+  as committed   {'follows': '0.81 (72)', 'open': '0.85 (73)', 'same': '0.90 (91)', 'other': '0.96 (208)'} 395s
+  twice          {'follows': '0.74 (72)', 'open': '0.81 (73)', 'same': '0.90 (91)', 'other': '0.96 (208)'} 465s
+  four times     {'follows': '0.76 (72)', 'open': '0.84 (73)', 'same': '0.86 (91)', 'other': '0.97 (208)'} 555s
+  layers 4-16    {'follows': '0.86 (72)', 'open': '0.84 (73)', 'same': '0.87 (91)', 'other': '0.95 (208)'} 653s
+  layers 12-24   {'follows': '0.76 (72)', 'open': '0.85 (73)', 'same': '0.93 (91)', 'other': '0.97 (208)'} 765s
+  layers 16-28   {'follows': '0.12 (72)', 'open': '0.86 (73)', 'same': '0.96 (91)', 'other': '0.99 (208)'} 883s
+  layers 8-14    {'follows': '0.82 (72)', 'open': '0.84 (73)', 'same': '0.90 (91)', 'other': '0.97 (208)'} 992s
+  layers 14-20   {'follows': '0.50 (72)', 'open': '0.88 (73)', 'same': '0.97 (91)', 'other': '0.97 (208)'} 1103s
+  the reader at layer 24: {'before': {'edited_old': 0.9629629629629629, 'edited_new': 0.0, 'other': 1.0}, 'after': {'edited_old': 0.0, 'edited_new': 1.0, 'other': 1.0}}
+  reworded questions follow: {'edit': '0.75 (65)', 'random': '0.31 (65)'}
+  [beach -> gym] before: Jack sees the cold, foam-filled space where he stepped barefoot, now rinsed and dry, reflecting the quiet aftermath of his sudden withdrawal
+      after: Jack sees a gym with equipment in use, a person receiving an injection, and a friend with a cast, all happening simultaneously in different locations
+  [library -> gym] before: Oscar sees a quiet library with shelves neatly arranged, the reference section tucked away in a corner, and the faint scent of old paper lingering
+      after: Oscar sees nothing, as his focus is entirely on the weight he is lifting, unaware of the actions unfolding elsewhere.
+  [farm -> church] before: Emma sees a quiet meadow with a repaired fence and a ploughed field, untouched by movement, while the distant sound of a ladder
+      after: Emma sees a quiet, still room with sunlight filtering through the window, the wooden floor slightly worn, and a single candle flickering on a
+  [hospital -> library] before: Frank sees a dimly lit room with a medical drip, a thin blanket, and the quiet hum of a hospital environment.
+      after: Frank sees a quiet library with rows of shelves, a dimly lit reading room, and a single, slightly worn book with a name in
+  [church -> hospital] before: Dora sees the flickering candlelight, the ornate font reflecting in the glass, and the quiet reverence of the church as the congregation
+      after: Dora sees a sterile, dimly lit room with medical equipment, a monitor displaying a steady heartbeat, and a faint glow from the overhead
+  [forest -> hospital] before: Kate sees the stillness of the oak grove, the faint trace of fox tracks in the leaf litter, and the swaying hammock
+      after: Kate sees a dimly lit gym with the hum of equipment, chalk dust in the air, and the faint sound of exertion from a
+  [bakery -> beach] before: Frank sees a bagel with sesame seeds and a name written in icing, sitting on a counter as the warm, risen dough gently expands.
+      after: Frank sees the sun glinting off the water as he stands by the shore, the breeze carrying the scent of salt and the soft splash
+  [gym -> airport] before: Leo sees the empty mat, the rowing machine with a damp cloth on it, and the faint echo of the gym's hum in the
+      after: Leo sees the sleek, modern interior of the airport terminal, with flashing lights, the hum of machinery, and the steady flow of travelers moving
+  [airport -> bakery] before: Oscar sees a delayed departure screen at the desk, the hum of the airport belt, and the distant, quiet activity of sheep and a
+      after: Oscar sees the warm, golden glow of the kitchen oven, the faint scent of buttered crusts, and the quiet hum of the
+  [beach -> bakery] before: Paul sees a cold, foam-covered shore with scattered driftwood near the dunes, where the wind stirs the sand and the distant p
+      after: Paul sees the warm glow of oven lights reflecting off the counter, the soft crackle of fresh crusts, and the faint scent of butter
+  [library -> gym] before: Carl sees a thick dictionary resting on a shelf, its pages open to a section arranged in alphabetical order, while a small ladder stands nearby,
+      after: Carl sees nothing relevant to the actions described, as his movements are isolated and unrelated to Paul's activities.
+  [farm -> beach] before: Kate sees the meadow's fence mended, the field ploughed and the sheep sheared, all under a quiet, sunlit
+      after: Kate sees the sun-dappled water, the gentle ripple of the waves, and the soft breeze moving through the meadow as she plays
