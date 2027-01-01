@@ -141,11 +141,35 @@ The only shaping is a curriculum on world size (two letters first, up to six).
 
 ## 6. Results
 
-*Filled in from `results/imagination_report.md` after a run; see section 7.*
+The full record, with every failed attempt, is in [RESULTS.md](../RESULTS.md). The criteria were
+committed first, in [PREREGISTRATION.md](../PREREGISTRATION.md).
+
+**The stall at 0.65 was the curriculum.** `detect/mastery.py` adds a letter once the current size is
+mastered instead of on a clock. With it the networks reach 1.00 on held-out composition.
+
+**Perfect accuracy turned out not to mean a scene.** Two networks that answered every held-out question
+correctly were examined on the way. In one, rank could not be read at all. In the other it could be read
+(0.77) and editing it changed 0.1% of answers. The detector called neither of them imagination, which is
+what it is for.
+
+**Known positive and known negative.** `detect/reader.py` has a network that must put the order together
+before the question exists and may keep only two numbers per letter, and a twin in which premises cannot
+see each other. `detect/stage1.py` runs the detector on both and on an undertrained copy.
+
+**A flaw found in this detector.** The original composition metric uses five-letter worlds, where two
+interior, unstated letters always share a neighbour. One look-up each settles such a question, without
+any chain. The stricter metric, `deep6`, asks about letters three steps apart.
+
+**A second flaw.** Least-squares probes hide the middle classes when classes lie along a line, which is
+what a rank code looks like. `probes.fit_centroids` does not.
 
 ## 7. What it means
 
-*See section 6.*
+For the small networks the answer depends on what the architecture lets the network keep. Given room, it
+solved the task without using a position for each letter. Given two numbers per letter, it built the line.
+
+For a real language model, see Stages 2 and 3 in RESULTS.md: the method of section 9, applied to
+Qwen3-4B, in `hyperphantasia/llm/`.
 
 ## 8. Limits
 

@@ -136,6 +136,12 @@ def main(argv=None):
         out["stage3"], out["stage3_info"] = rows, info
         print(info, flush=True)
         save()
+    if "3B" in a.parts:
+        rows, info = stage3.run(lm, pics, np.random.default_rng(a.seed + 300), places, te, CLUES_EACH, ALPHA, a.scenes,
+                                ("object", "sound", "activity"), stage3.CONDITIONS_B, seed=a.seed)
+        out["stage3"], out["stage3_info"] = rows, info
+        print(info, flush=True)
+        save()
 
 
 if __name__ == "__main__":

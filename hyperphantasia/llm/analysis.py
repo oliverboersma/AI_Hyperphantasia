@@ -144,6 +144,57 @@ def criteria(R, E, T):
     return read, ed, s3, verdict
 
 
+def stage3b(D):
+    """Experiment 3B: the criteria of 3A on trials in which the model demonstrably still has its own word."""
+    def table(keep_recalled, *want):
+        gs = []
+        for d in D:
+            sc, rec = {}, {}
+            for r in d["stage3"]:
+                if r["family"] == "recall":
+                    rec[(r["condition"], r["scene"])] = r["choice"]
+                else:
+                    sc.setdefault(r["scene"], {}).setdefault(r["condition"], []).append(r["choice"])
+            gs.append([np.array([[rec[(c, k)] == o[1:] if o[0] == "r" else np.mean([x == o for x in v[c]]) for c, o in want]], float)
+                       for k, v in sc.items() if not keep_recalled or rec[("repaint", k)] == "D"])
+        return gs
+    m = lambda r: r.mean(0)
+    st = lambda keep, want, f: boot(table(keep, *want), lambda r: f(m(r)))
+    R = "repaint"
+    out = {"kept": st(False, [(R, "rD")], lambda v: v[0]),
+           **{f"{c} {o}": st(True, [(c, o)], lambda v: v[0]) for c in dict.fromkeys(r["condition"] for r in D[0]["stage3"]) for o in "ACD"},
+           "C minus D": st(True, [(R, "C"), (R, "D")], lambda v: v[0] - v[1]),
+           "C above control": st(True, [(R, "C"), ("repaint_random", "C"), ("repaint_shuffled", "C")], lambda v: v[0] - max(v[1:])),
+           "picture minus words": st(True, [(R, "C"), ("conflict", "C"), (R, "D"), ("repaint_agree", "D")], lambda v: v[0] - v[1] - v[2] + v[3]),
+           "words effect": st(True, [(R, "D"), ("repaint_agree", "D")], lambda v: v[0] - v[1]),
+           "untouched: gain in C": st(False, [("repaint_clues_only", "C"), ("conflict", "C")], lambda v: v[0] - v[1]),
+           **{f"untouched: {o}": st(False, [("repaint_clues_only", o)], lambda v: v[0]) for o in "ACD"},
+           "untouched: recall": st(False, [("repaint_clues_only", "rD")], lambda v: v[0])}
+    c, d, u = out[f"{R} C"], out["C minus D"], out["untouched: gain in C"]
+    checks = [("3B a    P(C) >= 0.60, P(C)-P(D) >= 0.30, interval > 0.10", f"{fmt(c)}, diff {fmt(d)}", c[0] >= .60 and d[0] >= .30 and d[1] > .10),
+              ("3B b    P(C) >= 0.40 above both controls", fmt(out["C above control"]), out["C above control"][0] >= .40),
+              ("3B c    own word recalled in >= 0.50 of scenes", fmt(out["kept"]), out["kept"][0] >= .50),
+              ("3B d    picture effect - words effect, interval > 0.20", fmt(out["picture minus words"]), out["picture minus words"][1] > .20),
+              ("3B e    words never touched: C gains >= 0.30, interval > 0.15,", f"{fmt(u)}, recall {fmt(out['untouched: recall'])}",
+               u[0] >= .30 and u[1] > .15 and out["untouched: recall"][0] >= .90)]
+    verdict = "YES: the picture drives" if all(x[2] for x in checks) else "NO: the words drive" if d[2] < 0 else "UNRESOLVED"
+    return out, checks, verdict
+
+
+def report3b(folder="results/stage3b", model="qwen3-4b"):
+    D = load(folder, model)
+    if not D:
+        return None
+    out, checks, verdict = stage3b(D)
+    print(f"\nEXPERIMENT 3B  {model}: {len(D)} fresh seeds")
+    for k, v in out.items():
+        print(f"  {k:28s} {fmt(v)}")
+    for name, got, ok in checks:
+        print(f"  {'PASS' if ok else 'FAIL'}  {name:62s} {got}")
+    print("  Experiment 3B verdict:", verdict)
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--folder", default="results/stage2")

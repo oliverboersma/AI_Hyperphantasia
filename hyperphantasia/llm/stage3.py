@@ -32,6 +32,11 @@ CONDITIONS = {
     "repaint_clues_only": ("D", [(0, "A", "C")], "edit"),         # the picture that came with its words is left alone
 }
 
+# Experiment 3B (fresh seeds, pre-registered after 3A): recall is checked trial by trial, and the
+# condition that never touches the model's words carries weight of its own.
+CONDITIONS_B = {k: v for k, v in CONDITIONS.items() if k != "agree"}
+CONDITIONS_B["clues_to_C_words_random"] = ("D", [(0, "A", "C"), ("words0", "D", "C", "random")], "edit")
+
 
 def _ask(s, menu):
     """The menu names every place, in an order fixed per scene, so it favours none of them."""
@@ -74,7 +79,7 @@ def build(lm, rng, scenes, said, edits, families, menu):
             else:
                 it = item(lm, rng, s, i, fam, 0, [P[x] for x in "ACD"], turns)
             items.append(it)
-            plans.append([(span, P[a], P[b]) for span, a, b in edits])
+            plans.append([(span, P[a], P[b], *own) for span, a, b, *own in edits])
     return items, plans
 
 

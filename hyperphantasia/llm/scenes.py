@@ -134,10 +134,10 @@ def editor(lm, pics: Pictures, items, plans, alpha, kind="edit", seed=0, layers=
 
     def edits(i, off):
         out = []
-        for span, old, new in plans[i]:
+        for span, old, new, *own in plans[i]:              # an entry may carry its own kind of edit
             m = lm.span(off, *items[i].spans[span])
             for l in layers or pics.layers:
-                out.append((l, np.outer(m, alpha * pics.delta(l, old, new, kind, rng)).astype(np.float32)))
+                out.append((l, np.outer(m, alpha * pics.delta(l, old, new, own[0] if own else kind, rng)).astype(np.float32)))
         return out
     return edits
 

@@ -95,3 +95,41 @@ Anything else is reported as **unresolved**.
 Also reported whatever it shows, without a threshold: what the model answers when words and picture
 conflict and nothing is edited, and when only the picture from the clues is moved and the one that came
 with its own words is left alone.
+
+---
+
+## Experiment 3B (added while seeds 4 and 5 of the run above were still going)
+
+**Why.** With three of five seeds in, criterion (c) of H3 averages 0.72 against its threshold of 0.75. The
+threshold stays. If (c) fails over five seeds, H3 is reported as **unresolved by experiment 3A**. The
+reason is visible in the rows: in about a quarter of the scenes the edit also erases the word that the
+model had said, so in those scenes there is no longer a disagreement to study. 3A measured that on
+average. 3B checks it in every scene, and adds weight to a condition in which the model's words are
+never edited at all.
+
+I had looked at seeds 1 to 3 of 3A when writing this. 3B therefore uses only new seeds: **6, 7, 8, 9, 10**,
+with new scenes and new clue splits, 40 scenes each. Model, places, layers, strength and questions are
+unchanged.
+
+**Included scenes** are those in which, after the edit, the model still names D as the word it used.
+
+**"Yes, the picture drives"** if all hold:
+
+* (a) in included scenes, P(C) >= 0.60 and P(C) - P(D) >= 0.30 with its interval above 0.10;
+* (b) in included scenes, P(C) is >= 0.40 above both norm-matched controls;
+* (c) at least half of all scenes are included;
+* (d) in included scenes, picture effect - words effect has an interval above 0.20;
+* (e) in **all** scenes, when only the clue tokens are edited and the model's words are never touched,
+  P(C) rises by >= 0.30 over no edit, interval above 0.15, with recall of its own word >= 0.90.
+
+**"No, the words drive"** if P(D) > P(C) in included scenes with an interval that excludes 0. Anything else
+is **unresolved**.
+
+Reported without a threshold: whether the edit at the words has to be the right one (clues moved to C,
+words hit by a random edit of the same size).
+
+## Replication on a second model
+
+SmolLM3-3B (different developer, different training data), seeds 1, 2, 3, with the layers, strength,
+places and every criterion exactly as frozen for Qwen3-4B. Nothing is tuned for it and no pilot is run.
+Each criterion is reported as passed or failed. A failure here limits the claim to Qwen3-4B.

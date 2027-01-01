@@ -145,7 +145,7 @@ Noisy perception: half the scenes have one premise read backwards (feedback afte
 python -m pytest
 ```
 
-This runs 26 tests and needs no network.
+This needs no network connection. Tests for the optional parts are skipped if their packages are missing.
 
 ## Does imagination exist in the architecture, the mechanism, or neither?
 
@@ -170,8 +170,23 @@ pip install -e ".[detect]"
 python -m hyperphantasia.detect
 ```
 
-This writes `results/imagination_report.md`. The verdicts for the trained networks are reported in
-the detector document once a full run has completed.
+This writes `results/imagination_report.md`.
+
+## Can a real language model's picture be read and edited?
+
+[RESULTS.md](RESULTS.md) applies the same method to an open-weight language model, Qwen3-4B. The
+hypotheses and thresholds were committed first, in [PREREGISTRATION.md](PREREGISTRATION.md).
+
+```bash
+pip install -e ".[llm]"
+```
+
+```bash
+python -m hyperphantasia.figure
+```
+
+That rebuilds the main figure and every verdict from the saved rows in seconds. Add `--rerun` to train
+the small networks and run Qwen3-4B again from scratch, which takes several hours on a CPU.
 
 ## Layout
 
@@ -190,6 +205,9 @@ hyperphantasia/
   schema.py         validation between perception and the scene
   backends/         offline restricted-English parser; Claude backend
   detect/           imagination detector: test worlds, subjects, nets (JAX), probes, battery, verdict
+                    mastery.py, reader.py, stage1.py: nets that must or cannot imagine, and the test on them
+  llm/              scenes, activation edits and criteria for an open-weight language model
+  figure.py         the main figure and all verdicts, from one command
 docs/               architecture, portable protocol, imagination detector
 examples/           tyre procedure, benchmark
 tests/
