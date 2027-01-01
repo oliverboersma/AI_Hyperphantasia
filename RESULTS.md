@@ -118,3 +118,21 @@ Seed 303 reads the place at 0.883, and 0.90 was asked. So this run is a fail, an
 
 ### Committed before the second run: seeds 401, 402, 403, **the same nine marks**
 Same command and same table as above, with the new seeds. If it fails again, stage 2 counts as failed with this approach.
+
+### Result of the second confirmatory run: **Stage 2 passes, all nine marks**
+```
+Qwen/Qwen3-4B-Instruct-2507 seeds ['401', '402', '403'] | right without an edit: 0.902, 0.865, 0.934
+  PASS  S2a the place is read, at least 0.90 in every seed: 0.986, 0.933, 0.981; together 0.967 [0.956, 0.977], from above 0.85
+  PASS  S2b ... above the best reading from the words, at least 0.15 in every seed: 0.228, 0.258, 0.356; together 0.281 [0.253, 0.309], from above 0.10
+        best from the words: first layer 0.758, rare words: likeness to the places' names 0.675, closest word to a place's name 0.625; shuffled labels 0.081, 0.086, 0.114
+  PASS  S2c two-answer questions follow the edited place, at least 0.60 in every seed: 0.869, 0.761, 0.721; together 0.781 [0.735, 0.824], from above 0.60
+  PASS       ... above the better control (random), at least 0.20 in every seed: 0.392, 0.412, 0.357; together 0.384 [0.327, 0.439], from above 0.10
+        random 0.477, 0.350, 0.364; shuffled 0.358, 0.217, 0.256
+  PASS  S2d open questions follow it, at least 0.60 in every seed: 0.875, 0.904, 0.875; together 0.884 [0.854, 0.914], from above 0.60
+  PASS       ... above the better control (random), at least 0.40 in every seed: 0.844, 0.865, 0.804; together 0.839 [0.804, 0.873], from above 0.20
+        random 0.031, 0.035, 0.071; shuffled 0.012, 0.039, 0.033
+  PASS  S2e the other person's answers stay, at least 0.90 in every seed: 0.943, 0.955, 0.962
+  PASS  S2f the edited person's answers stay where both places give the same one, at least 0.75 in every seed: 0.914, 0.930, 0.885
+STAGE 2 PASSES
+```
+It is the second try at these marks. The first failed on reading, in one seed of three; the edit passed both times, with the same settings. Read both runs together before you trust it.
