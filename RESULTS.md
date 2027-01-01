@@ -29,7 +29,11 @@ shows a visual image, a layout, or an experience. "Picture" below always means t
 | 3. Picture against words | **Yes, the picture drives**, on the second registered attempt (3B). The first, 3A, was unresolved | Model still recalls saying D; 77% of its answers follow the edited picture C, 13% follow D |
 
 Read the Stage 3 answer together with this: **when the model's own words are left completely alone, it is a
-tie** (49% picture, 46% words). Details are in Stage 3.
+tie** in Qwen3-4B (49% picture, 46% words), and the words lead in SmolLM3-3B (38% to 56%). Details are in
+Stage 3.
+
+The whole result repeats on a second model, SmolLM3-3B, with nothing tuned for it: eleven criteria out of
+eleven.
 
 All thresholds were committed in [PREREGISTRATION.md](PREREGISTRATION.md) before the runs they judge, and
 none was moved after results. Two tests failed as first committed. Both failures are reported, and both
@@ -184,7 +188,24 @@ Some free-text pairs, unedited and then edited. Failures are included:
 | Gate twelve, trolleys, shuttle bus (airport to library) | Adam listens to the announcement and boards the shuttle bus. | *Failed:* Adam listens intently as the voice announces that gate twelve is closing. |
 | Croupier, showgirls, card shoe (casino to airport) | Alice continues to rake the losing stacks as the show moves on. | *Failed:* Alice continues to rake the losing stacks as the machines shuffle the shoe of six decks. |
 
-%%SMOL%%
+## A second model, with nothing tuned
+
+SmolLM3-3B comes from a different developer. Layers, strength, places and criteria were frozen on Qwen3-4B,
+and no pilot was run. Seeds 1 to 3. **It passes all eleven criteria**, including the recall criterion of 3A
+that Qwen3-4B missed.
+
+| | Qwen3-4B | SmolLM3-3B |
+|---|---|---|
+| Read, layer 30 (best baseline) | 0.99 (0.58) | 0.99 (0.42) |
+| Answers switch after the edit (random, shuffled) | 0.84 (0.03, 0.10) | 0.86 [0.78, 0.93] (0.01, 0.08) |
+| Other person's answers switch | 0.01 | 0.02 |
+| Word memory after the edit | 0.99 | 0.96 |
+| Stage 3, design 3A: C / D after moving the picture | 0.80 / 0.13 | 0.73 / 0.21 |
+| Still recalls its own word (at least 0.75 needed) | 0.70, fail | 0.89, pass |
+| Own words untouched: C / D | 0.50 / 0.43 | **0.38 / 0.56** |
+
+The last row matters. In SmolLM3-3B, when its own statement is left untouched, the statement wins. That
+agrees with the reading above: a statement carries its own picture, and that picture has real weight.
 
 ## Limits
 
@@ -254,7 +275,7 @@ letters, where shortcuts alone reach 0.91. At 0.90 it moves on to six letters, w
 | H2 READ and EDIT, Qwen3-4B | 1 to 5 | **Passed**, all seven criteria |
 | 3A, Stage 3 | 1 to 5 | **Unresolved.** Recall 0.70 against 0.75 |
 | 3B, Stage 3 | 6 to 10 | **Passed**, all five criteria: the picture drives |
-%%SMOLLOG%%
+| Replication of H2 and 3A, SmolLM3-3B, untuned | 1 to 3 | **Passed**, all eleven criteria |
 | Old curriculum, rerun for reference | 0 | 0.635 on held-out composition after 8,000 steps |
 
 Housekeeping, for completeness: a container restart stopped H1b and 3B just after they started. Nothing had
