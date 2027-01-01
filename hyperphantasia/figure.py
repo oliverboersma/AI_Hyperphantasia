@@ -22,9 +22,9 @@ def stage1(folder="results/stage1"):
     return [json.loads(p.read_text()) for p in sorted(Path(folder).glob("seed*.json"))]
 
 
-def stage1_report(S):
+def stage1_report(S, name="STAGE 1"):
     from .detect import verdict as V
-    print(f"\nSTAGE 1: {len(S)} seeds")
+    print(f"\n{name}: {len(S)} seeds")
     for arm in ("full", "isolated", "early"):
         r = [s[arm] for s in S]
         row = lambda f: " ".join(f"{f(x):.2f}" for x in r)
@@ -41,13 +41,14 @@ def stage1_report(S):
 
 
 def draw(S, R, E, T, path):
+    """T: {condition/answers: {option: (mean, lo, hi)}, condition/recall: {"D": ...}}."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": "#bbbbbb", "axes.labelcolor": SOFT,
                          "xtick.color": SOFT, "ytick.color": SOFT, "text.color": INK, "axes.spines.top": False, "axes.spines.right": False})
     fig, ax = plt.subplots(2, 2, figsize=(11, 8.6), gridspec_kw={"hspace": 0.52, "wspace": 0.26})
-    fig.subplots_adjust(left=0.07, right=0.975, top=0.865, bottom=0.075)
+    fig.subplots_adjust(left=0.07, right=0.975, top=0.85, bottom=0.075)
     fig.text(0.07, 0.965, "Editing what a language model pictures changes its answers, not its memory of the words", fontsize=14, weight="bold")
     fig.text(0.07, 0.935, "Qwen3-4B, text only. Places are never named in the text. 5 seeds, unseen places and clues, 95% intervals.", color=SOFT, fontsize=10)
 
@@ -60,12 +61,12 @@ def draw(S, R, E, T, path):
         a.set_ylim(0, 1.04)
         a.set_yticks(np.linspace(0, 1, 6), [f"{x:.0%}" for x in np.linspace(0, 1, 6)])
 
-    def bars(a, xs, vals, color, width=0.36, label=None):
+    def bars(a, xs, vals, color, width=0.36, label=None, size=8.5):
         v = np.array([x[0] for x in vals])
         a.bar(xs, v, width, color=color, label=label, edgecolor="white", linewidth=1)
         a.errorbar(xs, v, yerr=[np.maximum(v - [x[1] for x in vals], 0), np.maximum([x[2] for x in vals] - v, 0)], fmt="none", ecolor=INK, elinewidth=1, capsize=0)
         for x, y, hi in zip(xs, v, [x[2] for x in vals]):
-            a.text(x, max(y, hi) + 0.015, f"{y:.0%}", ha="center", va="bottom", fontsize=8.5)
+            a.text(x, max(y, hi) + 0.015, f"{y:.0%}", ha="center", va="bottom", fontsize=size)
 
     # A: the detector on nets with a known answer
     a = ax[0, 0]
@@ -77,7 +78,7 @@ def draw(S, R, E, T, path):
             v = [f(s[arm]) for s in S]
             a.scatter(k + dx + np.linspace(-0.05, 0.05, len(v)), v, s=34, color=c, edgecolor="white", lw=1, zorder=3,
                       label=("must combine premises" if arm == "full" else "cannot combine premises") if k == 0 else None)
-            a.text(k + dx, np.mean(v) + (-0.09 if np.mean(v) > 0.85 else 0.055), f"{np.mean(v):.0%}", ha="center", fontsize=8.5)
+            a.text(k + dx, min(v) - 0.065 if np.mean(v) > 0.85 else max(v) + 0.03, f"{np.mean(v):.0%}", ha="center", fontsize=8.5)
     a.set_xticks(range(3), [r[0] for r in rows], color=INK)
     a.set_xlim(-0.5, 2.5)
     a.legend(frameon=False, loc="lower left", fontsize=8.5, handletextpad=0.2, bbox_to_anchor=(0, 0.02))
@@ -114,23 +115,30 @@ def draw(S, R, E, T, path):
 
     # D: picture against words
     a = ax[1, 1]
-    title(a, "D", "When picture and words disagree, the picture wins", "The model itself said place D. What do its later answers describe?")
-    conds = [("nothing\nedited", "conflict"), ("picture\nmoved to C", "repaint"), ("random edit,\nsame size", "repaint_random")]
-    for j, (o, color, lab) in enumerate((("A", CLUES, "A: what the clues describe"), ("C", PICTURE, "C: the edited picture"), ("D", WORDS, "D: what the model said"))):
-        bars(a, np.arange(3) + (j - 1) * w, [T[f"{c}/answers"][o] for _, c in conds], color, w, lab)
-    a.set_xticks(range(3), [f"{n}\n(recalls saying D: {T[c + '/recall']['D'][0]:.0%})" for n, c in conds], color=INK, fontsize=8.5)
-    a.legend(frameon=False, fontsize=8.5, loc="upper left", bbox_to_anchor=(0.0, 1.03))
+    title(a, "D", "When the picture and its own words disagree", "What later answers describe. In brackets: still recalls the word it said")
+    conds = [("nothing\nedited", "conflict"), ("clues only,\nwords untouched", "repaint_clues_only"), ("clues and words", "repaint"), ("same size,\nrandom direction", "repaint_random")]
+    conds = [c for c in conds if f"{c[1]}/answers" in T]
+    for j, (o, color, lab) in enumerate((("A", CLUES, "A: the clues it read"), ("C", PICTURE, "C: the edited picture"), ("D", WORDS, "D: what it said"))):
+        bars(a, np.arange(len(conds)) + (j - 1) * w, [T[f"{c}/answers"][o] for _, c in conds], color, w, lab, 7.8)
+    a.set_xticks(range(len(conds)), [f"{n}" + "\n" * (2 - n.count("\n")) + f"(recall {T[c + '/recall']['D'][0]:.0%})" for n, c in conds], color=INK, fontsize=8)
+    a.legend(frameon=False, fontsize=8.5, loc="upper left", ncol=3, columnspacing=1, handlelength=1.2, bbox_to_anchor=(-0.01, 1.035))
+    a.set_ylim(0, 1.12)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200, facecolor="white")
     print(f"\nfigure: {path}")
 
 
 def rerun(py=sys.executable):
-    subprocess.run([py, "-m", "hyperphantasia.detect.stage1"], check=True)
+    go = lambda *a: subprocess.run([py, "-m", *a], check=True)
+    go("hyperphantasia.detect.stage1", "--shuffles", "1")
+    go("hyperphantasia.detect.stage1", "--seeds", "6", "7", "8", "9", "10", "--out", "results/stage1b")
     for s in range(1, 6):
-        base = [py, "-m", "hyperphantasia.llm.stage2", "--name", "qwen3-4b", "--seed", str(s)]
-        subprocess.run(base, check=True)
-        subprocess.run([*base, "--random-init"], check=True)
+        go("hyperphantasia.llm.stage2", "--name", "qwen3-4b", "--seed", str(s))
+        go("hyperphantasia.llm.stage2", "--name", "qwen3-4b", "--seed", str(s), "--random-init")
+    for s in range(6, 11):
+        go("hyperphantasia.llm.stage2", "--name", "qwen3-4b", "--seed", str(s), "--parts", "3B", "--out", "results/stage3b")
+    for s in range(1, 4):
+        go("hyperphantasia.llm.stage2", "--model", "HuggingFaceTB/SmolLM3-3B", "--name", "smollm3-3b", "--seed", str(s))
 
 
 def main(argv=None):
@@ -141,10 +149,18 @@ def main(argv=None):
     if a.rerun:
         rerun()
     from .llm import analysis
-    S = stage1()
-    stage1_report(S)
-    print("\nSTAGES 2 AND 3")
-    draw(S, *analysis.main([]), Path(a.out))
+    stage1_report(stage1(), "STAGE 1, H1 as first committed")
+    S = stage1("results/stage1b")
+    stage1_report(S, "STAGE 1, H1b: repaired control, fresh seeds")
+    print("\nSTAGES 2 AND 3A")
+    R, E, T = analysis.main([])
+    B = analysis.report3b()
+    if B:          # the panel shows 3B, over all its scenes: no scene is left out of the picture
+        T = analysis.stage3_stats(analysis.load("results/stage3b", "qwen3-4b"))
+    print("\nREPLICATION, nothing tuned")
+    if analysis.load("results/stage2", "smollm3-3b"):
+        analysis.main(["--model", "smollm3-3b"])
+    draw(S or stage1(), R, E, T, Path(a.out))
 
 
 if __name__ == "__main__":

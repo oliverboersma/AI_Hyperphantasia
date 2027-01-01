@@ -117,6 +117,8 @@ def stage3_stats(D):
                                        lambda r: m(r)[0] - max(m(r)[1:]))
     out["picture effect"] = boot(paired(("repaint", "C"), ("conflict", "C")), lambda r: m(r)[0] - m(r)[1])
     out["words effect"] = boot(paired(("repaint", "D"), ("repaint_agree", "D")), lambda r: m(r)[0] - m(r)[1])
+    if "agree" in conds:
+        out["words effect, picture free"] = boot(paired(("conflict", "D"), ("agree", "D")), lambda r: m(r)[0] - m(r)[1])
     out["picture minus words"] = boot(paired(("repaint", "C"), ("conflict", "C"), ("repaint", "D"), ("repaint_agree", "D")),
                                       lambda r: m(r)[0] - m(r)[1] - m(r)[2] + m(r)[3])
     return out
@@ -211,7 +213,8 @@ def main(argv=None):
     for k, s in T.items():
         if "/" in k:
             print(f"  {k:28s}", "  ".join(f"{o} {fmt(s[o])}" for o in "ACD"))
-    print("  picture effect", fmt(T["picture effect"]), " words effect", fmt(T["words effect"]))
+    print("  picture effect", fmt(T["picture effect"]), " words effect with the picture held", fmt(T["words effect"]),
+          *(("| with the picture free", fmt(T["words effect, picture free"])) if "words effect, picture free" in T else ()))
     print("\nCOMMITTED CRITERIA")
     *groups, verdict = criteria(R, E, T)
     for g in groups:
