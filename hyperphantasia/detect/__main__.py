@@ -20,8 +20,8 @@ import time
 from pathlib import Path
 
 from . import battery, report, verdict
-from .subjects import (Beginner, BreaksOnRank, BreaksOnSize, DecoyCoordinate, IdleCopy, NeuralSubject, PartComposer, SceneEngine,
-                       SurfaceHeuristic)
+from .subjects import (Beginner, BreaksOnRank, BreaksOnSize, DecoyCoordinate, IdleCopy, NeighbourNotes, NeuralSubject, NumberLine, PartComposer,
+                       SceneEngine, SurfaceHeuristic)
 
 EXPECTED = {"known positive: scene engine": "standing scene",
             "known negative: surface heuristic": "no imagination",
@@ -31,6 +31,13 @@ EXPECTED = {"known positive: scene engine": "standing scene",
             "known trap: breaks when x's rank changes at all": "epiphenomenal",
             "known undertrained: beginner": "not trained enough",
             "known undertrained: composes only sometimes": "not trained enough"}
+EXPECTED_V4 = {**EXPECTED, "known positive: a plain number line": "standing scene", "known negative: notes about neighbours": "no imagination"}
+
+
+def known_subjects():
+    """Version 4's ten known subjects."""
+    return (SceneEngine(), SurfaceHeuristic(), DecoyCoordinate(spare=56), IdleCopy(spare=56), BreaksOnSize(), BreaksOnRank(), Beginner(), PartComposer(), NumberLine(),
+            NeighbourNotes())
 
 NOTES = {
     "plain": "Nothing in this architecture reserves a place for a scene; whatever is found here was "

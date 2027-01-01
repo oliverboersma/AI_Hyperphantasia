@@ -11,6 +11,11 @@ subject that has not learned the task. "No imagination" now needs a subject that
 pairs and is still at chance on questions that need composing. Every other failure of the gate is
 "not trained enough", and no verdict about imagination is given. Version 3 also asks more before it
 calls decoded rank *used*: see ``_passes`` and ``battery.controls``.
+
+Version 4 changes what is measured and no threshold (``battery.V4``). Its reader takes the nearest class mean, because the older one
+cannot see the middle of a plain number line. And it uses worlds of seven letters, where only questions that need a chain of three
+facts or more count as composing: two facts can be joined by comparing notes ("we both stand next to M") without any picture.
+Two known subjects stand for these two faults: ``NumberLine`` and ``NeighbourNotes``.
 """
 
 from __future__ import annotations

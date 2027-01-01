@@ -49,12 +49,12 @@ def _problems(seed, n, count):
 
 
 # ---------------------------------------------------------------- behaviour
-def behaviour(subject: Subject, seed: int = 11, count: int = 3000) -> dict:
-    probs = _problems(seed, N_EVAL, count)
+def behaviour(subject: Subject, seed: int = 11, count: int = 3000, n: int = N_EVAL, chain: int = 2) -> dict:
+    probs = _problems(seed, n, count)
     pred, _ = subject.run(probs)
     truth = W.labels(probs)
     ok = pred == truth
-    comp = np.array([p.needs_composition() for p in probs])
+    comp = np.array([p.needs_composition() and p.chain() >= chain for p in probs])
     adj = np.array([p.adjacent() for p in probs])
     rng = np.random.default_rng(seed + 1)
     base = probs[:600]
@@ -87,7 +87,7 @@ def _surface(probs, role):
     return np.array(rows)
 
 
-def _scene_probe(acts, probs, seed):
+def _scene_probe(acts, probs, seed, n=N_EVAL, fit=probes.fit):
     """Per-letter probes reading every letter's rank from the scene site."""
     scores, weights = [], []
     for letter in range(W.LETTERS):
@@ -95,13 +95,13 @@ def _scene_probe(acts, probs, seed):
         if len(idx) < 100:
             continue
         y = np.array([probs[i].rank[letter] for i in idx])
-        pr = probes.fit(acts[idx], y, N_EVAL, seed)
+        pr = fit(acts[idx], y, n, seed)
         scores.append(pr.acc)
         weights.append(len(idx))
     return float(np.average(scores, weights=weights))
 
 
-def _scene_surface(probs, seed):
+def _scene_surface(probs, seed, n=N_EVAL, fit=probes.fit):
     scores, weights = [], []
     for letter in range(W.LETTERS):
         idx = [i for i, p in enumerate(probs) if letter in p.rank]
@@ -109,42 +109,42 @@ def _scene_surface(probs, seed):
             continue
         X = np.array([W.surface_features(probs[i])[letter] for i in idx])
         y = np.array([probs[i].rank[letter] for i in idx])
-        scores.append(probes.fit(X, y, N_EVAL, seed).acc)
+        scores.append(fit(X, y, n, seed).acc)
         weights.append(len(idx))
     return float(np.average(scores, weights=weights))
 
 
-def representation(subject: Subject, control: Subject | None, seed: int = 21, count: int = 6000):
-    probs = _problems(seed, N_EVAL, count)
+def representation(subject: Subject, control: Subject | None, seed: int = 21, count: int = 6000, n: int = N_EVAL, fit=probes.fit):
+    probs = _problems(seed, n, count)
     _, acts = subject.run(probs)
     _, cacts = control.run(probs) if control else (None, {})
     out, fitted = {}, {}
-    surface_xy = {r: probes.fit(_surface(probs, r), _rank_targets(probs, r), N_EVAL, seed).acc for r in ("X", "Y")}
-    surface_scene = _scene_surface(probs, seed)
+    surface_xy = {r: fit(_surface(probs, r), _rank_targets(probs, r), n, seed).acc for r in ("X", "Y")}
+    surface_scene = _scene_surface(probs, seed, n, fit)
     for (layer, role), a in acts.items():
         if role == "ANS":
             continue
         if role == "scene":
-            acc = _scene_probe(a.reshape(len(a), -1), probs, seed)
-            ctrl = _scene_probe(cacts[(layer, role)].reshape(len(a), -1), probs, seed) if control else None
+            acc = _scene_probe(a.reshape(len(a), -1), probs, seed, n, fit)
+            ctrl = _scene_probe(cacts[(layer, role)].reshape(len(a), -1), probs, seed, n, fit) if control else None
             surf = surface_scene
         else:
             y = _rank_targets(probs, role)
-            pr = probes.fit(a.reshape(len(a), -1), y, N_EVAL, seed)
+            pr = fit(a.reshape(len(a), -1), y, n, seed)
             fitted[(layer, role)] = pr
             acc = pr.acc
-            ctrl = probes.fit(cacts[(layer, role)].reshape(len(a), -1), y, N_EVAL, seed).acc if control else None
+            ctrl = fit(cacts[(layer, role)].reshape(len(a), -1), y, n, seed).acc if control else None
             surf = surface_xy[role]
-        out[(layer, role)] = {"acc": acc, "untrained": ctrl, "surface": surf, "chance": 1 / N_EVAL}
+        out[(layer, role)] = {"acc": acc, "untrained": ctrl, "surface": surf, "chance": 1 / n}
     return out, fitted
 
 
 # ----------------------------------------------------------------- causation
-def _pairs(seed, count, make_cf):
+def _pairs(seed, count, make_cf, n=N_EVAL):
     rng = np.random.default_rng(seed)
     base, cf = [], []
     while len(base) < count:
-        p = W.sample(rng, N_EVAL)
+        p = W.sample(rng, n)
         c = make_cf(p, rng)
         if c is not None:
             base.append(p)
@@ -152,9 +152,9 @@ def _pairs(seed, count, make_cf):
     return base, cf
 
 
-def tracing(subject: Subject, seed: int = 31, count: int = 800) -> dict:
+def tracing(subject: Subject, seed: int = 31, count: int = 800, n: int = N_EVAL) -> dict:
     """Interchange intervention: transplant a whole site from a world with the other answer."""
-    base, cf = _pairs(seed, count, W.scene_counterfactual)
+    base, cf = _pairs(seed, count, W.scene_counterfactual, n)
     _, cacts = subject.run(cf)
     target = W.labels(cf)
     out = {}
@@ -164,9 +164,9 @@ def tracing(subject: Subject, seed: int = 31, count: int = 800) -> dict:
     return out
 
 
-def subspace(subject: Subject, fitted: dict, seed: int = 41, count: int = 800) -> dict:
+def subspace(subject: Subject, fitted: dict, seed: int = 41, count: int = 800, n: int = N_EVAL) -> dict:
     """Move only x (y keeps its rank). Transplant all of x's site, only its rank subspace, or a random one."""
-    base, cf = _pairs(seed, count, W.rank_counterfactual)
+    base, cf = _pairs(seed, count, W.rank_counterfactual, n)
     _, cacts = subject.run(cf)
     target = W.labels(cf)
     rng = np.random.default_rng(seed)
@@ -193,7 +193,7 @@ def subspace(subject: Subject, fitted: dict, seed: int = 41, count: int = 800) -
 DRAWS = 20
 
 
-def controls(subject: Subject, fitted: dict, seed: int = 51, count: int = 800) -> dict:
+def controls(subject: Subject, fitted: dict, seed: int = 51, count: int = 800, n: int = N_EVAL) -> dict:
     """Version 3: is it x's rank that the pattern subspace carries, or does any change there break the answer?
 
     Only x moves, and the pattern subspace at x's site is transplanted. Reported per layer:
@@ -207,10 +207,10 @@ def controls(subject: Subject, fitted: dict, seed: int = 51, count: int = 800) -
     share        change in log-odds towards the other world's answer, as a share of swapping the whole
                  input; share_site and share_random likewise for the whole site and the random draws
     """
-    base, cf = _pairs(seed, count, W.rank_counterfactual)
-    sbase, scf = _pairs(seed + 1, count, W.same_answer_counterfactual)
+    base, cf = _pairs(seed, count, W.rank_counterfactual, n)
+    sbase, scf = _pairs(seed + 1, count, W.same_answer_counterfactual, n)
     rng = np.random.default_rng(seed + 2)
-    ubase, ucf = zip(*(W.unmoved_counterfactual(W.sample(rng, N_EVAL), rng) for _ in range(count)))
+    ubase, ucf = zip(*(W.unmoved_counterfactual(W.sample(rng, n), rng) for _ in range(count)))
     ubase, ucf = list(ubase), list(ucf)
 
     def run(probs, patch=None):
@@ -256,12 +256,17 @@ def controls(subject: Subject, fitted: dict, seed: int = 51, count: int = 800) -
     return out
 
 
-def examine(subject: Subject, control: Subject | None = None, quick: bool = False) -> Evidence:
+def examine(subject: Subject, control: Subject | None = None, quick: bool = False, n: int = N_EVAL, chain: int = 2, fit=probes.fit) -> Evidence:
+    """``n``: letters per world. ``chain``: the composed questions that count need at least this many facts in a row.
+    ``fit``: the reader. Version 4 is ``n=7, chain=3, fit=probes.fit_means``; see verdict.py."""
     scale = 0.25 if quick else 1.0
     ev = Evidence(subject.name)
-    ev.behaviour = behaviour(subject, count=int(3000 * scale))
-    ev.probes, fitted = representation(subject, control, count=int(6000 * scale))
-    ev.tracing = tracing(subject, count=int(800 * scale))
-    ev.subspace = subspace(subject, fitted, count=int(800 * scale))
-    ev.controls = controls(subject, fitted, count=int(800 * scale))
+    ev.behaviour = behaviour(subject, count=int(3000 * scale), n=n, chain=chain)
+    ev.probes, fitted = representation(subject, control, count=int(6000 * scale), n=n, fit=fit)
+    ev.tracing = tracing(subject, count=int(800 * scale), n=n)
+    ev.subspace = subspace(subject, fitted, count=int(800 * scale), n=n)
+    ev.controls = controls(subject, fitted, count=int(800 * scale), n=n)
     return ev
+
+
+V4 = dict(n=7, chain=3, fit=probes.fit_means)

@@ -50,6 +50,11 @@ class Problem:
         r = self.rank
         return abs(r[self.query[0]] - r[self.query[1]]) == 1
 
+    def chain(self) -> int:
+        """How many stated facts lie between the two letters asked about."""
+        r = self.rank
+        return abs(r[self.query[0]] - r[self.query[1]])
+
     def needs_composition(self) -> bool:
         """Neither letter is an end and the pair is not stated in a premise."""
         r = self.rank

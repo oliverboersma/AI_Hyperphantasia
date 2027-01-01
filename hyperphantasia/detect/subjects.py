@@ -219,7 +219,10 @@ class _PremisesThenCoordinate(Subject):
     SPARE, SPARE_NOISE = 4, 0.3  # dimensions that carry only noise
     NOISE = 0.15
 
-    def __init__(self, seed: int = 0):
+    def __init__(self, seed: int = 0, spare: int | None = None):
+        """``spare=56`` gives the site 64 dimensions, as the traps and the networks have; version 4 needs it, because six directions are half
+        of the original 12, and then a random change of the same size moves the rank as well."""
+        self.SPARE = self.SPARE if spare is None else spare
         self.D = 1 + W.MAX_N + self.SPARE
         self.Q = np.linalg.qr(np.random.default_rng(seed).normal(size=(self.D, self.D)))[0].astype(np.float32)
         self.rng = np.random.default_rng(seed + 1)
@@ -318,3 +321,83 @@ class BreaksOnRank(_Trap):
 
     def _disturbed(self, x, rank):
         return abs(self._coordinate(x) - rank) > 0.6
+
+
+class _Tiles(Subject):
+    """A vector per letter, filled before the question; the answer sees only the two vectors that the question picks up."""
+
+    D = 16
+
+    def _tiles(self, p, rng):
+        raise NotImplementedError
+
+    def _answer(self, x, y, qx, qy):
+        raise NotImplementedError
+
+    def run(self, problems, patch=None):
+        rng, preds, acts = np.random.default_rng(len(problems)), [], {(1, r): [] for r in ROLES}
+        for b, p in enumerate(problems):
+            scene = self._tiles(p, rng).astype(np.float32).ravel()
+            if patch and patch.role == "scene":
+                scene = _apply(scene, patch, b)
+            x, y = (scene[t * self.D:(t + 1) * self.D].copy() for t in p.query)
+            if patch and patch.role == "X":
+                x = _apply(x, patch, b)
+            if patch and patch.role == "Y":
+                y = _apply(y, patch, b)
+            a = np.array([self._answer(x, y, *p.query)], dtype=np.float32)
+            if patch and patch.role == "ANS":
+                a = _apply(a, patch, b)
+            preds.append(int(a[0] > 0.5))
+            for role, v in zip(ROLES, (scene, x, y, a)):
+                acts[(1, role)].append(v[None])
+        return np.array(preds), {k: np.stack(v) for k, v in acts.items()}
+
+
+class NumberLine(_Tiles):
+    """Known positive that versions 1 to 3 miss: a letter's place is one number, in a direction of its own, among noise."""
+
+    name = "known positive: a plain number line"
+
+    def __init__(self):
+        self.Q = np.linalg.qr(np.random.default_rng(3).normal(size=(self.D, self.D)))[0]
+
+    def _tiles(self, p, rng):
+        v = .15 * rng.normal(size=(W.LETTERS, self.D))
+        for letter, r in p.rank.items():
+            v[letter, 0] += r
+        return v @ self.Q
+
+    def _answer(self, x, y, qx, qy):
+        return float((x @ self.Q.T)[0] < (y @ self.Q.T)[0])
+
+
+class NeighbourNotes(_Tiles):
+    """Known negative: each letter's vector names the letters next to it. Stated pairs can be looked up, and two facts joined through
+    a shared neighbour, but nothing says where a letter stands."""
+
+    name = "known negative: notes about neighbours"
+    D = 32
+
+    def __init__(self):
+        self.code = np.sign(np.random.default_rng(4).normal(size=(W.LETTERS, self.D // 2)))
+
+    def _tiles(self, p, rng):
+        v = np.zeros((W.LETTERS, 2, self.D // 2))
+        for a, b in zip(p.order, p.order[1:]):
+            v[b, 0] += self.code[a]                                               # who stands just left of b
+            v[a, 1] += self.code[b]                                               # who stands just right of a
+        return v
+
+    def _answer(self, x, y, qx, qy):
+        h = self.D // 2
+        left_x, right_x, left_y, right_y = (None if np.abs(v).sum() < h / 2 else int((self.code @ v).argmax()) for v in (x[:h], x[h:], y[:h], y[h:]))
+        if right_x == qy or left_x is None or right_y is None:                    # stated, or at an end
+            return 1.0
+        if left_x == qy or right_x is None or left_y is None:
+            return 0.0
+        if right_x == left_y:                                                     # a shared neighbour
+            return 1.0
+        if left_x == right_y:
+            return 0.0
+        return float(qx < qy)                                                     # no idea: by name
