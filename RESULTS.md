@@ -9,8 +9,8 @@ options it works 84% of the time. More examples, failures included, are [below](
 python -m hyperphantasia.figure
 ```
 
-That command redraws the figure and prints every verdict below from the saved rows, in about two
-minutes. Add `--rerun` to train and run everything again from scratch (about 10 hours on four CPU cores).
+That command redraws the figure and prints every verdict below from the saved rows, in about one
+minute. Add `--rerun` to train and run everything again from scratch (about 10 hours on four CPU cores).
 
 ## The claim, and how far it holds
 
@@ -36,7 +36,7 @@ The whole result repeats on a second model, SmolLM3-3B, with nothing tuned for i
 eleven.
 
 All thresholds were committed in [PREREGISTRATION.md](PREREGISTRATION.md) before the runs they judge, and
-none was moved after results. Two tests failed as first committed. Both failures are reported, and both
+none was moved after results. One Stage 1 rule was amended after the pilot and before any counted seed. Two tests failed as first committed. Both failures are reported, and both
 follow-ups used new seeds.
 
 ## Stage 1: the detector
@@ -143,7 +143,8 @@ its own word after the edit. The last row and the recall column use all scenes.*
 **The first attempt, 3A, was unresolved.** Three of its four criteria passed. The fourth asked that the model
 recall its own word in at least 0.75 of trials, and it did so in 0.70 [0.61, 0.77]. In some scenes the edit
 had erased the word, so there was no disagreement left to study. 3B was written after seeing three of 3A's
-five seeds. It checks recall scene by scene, adds criterion (e), and uses only new seeds.
+five seeds. It checks recall scene by scene, so it only asks that half the scenes qualify: **a lower bar than
+3A's 0.75, which 3B's 0.67 would also have missed.** It adds criterion (e) and uses only new seeds.
 
 **The strongest objection.** In the main row, the edit also touches the tokens of the model's own statement.
 One can say that this weakens the words rather than beating them. The last row answers only half of that:

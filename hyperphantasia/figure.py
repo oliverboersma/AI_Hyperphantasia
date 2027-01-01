@@ -139,6 +139,7 @@ def rerun(py=sys.executable):
         go("hyperphantasia.llm.stage2", "--name", "qwen3-4b", "--seed", str(s), "--parts", "3B", "--out", "results/stage3b")
     for s in range(1, 4):
         go("hyperphantasia.llm.stage2", "--model", "HuggingFaceTB/SmolLM3-3B", "--name", "smollm3-3b", "--seed", str(s))
+        go("hyperphantasia.llm.stage2", "--model", "HuggingFaceTB/SmolLM3-3B", "--name", "smollm3-3b", "--seed", str(s), "--random-init")
 
 
 def main(argv=None):
