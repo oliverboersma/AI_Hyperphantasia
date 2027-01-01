@@ -40,3 +40,31 @@ Every confirmatory run is committed here (hypothesis, measure, pass mark) before
 *My guess:* it passes. The likeliest failure is S1c: one *cannot* seed with its stated facts just below 0.95, or composing just above 0.60.
 
 *What it cannot show.* This is a network built so that it has to imagine. It proves the instrument, not that networks imagine on their own.
+
+### Result: **Stage 1 passes, all marks in all five seeds** (`results/stage1_201.json` to `stage1_205.json`)
+| seed | must: composing | verdict | answers follow an edit, "left of" / "how far apart" | best control, same questions | cannot: composing | verdict |
+|---|---|---|---|---|---|---|
+| 201 | 1.000 | standing scene | 1.000 / 0.981 | 0.39 / 0.36 | 0.515 | no imagination |
+| 202 | 1.000 | standing scene | 0.993 / 0.898 | 0.33 / 0.35 | 0.497 | no imagination |
+| 203 | 1.000 | standing scene | 1.000 / 0.990 | 0.39 / 0.40 | 0.507 | no imagination |
+| 204 | 0.998 | standing scene | 1.000 / 0.976 | 0.33 / 0.35 | 0.492 | no imagination |
+| 205 | 1.000 | standing scene | 1.000 / 0.987 | 0.41 / 0.41 | 0.445 | no imagination |
+
+The whole unstated order of seven letters can be read before any question by sorting on one direction: exactly right in 95 to 100% of fresh worlds (1 to 3% in the twin; guessing is 1 in 5,040).
+
+## Stage 2. A real language model
+
+All exploratory so far, on throwaway stories. Model: Qwen3-4B-Instruct-2507, on four CPU cores. Notes: `experiments/imagination/explore/`.
+
+### Approach 1: a place that follows from a journey. **Looked like a yes, and was not**
+"Anna is at the beach. Ben is in the library. Then Anna travels to the place where Ben is." Where Anna is now is never said, and nothing mentions books.
+* The place reads at 0.9 to 1.0 from the last token (one in nine is chance), on kinds of question the reader never saw.
+* One added vector, built from "what does she see?" and "what do people do there?", moved the answers to a place that the text never names: see 0.96, hear 0.81, smell 0.74, work 0.78. Random vectors of the same size: 0.00 to 0.07.
+* **Then the attack.** Ask things whose answer words belong to no place: "indoors or outdoors?", "is there a roof?", "do animals live there?". **The same vector moves none of them** (indoors 0.29 before, 0.29 to 0.47 after; roof 0.18, 0.18 to 0.27; animals 0.30, 0.10 to 0.40). It holds library-like *words*, not a library.
+* From here on, no edit counts unless it also moves such questions.
+
+### Approach 2: have it settle the place before the question. **Nothing is there**
+"Picture the place where Anna is now. I will ask about that place." The model: "Okay, I am picturing it." Then the question.
+* Take the model's whole state at those words from a twin story (same words, the other place), at any of ten layers: the answers move by **0.00 to 0.03** of the full effect, and 0 to 4% of them flip. The same swap at the story's place words, early on: 1.00.
+* So it says that it is picturing, and holds nothing that its answers use. It looks the place up after the question has come. (This agrees with Tang et al., ICML 2026: models do not keep a running state, they gather at the last token.)
+* The model also gets only 65 to 75% of such questions right for an inferred place, against 75 to 100% for a stated one.
