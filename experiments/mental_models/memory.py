@@ -1,10 +1,11 @@
 """Step 76 of docs/REVIEW_PLAN.md: does the memory palace help a learner to remember a process?
 
     python memory.py check               no model: the material, the three ways of study, their length
-    python memory.py learn OUT WAY SEED  WAY is list, told or palace; study, with three exams from memory on the way; saves and resumes
+    python memory.py learn OUT WAY SEED  WAY is list, told or palace; study, with six exams from memory on the way; saves and resumes
+    python memory.py gate OUT            no model: is the list neither too easy nor too hard?
     python memory.py score OUT           no model
 
-A learner (Phi-4-mini with a fresh add-on) studies 60 made-up processes. The text is then gone: at the exam it hears only the name and the question.
+A learner (Phi-4-mini with a fresh add-on) studies 60 made-up processes. The text is then gone: at the exam it hears only the name and has to recite how the process goes.
 Every way of study gets the same number of words to learn from, so a short list is seen more often than a long route.
 """
 import json, os, random, re, sys, time
@@ -19,7 +20,7 @@ from hyperphantasia.backends.offline import OfflineBackend
 
 WAYS, SMOKE = ("list", "told", "palace"), bool(os.environ.get("SMOKE"))
 N, PRACTICE, EXAM = 8, 24, 36
-STUDY, DRILL, EXAMS, LR, WARM, KEEP = 1250, 90, (2, 4, 6) if SMOKE else (24, 72, 216), 3e-4, 10, 12              # tokens to learn per step, from study and from practice questions; the steps after which an exam is held
+STUDY, DRILL, EXAMS, LR, WARM, KEEP = 1250, 90, (2, 4, 6) if SMOKE else (24, 48, 72, 96, 144, 216), 3e-4, 10, 12              # tokens to learn per step, from study and from practice questions; the steps after which an exam is held
 DO = dict(cut="cut", wash="washed", paint="painted", fold="folded", heat="heated", weigh="weighed", mark="marked", tie="tied", polish="polished", soak="soaked", crush="crushed", label="labelled",
           bend="bent", dry="dried", stack="stacked", drill="drilled", grease="greased", wrap="wrapped", scrub="scrubbed", trim="trimmed", count="counted", oil="oiled", press="pressed", rinse="rinsed")
 WHAT = "rope lamp board wire stone sheet pipe brush cloth plate wheel strap tile spring basket hook ribbon panel tube bolt cork blade cable frame".split()
@@ -143,25 +144,51 @@ def learn(out, way, seed):
             n = s + 1 - last
             print(f"{way} {seed} step {s + 1}/{EXAMS[-1]}: loss per token in study {sum(l for k, l in L if k) / n:.3f}, in practice questions {sum(l for k, l in L if not k) / n:.3f}; {time.time() - t0:.0f}s", flush=True)
             L, last = [], s + 1
+    torch.save(u.addon(), f"{out}.{way}.{seed}.addon.pt")
     os.remove(ck)
 
 
 def exam(u, M, way, seed, at, f):
-    torch, tok = u.torch, u.tok
-    Q = [dict(process=p["name"], exam=p["exam"], kind=k, apart=d, q=q, a=a) for p in (M[::12] if SMOKE else M) for k, d, q, a in questions(p, seed)]
-    Q.sort(key=lambda r: len(r["q"]))
+    """Recite every process that was only studied. At the last exam also the questions, answered at once and after the learner's own recital."""
+    torch, tok, t0 = u.torch, u.tok, time.time()
     tok.padding_side = "left"
-    out, t0 = [], time.time()
-    for i in range(0, len(Q), 48):
-        b = Q[i:i + 48]
-        x = tok([u.chat(r["q"]) for r in b], return_tensors="pt", padding=True, add_special_tokens=False)
-        with torch.no_grad(), torch.autocast("cpu", dtype=torch.bfloat16):
-            o = u.m.generate(**x, max_new_tokens=10, do_sample=False, temperature=None, top_p=None, top_k=None, pad_token_id=tok.pad_token_id)[:, x["input_ids"].shape[1]:]
-        out += [dict(r, way=way, seed=seed, at=at, reply=tok.decode(z, skip_special_tokens=True).strip()) for r, z in zip(b, o)]
+
+    def write(asks, size, room):
+        out = []
+        for i in range(0, len(asks), size):
+            x = tok(asks[i:i + size], return_tensors="pt", padding=True, add_special_tokens=False)
+            with torch.no_grad(), torch.autocast("cpu", dtype=torch.bfloat16):
+                o = u.m.generate(**x, max_new_tokens=room, do_sample=False, temperature=None, top_p=None, top_k=None, pad_token_id=tok.pad_token_id)[:, x["input_ids"].shape[1]:]
+            out += [tok.decode(z, skip_special_tokens=True).strip() for z in o]
+        return out
+    E = [p for p in M if p["exam"]][::12 if SMOKE else 1]
+    how = lambda p: f"How does the {p['name']} process go?"
+    told = write([u.chat(how(p)) for p in E], 12, 20 + max(len(tok(study(p, way)).input_ids) for p in E))
+    out = [dict(process=p["name"], kind="recite", steps=p["steps"], reply=r) for p, r in zip(E, told)]
+    if at == EXAMS[-1]:
+        Q = [dict(process=p["name"], kind=k, apart=d, q=q, a=a, told=r) for p, r in zip(E, told) for k, d, q, a in questions(p, seed)]
+        out += [dict({k: v for k, v in r.items() if k != "told"}, mode="at once", reply=z) for r, z in zip(Q, write([u.chat(r["q"]) for r in Q], 48, 10))]
+        after = [u.chat(how(next(p for p in E if p["name"] == r["process"]))) + r["told"] + "<|end|>" + u.chat(r["q"]) for r in Q]
+        out += [dict({k: v for k, v in r.items() if k != "told"}, mode="after reciting", reply=z) for r, z in zip(Q, write(after, 24, 10))]
     with open(f, "a") as h:
-        h.write("".join(json.dumps(r) + "\n" for r in out))
-    ok = lambda k, e: np.mean([right(r) for r in out if r["kind"] == k and r["exam"] == e] or [np.nan])
-    print(f"{way} {seed} exam at {at}: order {ok('order', True):.3f}, next {ok('next', True):.3f}; practised processes {ok('order', False):.3f}, {ok('next', False):.3f}; {time.time() - t0:.0f}s", flush=True)
+        h.write("".join(json.dumps(dict(r, way=way, seed=seed, at=at)) + "\n" for r in out))
+    say = lambda k, m: np.mean([right(r) for r in out if r["kind"] == k and r.get("mode") == m])
+    R = np.array([recall(r) for r in out if r["kind"] == "recite"]).mean(0)
+    print(f"{way} {seed} exam at {at}: recited order {R[0]:.3f}, next {R[1]:.3f}"
+          + "".join(f"; {m}: order {say('order', m):.3f}, next {say('next', m):.3f}" for m in ("at once", "after reciting") if at == EXAMS[-1]) + f"; {time.time() - t0:.0f}s", flush=True)
+
+
+def recall(r):
+    """Of all 28 pairs of steps, the share recited in the right order; of the 7 neighbours, the share recited one right after the other. Only the first thing to do on each numbered line counts."""
+    S = []
+    for l in r["reply"].lower().split("\n"):
+        m = re.match(r"\s*\d+\.\s*(?:at the [a-z ]+: )?([a-z]+ the [a-z]+)", l)
+        if m and m[1] not in S:
+            S.append(m[1])
+    at = [S.index(s) if s in S else None for s in r["steps"]]
+    P = [(i, j) for i in range(N) for j in range(i + 1, N)]
+    return (sum(at[i] is not None and at[j] is not None and at[i] < at[j] for i, j in P) / len(P),
+            sum(at[i] is not None and at[i + 1] == at[i] + 1 for i in range(N - 1)) / (N - 1))
 
 
 def right(r):
@@ -175,25 +202,42 @@ def flip(x, y, n=20000):
     return d.mean(), (1 + ((g * d).mean(1) >= d.mean() - 1e-12).sum()) / (n + 1)
 
 
-def score(out):
+def rows(out, *kinds):
     import glob
-    R = [r for f in sorted(glob.glob(out + ".*.exam.jsonl")) for r in load(f) if r["exam"]]
+    return [r for f in sorted(glob.glob(out + ".*.exam.jsonl")) for r in load(f) if r["kind"] in kinds]
+
+
+def gate(out):
+    v = np.mean([recall(r)[0] for r in rows(out, "recite") if r["way"] == "list" and r["seed"] == 1])
+    print(f"gate: the list learner recites {v:.3f} of the order, mean of the exams; allowed 0.10 to 0.90", flush=True)
+    sys.exit(not .1 <= v <= .9)
+
+
+def score(out):
+    R, Q = rows(out, "recite"), rows(out, "order", "next")
     seeds, at = sorted({r["seed"] for r in R}), sorted({r["at"] for r in R})
     keys = sorted({(r["seed"], r["process"]) for r in R})
-    mean = lambda w, k, s=None: np.array([np.mean([right(r) for r in G[w, k, *q] if s is None or r["at"] == s]) for q in keys])
-    G = {}
-    for r in R:
-        G.setdefault((r["way"], r["kind"], r["seed"], r["process"]), []).append(r)
-    print(f"{len(keys)} processes in {len(seeds)} runs; guessing scores 0.50 on order and about 0.14 on next, if the steps are known")
+    G = {(r["way"], r["at"], r["seed"], r["process"]): recall(r) for r in R}
+    V = {w: np.array([[G[w, s, *q] for s in at] for q in keys]) for w in WAYS}               # process, exam, (order, next)
+    print(f"{len(keys)} processes in {len(seeds)} runs")
+    for k, name in enumerate(("order", "next")):
+        for w in WAYS:
+            print(f"  recited {name:6s}{w:7s} all exams {V[w][:, :, k].mean():.3f} | " + ", ".join(f"after {s}: {V[w][:, i, k].mean():.3f}" for i, s in enumerate(at))
+                  + " | runs " + ", ".join(f"{V[w][[q[0] == s for q in keys], :, k].mean():.3f}" for s in seeds))
+    A = {}
+    for r in Q:
+        A.setdefault((r["way"], r["kind"], r["mode"], r["seed"], r["process"]), []).append(right(r))
+    ans = lambda w, k, m: np.array([np.mean(A[w, k, m, *q]) for q in keys])
     for k in ("order", "next"):
         for w in WAYS:
-            print(f"  {k:6s}{w:7s} all exams {mean(w, k).mean():.3f} | " + ", ".join(f"after {s}: {mean(w, k, s).mean():.3f}" for s in at)
-                  + " | runs " + ", ".join(f"{mean(w, k)[[q[0] == s for q in keys]].mean():.3f}" for s in seeds))
-    T = {"M1 the route beats the list on order": flip(mean("palace", "order"), mean("list", "order")), "M2 the route beats the list on next": flip(mean("palace", "next"), mean("list", "next")),
-         "M3 the route beats the same facts without the route on order": flip(mean("palace", "order"), mean("told", "order"))}
+            print(f"  last exam, {k:6s}{w:7s} " + ", ".join(f"{m} {ans(w, k, m).mean():.3f}" for m in ("at once", "after reciting")))
+    mean = lambda w, k: V[w][:, :, k].mean(1)
+    T = {"M1 the route beats the list on order": flip(mean("palace", 0), mean("list", 0)), "M2 the route beats the list on next": flip(mean("palace", 1), mean("list", 1)),
+         "M3 the route beats the same facts without the route on order": flip(mean("palace", 0), mean("told", 0)),
+         "M4 order questions: answering after reciting beats answering at once": flip(*(np.mean([ans(w, "order", m) for w in WAYS], 0) for m in ("after reciting", "at once")))}
     alive = True
     for i, k in enumerate(sorted(T, key=lambda k: T[k][1])):
-        alive = alive and T[k][1] < .05 / (3 - i)
+        alive = alive and T[k][1] < .05 / (len(T) - i)
         print(f"  {k}: {T[k][0]:+.3f}, p = {T[k][1]:.2g}: {'holds' if alive else 'fails'}")
 
 

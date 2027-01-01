@@ -10403,3 +10403,19 @@ In its yes/no replies, 79 of 159 answers are "can't tell" where the text settles
 *My guesses:* the palace does **not** win. A list five times as often is hard to beat, and the places are the same in every process, so they say little more than the numbers do. I expect M1 and M2 to fail, and M3 to be a coin toss.
 
 *What it cannot say.* People remember places far better than lists, and that is why the method works for them. A language model has no such gift, or none that we know of. If the palace fails here, that does not show that it fails for people.
+
+**The pilot fails its gate, and more study would not mend it** (`results76/pilot1.list.0.exam.jsonl`). The list learner is right on *order* in 0.500, 0.556 and 0.512 of the questions after 24, 72 and 216 steps. The mean is 0.52, and 0.55 was asked. *Next* stays at 0.01. Yet its loss on the lists falls to 0.004 per token, which means that it can almost certainly write them out.
+On the 24 processes that it practised answering about, it is right on 0.77 and 0.95.
+
+So it stores a process and cannot use it when it has to answer at once. I had allowed myself to change the length of study. That would change nothing here, because there is nothing left to learn from the lists. **The exam was wrong, and this was known:** [Allen-Zhu and Li](https://arxiv.org/abs/2309.14402) show that language models
+store facts perfectly and still fail at comparing them, unless they write out what they know first. I should have looked before I planned. I stopped the pilot before the *palace* learner had any exam, so I have seen nothing of how the palace does. A search found no work that uses a memory palace as a way to train a model.
+
+**A second version, fixed before its run.** Material, ways of study, equal number of words, learner and practice stay as they are. New:
+* **The exam is to recite.** The learner hears "How does the Kalule process go?" and has to write it from memory, for each of the 36 processes that it only studied. *Order:* the share of the 28 pairs of steps that it recites in the right order. *Next:* the share of the 7 neighbours that it recites one right after the other. A step that is missing counts as wrong.
+  Only the thing to do on each numbered line counts, so the longer texts get no credit for repeating themselves.
+* **Six exams,** after 24, 48, 72, 96, 144 and 216 steps. The score is their mean, so what counts is how early a process is known.
+* **At the last exam also the old questions,** once answered at once, and once after the learner's own recital. That is the project's first idea in its simplest form: go through the thing in your mind, and then answer.
+* **M1:** *palace* beats *list* on *order*. **M2:** *palace* beats *list* on *next*. **M3:** *palace* beats *told* on *order*. **M4:** over the three ways together, questions on *order* are answered better after reciting than at once. The same swap test on the 72 processes of two runs, Holm over the four.
+* **Gate:** the first *list* run has to have a mean on *order* between 0.10 and 0.90. Otherwise the test stops and the question stays open. This looks only at the list, so there is no second pilot.
+
+*My guesses:* M1 and M2 fail: the list wins, because it is seen five times as often. M3 is a coin toss. M4 holds clearly, for every way of study.
