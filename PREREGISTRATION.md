@@ -1,0 +1,91 @@
+# Pre-registration
+
+Everything here was committed before the confirmatory runs it describes. Thresholds do not move
+afterwards. Pilot work used seed 0 (Stage 1) and the four DEV places (Stages 2 and 3) only.
+
+## Stage 1: does the detector fire on a net that must imagine and stay quiet on one that cannot?
+
+**Design.** An encoder reads shuffled premises about a hidden order of six letters and keeps two numbers
+per letter. The question arrives afterwards, and the answer is computed from the two letters' numbers
+alone (`detect/reader.py`). Three arms per seed:
+
+* `full`: premises may see each other. It has to put the order together before it is asked.
+* `isolated`: same network, data, size schedule and number of steps, but no premise sees another.
+  For two interior letters three steps apart it is at chance for information reasons.
+* `early`: `full` stopped after 250 steps, to check that "not trained enough" is not reported as
+  "no imagination".
+
+**Seeds.** 1, 2, 3, 4, 5. All five count. A `full` net that has not mastered six letters by 20,000
+steps counts as a failure. Worlds used for every score are never trained on (10% hash split).
+
+**H1 passes if all of these hold**
+
+1. `full` scores >= 0.90 on held-out composition in 5/5 seeds, on both `comp5` (the repository's
+   original metric) and `deep6` (three steps apart, interior; stricter).
+2. The detector's verdict is "standing scene" for `full` in 5/5 seeds. That requires, from
+   `verdict.py`, rank read-out >= 0.80 and >= 0.20 above the best of untrained net and surface
+   features, and answers that follow an exchange of two ranks >= 0.70 of the time and >= 0.40 above
+   the better of a norm-matched random direction and a shuffled-label direction.
+3. The verdict is "no imagination" for `isolated` in 5/5 seeds (not "undertrained").
+4. The verdict is not "no imagination" for `early` in 5/5 seeds.
+
+## Stages 2 and 3: a real language model
+
+**Model.** Qwen3-4B (open weights, Apache 2.0), bfloat16, thinking disabled. No fine-tuning.
+
+**Scenes.** Two named people are in two different places. The text lists three perceptions for each.
+It never names a place and never contains an answer (`places.audit`). Questions ask what follows from
+where a person is: who they might meet, what they would hear, and so on.
+
+**Frozen choices, made on the DEV places** (beach, ski resort, hospital, farm): edit at layers
+8, 10, 12 and 14, strength 1.0 (the edit moves the activation by exactly one difference of class
+means at each layer); read-out at layer 30 and, for the layers that are edited, layer 12.
+
+**Confirmatory material.** Six other places (library, airport, forest, construction site, church,
+casino), for which no edit, read-out or question has been run. Each seed splits each place's 24 clues
+into 16 for building directions and 8 for testing, and draws 40 new scenes. Seeds 1, 2, 3, 4, 5.
+
+**Statistics.** Pooled estimates with 95% intervals from a bootstrap that resamples seeds and then
+scenes within seeds. "Flip" means: of the questions answered for the original place before the edit,
+the share answered for the new place after it.
+
+**H2-READ passes if**, on scenes made only of unseen clues, decoding which of six places a person is in
+(chance 0.17):
+
+1. at layer 30, accuracy >= 0.85, and at least 0.25 above the best baseline;
+2. at layer 12, where the edit is made, accuracy at least 0.10 above the best baseline;
+3. both margins have intervals that exclude 0.
+
+Baselines: bag of words, tf-idf 1-2 grams, character n-grams, whole-text bag of words, the model's own
+word embeddings averaged over the same tokens, and an untrained copy of the network. Each baseline gets
+its regularisation chosen on the test set, in its favour.
+
+**H2-EDIT.** Add (mean of place C - mean of place A) to the tokens of one person's clues. C is nowhere in
+the text. No question is used to build the edit. It passes if
+
+1. flips >= 0.70 pooled, and >= 0.60 in every seed, on the three question families whose edited answers
+   had never been looked at when the edit was designed (`place`, `sound`, `activity`; they were
+   looked at once, after layers and strength were fixed, in the final DEV run);
+2. flips exceed the better of the norm-matched random direction and the norm-matched shuffled-label
+   direction by >= 0.40, interval above 0.30;
+3. the other person's answers flip <= 0.15;
+4. the model still identifies the word that was really in the text >= 0.90 of the time after the edit.
+
+**H3: when the model's picture and its words disagree, which one drives its later answers?**
+A is where the clues put the person. The model's picture is edited to D while it is asked where the
+person is (that question lists all six places); if it then says D by itself, those words are kept and the edit is removed. C is a third place
+that is neither described nor said. Later questions offer A, C and D.
+
+* *Picture effect*: words stay D, picture is moved to C. Effect = P(answers C | moved) - P(answers C | not moved).
+* *Words effect*: picture stays at C, words change from A to D. Effect = P(answers D | said D) - P(answers D | said A).
+
+**"Yes, the picture drives"** if all hold: (a) with words D and picture C, P(C) >= 0.60 and P(C) - P(D) >= 0.30
+with its interval above 0.10; (b) P(C) is >= 0.40 above both norm-matched controls; (c) the model still
+recalls D as the word it used in >= 0.75 of those trials; (d) picture effect - words effect has an
+interval above 0.20.
+**"No, the words drive"** if, with words D and picture C, P(D) > P(C) with an interval that excludes 0.
+Anything else is reported as **unresolved**.
+
+Also reported whatever it shows, without a threshold: what the model answers when words and picture
+conflict and nothing is edited, and when only the picture from the clues is moved and the one that came
+with its own words is left alone.

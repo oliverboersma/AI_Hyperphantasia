@@ -169,9 +169,7 @@ def _loss(params, tokens, y, cfg):
     return -jnp.take_along_axis(logp, y[:, None], axis=1).mean()
 
 
-@partial(jax.jit, static_argnames=("cfg",))
-def _step(params, opt, tokens, y, lr, cfg):
-    loss, g = jax.value_and_grad(_loss)(params, tokens, y, cfg)
+def adam(params, opt, g, lr):
     t, m, v = opt
     t = t + 1
     m = jax.tree_util.tree_map(lambda a, b: 0.9 * a + 0.1 * b, m, g)
@@ -180,7 +178,14 @@ def _step(params, opt, tokens, y, lr, cfg):
     vhat = 1 - 0.999 ** t
     params = jax.tree_util.tree_map(lambda p, a, b: p - lr * (a / mhat) / (jnp.sqrt(b / vhat) + 1e-8),
                                     params, m, v)
-    return params, (t, m, v), loss
+    return params, (t, m, v)
+
+
+@partial(jax.jit, static_argnames=("cfg",))
+def _step(params, opt, tokens, y, lr, cfg):
+    loss, g = jax.value_and_grad(_loss)(params, tokens, y, cfg)
+    params, opt = adam(params, opt, g, lr)
+    return params, opt, loss
 
 
 def accuracy(params, cfg, problems) -> float:

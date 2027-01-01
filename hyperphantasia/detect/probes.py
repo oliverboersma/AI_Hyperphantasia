@@ -55,3 +55,19 @@ def fit(X: np.ndarray, y: np.ndarray, classes: int, seed: int = 0) -> Probe:
 def random_subspace(d: int, k: int, rng) -> np.ndarray:
     q, _ = np.linalg.qr(rng.normal(size=(d, k)))
     return q
+
+
+def fit_centroids(X: np.ndarray, y: np.ndarray, classes: int, shrink: float = 1e-3):
+    """Linear discriminant: nearest class mean after whitening by the within-class covariance.
+
+    Least squares onto one-hot labels hides the middle classes when several
+    classes lie along one line (Hastie et al., Elements of Statistical Learning,
+    4.2), which is exactly what a rank code looks like. This does not."""
+    X = X.astype(np.float64)
+    M = np.stack([X[y == c].mean(0) for c in range(classes)])
+    R = X - M[y]
+    C = R.T @ R / len(X)
+    C += np.eye(len(C)) * (shrink * np.trace(C) / len(C) + 1e-9)
+    A = np.linalg.solve(C, M.T)                                  # [d, C]
+    b = -0.5 * (M.T * A).sum(0)
+    return lambda Z: (Z @ A + b).argmax(-1)
