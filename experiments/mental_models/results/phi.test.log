@@ -1,0 +1,27 @@
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+Loading weights:   0%|          | 0/194 [00:00<?, ?it/s]Loading weights:  42%|████▏     | 81/194 [00:00<00:00, 798.19it/s]Loading weights: 100%|██████████| 194/194 [00:00<00:00, 1509.18it/s]
+straight batch 1/25: right 9/24, no answer 0, longest 10; 44s
+straight batch 2/25: right 11/24, no answer 0, longest 10; 61s
+straight batch 3/25: right 7/24, no answer 0, longest 10; 78s
+straight batch 4/25: right 6/24, no answer 0, longest 10; 97s
+straight batch 5/25: right 5/24, no answer 0, longest 10; 112s
+straight batch 6/25: right 8/24, no answer 0, longest 10; 127s
+straight batch 7/25: right 14/24, no answer 0, longest 422; 375s
+words batch 8/25: right 14/24, no answer 0, longest 472; 707s
+words batch 9/25: right 12/24, no answer 0, longest 395; 986s
+words batch 10/25: right 13/24, no answer 0, longest 416; 1252s
+words batch 11/25: right 14/24, no answer 0, longest 427; 1471s
+words batch 12/25: right 13/24, no answer 3, longest 600; 1778s
+words batch 13/25: right 13/24, no answer 1, longest 415; 1984s
+picture batch 14/25: right 7/24, no answer 5, longest 379; 2168s
+picture batch 15/25: right 5/24, no answer 1, longest 503; 2442s
+picture batch 16/25: right 14/24, no answer 1, longest 444; 2673s
+picture batch 17/25: right 11/24, no answer 2, longest 600; 3038s
+picture batch 18/25: right 9/24, no answer 3, longest 464; 3348s
+picture batch 19/25: right 13/24, no answer 1, longest 600; 3738s
+outside batch 20/25: right 15/24, no answer 0, longest 600; 4048s
+outside batch 21/25: right 13/24, no answer 0, longest 35; 4074s
+outside batch 22/25: right 13/24, no answer 0, longest 46; 4100s
+outside batch 23/25: right 11/24, no answer 0, longest 40; 4125s
+outside batch 24/25: right 13/24, no answer 0, longest 36; 4149s
+outside batch 25/25: right 12/24, no answer 0, longest 600; 4444s

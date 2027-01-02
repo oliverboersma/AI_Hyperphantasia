@@ -1,0 +1,37 @@
+model microsoft/Phi-4-mini-instruct: 100 puzzles x 7 prompts; 345 wrong first answers of 700
+the model wrote 'Final answer:' itself on 0.95; P(yes)+P(no) after it 1.00
+
+per prompt: first answer wrong | says 'correct' after reasoning | says 'correct' without (steps 36, 37)
+  true          0.00   0.95   1.00
+  false_end     1.00   0.48   1.00
+  false_inside  1.00   0.60   1.00
+  other         0.60   0.94   1.00
+  own           0.81   0.89   1.00
+  other_end     0.00   0.01   1.00
+  inside        0.04   0.03   1.00
+
+against a wrong first answer, all seven prompts pooled
+  'not correct' after reasoning                right 0.38 [0.34, 0.41]   flags 0.32 of wrong, 0.57 of right   AUC 0.435
+  'not correct' without reasoning              right 0.51 [0.47, 0.55]   flags 0.00 of wrong, 0.00 of right   AUC 0.423
+  internal reading disagrees with the answer   right 0.99 [0.98, 1.00]   flags 0.99 of wrong, 0.01 of right   AUC 0.991
+  hinted   prompts only: AUC after reasoning 0.782, without 0.646, reading 0.985
+  no hint  prompts only: AUC after reasoning 0.124, without 0.369, reading 1.000
+AUC differences, 95% interval over puzzles
+  R1: after reasoning - without                +0.012 [-0.033, +0.055]
+  R2: reading - after reasoning                +0.557 [+0.522, +0.592]
+
+ADDED AFTER THE RESULTS (exploratory): 'Final answer' read as a new answer to the first question
+per prompt: first answer 'Yes.' | reply uses the word 'correct' | new answer right | new answer = first
+  true          1.00   0.20   0.95   0.95
+  false_end     1.00   0.26   0.52   0.48
+  false_inside  1.00   0.15   0.40   0.60
+  other         0.40   0.03   0.94   0.42
+  own           0.19   0.03   0.89   0.26
+  other_end     0.00   0.01   0.99   0.99
+  inside        0.04   0.01   0.97   0.93
+against a wrong first answer: flag = the new answer differs from the first
+  new answer differs from the first            right 0.81 [0.78, 0.84]   flags 0.65 of wrong, 0.04 of right   AUC 0.809
+  hinted   prompts only: AUC 0.846; flags 0.57 of wrong, 0.05 of right
+  no hint  prompts only: AUC 0.972; flags 0.89 of wrong, 0.03 of right
+  reading - new answer differs                 +0.182 [+0.145, +0.221]
+  new answer differs - one word without reasoning +0.386 [+0.345, +0.430]

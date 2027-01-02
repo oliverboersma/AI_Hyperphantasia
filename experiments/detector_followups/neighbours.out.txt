@@ -1,0 +1,14 @@
+
+seven_seed0: reading the neighbour at x's site, chance 0.04 | right 0.381 (untrained 0.276); left 0.404 (untrained 0.286)
+  middle questions right 0.964, log-odds of the right answer 7.5
+  x's state, same place, new neighbour         : right 0.966; share of log-odds left, median 0.98
+  x's state, same world, other order of facts  : right 0.960; share of log-odds left, median 1.00
+  y's state, same place, new neighbour         : right 0.950; share of log-odds left, median 1.01
+  y's state, same world, other order of facts  : right 0.960; share of log-odds left, median 0.99
+
+seven_seed2: reading the neighbour at x's site, chance 0.04 | right 0.155 (untrained 0.276); left 0.153 (untrained 0.286)
+  middle questions right 0.999, log-odds of the right answer 6.7
+  x's state, same place, new neighbour         : right 0.865; share of log-odds left, median 0.76
+  x's state, same world, other order of facts  : right 0.781; share of log-odds left, median 0.45
+  y's state, same place, new neighbour         : right 0.853; share of log-odds left, median 0.74
+  y's state, same world, other order of facts  : right 0.789; share of log-odds left, median 0.50

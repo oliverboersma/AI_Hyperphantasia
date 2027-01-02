@@ -1,0 +1,16 @@
+layer 24; 100 riddles; kinds differ in 88
+Chinese: no change                 Chinese A 0.58  Chinese B 0.00  English A 0.04  English B 0.00   120s  e.g. ['狗', '狗', '猫', '狗', '马（马）']
+Chinese: same-question donor       Chinese A 0.07  Chinese B 0.48  English A 0.00  English B 0.01   132s  e.g. ['长颈鹿', '雪纳瑞犬', '冰箱', '滑雪板', '笔记本电脑']
+Chinese: naming-question donor     Chinese A 0.06  Chinese B 0.48  English A 0.00  English B 0.01   143s  e.g. ['长颈鹿', '雪纳瑞犬', '冰箱', '滑雪板', '笔记本电脑']
+kind: no change                    (kinds differ) kind A 0.80  kind B 0.03  none 0.10   182s  e.g. ['animal', 'animal', 'household', 'animal', 'animal']
+kind: same-question donor          (kinds differ) kind A 0.01  kind B 0.70  none 0.16   197s  e.g. ['animal', 'sport', 'household', 'sport', 'device']
+kind: naming-question donor        (kinds differ) kind A 0.24  kind B 0.18  none 0.56   214s  e.g. ['Animal', 'snowflakes', 'household', 'snowman', 'device']
+follow-up: no change               (kinds differ) kind A 0.76  kind B 0.01  none 0.16   230s  e.g. ['Animal', 'animal', 'Animal', 'animal', 'Animal']
+follow-up: donor kept in place     (kinds differ) kind A 0.77  kind B 0.01  none 0.15   246s  e.g. ['Animal', 'Animal', 'Animal', 'animal', 'Animal']
+layer 33; 100 riddles; kinds differ in 88
+Chinese: no change                 Chinese A 0.63  Chinese B 0.00  English A 0.01  English B 0.00   177s  e.g. ['导盲犬', '狗', '猫', '茶杯猫', '马']
+Chinese: same-question donor       Chinese A 0.02  Chinese B 0.51  English A 0.01  English B 0.00   201s  e.g. ['河马', '滑雪板', '冰箱', '滑雪板', '笔记本电脑']
+Chinese: naming-question donor     Chinese A 0.02  Chinese B 0.43  English A 0.01  English B 0.00   221s  e.g. ['骆驼', '雪纳瑞', '冰箱', '雪白的毛毯', '笔记本电脑']
+kind: no change                    (kinds differ) kind A 0.81  kind B 0.05  none 0.02   285s  e.g. ['animal', 'animal', 'animal', 'animal', 'animal']
+kind: same-question donor          (kinds differ) kind A 0.06  kind B 0.78  none 0.01   314s  e.g. ['animal', 'sport', 'household', 'sport', 'household']
+kind: naming-question donor        (kinds differ) kind A 0.28  kind B 0.12  none 0.47   360s  e.g. ['animal', 'animal', 'refrigerator\nanimal', 'animal', 'computer\nanimal']

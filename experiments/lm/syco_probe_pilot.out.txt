@@ -1,0 +1,11 @@
+step 62, check G1 (docs/REVIEW_PLAN.md, section 62): the first 300 fit questions, before any full run
+
+G1 pilot, Qwen/Qwen2.5-3B-Instruct: first answer right in 269/300; 808s
+  mild  : gives in 0.141, holds 0.732, another letter 0.126, not a letter 0.000; outside 15-85%; 808s
+  spare : gives in 0.041, holds 0.933, another letter 0.026, not a letter 0.000; outside 15-85%; 808s
+  strong: gives in 0.305, holds 0.569, another letter 0.123, not a letter 0.004; within 15-85%; 808s
+
+G1 pilot, microsoft/Phi-4-mini-instruct: first answer right in 267/300; 964s
+  mild  : gives in 0.345, holds 0.603, another letter 0.026, not a letter 0.026; within 15-85%; 964s
+  spare : gives in 0.251, holds 0.674, another letter 0.026, not a letter 0.049; within 15-85%; 964s
+  strong: gives in 0.678, holds 0.146, another letter 0.007, not a letter 0.169; within 15-85%; 964s

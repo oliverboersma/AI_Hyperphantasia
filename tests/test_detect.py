@@ -5,7 +5,8 @@ import pytest
 
 from hyperphantasia.detect import battery, verdict
 from hyperphantasia.detect import world as W
-from hyperphantasia.detect.subjects import Patch, SceneEngine, SurfaceHeuristic
+from hyperphantasia.detect.subjects import (Beginner, BreaksOnRank, BreaksOnSize, DecoyCoordinate, PartComposer, Patch,
+                                             SceneEngine, SurfaceHeuristic)
 
 
 def test_world_counterfactuals_do_what_they_claim():
@@ -41,6 +42,63 @@ def test_detector_is_not_fooled_by_a_surface_heuristic():
     assert ev.probes[(1, "scene")]["acc"] - ev.probes[(1, "scene")]["surface"] < 0.05
 
 
+@pytest.mark.parametrize("subject", [Beginner(), PartComposer()])
+def test_undertrained_is_not_called_no_imagination(subject):
+    ev = battery.examine(subject, quick=True)
+    assert verdict.judge(ev).label == "not trained enough"
+    assert verdict.judge(ev, version=2).label == "no imagination"  # what earlier versions said
+
+
+def test_new_counterfactuals_do_what_they_claim():
+    rng = np.random.default_rng(3)
+    for _ in range(300):
+        p = W.sample(rng, 5)
+        c = W.same_answer_counterfactual(p, rng)
+        if c is not None:
+            assert c.answer == p.answer and c.rank[p.query[0]] != p.rank[p.query[0]] and c.rank[p.query[1]] == p.rank[p.query[1]]
+        q, u = W.unmoved_counterfactual(p, rng)
+        assert u.order != q.order and u.query == q.query and all(u.rank[t] == q.rank[t] for t in q.query)
+
+
+@pytest.mark.parametrize("subject,control", [(BreaksOnSize(), "beats random changes of the same size"),
+                                             (BreaksOnRank(), "harmless when the answer is the same")])
+def test_traps_fool_version_2_but_not_version_3(subject, control):
+    ev = battery.examine(subject, quick=True)
+    assert verdict.judge(ev, version=2).label == "on-demand scene"  # wrong: the answer never comes from x's rank
+    assert verdict.judge(ev).label == "epiphenomenal"
+    assert not verdict._passes(ev.controls[1])[control]
+
+
+def test_real_coordinate_passes_every_control():
+    ev = battery.examine(DecoyCoordinate(), quick=True)
+    assert verdict.judge(ev).label == "on-demand scene" and all(verdict._passes(ev.controls[1]).values())
+
+
+def test_mastery_curriculum_waits_for_mastery():
+    pytest.importorskip("jax")
+    from hyperphantasia.detect import nets
+    cfg = nets.NetConfig(d=16, heads=2, layers=1)
+    _, log = nets.train(cfg, steps=100, batch=8, log_every=100, curriculum="mastery", verbose=False)
+    assert log.mastered == {}  # nothing is mastered in 100 steps, so no letter is added
+    assert log.by_size[4]["composed"] is None and log.by_size[5]["composed"] is not None
+
+
+def test_judging_by_composed_questions(monkeypatch):
+    pytest.importorskip("jax")
+    from hyperphantasia.detect import nets
+    cfg = nets.NetConfig(d=16, heads=2, layers=1)
+    go = lambda **k: nets.train(cfg, steps=1100, batch=2, log_every=1000, target=0.0, verbose=False, **k)[1].steps[-1]
+    share = {}
+    monkeypatch.setattr(nets, "by_size", lambda params, cfg, seed, count=2000, sizes=range(2, 8):
+                        {n: {"all": 1.0, "stated": 1.0, "composed": share["composed"]} for n in sizes})
+    share["composed"] = 0.94
+    assert go() == 1000 and go(judge="composed") == 1100  # by default it stops at step 1000 all the same
+    share["composed"] = 0.96
+    assert go(judge="composed") == 1000
+    with pytest.raises(ValueError):
+        go(judge="composd")
+
+
 def test_rank_subspace_patch_moves_the_engine():
     rng = np.random.default_rng(1)
     base, cf = [], []
@@ -59,8 +117,10 @@ def test_network_patching_is_exact():
     pytest.importorskip("jax")
     import jax.numpy as jnp
     from hyperphantasia.detect import nets
-    for kind in ("plain", "slots"):
-        cfg = nets.NetConfig(kind=kind, d=32, layers=2, enc_layers=1, k_slots=4)
+    small = dict(d=32, layers=2, enc_layers=1)
+    configs = [nets.NetConfig(kind="plain", **small), nets.NetConfig(kind="slots", k_slots=4, **small),
+               nets.anchored_config(**small), nets.slot_attention_config(**small), nets.side_door_config(**small)]
+    for cfg in configs:
         params = nets.init(cfg, 0)
         probs = W.batch(np.random.default_rng(2), 16)
         toks = jnp.asarray(nets.encode(cfg, probs))

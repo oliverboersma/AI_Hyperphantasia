@@ -1,0 +1,34 @@
+model microsoft/Phi-4-mini-instruct: 300 name-swap pairs, x at position 2 in one puzzle and 4 in the other
+reading at layer 8: 5-fold within its fit set 0.875; subspace dims reading/means/random [2, 3, 2]
+
+clean: does the answer depend on x's inside rank?  D [95% interval], share of pairs with D > 0
+  report     D = 0.348 [0.138, 0.558]   D > 0 on 0.523
+  behaviour  D = 0.736 [0.552, 0.908]   D > 0 on 0.673
+  report right (puts x at its own place over the other): base 0.510, source 0.503
+  behaviour right: base 0.563, source 0.537
+  mean l, R_a: base -1.44, source -1.59
+  mean l, R_b: base -1.58, source -1.38
+  mean l, B: base +0.82, source +0.88
+
+whole residual at x's token, by layer: share F [95% interval] (report | behaviour)
+   5: 0.09 [-0.01, 0.20]  |  0.24 [0.16, 0.34]
+   6: 0.13 [0.01, 0.28]  |  0.15 [0.07, 0.25]
+   7: 0.44 [0.18, 0.63]  |  0.32 [0.16, 0.48]
+   8: 0.74 [0.53, 0.87]  |  0.52 [0.34, 0.68]
+   9: 0.67 [0.49, 0.81]  |  0.94 [0.76, 1.18]
+  10: 0.46 [0.31, 0.59]  |  0.80 [0.60, 1.04]
+  11: 0.36 [0.10, 0.45]  |  0.72 [0.54, 0.94]
+
+at layer 8: share F [95% interval], and mean change in logits (report | behaviour)
+  whole    0.74 [0.51, 0.88] (+0.257)  |  0.52 [0.35, 0.68] (+0.380)
+  reading  0.04 [-0.04, 0.14] (+0.012)  |  0.01 [-0.02, 0.03] (+0.004)
+  means    0.14 [0.05, 0.28] (+0.048)  |  0.05 [-0.03, 0.13] (+0.035)
+  random   0.01 [-0.07, 0.09] (+0.002)  |  0.01 [-0.01, 0.03] (+0.008)
+  (clean D: report +0.348, behaviour +0.736)
+
+the reading at layer 8: reads x's base rank / source rank
+  base     0.920 / 0.017
+  source   0.053 / 0.880
+  reading  0.053 / 0.880
+  means    0.303 / 0.303
+  random   0.913 / 0.023

@@ -1,0 +1,34 @@
+model Qwen/Qwen2.5-3B-Instruct: 300 name-swap pairs, x at position 2 in one puzzle and 4 in the other
+reading at layer 17: 5-fold within its fit set 0.783; subspace dims reading/means/random [2, 3, 2]
+
+clean: does the answer depend on x's inside rank?  D [95% interval], share of pairs with D > 0
+  report     D = 0.216 [-0.138, 0.560]   D > 0 on 0.527
+  behaviour  D = 2.622 [2.356, 2.878]   D > 0 on 0.883
+  report right (puts x at its own place over the other): base 0.497, source 0.517
+  behaviour right: base 0.547, source 0.527
+  mean l, R_a: base -7.16, source -7.30
+  mean l, R_b: base -7.25, source -7.17
+  mean l, B: base -4.47, source -4.52
+
+whole residual at x's token, by layer: share F [95% interval] (report | behaviour)
+  15: 0.08 [-0.97, 0.81]  |  0.04 [0.01, 0.06]
+  16: 0.02 [-0.57, 0.83]  |  0.03 [0.01, 0.06]
+  17: 0.26 [-2.06, 2.73]  |  0.40 [0.31, 0.48]
+  18: 0.48 [-1.82, 2.32]  |  0.19 [0.13, 0.25]
+  19: 0.43 [-2.11, 2.43]  |  0.10 [0.06, 0.15]
+  20: 0.57 [-1.96, 2.83]  |  0.26 [0.21, 0.31]
+  21: 0.55 [-2.11, 2.73]  |  0.23 [0.19, 0.27]
+
+at layer 17: share F [95% interval], and mean change in logits (report | behaviour)
+  whole    0.26 [-2.71, 2.33] (+0.055)  |  0.40 [0.31, 0.48] (+1.048)
+  reading  -0.04 [-0.71, 0.64] (-0.009)  |  -0.00 [-0.01, 0.00] (-0.008)
+  means    -0.02 [-0.70, 0.59] (-0.004)  |  -0.01 [-0.03, 0.02] (-0.013)
+  random   0.01 [-0.43, 0.58] (+0.002)  |  -0.00 [-0.01, 0.01] (-0.001)
+  (clean D: report +0.216, behaviour +2.622)
+
+the reading at layer 17: reads x's base rank / source rank
+  base     0.877 / 0.040
+  source   0.053 / 0.860
+  reading  0.053 / 0.860
+  means    0.323 / 0.263
+  random   0.867 / 0.040

@@ -1,0 +1,24 @@
+1 | no | The candle comes before the ball, the ball before the vase and the vase before the rope, so the rope is right of the candle.
+2 | can't tell | The key is only tied to the mug, brush, phone and kite, and the bell only to things before the basket and brush, so either can come first.
+3 | no | The plate comes before the spoon, the spoon before the drum and the drum before the key.
+4 | can't tell | The rope leads to the fork and coin and the clock leads to the pen, and nothing orders the rope and clock against each other.
+5 | can't tell | The shell only has to be between the mug and the mirror, and the vase also lies between those two with no link to the shell.
+6 | can't tell | The whistle only has to be before the key, and the glove is also before the key with no link to the whistle.
+7 | can't tell | Both the coin and the vase come after the candle and before the clock, with nothing ordering them against each other.
+8 | yes | The radio comes before the bowl, then the drum, then the fork, then the mirror.
+9 | yes | The ring comes before the drum, the drum before the vase and the vase before the key.
+10 | no | The mirror comes before the basket, the basket before the bell and the bell before the fork.
+11 | yes | The key comes before the spoon, then the ball, then the phone, then the cup, then the vase.
+12 | can't tell | The spoon only has to be before the kite, and the ball is also before the kite with no link to the spoon.
+13 | no | The cup comes before the rope, then the radio, then the key, then the fork.
+14 | no | The book comes before the coin, the coin before the basket and the basket before the spoon.
+15 | yes | The ball comes before the mirror, then the key, then the bowl, then the phone, then the book.
+16 | no | The drum comes before the mirror and the mirror before the brush.
+17 | can't tell | The glove and the drum both come before the ring by separate chains, with nothing ordering them against each other.
+18 | can't tell | The basket only has to be before the rope, and the clock is also before the rope with no link to the basket.
+19 | no | The ring comes before the brush, then the kite, then the bowl, then the pen, then the fork.
+20 | yes | The clock comes before the stamp, the stamp before the phone and the phone before the brush.
+21 | yes | The kite comes before the pen, then the radio, then the mirror, then the fork, then the stamp.
+22 | yes | The brush comes before the bell, the bell before the ring and the ring before the drum.
+23 | no | The bell comes before the stamp, the stamp before the lamp and the lamp before the kite.
+24 | yes | The fork comes before the vase, the vase before the brush and the brush before the mug.

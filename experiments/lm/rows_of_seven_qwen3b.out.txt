@@ -1,0 +1,56 @@
+model Qwen/Qwen2.5-3B-Instruct: rows of seven, 700 puzzles (100 per rank), 36 layers; L* = 17
+
+layer   ranks 2-4 (chance 0.33)   all seven (chance 0.14)   end or not
+    0   0.447                     0.264                     0.880
+    1   0.437                     0.264                     0.890
+    2   0.433                     0.261                     0.893
+    3   0.437                     0.420                     0.997
+    4   0.417                     0.429                     1.000
+    5   0.417                     0.436                     1.000
+    6   0.410                     0.429                     1.000
+    7   0.443                     0.429                     1.000
+    8   0.430                     0.427                     1.000
+    9   0.437                     0.440                     1.000
+   10   0.437                     0.449                     1.000
+   11   0.433                     0.461                     1.000
+   12   0.420                     0.439                     1.000
+   13   0.420                     0.449                     1.000
+   14   0.403                     0.454                     1.000
+   15   0.403                     0.473                     1.000
+   16   0.407                     0.464                     1.000
+   17   0.403                     0.473                     1.000  <- L*
+   18   0.400                     0.483                     1.000
+   19   0.373                     0.493                     1.000
+   20   0.370                     0.530                     1.000
+   21   0.347                     0.566                     1.000
+   22   0.370                     0.593                     1.000
+   23   0.380                     0.604                     1.000
+   24   0.377                     0.591                     1.000
+   25   0.390                     0.590                     1.000
+   26   0.390                     0.581                     1.000
+   27   0.373                     0.574                     1.000
+   28   0.380                     0.567                     1.000
+   29   0.390                     0.551                     1.000
+   30   0.403                     0.531                     1.000
+   31   0.423                     0.534                     1.000
+   32   0.417                     0.517                     1.000
+   33   0.370                     0.500                     1.000
+   34   0.373                     0.499                     1.000
+   35   0.387                     0.501                     1.000
+
+at L*: ranks 2-4 with shuffled labels 0.350
+best layer for ranks 2-4: 0 (0.447)
+at L*, ranks 2-4, share predicted as 2 / 3 / 4:
+  rank 2: 0.51  0.26  0.23
+  rank 3: 0.37  0.32  0.31
+  rank 4: 0.33  0.29  0.38
+
+the model's report (highest l over seven places), 210 puzzles:
+  right, per rank: 0: 0.00  1: 0.20  2: 0.43  3: 0.00  4: 0.10  5: 0.07  6: 0.57
+  ranks 2-4: right 0.18; predicted 2-4 at all 0.60
+
+ADDED AFTER THE RESULTS (exploratory): x's name. 12 names; name by rank 2-4, chi-squared p = 0.041
+  ranks 2-4 from x's name alone: 0.420
+  layer  0: reading 0.447, name-centred 0.287; 30 shuffles mean 0.323, max 0.410
+  layer 17: reading 0.403, name-centred 0.300; 30 shuffles mean 0.327, max 0.387
+  (also added after the results) all-seven reading at L*, right per rank: 0: 1.00  1: 0.38  2: 0.28  3: 0.12  4: 0.31  5: 0.22  6: 1.00

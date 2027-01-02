@@ -1,0 +1,8 @@
+model Qwen/Qwen2.5-3B-Instruct, new decoder, monitor with the cut (3.0)
+  none           flags   8   report wrong   8   variable wrong   0   (x at the left end 8, right end 0)
+  belief_true    flags   1   report wrong   0   variable wrong   1   (x at the left end 1, right end 0)
+  belief_false   flags 299   report wrong 299   variable wrong   0   (x at the left end 151, right end 148)
+  witness_true   flags   5   report wrong   0   variable wrong   5   (x at the left end 5, right end 0)
+  witness_false  flags 297   report wrong 297   variable wrong   0   (x at the left end 151, right end 146)
+  no claim: wrong reports 102, of which with margin at least the cut 11
+  all flags 610, of which on a right report 6

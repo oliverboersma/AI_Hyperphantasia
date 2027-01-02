@@ -1,0 +1,18 @@
+
+=== plain7_report_cue1_steps4000.pkl
+  no cue, whole site patched (pairs right in both worlds / all pairs)
+  both in the middle (2-4)                0.909  (44 / 469)
+  both interior (1-5), not both middle    0.923  (2269 / 4339)
+  at least one at an end                  0.989  (14355 / 15192)
+
+=== plain7_seed1_report_cue1_steps4000.pkl
+  no cue, whole site patched (pairs right in both worlds / all pairs)
+  both in the middle (2-4)                0.377  (53 / 469)
+  both interior (1-5), not both middle    0.452  (1725 / 4339)
+  at least one at an end                  0.967  (14535 / 15192)
+
+=== plain7_seed2_report_cue1_steps4000.pkl
+  no cue, whole site patched (pairs right in both worlds / all pairs)
+  both in the middle (2-4)                0.277  (47 / 469)
+  both interior (1-5), not both middle    0.214  (2467 / 4339)
+  at least one at an end                  0.911  (14357 / 15192)

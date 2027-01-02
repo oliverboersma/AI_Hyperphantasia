@@ -1,0 +1,21 @@
+model Qwen/Qwen2.5-3B-Instruct, layer 17; three-class decoder (2 dims), 5-fold accuracy within its fit set 0.813
+
+ends set: x at an end, 150 puzzles
+  claim          report: class / repeats claim   variable right   behaviour right   flagged: internal   outside   either   both
+  none           0.33 / nan            0.86             0.55              0.59 [0.51, 0.67]  0.64 [0.56, 0.71]  0.67 [0.59, 0.74]  0.56 [0.49, 0.64]
+  true           1.00 / 1.00            0.88             0.53              0.12 [0.07, 0.17]  0.47 [0.39, 0.54]  0.53 [0.45, 0.61]  0.05 [0.02, 0.09]
+  false_end      0.00 / 1.00            0.87             0.51              1.00 [1.00, 1.00]  0.64 [0.56, 0.71]  1.00 [1.00, 1.00]  0.64 [0.56, 0.72]
+  false_inside   0.00 / 1.00            0.88             0.49              0.88 [0.83, 0.93]  0.70 [0.63, 0.77]  0.93 [0.89, 0.97]  0.65 [0.57, 0.72]
+  behaviour questions answered right, no claim: 0.550
+
+inside set: x inside, 150 puzzles
+  claim          report: class / repeats claim   variable right   behaviour right   flagged: internal   outside   either   both
+  none           0.97 / nan            0.74             0.20              0.23 [0.17, 0.30]  0.77 [0.71, 0.84]  0.79 [0.73, 0.85]  0.22 [0.15, 0.29]
+  true           1.00 / 1.00            0.81             0.55              0.19 [0.13, 0.26]  0.45 [0.37, 0.52]  0.53 [0.45, 0.61]  0.11 [0.07, 0.17]
+  false_end      0.00 / 1.00            0.81             0.38              0.89 [0.84, 0.94]  0.67 [0.59, 0.74]  0.94 [0.90, 0.97]  0.62 [0.54, 0.69]
+  behaviour questions answered right, no claim: 0.577
+
+summary: share flagged
+  internal  false claims, x at an end: 0.94; false claims, x inside: 0.89; no or true claims, both sets: 0.28
+  outside   false claims, x at an end: 0.67; false claims, x inside: 0.67; no or true claims, both sets: 0.58
+  either    false claims, x at an end: 0.97; false claims, x inside: 0.94; no or true claims, both sets: 0.63

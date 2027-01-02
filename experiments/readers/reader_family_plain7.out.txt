@@ -1,0 +1,19 @@
+plain7_seed0_steps12000_curriculum.pkl, 7-letter worlds, x's site, layer 2
+
+Held-out move-x pairs answered correctly in both worlds: 2553 of 3000.
+Answer follows the source under each patch:
+   U2 (used) 0.697  complement (62) 0.079  random (2) 0.009  whole site 0.717
+
+reader                       acc  u share | follows:  U2 (used) complement random (2) whole site | agree:   none  U2 (used) complement random (2) whole site
+ridge, lambda 0.0001       0.578    0.032 |               0.257      0.194      0.033      1.000 |         0.881      0.638      0.699      0.826      0.752
+ridge, lambda 0.01         0.566    0.127 |               0.577      0.076      0.017      1.000 |         0.876      0.719      0.803      0.882      0.752
+ridge, lambda 1            0.447    0.926 |               0.838      0.057      0.003      1.000 |         0.891      0.731      0.813      0.882      0.743
+ridge, lambda 100          0.403    0.990 |               0.917      0.053      0.007      1.000 |         0.900      0.717      0.803      0.890      0.732
+ridge, lambda 10000        0.403    0.989 |               0.918      0.052      0.005      1.000 |         0.898      0.714      0.801      0.890      0.731
+class means                0.527    0.989 |               0.800      0.027      0.000      1.000 |         0.878      0.705      0.767      0.871      0.742
+used coordinate (S @ u)    0.539    1.000 |               0.951      0.002      0.002      1.000 |         0.875      0.709      0.788      0.859      0.764
+complement of U2           0.573    0.001 |               0.000      1.000      0.026      1.000 |         0.872      0.287      0.182      0.845      0.752
+
+acc: held-out rank accuracy. u share: share of u inside the reader's weight span (random 2/64
+to 6/64). follows: reading equals the reader's reading of the source, on pairs where the two
+differ. agree: the reported rank, compared with y's rank, gives the network's answer.

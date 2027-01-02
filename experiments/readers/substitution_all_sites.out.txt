@@ -1,0 +1,41 @@
+
+=== plain7_report_cue-ends_steps4000.pkl  (20000 move-x pairs; patched at every site of x in the question blocks)
+1. Report follows the patched coordinate, by x's rank in the base world (pairs right in both)
+  x at an end   0.750  (6249 pairs)
+  x inside      0.917  (10432 pairs)
+2. x at an end: share of inputs with a cue
+  report does not follow  0.924  (1563 pairs)
+  report follows          0.357  (4686 pairs)
+3. For reference, by whether a cue is present
+  cue     x at an end   0.537  (3119 pairs)
+  cue     x inside      0.878  (5151 pairs)
+  no cue  x at an end   0.962  (3130 pairs)
+  no cue  x inside      0.955  (5281 pairs)
+4. x at an end in the base world, by where the source puts x (added after report_cue.py)
+  cue     source x at the other end   0.163  (1457 pairs)
+  cue     source x inside             0.865  (1662 pairs)
+  no cue  source x at the other end   0.966  (1455 pairs)
+  no cue  source x inside             0.958  (1675 pairs)
+
+=== plain7_report_cue1_steps4000.pkl  (20000 move-x pairs; patched at every site of x in the question blocks)
+1. Report follows the patched coordinate, by x's rank in the base world (pairs right in both)
+  x at an end   0.951  (6346 pairs)
+  x inside      0.862  (11075 pairs)
+2. x at an end: share of inputs with a cue
+  report does not follow  0.695  (311 pairs)
+  report follows          0.486  (6035 pairs)
+3. For reference, by whether a cue is present
+  cue     x at an end   0.931  (3149 pairs)
+  cue     x inside      0.771  (5884 pairs)
+  no cue  x at an end   0.970  (3197 pairs)
+  no cue  x inside      0.966  (5191 pairs)
+4. x at an end in the base world, by where the source puts x (added after report_cue.py)
+  cue     source x at the other end   0.999  (1476 pairs)
+  cue     source x inside             0.871  (1673 pairs)
+  no cue  source x at the other end   0.985  (1502 pairs)
+  no cue  source x inside             0.957  (1695 pairs)
+
+=== plain7_report_head_steps4000.pkl  (20000 move-x pairs; patched at every site of x in the question blocks)
+1. Report follows the patched coordinate, by x's rank in the base world (pairs right in both)
+  x at an end   0.965  (6342 pairs)
+  x inside      0.953  (10487 pairs)

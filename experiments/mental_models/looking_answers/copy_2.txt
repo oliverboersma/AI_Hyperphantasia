@@ -1,0 +1,24 @@
+1 | row 1: ok | row 2: ok | yes
+2 | row 1: ok | row 2: wrong, the basket stands further right than the bowl (also: starting at the basket, you look right to find the rope) | yes
+3 | row 1: ok | row 2: ok | no
+4 | row 1: ok | row 2: wrong, the mirror is somewhere to the left of the coin | can't tell
+5 | row 1: ok | row 2: wrong, you see the shell before you see the stamp (also: the pen is somewhere to the left of the stamp; by the time you see the pen, you have already seen the drum) | yes
+6 | row 1: ok | row 2: ok | yes
+7 | row 1: ok | row 2: ok | can't tell
+8 | row 1: wrong, the whistle stands further right than the radio (also: by the time you see the shell, you have already seen the spoon) | row 2: ok | can't tell
+9 | row 1: wrong, starting at the radio, you look right to find the book | row 2: ok | can't tell
+10 | row 1: wrong, starting at the hat, you look right to find the fork (also: the ring is somewhere to the left of the candle) | row 2: ok | no
+11 | row 1: ok | row 2: ok | no
+12 | row 1: wrong, starting at the mug, you look right to find the clock (also: the ball comes earlier in the row than the spoon) | row 2: ok | no
+13 | row 1: ok | row 2: ok | no
+14 | row 1: ok | row 2: wrong, starting at the candle, you look right to find the coin (also: the vase comes earlier in the row than the cup) | yes
+15 | row 1: ok | row 2: wrong, starting at the mirror, you look right to find the ring | can't tell
+16 | row 1: ok | row 2: ok | can't tell
+17 | row 1: ok | row 2: wrong, the ball comes earlier in the row than the book (also: by the time you see the spoon, you have already seen the fork) | yes
+18 | row 1: ok | row 2: ok | no
+19 | row 1: ok | row 2: ok | can't tell
+20 | row 1: ok | row 2: ok | yes
+21 | row 1: wrong, by the time you see the plate, you have already seen the spoon (also: the stamp comes earlier in the row than the kite) | row 2: ok | no
+22 | row 1: ok | row 2: ok | can't tell
+23 | row 1: wrong, you see the mirror before you see the book (also: by the time you see the hat, you have already seen the fork) | row 2: ok | no
+24 | row 1: ok | row 2: ok | yes

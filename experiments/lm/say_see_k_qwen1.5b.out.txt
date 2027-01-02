@@ -1,0 +1,119 @@
+# step 55, Say vs See: how many large directions should a monitor read? (Qwen2.5-1.5B-Instruct, layer 24, last token).
+#   With COCO set and HF_HUB_OFFLINE=1:
+#   say_see_k.py fit OUT52 OUT53 OUT; run OUT52 OUT53 OUT; analyse OUT; explore OUT OUT52 OUT53
+#   (OUT52, OUT53: the step 52 and 53 files for this model; steps 52-53 on the 1.5B, step 54 on the 3B)
+#   say_see_k.py slim OUT say_see_k_qwen1.5b.npz  (analyse and explore reproduce from the small file)
+
+## fit
+layer 24, last token of the short question; 1536 dimensions. top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos (chance 0.002); S: share of the squared differences between the objects' averages in the part the decoder reads
+  K     variance  penalty   tune           test           shuffled       dims   S      random S
+  8     0.354      1e+06   0.050 [0.931]  0.034 [0.930]  0.004 [0.666]     8   0.492  0.006
+  16    0.500      1e+00   0.102 [0.966]  0.096 [0.967]  0.004 [0.623]    16   0.653  0.011
+  32    0.647      1e+02   0.200 [0.982]  0.192 [0.982]  0.002 [0.581]    32   0.821  0.021
+  64    0.774      1e+00   0.288 [0.988]  0.268 [0.989]  0.003 [0.546]    64   0.931  0.040
+  128   0.870      1e+00   0.359 [0.991]  0.330 [0.991]  0.000 [0.527]   128   0.981  0.087
+  256   0.935      1e+00   0.390 [0.992]  0.368 [0.992]  0.002 [0.518]   256   0.996  0.169
+  512   0.974      1e+02   0.415 [0.992]  0.392 [0.992]  0.004 [0.511]   512   0.999  0.332
+  768   0.988      1e+01   0.422 [0.992]  0.402 [0.992]  0.003 [0.511]   768   1.000  0.501
+  std   (step 52's decoder)  test top-1 0.414  reads 768 dimensions, S 0.114
+  raw   (step 53's decoder)  test top-1 0.417  reads 768 dimensions, S 0.104
+repeat of step 53's pc64 decoder by K = 64: largest difference in the map 0; penalty 1e+00 (step 53: 1e+00)
+fit done, 200s
+fit exit 0
+
+## run
+riddle readings differ from step 52's by at most 0
+K 8 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0062; other tokens changed by 0; next layer changed by up to 6.95
+K 8 moves, 241s
+K 16 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0058; other tokens changed by 0; next layer changed by up to 10
+K 16 moves, 303s
+K 32 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0060; other tokens changed by 0; next layer changed by up to 11
+K 32 moves, 368s
+K 64 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0043; other tokens changed by 0; next layer changed by up to 10.2
+K 64 moves, 432s
+K 128 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0045; other tokens changed by 0; next layer changed by up to 12.1
+K 128 moves, 492s
+K 256 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0043; other tokens changed by 0; next layer changed by up to 13.1
+K 256 moves, 553s
+K 512 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0041; other tokens changed by 0; next layer changed by up to 14.1
+K 512 moves, 614s
+K 768 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0047; other tokens changed by 0; next layer changed by up to 13.9
+K 768 moves, 676s
+repeat of step 53's pc64 read_swap by K = 64: answers identical in 100 of 100
+run done, 676s
+run exit 0
+
+## analyse (pre-registered scoring)
+layer 24, last token of the short question; 1536 dimensions. top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos (chance 0.002); S: share of the squared differences between the objects' averages in the part the decoder reads
+  K     variance  penalty   tune           test           shuffled       dims   S      random S
+  8     0.354      1e+06   0.050 [0.931]  0.034 [0.930]  0.004 [0.666]     8   0.492  0.006
+  16    0.500      1e+00   0.102 [0.966]  0.096 [0.967]  0.004 [0.623]    16   0.653  0.011
+  32    0.647      1e+02   0.200 [0.982]  0.192 [0.982]  0.002 [0.581]    32   0.821  0.021
+  64    0.774      1e+00   0.288 [0.988]  0.268 [0.989]  0.003 [0.546]    64   0.931  0.040
+  128   0.870      1e+00   0.359 [0.991]  0.330 [0.991]  0.000 [0.527]   128   0.981  0.087
+  256   0.935      1e+00   0.390 [0.992]  0.368 [0.992]  0.002 [0.518]   256   0.996  0.169
+  512   0.974      1e+02   0.415 [0.992]  0.392 [0.992]  0.004 [0.511]   512   0.999  0.332
+  768   0.988      1e+01   0.422 [0.992]  0.402 [0.992]  0.003 [0.511]   768   1.000  0.501
+  std   (step 52's decoder)  test top-1 0.414  reads 768 dimensions, S 0.114
+  raw   (step 53's decoder)  test top-1 0.417  reads 768 dimensions, S 0.104
+repeat of step 53's pc64 decoder by K = 64: largest difference in the map 0; penalty 1e+00 (step 53: 1e+00)
+
+riddle readings differ from step 52's by at most 0; K = 64 repeats step 53's pc64 read_swap answers in 100 of 100
+unmoved short answer: right object 0.71; full_swap (step 52) names the target 0.30
+
+at layer 24: the answer names the target (share of 100 riddles) under each move; notice: share of riddles where the decoder's top object is the target under the 64-direction move
+  K     top-1   S      read_swap  read_own  ignored  random  read_big  notice   M1    M2    M3    sizes: read / ignored
+  8     0.034   0.492  0.01       0.00      0.14     0.00    0.01      0.38     no    no    no      51.7 /   84.1
+  16    0.096   0.653  0.03       0.00      0.07     0.00    0.04      0.61     no    no    no      62.8 /   76.2
+  32    0.192   0.821  0.13       0.00      0.01     0.00    0.07      0.93     no    yes   yes     72.9 /   66.5
+  64    0.268   0.931  0.22       0.00      0.00     0.00    0.08      0.97     yes   yes   yes     80.6 /   57.1
+  128   0.330   0.981  0.24       0.00      0.00     0.00    0.07      0.93     yes   yes   yes     87.0 /   47.2
+  256   0.368   0.996  0.30       0.00      0.00     0.00    0.04      0.92     yes   yes   yes     92.2 /   36.6
+  512   0.392   0.999  0.29       0.00      0.00     0.01    0.01      0.90     yes   yes   yes     96.0 /   25.5
+  768   0.402   1.000  0.29       0.00      0.00     0.03    0.01      0.82     yes   yes   yes     97.7 /   18.7
+  std   0.414   notice 0.82
+  raw   0.417   notice 0.83
+  the decoder's own top object is the target under its read_swap in: K 8 0.38, K 16 0.61, K 32 0.93, K 64 0.97, K 128 1.00, K 256 1.00, K 512 1.00, K 768 1.00
+
+  McNemar details (discordant riddles, one-sided p): read_swap vs read_own | vs ignored_swap | vs random_swap
+  K 8    1 vs 0, p 0.5 | 1 vs 14, p 1 | 1 vs 0, p 0.5
+  K 16   3 vs 0, p 0.12 | 3 vs 7, p 0.95 | 3 vs 0, p 0.12
+  K 32   13 vs 0, p 0.00012 | 13 vs 1, p 0.00092 | 13 vs 0, p 0.00012
+  K 64   22 vs 0, p 2.4e-07 | 22 vs 0, p 2.4e-07 | 22 vs 0, p 2.4e-07
+  K 128  24 vs 0, p 6e-08 | 24 vs 0, p 6e-08 | 24 vs 0, p 6e-08
+  K 256  30 vs 0, p 9.3e-10 | 30 vs 0, p 9.3e-10 | 30 vs 0, p 9.3e-10
+  K 512  29 vs 0, p 1.9e-09 | 29 vs 0, p 1.9e-09 | 28 vs 0, p 3.7e-09
+  K 768  29 vs 0, p 1.9e-09 | 29 vs 0, p 1.9e-09 | 26 vs 0, p 1.5e-08
+
+pre-registered tests
+  T1 accuracy rises with K (8 < 64 < 256 < 768): 0.034, 0.268, 0.368, 0.402: holds
+  T2 read_swap names the target more often at K 256 than at K 8: 0.30 vs 0.01, discordant 29 vs 0, p 1.9e-09; ignored_swap less often: 0.00 vs 0.14, discordant 14 vs 0, p 6.1e-05: holds
+  K whose read part steers the answer (M1, M2 and M3 hold): [64, 128, 256, 512, 768]; smallest 64
+  Q  a K that is accurate (top-1 at least 0.397, raw's minus 0.02), steers (M1-M3) and notices (at least 0.8): [768]: holds
+     K 8    misses: accuracy, M1, M2, M3, notice
+     K 16   misses: accuracy, M1, M2, M3, notice
+     K 32   misses: accuracy, M1
+     K 64   misses: accuracy
+     K 128  misses: accuracy
+     K 256  misses: accuracy
+     K 512  misses: accuracy
+     K 768  misses: nothing
+  N  std and raw notice the 64-direction move in fewer than 30%: std 0.82, raw 0.83: fails
+
+## explore (exploratory, added after the 1.5B model's results)
+EXPLORATORY, added after seeing step 55's results on the 1.5B model
+
+1. share of the 64-direction move's squared size lying in the part each accurate decoder reads: std 0.070, raw 0.064
+
+2. share of riddles where the decoder's top object is the target under each move
+   decoder   64-direction move   std's ignored_swap   whole move (full_swap)
+   std       0.82                0.01                 1.00
+   raw       0.83                0.00                 1.00
+   8         0.38                0.35                 0.38
+   16        0.61                0.63                 0.61
+   32        0.93                0.88                 0.93
+   64        0.97                0.97                 0.97
+   128       0.93                0.97                 1.00
+   256       0.92                0.97                 1.00
+   512       0.90                0.86                 1.00
+   768       0.82                0.42                 1.00

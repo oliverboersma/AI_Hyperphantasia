@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/user/AI_Hyperphantasia/experiments/mental_models/own.py", line 331, in <module>
+    dict(globals(), mend=mending)[sys.argv[1]](*sys.argv[2:])
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/user/AI_Hyperphantasia/experiments/mental_models/own.py", line 214, in train
+    T, u = lessons(out, way), Pupil(seed=69, addon=OLD[START[way]])
+           ~~~~~~~^^^^^^^^^^
+  File "/home/user/AI_Hyperphantasia/experiments/mental_models/own.py", line 100, in lessons
+    L.append((p, taught(p, R)))
+                 ~~~~~~^^^^^^
+  File "/home/user/AI_Hyperphantasia/experiments/mental_models/own.py", line 85, in taught
+    assert read(*R, *ask) == p["key"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

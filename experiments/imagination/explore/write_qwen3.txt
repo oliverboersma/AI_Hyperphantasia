@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 186/398 [00:00<00:00, 1836.54it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 2358.28it/s]
+fit 105s
+asked 282s
+right {'indoors0': 0.92, 'indoors1': 0.86, 'roof0': 0.47, 'roof1': 0.83, 'rain0': 0.78, 'rain1': 0.86, 'sky0': 0.75, 'sky1': 0.89, 'loud0': 0.75, 'loud1': 0.61, 'nature0': 0.88, 'nature1': 1.0, 'sick0': 0.88, 'sick1': 0.93, 'ticket0': 0.88, 'ticket1': 0.91, 'see0': 0.19, 'hear0': 0.47, 'smell0': 0.47, 'work0': 0.89, 'do0': 0.86, 'place0': 1.0} 282s
+no edit                        yes/no follows 0.29 (118) | other unchanged 1.00 | open new 0.02 | {'indoors': 0.0, 'roof': 0.44, 'rain': 0.33, 'sky': 0.33, 'nature': 0.19, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.4} 282s
+write,2,8,20,1                 yes/no follows 0.62 (118) | other unchanged 0.93 | open new 0.54 | {'indoors': 0.86, 'roof': 0.56, 'rain': 0.48, 'sky': 0.62, 'nature': 0.62, 'ticket': 0.36, 'sick': 0.57, 'loud': 1.0} 432s
+random,2,8,20,1                yes/no follows 0.43 (118) | other unchanged 0.94 | open new 0.03 | {'indoors': 0.19, 'roof': 0.62, 'rain': 0.48, 'sky': 0.38, 'nature': 0.5, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.6} 555s
+write,3,8,20,1                 yes/no follows 0.72 (118) | other unchanged 0.91 | open new 0.61 | {'indoors': 0.95, 'roof': 0.69, 'rain': 0.76, 'sky': 0.71, 'nature': 0.69, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.8} 676s
+write,2,6,24,1                 yes/no follows 0.62 (118) | other unchanged 0.94 | open new 0.59 | {'indoors': 0.81, 'roof': 0.56, 'rain': 0.52, 'sky': 0.62, 'nature': 0.62, 'ticket': 0.36, 'sick': 0.57, 'loud': 1.0} 796s
+write,2,8,20,4                 yes/no follows 0.56 (118) | other unchanged 0.93 | open new 0.47 | {'indoors': 0.67, 'roof': 0.56, 'rain': 0.43, 'sky': 0.67, 'nature': 0.56, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.6} 916s
+add,1,8,20,1                   yes/no follows 0.71 (118) | other unchanged 0.92 | open new 0.15 | {'indoors': 0.81, 'roof': 0.56, 'rain': 0.86, 'sky': 0.71, 'nature': 0.88, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.6} 1053s
+add,2,12,12,1                  yes/no follows 0.56 (118) | other unchanged 0.96 | open new 0.30 | {'indoors': 0.62, 'roof': 0.62, 'rain': 0.48, 'sky': 0.62, 'nature': 0.56, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.6} 1193s
+write,2,10,16,1                yes/no follows 0.58 (118) | other unchanged 0.93 | open new 0.52 | {'indoors': 0.71, 'roof': 0.56, 'rain': 0.48, 'sky': 0.62, 'nature': 0.56, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.8} 1345s
+write,3,12,20,1                yes/no follows 0.63 (118) | other unchanged 0.95 | open new 0.68 | {'indoors': 0.76, 'roof': 0.69, 'rain': 0.62, 'sky': 0.52, 'nature': 0.75, 'ticket': 0.36, 'sick': 0.57, 'loud': 0.6} 1483s

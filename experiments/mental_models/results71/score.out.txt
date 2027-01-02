@@ -1,0 +1,16 @@
+main system       right 239/240 = 0.996 [0.98,1.00]; says it is sure 0.91; Brier 0.022
+main words pupil  right 201/240 = 0.838 [0.78,0.88]; says it is sure 0.99; Brier 0.149
+      one reading and the engine: 0.988, 0.979; readings agree on 221, of those right 221; where not, right 18/19
+long system       right  90/90 = 1.000 [0.96,1.00]; says it is sure 0.87; Brier 0.046
+long words pupil  right  61/90 = 0.678 [0.57,0.77]; says it is sure 0.96; Brier 0.277
+      one reading and the engine: 0.978, 0.956; readings agree on 72, of those right 72; where not, right 18/18
+line system       right  91/120 = 0.758 [0.67,0.83]; says it is sure 0.62; Brier 0.198
+line words pupil  right  91/120 = 0.758 [0.67,0.83]; says it is sure 0.98; Brier 0.222
+      one reading and the engine: 0.733, 0.708; readings agree on 42, of those right 38; where not, right 53/78
+
+all sets: agree on 0.744; right when they agree 331/335, when they do not 89/115
+  V4 flag: 331 against 4, p = 4.3e-13: holds
+  V1 main: 38 against 0, p = 3.6e-12: holds
+  V2 long: 29 against 0, p = 1.9e-09: holds
+  V3 line: 21 against 21, p = 0.56: fails
+  V4 also needs: agree on at least 0.80 and right on at least 0.97 of those: no

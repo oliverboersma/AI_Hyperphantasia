@@ -1,0 +1,11 @@
+access_x_demand  plain transformer, mixed left-of and position  composed 0.75 stated 0.97 | version 2: no imagination     version 3: not trained enough
+access_x_demand  Phantasm Slots (side door, examined shut), mix composed 0.83 stated 0.83 | version 2: no imagination     version 3: not trained enough
+detector_v2      plain transformer, trained on up to 7 letters  composed 0.97 stated 1.00 | version 2: on-demand scene    version 3: on-demand scene
+detector_v2      plain transformer, up to 7 letters, middle que composed 0.99 stated 0.98 | version 2: on-demand scene    version 3: on-demand scene
+results          plain transformer                              composed 0.91 stated 1.00 | version 2: something else     version 3: something else
+results          plain transformer, packed premises (learned a  composed 0.58 stated 0.65 | version 2: no imagination     version 3: not trained enough
+plain7           plain transformer, trained on up to 7 letters  composed 0.97 stated 1.00 | version 2: epiphenomenal      version 3: epiphenomenal
+plain7mid        plain transformer, up to 7 letters, middle que composed 0.99 stated 0.98 | version 2: epiphenomenal      version 3: epiphenomenal
+seed1            plain transformer                              composed 0.83 stated 0.89 | version 2: no imagination     version 3: not trained enough
+seed2            plain transformer                              composed 0.73 stated 0.87 | version 2: no imagination     version 3: not trained enough
+side_door        Phantasm Slots transformer (slot attention, tr composed 0.80 stated 0.81 | version 2: no imagination     version 3: not trained enough

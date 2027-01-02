@@ -1,0 +1,12 @@
+
+=== plain7_report_head_steps4000.pkl  (no cue token)
+
+(a) Accuracy
+  behaviour (left-of, block 1)            0.925
+  report, no cue                          0.815
+  report on ranks 2 and 4, no cue         0.509
+
+(d) Report follows the source under a patch at x's site in block 3 (pairs right in both worlds)
+  no cue    plain7's coordinate   0.958  (2529 pairs)
+  no cue    random 2 dims         0.014  (2529 pairs)
+  no cue    whole site            0.973  (2529 pairs)

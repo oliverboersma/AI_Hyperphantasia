@@ -1,0 +1,75 @@
+
+=== plain7pos_seed0_steps12000_curriculum.pkl
+1. left-of follows the source (2741 pairs): coordinate 0.729   whole site 0.745
+2. whole-site resolution (linear discriminant), by pair:   layer 2   layer 3
+   0 and 1                                     0.986     0.997
+   0 and 2                                     0.986     0.994
+   0 and 3                                     0.981     0.993
+   0 and 4                                     0.977     0.989
+   0 and 5                                     0.983     0.998
+   0 and 6                                     0.959     0.997
+   1 and 2                                     0.487     0.543
+   1 and 3                                     0.521     0.544
+   1 and 4                                     0.472     0.535
+   1 and 5                                     0.493     0.593
+   1 and 6                                     0.990     1.000
+   2 and 3                                     0.462     0.493
+   2 and 4                                     0.506     0.481
+   2 and 5                                     0.494     0.603
+   2 and 6                                     0.987     0.999
+   3 and 4                                     0.488     0.467
+   3 and 5                                     0.526     0.562
+   3 and 6                                     0.990     1.000
+   4 and 5                                     0.471     0.568
+   4 and 6                                     0.990     0.999
+   5 and 6                                     0.989     0.999
+
+=== plain7_report_cue1_steps4000.pkl
+1. left-of follows the source (2553 pairs): coordinate 0.779   whole site 0.773
+2. whole-site resolution (linear discriminant), by pair:   layer 2   layer 3
+   0 and 1                                     0.994     0.993
+   0 and 2                                     0.999     0.999
+   0 and 3                                     0.999     0.998
+   0 and 4                                     0.999     1.000
+   0 and 5                                     1.000     1.000
+   0 and 6                                     1.000     1.000
+   1 and 2                                     0.754     0.789
+   1 and 3                                     0.745     0.833
+   1 and 4                                     0.763     0.828
+   1 and 5                                     0.870     0.911
+   1 and 6                                     1.000     1.000
+   2 and 3                                     0.544     0.702
+   2 and 4                                     0.558     0.668
+   2 and 5                                     0.768     0.825
+   2 and 6                                     1.000     0.998
+   3 and 4                                     0.552     0.703
+   3 and 5                                     0.764     0.808
+   3 and 6                                     0.999     0.999
+   4 and 5                                     0.770     0.769
+   4 and 6                                     0.999     0.999
+   5 and 6                                     0.998     0.995
+
+=== plain7_report_head_steps4000.pkl
+1. left-of follows the source (2558 pairs): coordinate 0.780   whole site 0.769
+2. whole-site resolution (linear discriminant), by pair:   layer 2   layer 3
+   0 and 1                                     0.996     0.994
+   0 and 2                                     0.999     0.998
+   0 and 3                                     0.998     0.998
+   0 and 4                                     0.999     0.999
+   0 and 5                                     0.999     0.998
+   0 and 6                                     1.000     1.000
+   1 and 2                                     0.740     0.747
+   1 and 3                                     0.746     0.730
+   1 and 4                                     0.743     0.742
+   1 and 5                                     0.863     0.872
+   1 and 6                                     0.999     0.999
+   2 and 3                                     0.478     0.484
+   2 and 4                                     0.492     0.496
+   2 and 5                                     0.774     0.769
+   2 and 6                                     0.997     0.997
+   3 and 4                                     0.496     0.498
+   3 and 5                                     0.753     0.765
+   3 and 6                                     0.998     0.997
+   4 and 5                                     0.774     0.761
+   4 and 6                                     0.998     0.997
+   5 and 6                                     0.992     0.991

@@ -2,8 +2,15 @@
 
 This is the reasoning path from [ARCHITECTURE.md](ARCHITECTURE.md) written as instructions a
 language model can follow in its own reasoning, with no code. It is weaker than the scaffold:
-nothing enforces the constraints except the model's care. It is still a large improvement over
-narrating a single story, and it is a good way to collect traces for training (Stage C).
+nothing enforces the constraints except the model's care. **There is no evidence that it helps
+a language model reason better than ordinary step-by-step thinking.** A short version (draw a row that
+fits, then try to draw one that gives the opposite answer) was tested on two small models and did not
+help: 33% and 40% right, against 41% and 57% for step-by-step words (step 66 in
+[REVIEW_PLAN.md](REVIEW_PLAN.md)). Training one of them to draw helped it against not thinking, but words were
+still better (step 67). Teaching it to check its drawing against the facts made it worse: it noticed its wrong rows but
+mostly drew them again unchanged (step 68). The full version below is untested. (An earlier version of this page
+called it a large improvement, with no evidence.) It could also be used to collect traces for
+training (Stage C).
 
 Paste the block below into a system prompt.
 

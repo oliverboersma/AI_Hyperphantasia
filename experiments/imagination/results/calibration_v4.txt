@@ -1,0 +1,11 @@
+right | known positive: scene engine -> standing scene
+right | known negative: surface heuristic -> no imagination
+right | known on-demand: coordinate with an unused decoy copy -> on-demand scene
+right | known epiphenomenal: idle copy -> epiphenomenal
+right | known trap: breaks when x's site changes much -> epiphenomenal
+right | known trap: breaks when x's rank changes at all -> epiphenomenal
+right | known undertrained: beginner -> not trained enough
+right | known undertrained: composes only sometimes -> not trained enough
+right | known positive: a plain number line -> standing scene
+right | known negative: notes about neighbours -> no imagination
+10 of 10 right

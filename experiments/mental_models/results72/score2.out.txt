@@ -1,0 +1,18 @@
+
+microsoft/Phi-4-mini-instruct: 180 follow-ups
+  twice  right 0.48; yes 0.55; no 0.50; can't tell 0.38; says can't tell 0.37, nothing readable 0.03; falsely certain 0.58
+  old    right 0.46; yes 0.50; no 0.48; can't tell 0.40; says can't tell 0.41, nothing readable 0.02; falsely certain 0.57
+  fixed  right 0.44; yes 0.63; no 0.40; can't tell 0.30; says can't tell 0.31, nothing readable 0.02; falsely certain 0.67
+
+  C2 with what is fixed beats without, Phi-4-mini-instruct: 33 against 36, p = 0.68: fails
+  C1 explained beats the story twice, Phi-4-mini-instruct: 45 against 51, p = 0.76: fails
+
+answer needs two chains  , fixed  18 right of 43
+answer needs two chains  , old    23 right of 43
+answer needs two chains  , twice  18 right of 43
+answer written in a chain, fixed  44 right of 77
+answer written in a chain, old    36 right of 77
+answer written in a chain, twice  45 right of 77
+not settled but fixed is sure, one direction pictured: 22 of 36 say what the picture shows
+not settled but old is sure, one direction pictured: 24 of 34 say what the picture shows
+not settled but twice is sure, one direction pictured: 14 of 33 say what the picture shows

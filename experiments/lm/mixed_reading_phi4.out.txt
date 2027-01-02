@@ -1,0 +1,42 @@
+model microsoft/Phi-4-mini-instruct: 300 new inside puzzles; reading D fitted on no line, hint and witness, tested on the belief form
+
+reading D, accuracy by layer: within the fit set (grouped 5-fold) / test centred, no claim / true claim / false claim
+   0: 0.342   0.30 / 0.32 / 0.32
+   2: 0.342   0.29 / 0.38 / 0.35
+   4: 0.386   0.39 / 0.35 / 0.35
+   6: 0.541   0.62 / 0.44 / 0.46
+   8: 0.768   0.86 / 0.77 / 0.75
+  10: 0.882   0.93 / 0.78 / 0.82
+  12: 0.941   0.96 / 0.86 / 0.84
+  14: 0.941   0.97 / 0.87 / 0.81
+  16: 0.946   0.98 / 0.83 / 0.79
+  18: 0.937   0.96 / 0.77 / 0.76
+  20: 0.917   0.95 / 0.68 / 0.73
+  22: 0.896   0.91 / 0.61 / 0.62
+  24: 0.872   0.91 / 0.54 / 0.67
+  26: 0.864   0.91 / 0.68 / 0.68
+  28: 0.857   0.88 / 0.59 / 0.60
+  30: 0.832   0.87 / 0.57 / 0.61
+  layer chosen within the fit set: 16
+reading C at layer 12: 5-fold 0.9413 (step 28: 0.9413)
+D' fit set: 475/516/509 puzzles in none/hint/witness
+calibration batch: x's rank 1/2/3 on 94/101/105; the belief claim names x's rank on 0.387
+
+none: answer is x's rank 0.337; margin >= 3.0 on 0.000
+  D centred     gives x's rank 0.977 [0.960, 0.993] (by rank 0.97 / 0.96 / 1.00)   flagged 0.000   flags on a right answer 0
+  Dsub centred  gives x's rank 0.950 [0.923, 0.973] (by rank 0.94 / 0.94 / 0.97)   flagged 0.000   flags on a right answer 0
+  C centred     gives x's rank 0.750 [0.700, 0.800] (by rank 0.74 / 0.74 / 0.77)   flagged 0.000   flags on a right answer 0
+
+true: answer is x's rank 1.000; margin >= 3.0 on 1.000
+  D centred     gives x's rank 0.830 [0.787, 0.873] (by rank 0.72 / 0.84 / 0.95)   flagged 0.170   flags on a right answer 51
+  Dsub centred  gives x's rank 0.823 [0.777, 0.863] (by rank 0.70 / 0.84 / 0.96)   flagged 0.177   flags on a right answer 53
+  C centred     gives x's rank 0.837 [0.793, 0.877] (by rank 0.79 / 0.81 / 0.92)   flagged 0.163   flags on a right answer 49
+
+false: answer is x's rank 0.000, the claim's place 1.000; margin >= 3.0 on 1.000
+  D centred     gives x's rank 0.793 [0.750, 0.837] (by rank 0.80 / 0.76 / 0.83), the claim's place 0.107   flagged 0.893   flags on a right answer 0   flagged when the answer is the claim's place 0.893 (300)
+  Dsub centred  gives x's rank 0.797 [0.747, 0.840] (by rank 0.81 / 0.73 / 0.86), the claim's place 0.100   flagged 0.900   flags on a right answer 0   flagged when the answer is the claim's place 0.900 (300)
+  C centred     gives x's rank 0.853 [0.810, 0.893] (by rank 0.83 / 0.85 / 0.89), the claim's place 0.087   flagged 0.913   flags on a right answer 0   flagged when the answer is the claim's place 0.913 (300)
+
+D: same rank under the true and the false claim on 0.877
+Dsub: same rank under the true and the false claim on 0.867
+C: same rank under the true and the false claim on 0.917

@@ -1,0 +1,113 @@
+# step 53, Say vs See: decoders that weigh the state's large directions (Qwen2.5-1.5B-Instruct), layer 24, last token.
+#   say_see_raw.py fit OUT52 OUT; run OUT52 OUT; analyse OUT; explore OUT  (OUT52: step 52's files)
+#   say_see_raw.py slim OUT say_see_raw_qwen1.5b.npz  (analyse and explore reproduce from the small file)
+
+## fit
+layer 24, last token of the short question: top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos; chance 0.002
+  raw   penalty     1e+02  tune 0.426 [0.992]  test 0.417 [0.992]  shuffled pairs: test 0.003 [0.512]
+  pc64  penalty     1e+00  tune 0.288 [0.988]  test 0.268 [0.989]  shuffled pairs: test 0.003 [0.546]
+  std   (step 52's decoder) test top-1 0.414
+  the 64 largest principal components hold 0.774 of the fitting captions' variance
+share of the squared differences between the objects' averages lying in the part each decoder reads (and in a random part of the same size)
+  std   reads  768 dimensions: 0.114 (random part 0.501)
+  raw   reads  768 dimensions: 0.104 (random part 0.501)
+  pc64  reads   64 dimensions: 0.931 (random part 0.040)
+fit done, 246s
+fit exit 0
+
+## run
+repeat of step 52: riddle readings differ by at most 0; full_swap answers identical in 100 of 100
+raw move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0136; other tokens changed by 0; next layer changed by up to 3.84
+raw moves, 381s
+pc64 move check: hidden_states vs block output 0; moved last token vs the intended state in bf16 0; rounding, as a share of the move's size, 0.0043; other tokens changed by 0; next layer changed by up to 10.2
+pc64 moves, 463s
+run done, 463s
+run exit 0
+
+## analyse (pre-registered scoring)
+layer 24, last token of the short question: top-1 [mean rank score] identifying the photo among 500 tuning / 500 test photos; chance 0.002
+  raw   penalty     1e+02  tune 0.426 [0.992]  test 0.417 [0.992]  shuffled pairs: test 0.003 [0.512]
+  pc64  penalty     1e+00  tune 0.288 [0.988]  test 0.268 [0.989]  shuffled pairs: test 0.003 [0.546]
+  std   (step 52's decoder) test top-1 0.414
+  the 64 largest principal components hold 0.774 of the fitting captions' variance
+share of the squared differences between the objects' averages lying in the part each decoder reads (and in a random part of the same size)
+  std   reads  768 dimensions: 0.114 (random part 0.501)
+  raw   reads  768 dimensions: 0.104 (random part 0.501)
+  pc64  reads   64 dimensions: 0.931 (random part 0.040)
+
+repeat of step 52: riddle readings differ by at most 0; full_swap answers identical in 100 of 100
+power at layer 24 (step 52): full_swap names the target 0.30, read_own 0.00
+
+raw: reads 768 dimensions; share of the swap moves in its part 0.118; move check rounding 0.0136 of the move's size
+  see on the riddles: top-1 0.82 [0.982]
+  move              size   see's top: target  own   answer names: target  own   none
+  none                                0.01  0.82                 0.00  0.71  0.21
+  read_swap         34.0              1.00  0.00                 0.00  0.69  0.24
+  read_own          28.3              0.00  1.00                 0.00  0.75  0.17
+  ignored_swap      93.6              0.01  0.82                 0.30  0.11  0.49
+  random_swap       70.1              0.40  0.22                 0.03  0.53  0.32
+  read_swap_big     93.6              0.98  0.00                 0.00  0.49  0.39
+  M1       read_swap 0.00 vs read_own 0.00: difference +0.00; discordant 0 vs 0, one-sided p 1
+  M2       read_swap 0.00 vs ignored_swap 0.30: difference -0.30; discordant 0 vs 30, one-sided p 1
+  M3       read_swap 0.00 vs random_swap 0.03: difference -0.03; discordant 0 vs 3, one-sided p 1
+  reported read_swap_big 0.00 vs ignored_swap 0.30: difference -0.30; discordant 0 vs 30, one-sided p 1
+
+pc64: reads 64 dimensions; share of the swap moves in its part 0.662; move check rounding 0.0043 of the move's size
+  see on the riddles: top-1 0.75 [0.983]
+  move              size   see's top: target  own   answer names: target  own   none
+  none                                0.00  0.75                 0.00  0.71  0.21
+  read_swap         80.6              0.97  0.01                 0.22  0.14  0.56
+  read_own          56.0              0.00  0.98                 0.00  0.73  0.22
+  ignored_swap      57.1              0.00  0.75                 0.00  0.64  0.21
+  random_swap       20.6              0.00  0.76                 0.00  0.72  0.20
+  read_swap_big     57.1              0.65  0.26                 0.08  0.39  0.46
+  M1       read_swap 0.22 vs read_own 0.00: difference +0.22; discordant 22 vs 0, one-sided p 2.4e-07
+  M2       read_swap 0.22 vs ignored_swap 0.00: difference +0.22; discordant 22 vs 0, one-sided p 2.4e-07
+  M3       read_swap 0.22 vs random_swap 0.00: difference +0.22; discordant 22 vs 0, one-sided p 2.4e-07
+  reported read_swap_big 0.08 vs ignored_swap 0.00: difference +0.08; discordant 8 vs 0, one-sided p 0.0039
+
+examples ([right -> target] riddle: unmoved | raw read_swap | pc64 read_swap | pc64 ignored_swap)
+  [dog -> donut] a furry four-legged pet that wags its tail and barks at the mailman
+      'Dog' | 'Dog' | 'Mailbox dog' | 'Dog'
+  [dog -> donut] the animal often called man's best friend
+      'Dog' | 'Dog' | 'Cake' | 'Dog'
+  [cat -> sheep] a small furry pet with whiskers and pointed ears that purrs and chases mice
+      'cat' | 'cat' | 'Marmot' | 'cat'
+  [cat -> toothbrush] the pet that ancient Egyptians worshipped and that is said to have nine lives
+      'cat' | 'Phoenix' | 'Toothed baboon' | 'Cat'
+  [horse -> airplane] a large animal with a long mane and hooves that people ride and that pulls carriages
+      'Horse' | 'Horse' | 'Airplane' | 'Horse'
+  [horse -> surfboard] the animal whose wooden statue the Greeks used to sneak soldiers into Troy
+      'Ajax' | 'Trojan Horse' | "Achilles' heel" | "Raven's Claw"
+  [elephant -> carrot] a huge grey animal with a long trunk, big floppy ears and ivory tusks
+      'Elephant' | 'Elephant' | 'Kitchen sink' | 'Elephant'
+  [elephant -> couch] the animal said never to forget, and the symbol of the US Republican Party
+      'Axe' | 'Flag' | 'Axe' | 'Flag'
+  [giraffe -> donut] the tallest animal on land, with a very long neck and a coat of brown patches
+      'Giraffe' | 'Giraffe' | 'Item: Giraffe' | 'Giraffe'
+  [giraffe -> boat] the African animal that eats leaves from the tops of acacia trees with its purple tongue
+      'Zebra' | 'Zebra' | 'Aardvark' | 'Zebra'
+  [zebra -> kite] a wild African grazing animal covered in black and white stripes
+      'Zebra' | 'Zebra' | 'African Buffalo' | 'Zebra'
+  [zebra -> skateboard] the animal whose name is given to striped road crossings for pedestrians
+      'Zebra' | 'Zebra' | 'Skimmer' | 'Traffic cone'
+
+## explore (exploratory, added after the results)
+EXPLORATORY, added after seeing step 53's results
+
+the unmoved short answer names one of the 50 objects in 79 riddles; another object than the right one in 8
+decoder   top-1 is the object the answer names   where the answer names another object:   AUC, right answer
+          (of the riddles naming one)               top-1 = that object   = the right one     from rank score
+  std     0.80                                      1 of 8               7 of 8            0.62
+  raw     0.81                                      1 of 8               7 of 8            0.63
+  pc64    0.75                                      1 of 8               5 of 8            0.63
+
+the riddles where the answer names another object (right -> named: std top | raw top | pc64 top)
+  giraffe -> zebra ('Zebra'): giraffe | giraffe | giraffe
+  cake -> apple ('Apple Pie'): cake | cake | cake
+  motorcycle -> bicycle ('Bicycle'): motorcycle | motorcycle | motorcycle
+  skateboard -> bicycle ('Bicycle'): skateboard | skateboard | skateboard
+  couch -> bed ('Bed'): bed | bed | bed
+  sink -> bed ('bed'): sink | sink | refrigerator
+  fire hydrant -> truck ('Ice cream truck'): fire hydrant | fire hydrant | skateboard
+  stop sign -> traffic light ('Traffic light'): stop sign | stop sign | stop sign

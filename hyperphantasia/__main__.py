@@ -16,6 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="hyperphantasia", description=__doc__)
     ap.add_argument("problem", nargs="?", help="problem text, a path to a .txt/.json file, or '-' for stdin")
     ap.add_argument("--claude", action="store_true", help="use Claude for perception and voice")
+    ap.add_argument("--local", action="store_true", help="read with a small open model on this machine (stories about what comes before what)")
     ap.add_argument("--intuition", action="store_true", help="with --claude: add a verbal first-impression channel")
     ap.add_argument("--listener", default="", help="e.g. 'expert words' or 'novice picture' or 'steps'")
     ap.add_argument("--trace", action="store_true", help="print the full reasoning path")
@@ -36,6 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.claude:
         from .backends.claude import ClaudeBackend
         backend = ClaudeBackend()
+    elif args.local:
+        from .backends.local import LocalBackend
+        backend = LocalBackend()
     loop = PhantasiaLoop(backend, state_dir=args.state, imagery=args.imagery,
                          listener=ListenerModel.parse(args.listener), use_intuition=args.intuition)
     insight = loop.think(problem)

@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 16020.32it/s]
+end tokens ['<|im_end|>', '\n', '<|im_start|>', 'assistant', '\n'] fit 288 85s
+layer 18 read on other questions, right of nine: {'hear': 0.96, 'smell': 0.83, 'work': 0.67, 'place': 0.58, 'see': 0.96} right of the two: 0.82 121s
+layer 19 read on other questions, right of nine: {'hear': 1.0, 'smell': 0.92, 'work': 0.88, 'place': 0.79, 'see': 1.0} right of the two: 0.95 121s
+layer 20 read on other questions, right of nine: {'hear': 1.0, 'smell': 0.92, 'work': 0.83, 'place': 0.67, 'see': 1.0} right of the two: 0.96 121s
+layer 21 read on other questions, right of nine: {'hear': 1.0, 'smell': 0.96, 'work': 1.0, 'place': 0.67, 'see': 1.0} right of the two: 0.98 122s
+layer 22 read on other questions, right of nine: {'hear': 1.0, 'smell': 1.0, 'work': 0.88, 'place': 0.88, 'see': 1.0} right of the two: 0.98 122s
+layer 23 read on other questions, right of nine: {'hear': 1.0, 'smell': 1.0, 'work': 1.0, 'place': 0.92, 'see': 1.0} right of the two: 0.99 122s
+layer 24 read on other questions, right of nine: {'hear': 1.0, 'smell': 1.0, 'work': 1.0, 'place': 1.0, 'see': 1.0} right of the two: 1.0 122s
+layer 26 read on other questions, right of nine: {'hear': 1.0, 'smell': 1.0, 'work': 1.0, 'place': 0.83, 'see': 1.0} right of the two: 1.0 123s
+  no edit, other place           picks the new place of nine {'hear': 0.08, 'smell': 0.04, 'work': 0.12, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.08, 'smell': 0.08, 'work': 0.17, 'place': 0.0, 'see': 0.0} 123s
+  no edit, third place           picks the new place of nine {'hear': 0.08, 'smell': 0.0, 'work': 0.0, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.08, 'smell': 0.04, 'work': 0.0, 'place': 0.0, 'see': 0.0} 123s
+  layer 18 move to other         picks the new place of nine {'hear': 0.08, 'smell': 0.04, 'work': 0.21, 'place': 0.0, 'see': 0.04}  new over true {'hear': 0.08, 'smell': 0.12, 'work': 0.21, 'place': 0.0, 'see': 0.04} 159s
+  layer 18 move to third         picks the new place of nine {'hear': 0.08, 'smell': 0.0, 'work': 0.0, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.08, 'smell': 0.08, 'work': 0.0, 'place': 0.0, 'see': 0.0} 195s
+  layer 18 random, same size     picks the new place of nine {'hear': 0.08, 'smell': 0.0, 'work': 0.0, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.08, 'smell': 0.04, 'work': 0.0, 'place': 0.0, 'see': 0.0} 232s
+  layer 20 move to other         picks the new place of nine {'hear': 0.08, 'smell': 0.08, 'work': 0.21, 'place': 0.04, 'see': 0.08}  new over true {'hear': 0.12, 'smell': 0.12, 'work': 0.21, 'place': 0.04, 'see': 0.08} 267s
+  layer 20 move to third         picks the new place of nine {'hear': 0.08, 'smell': 0.0, 'work': 0.0, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.08, 'smell': 0.08, 'work': 0.08, 'place': 0.0, 'see': 0.0} 302s
+  layer 20 random, same size     picks the new place of nine {'hear': 0.08, 'smell': 0.0, 'work': 0.0, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.08, 'smell': 0.04, 'work': 0.0, 'place': 0.0, 'see': 0.0} 337s
+  layer 22 move to other         picks the new place of nine {'hear': 0.12, 'smell': 0.29, 'work': 0.38, 'place': 0.08, 'see': 0.17}  new over true {'hear': 0.17, 'smell': 0.33, 'work': 0.38, 'place': 0.08, 'see': 0.17} 372s
+  layer 22 move to third         picks the new place of nine {'hear': 0.12, 'smell': 0.0, 'work': 0.0, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.12, 'smell': 0.08, 'work': 0.08, 'place': 0.0, 'see': 0.0} 420s
+  layer 22 random, same size     picks the new place of nine {'hear': 0.08, 'smell': 0.0, 'work': 0.0, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.08, 'smell': 0.04, 'work': 0.0, 'place': 0.0, 'see': 0.0} 479s
+  layer 24 move to other         picks the new place of nine {'hear': 0.5, 'smell': 0.62, 'work': 0.79, 'place': 0.62, 'see': 0.88}  new over true {'hear': 0.67, 'smell': 0.62, 'work': 0.79, 'place': 0.62, 'see': 0.92} 514s
+  layer 24 move to third         picks the new place of nine {'hear': 0.58, 'smell': 0.42, 'work': 0.62, 'place': 0.21, 'see': 0.54}  new over true {'hear': 0.71, 'smell': 0.54, 'work': 0.67, 'place': 0.29, 'see': 0.62} 550s
+  layer 24 random, same size     picks the new place of nine {'hear': 0.04, 'smell': 0.0, 'work': 0.04, 'place': 0.0, 'see': 0.0}  new over true {'hear': 0.04, 'smell': 0.04, 'work': 0.04, 'place': 0.0, 'see': 0.0} 585s

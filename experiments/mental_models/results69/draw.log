@@ -1,0 +1,98 @@
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+phi.check.a.jsonl batch 1/13: longest 210; 98s; 2.7 GB
+phi.check.a.jsonl batch 2/13: longest 210; 193s; 3.0 GB
+phi.check.a.jsonl batch 3/13: longest 210; 277s; 2.8 GB
+phi.check.a.jsonl batch 4/13: longest 210; 361s; 2.8 GB
+phi.check.a.jsonl batch 5/13: longest 210; 447s; 3.0 GB
+phi.check.a.jsonl batch 6/13: longest 210; 536s; 2.9 GB
+phi.check.a.jsonl batch 7/13: longest 210; 624s; 3.0 GB
+phi.check.a.jsonl batch 8/13: longest 210; 728s; 3.2 GB
+phi.check.a.jsonl batch 9/13: longest 210; 827s; 3.0 GB
+phi.check.a.jsonl batch 10/13: longest 210; 928s; 3.2 GB
+phi.check.a.jsonl batch 11/13: longest 210; 1022s; 3.2 GB
+phi.check.a.jsonl batch 12/13: longest 210; 1133s; 3.0 GB
+phi.check.a.jsonl batch 13/13: longest 210; 1201s; 3.0 GB
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+phi.picture.a.jsonl batch 1/13: longest 158; 90s; 3.0 GB
+phi.picture.a.jsonl batch 2/13: longest 166; 191s; 3.1 GB
+phi.picture.a.jsonl batch 3/13: longest 157; 272s; 3.3 GB
+phi.picture.a.jsonl batch 4/13: longest 158; 349s; 3.1 GB
+phi.picture.a.jsonl batch 5/13: longest 157; 429s; 3.1 GB
+phi.picture.a.jsonl batch 6/13: longest 162; 514s; 3.3 GB
+phi.picture.a.jsonl batch 7/13: longest 161; 599s; 3.5 GB
+phi.picture.a.jsonl batch 8/13: longest 156; 689s; 3.5 GB
+phi.picture.a.jsonl batch 9/13: longest 158; 801s; 3.5 GB
+phi.picture.a.jsonl batch 10/13: longest 158; 913s; 3.5 GB
+phi.picture.a.jsonl batch 11/13: longest 159; 1027s; 3.4 GB
+phi.picture.a.jsonl batch 12/13: longest 156; 1127s; 3.5 GB
+phi.picture.a.jsonl batch 13/13: longest 158; 1198s; 3.5 GB
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+phi.check.b.jsonl batch 1/60: longest 210; 106s; 2.9 GB
+phi.check.b.jsonl batch 2/60: longest 210; 217s; 2.9 GB
+phi.check.b.jsonl batch 3/60: longest 210; 331s; 2.9 GB
+phi.check.b.jsonl batch 4/60: longest 210; 444s; 3.0 GB
+phi.check.b.jsonl batch 5/60: longest 210; 581s; 3.0 GB
+phi.check.b.jsonl batch 6/60: longest 210; 709s; 2.9 GB
+phi.check.b.jsonl batch 7/60: longest 210; 835s; 3.1 GB
+phi.check.b.jsonl batch 8/60: longest 210; 964s; 2.7 GB
+phi.check.b.jsonl batch 9/60: longest 210; 1079s; 3.0 GB
+phi.check.b.jsonl batch 10/60: longest 210; 1201s; 3.2 GB
+phi.check.b.jsonl batch 11/60: longest 210; 1303s; 3.3 GB
+phi.check.b.jsonl batch 12/60: longest 210; 1412s; 3.4 GB
+phi.check.b.jsonl batch 13/60: longest 210; 1515s; 3.1 GB
+phi.check.b.jsonl batch 14/60: longest 210; 1621s; 3.4 GB
+phi.check.b.jsonl batch 15/60: longest 210; 1724s; 3.2 GB
+phi.check.b.jsonl batch 16/60: longest 210; 1832s; 3.4 GB
+phi.check.b.jsonl batch 17/60: longest 210; 1936s; 3.4 GB
+phi.check.b.jsonl batch 18/60: longest 210; 2043s; 3.4 GB
+phi.check.b.jsonl batch 19/60: longest 210; 2150s; 3.3 GB
+phi.check.b.jsonl batch 20/60: longest 210; 2263s; 3.3 GB
+phi.check.b.jsonl batch 21/60: longest 210; 2379s; 3.5 GB
+phi.check.b.jsonl batch 22/60: longest 210; 2503s; 3.4 GB
+phi.check.b.jsonl batch 23/60: longest 210; 2635s; 3.5 GB
+phi.check.b.jsonl batch 24/60: longest 210; 2753s; 3.3 GB
+phi.check.b.jsonl batch 25/60: longest 210; 2864s; 3.2 GB
+phi.check.b.jsonl batch 26/60: longest 210; 2983s; 3.4 GB
+phi.check.b.jsonl batch 27/60: longest 210; 3095s; 3.5 GB
+phi.check.b.jsonl batch 28/60: longest 210; 3200s; 3.5 GB
+phi.check.b.jsonl batch 29/60: longest 210; 3299s; 3.6 GB
+phi.check.b.jsonl batch 30/60: longest 210; 3403s; 3.4 GB
+phi.check.b.jsonl batch 31/60: longest 210; 3508s; 3.4 GB
+phi.check.b.jsonl batch 32/60: longest 210; 3609s; 3.3 GB
+phi.check.b.jsonl batch 33/60: longest 210; 3726s; 3.4 GB
+phi.check.b.jsonl batch 34/60: longest 210; 3836s; 3.5 GB
+phi.check.b.jsonl batch 35/60: longest 210; 3946s; 3.4 GB
+phi.check.b.jsonl batch 36/60: longest 210; 4055s; 3.6 GB
+phi.check.b.jsonl batch 37/60: longest 210; 4182s; 3.4 GB
+phi.check.b.jsonl batch 38/60: longest 210; 4301s; 3.5 GB
+phi.check.b.jsonl batch 39/60: longest 210; 4414s; 3.4 GB
+phi.check.b.jsonl batch 40/60: longest 210; 4524s; 3.1 GB
+phi.check.b.jsonl batch 41/60: longest 210; 4624s; 3.4 GB
+phi.check.b.jsonl batch 42/60: longest 210; 4739s; 3.4 GB
+phi.check.b.jsonl batch 43/60: longest 210; 4849s; 3.5 GB
+phi.check.b.jsonl batch 44/60: longest 210; 4948s; 3.3 GB
+phi.check.b.jsonl batch 45/60: longest 210; 5058s; 3.5 GB
+phi.check.b.jsonl batch 46/60: longest 210; 5167s; 3.6 GB
+phi.check.b.jsonl batch 47/60: longest 210; 5288s; 3.4 GB
+phi.check.b.jsonl batch 48/60: longest 210; 5408s; 3.4 GB
+phi.check.b.jsonl batch 49/60: longest 210; 5516s; 3.6 GB
+phi.check.b.jsonl batch 50/60: longest 210; 5616s; 3.3 GB
+phi.check.b.jsonl batch 51/60: longest 210; 5723s; 3.5 GB
+phi.check.b.jsonl batch 52/60: longest 210; 5830s; 3.0 GB
+phi.check.b.jsonl batch 53/60: longest 210; 5932s; 3.5 GB
+phi.check.b.jsonl batch 54/60: longest 210; 6035s; 3.5 GB
+phi.check.b.jsonl batch 55/60: longest 210; 6142s; 3.5 GB
+phi.check.b.jsonl batch 56/60: longest 210; 6245s; 3.3 GB
+phi.check.b.jsonl batch 57/60: longest 210; 6346s; 3.3 GB
+phi.check.b.jsonl batch 58/60: longest 210; 6444s; 3.4 GB
+phi.check.b.jsonl batch 59/60: longest 210; 6543s; 3.4 GB
+phi.check.b.jsonl batch 60/60: longest 210; 6646s; 3.4 GB
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.

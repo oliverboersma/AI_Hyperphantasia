@@ -1,0 +1,21 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 206/398 [00:00<00:00, 2058.63it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 2827.68it/s]
+read, held-out hints; mean word embedding 0.39 102s
+  layer 8 mean over the person's words 0.66 last full stop 0.42 103s
+  layer 12 mean over the person's words 0.91 last full stop 0.66 103s
+  layer 16 mean over the person's words 0.91 last full stop 0.79 103s
+  layer 20 mean over the person's words 0.9 last full stop 0.76 104s
+right {'indoors': (1.0, 16), 'see': (0.0, 11), 'roof': (0.57, 14), 'hear': (0.27, 11), 'rain': (0.81, 16), 'smell': (0.27, 11), 'sky': (0.69, 16), 'work': (0.82, 11), 'loud': (0.8, 10), 'do': (0.9, 10), 'nature': (0.93, 15), 'place': (1.0, 10), 'sick': (0.86, 14), 'ticket': (1.0, 14)} 176s
+  no edit                                edited person, yes/no: follows 0.21 (24); other person: unchanged 1.00; edited person, open: new place 0.06 (64) 176s
+  layer 8, all the person's words        edited person, yes/no: follows 0.25 (24); other person: unchanged 0.92; edited person, open: new place 0.09 (64) 238s
+  layer 8, same x2                       edited person, yes/no: follows 0.38 (24); other person: unchanged 0.83; edited person, open: new place 0.20 (64) 298s
+  layer 8, last full stop only x2        edited person, yes/no: follows 0.21 (24); other person: unchanged 0.92; edited person, open: new place 0.06 (64) 360s
+  layer 12, all the person's words       edited person, yes/no: follows 0.33 (24); other person: unchanged 0.96; edited person, open: new place 0.09 (64) 420s
+  layer 12, same x2                      edited person, yes/no: follows 0.50 (24); other person: unchanged 0.92; edited person, open: new place 0.33 (64) 485s
+  layer 12, last full stop only x2       edited person, yes/no: follows 0.29 (24); other person: unchanged 0.96; edited person, open: new place 0.08 (64) 545s
+  layer 16, all the person's words       edited person, yes/no: follows 0.33 (24); other person: unchanged 1.00; edited person, open: new place 0.14 (64) 606s
+  layer 16, same x2                      edited person, yes/no: follows 0.33 (24); other person: unchanged 0.92; edited person, open: new place 0.41 (64) 666s
+  layer 16, last full stop only x2       edited person, yes/no: follows 0.29 (24); other person: unchanged 1.00; edited person, open: new place 0.08 (64) 725s
+  layer 20, all the person's words       edited person, yes/no: follows 0.25 (24); other person: unchanged 0.96; edited person, open: new place 0.14 (64) 785s
+  layer 20, same x2                      edited person, yes/no: follows 0.25 (24); other person: unchanged 0.96; edited person, open: new place 0.34 (64) 845s
+  layer 20, last full stop only x2       edited person, yes/no: follows 0.21 (24); other person: unchanged 1.00; edited person, open: new place 0.08 (64) 905s
+  layer 16, random, size of x2           edited person, yes/no: follows 0.25 (24); other person: unchanged 0.92; edited person, open: new place 0.06 (64) 964s

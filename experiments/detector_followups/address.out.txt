@@ -1,0 +1,12 @@
+
+seven_seed0: layer 2; right, and the median share of the log-odds left
+  both end facts written the other way     x and y 0.968  1.00 | the facts 0.973  1.00 | both 0.968  0.99
+  the two end facts trade places           x and y 0.978  0.99 | the facts 0.973  1.00 | both 0.978  0.99
+  all facts in new places                  x and y 0.973  0.98 | the facts      -      | both      -     
+  other names for the end letters          x and y 0.973  1.00 | the facts 0.971  1.00 | both 0.973  1.00
+
+seven_seed2: layer 2; right, and the median share of the log-odds left
+  both end facts written the other way     x and y 0.292 -0.19 | the facts 0.297 -0.19 | both 0.990  0.96
+  the two end facts trade places           x and y 0.738  0.40 | the facts 0.740  0.40 | both 0.995  1.01
+  all facts in new places                  x and y 0.734  0.41 | the facts      -      | both      -     
+  other names for the end letters          x and y 0.998  1.00 | the facts 0.996  1.00 | both 0.996  1.00

@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 223/398 [00:00<00:00, 2226.90it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 3136.42it/s]
+Qwen/Qwen3-4B-Instruct-2507 300s
+  indoors   indoors: 0.93 (57)  outdoors: 1.00 (33)  says one of the two: 0.73   <- in
+  roof      yes: 0.42 (57)  no: 0.95 (21)  says one of the two: 1.00 
+  rain      yes: 0.64 (33)  no: 1.00 (57)  says one of the two: 0.92 
+  sky       yes: 0.45 (33)  no: 0.91 (57)  says one of the two: 1.00 
+  loud      quiet: 0.81 (31)  loud: 0.50 (22)  says one of the two: 1.00 
+  nature    natural: 0.90 (21)  built: 0.96 (57)  says one of the two: 1.00   <- in
+  building  yes: 0.91 (57)  no: 0.97 (33)  says one of the two: 1.00   <- in
+  outside   yes: 1.00 (33)  no: 0.96 (57)  says one of the two: 1.00   <- in
+  walls     yes: 0.14 (57)  no: 1.00 (33)  says one of the two: 1.00 
+  ceiling   yes: 0.98 (57)  no: 0.42 (33)  says one of the two: 1.00 
+  wind      yes: 0.76 (33)  no: 0.91 (57)  says one of the two: 1.00 
+  sun       yes: 0.27 (33)  no: 1.00 (57)  says one of the two: 1.00 
+  lamp      electric: 0.00 (57)  sunlight: 1.00 (33)  says one of the two: 1.00 
+  softly    yes: 0.08 (25)  no: 1.00 (42)  says one of the two: 1.00 
+  city      city: 0.87 (47)  countryside: 1.00 (25)  says one of the two: 1.00   <- in
+  grass     yes: 0.92 (25)  no: 0.88 (57)  says one of the two: 1.00   <- in
+  wildlife  yes: 0.76 (33)  no: 0.70 (57)  says one of the two: 1.00 
+  door      yes: 0.04 (57)  no: 1.00 (33)  says one of the two: 1.00 
+  smooth    flat: 0.63 (57)  uneven: 1.00 (33)  says one of the two: 0.98 
+  run       yes: 0.00 (25)  no: 0.91 (43)  says one of the two: 0.94 
+  money     yes: 0.50 (10)  no: 0.97 (39)  says one of the two: 0.80 
+  stars     yes: 0.33 (33)  no: 0.96 (57)  says one of the two: 1.00 

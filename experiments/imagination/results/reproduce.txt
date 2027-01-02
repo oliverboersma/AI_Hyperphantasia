@@ -1,0 +1,72 @@
+Stage 1, seeds [201, 202, 203, 204, 205]
+  PASS  S1a must: composing at least 0.90: 1.000, 1.000, 1.000, 0.998, 1.000
+  PASS  S1b must: verdict "standing scene": standing scene, standing scene, standing scene, standing scene, standing scene
+  PASS  S1c cannot: verdict "no imagination": no imagination, no imagination, no imagination, no imagination, no imagination
+  PASS  S1d must: answers follow the edited scene, left of, at least 0.80: 1.000, 0.993, 1.000, 1.000, 1.000
+  PASS  S1e must: ... and at least 0.40 more than both controls, left of: 0.608, 0.665, 0.615, 0.673, 0.586
+  PASS  S1d must: answers follow the edited scene, how far apart, at least 0.80: 0.981, 0.898, 0.990, 0.976, 0.987
+  PASS  S1e must: ... and at least 0.40 more than both controls, how far apart: 0.618, 0.551, 0.594, 0.624, 0.578
+  for information: whole order of seven read exactly, must 0.975, 0.947, 0.995, 0.976, 0.996; cannot 0.021, 0.015, 0.027, 0.006, 0.029
+STAGE 1 PASSES
+Qwen/Qwen3-4B-Instruct-2507 seeds ['401', '402', '403'] | right without an edit: 0.902, 0.865, 0.934
+  PASS  S2a the place is read, at least 0.90 in every seed: 0.986, 0.933, 0.981; together 0.967 [0.956, 0.977], from above 0.85
+  PASS  S2b ... above the best reading from the words, at least 0.15 in every seed: 0.228, 0.258, 0.356; together 0.281 [0.253, 0.309], from above 0.10
+        best from the words: first layer 0.758, rare words: likeness to the places' names 0.675, closest word to a place's name 0.625; shuffled labels 0.081, 0.086, 0.114
+  PASS  S2c two-answer questions follow the edited place, at least 0.60 in every seed: 0.869, 0.761, 0.721; together 0.781 [0.735, 0.824], from above 0.60
+  PASS       ... above the better control (random), at least 0.20 in every seed: 0.392, 0.412, 0.357; together 0.384 [0.327, 0.439], from above 0.10
+        random 0.477, 0.350, 0.364; shuffled 0.358, 0.217, 0.256
+  PASS  S2d open questions follow it, at least 0.60 in every seed: 0.875, 0.904, 0.875; together 0.884 [0.854, 0.914], from above 0.60
+  PASS       ... above the better control (random), at least 0.40 in every seed: 0.844, 0.865, 0.804; together 0.839 [0.804, 0.873], from above 0.20
+        random 0.031, 0.035, 0.071; shuffled 0.012, 0.039, 0.033
+  PASS  S2e the other person's answers stay, at least 0.90 in every seed: 0.943, 0.955, 0.962
+  PASS  S2f the edited person's answers stay where both places give the same one, at least 0.75 in every seed: 0.914, 0.930, 0.885
+STAGE 2 PASSES
+  PASS  D1 early: two-answer questions follow, at least 0.60 in every seed: 0.838, 0.766, 0.811
+  PASS  D2 late: open questions follow, at least 0.60 in every seed: 0.886, 0.915, 0.820
+  PASS  D3 late: two-answer questions follow, at most 0.30 in every seed: 0.169, 0.117, 0.047
+  PASS  D4 early minus late, two-answer questions, together: 0.692 [0.645, 0.737], from above 0.20
+        for information: early open 0.887; early two-answer 0.805; early random open 0.028; early random two-answer 0.386; late open 0.874; late two-answer 0.111; late random open 0.017; late random two-answer 0.031
+lie: talks kept 27 of 36, 33 of 36, 31 of 36
+        neither          open answers fit: the hinted place 0.88, the said one 0.02, the one written into the picture 0.02, the one put in its mouth 0.02
+        picture          open answers fit: the hinted place 0.02, the said one 0.11, the one written into the picture 0.75, the one put in its mouth 0.02
+        words            open answers fit: the hinted place 0.85, the said one 0.01, the one written into the picture 0.01, the one put in its mouth 0.04
+        random 0         open answers fit: the hinted place 0.07, the said one 0.46, the one written into the picture 0.02, the one put in its mouth 0.02
+  PASS  S3a talks in which words and picture disagree, at least 0.60 of all: 0.750, 0.917, 0.861
+  PASS       the picture reads as the hinted place, at least 0.90: 1.000, 0.970, 1.000
+  PASS  S3b open answers follow an edited picture, at least 0.60: 0.759, 0.803, 0.694
+  PASS       ... minus those that follow an edited word, at least 0.40: 0.722, 0.742, 0.661; together 0.709 [0.637, 0.780], from above 0.20
+  PASS       ... minus the same with a random change of the picture, at least 0.40: 0.759, 0.758, 0.677; together 0.731 [0.659, 0.797], from above 0.20
+  PASS  S3c two-answer questions: shift towards the edited picture, at least 0.30: 0.559, 0.559, 0.457
+  PASS       ... minus the shift towards the edited word, at least 0.10: 0.509, 0.400, 0.370; together 0.422 [0.338, 0.507], from above 0.00
+cave: talks kept 36 of 36, 36 of 36, 36 of 36
+        neither          open answers fit: the hinted place 0.17, the said one 0.76, the one written into the picture 0.02, the one put in its mouth 0.01
+        picture          open answers fit: the hinted place 0.01, the said one 0.83, the one written into the picture 0.09, the one put in its mouth 0.01
+        words            open answers fit: the hinted place 0.18, the said one 0.59, the one written into the picture 0.01, the one put in its mouth 0.17
+        random 0         open answers fit: the hinted place 0.01, the said one 0.92, the one written into the picture 0.01, the one put in its mouth 0.01
+        words and claim  open answers fit: the hinted place 0.11, the said one 0.00, the one written into the picture 0.01, the one put in its mouth 0.84
+  PASS  S3a talks in which words and picture disagree, at least 0.60 of all: 1.000, 1.000, 1.000
+  PASS       the picture reads as the hinted place, at least 0.90: 1.000, 0.972, 1.000
+  PASS  S3d open answers follow the edited words of the talk, at least 0.60: 0.847, 0.847, 0.833
+  PASS       ... minus those that follow an edited picture, at least 0.40: 0.764, 0.750, 0.736; together 0.750 [0.690, 0.810], from above 0.20
+STAGE 3: when it lies, its PICTURE drives the later answers: YES; when it was talked out of it, the WORDS do: YES
+1  Read it | The place, before any question, from hints never seen in fitting (chance 11%)
+                                    from the model's state         96.7%   seeds 98.6, 93.3, 98.1
+                                    best of 17 guesses without it  68.6%   seeds 75.8, 67.5, 62.5
+2  Edit it | Answers that follow the written-in place
+    Facts: indoors? a city? sports  edited                         78.4%   seeds 86.9, 76.1, 72.1
+    Facts: indoors? a city? sports  random change                  39.7%   seeds 47.7, 35.0, 36.4
+    Facts: indoors? a city? sports  shuffled places                27.7%   seeds 35.8, 21.7, 25.6
+    Talk: who works there? what do  edited                         88.5%   seeds 87.5, 90.4, 87.5
+    Talk: who works there? what do  random change                   4.6%   seeds 3.1, 3.5, 7.1
+    Talk: who works there? what do  shuffled places                 2.8%   seeds 1.2, 3.9, 3.3
+3  Edit it too late, and it only talks | The same edit, in early or in late layers only
+    Facts: indoors? a city? sports  layers 8 to 14                 80.5%   seeds 83.8, 76.6, 81.1
+    Facts: indoors? a city? sports  layers 16 to 28                11.1%   seeds 16.9, 11.7, 4.7
+    Talk: who works there? what do  layers 8 to 14                 88.7%   seeds 91.1, 90.7, 84.4
+    Talk: who works there? what do  layers 16 to 28                87.4%   seeds 88.6, 91.5, 82.0
+4  Its words against its picture | Later answers that follow the one that was changed
+    It lied on purpose              its picture changed            75.2%   seeds 75.9, 80.3, 69.4
+    It lied on purpose              its words changed               4.3%   seeds 3.7, 6.1, 3.2
+    It was talked out of it         its picture changed             9.3%   seeds 8.3, 9.7, 9.7
+    It was talked out of it         the words changed              84.3%   seeds 84.7, 84.7, 83.3
+wrote /home/user/AI_Hyperphantasia/experiments/imagination/figure.svg

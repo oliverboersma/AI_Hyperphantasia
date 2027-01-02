@@ -68,3 +68,35 @@ def test_refusal_is_surfaced():
     client, _ = stub(["{}"], stop_reason="refusal")
     with pytest.raises(BackendRefusal):
         ClaudeBackend(client=client).envision("...")
+
+def test_max_tokens_raises_runtime_error():
+    client, _ = stub(["{}"], stop_reason="max_tokens")
+    with pytest.raises(RuntimeError, match="max_tokens"):
+        ClaudeBackend(client=client).envision("...")
+
+
+def test_polish_disabled_returns_none():
+    client, msgs = stub(["Polished explanation."])
+    listener = SimpleNamespace(expertise="general", prefers="words")
+    result = ClaudeBackend(client=client, polish=False).polish("raw", listener, 0.8)
+    assert result is None
+    assert msgs.calls == []
+
+
+@pytest.mark.parametrize("reply", ["", "   \n\t  "])
+def test_empty_or_whitespace_polish_returns_none(reply):
+    client, _ = stub([reply])
+    listener = SimpleNamespace(expertise="general", prefers="words")
+    assert ClaudeBackend(client=client).polish("raw", listener, 0.8) is None
+
+
+@pytest.mark.parametrize("method,args", [
+    ("envision", ("...",)),
+    ("intuit", ("...",)),
+    ("verify", ("...", SimpleNamespace(describe=lambda: "scene"))),
+])
+def test_malformed_json_in_structured_response_raises(method, args):
+    client, _ = stub(["not valid json"])
+    backend = ClaudeBackend(client=client)
+    with pytest.raises(json.JSONDecodeError):
+        getattr(backend, method)(*args)

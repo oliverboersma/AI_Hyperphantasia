@@ -1,0 +1,8 @@
+surface                      z left of x, 2nd against 4th: 0.520 (of 2473)
+place only                   z left of x, 2nd against 4th: 1.000 (of 2473)
+seven_seed0, untrained       z left of x, 2nd against 4th: 0.512 (of 2473)
+seven_seed0                  z left of x, 2nd against 4th: 0.905 (of 2473)
+                             follows: x at an end before or after 0.758 (of 3677); in the middle both times 0.071 (of 323)
+seven_seed2, untrained       z left of x, 2nd against 4th: 0.512 (of 2473)
+seven_seed2                  z left of x, 2nd against 4th: 0.507 (of 2473)
+                             follows: x at an end before or after 0.927 (of 3677); in the middle both times 0.461 (of 323)

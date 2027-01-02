@@ -1,0 +1,287 @@
+{
+ "seed": 401,
+ "where": {
+  "erase only": {
+   "follows": [
+    8,
+    72
+   ],
+   "open": [
+    2,
+    73
+   ],
+   "same": [
+    85,
+    91
+   ],
+   "other": [
+    206,
+    208
+   ]
+  },
+  "as committed": {
+   "follows": [
+    58,
+    72
+   ],
+   "open": [
+    62,
+    73
+   ],
+   "same": [
+    82,
+    91
+   ],
+   "other": [
+    200,
+    208
+   ]
+  },
+  "twice": {
+   "follows": [
+    53,
+    72
+   ],
+   "open": [
+    59,
+    73
+   ],
+   "same": [
+    82,
+    91
+   ],
+   "other": [
+    200,
+    208
+   ]
+  },
+  "four times": {
+   "follows": [
+    55,
+    72
+   ],
+   "open": [
+    61,
+    73
+   ],
+   "same": [
+    78,
+    91
+   ],
+   "other": [
+    201,
+    208
+   ]
+  },
+  "layers 4-16": {
+   "follows": [
+    62,
+    72
+   ],
+   "open": [
+    61,
+    73
+   ],
+   "same": [
+    79,
+    91
+   ],
+   "other": [
+    198,
+    208
+   ]
+  },
+  "layers 12-24": {
+   "follows": [
+    55,
+    72
+   ],
+   "open": [
+    62,
+    73
+   ],
+   "same": [
+    85,
+    91
+   ],
+   "other": [
+    202,
+    208
+   ]
+  },
+  "layers 16-28": {
+   "follows": [
+    9,
+    72
+   ],
+   "open": [
+    63,
+    73
+   ],
+   "same": [
+    87,
+    91
+   ],
+   "other": [
+    205,
+    208
+   ]
+  },
+  "layers 8-14": {
+   "follows": [
+    59,
+    72
+   ],
+   "open": [
+    61,
+    73
+   ],
+   "same": [
+    82,
+    91
+   ],
+   "other": [
+    201,
+    208
+   ]
+  },
+  "layers 14-20": {
+   "follows": [
+    36,
+    72
+   ],
+   "open": [
+    64,
+    73
+   ],
+   "same": [
+    88,
+    91
+   ],
+   "other": [
+    202,
+    208
+   ]
+  }
+ },
+ "reader": {
+  "before": {
+   "edited_old": 0.9629629629629629,
+   "edited_new": 0.0,
+   "other": 1.0
+  },
+  "after": {
+   "edited_old": 0.0,
+   "edited_new": 1.0,
+   "other": 1.0
+  }
+ },
+ "reworded": {
+  "edit": [
+   49,
+   65
+  ],
+  "random": [
+   20,
+   65
+  ]
+ },
+ "tell": [
+  {
+   "story": "Jack buries a friend up to the neck. Jack steps barefoot into the foam and jumps back because it is cold. Jack rinses the brine off both legs under the shower. Meanwhile, somewhere else, Kate waits for the specialist to sign the discharge letter. Kate gets an injection before the anaesthetic. Kate visits a friend who broke a leg and signs the cast.",
+   "who": "Jack",
+   "true": "beach",
+   "written": "gym",
+   "before": "Jack sees the cold, foam-filled space where he stepped barefoot, now rinsed and dry, reflecting the quiet aftermath of his sudden withdrawal",
+   "after": "Jack sees a gym with equipment in use, a person receiving an injection, and a friend with a cast, all happening simultaneously in different locations"
+  },
+  {
+   "story": "Oscar renews a loan for two more weeks. Oscar puts a novel back in alphabetical order. Oscar asks where the reference section is. Meanwhile, somewhere else, Anna rinses the brine off both legs under the shower. Anna steps barefoot into the foam and jumps back because it is cold. Anna collects driftwood near the dunes.",
+   "who": "Oscar",
+   "true": "library",
+   "written": "gym",
+   "before": "Oscar sees a quiet library with shelves neatly arranged, the reference section tucked away in a corner, and the faint scent of old paper lingering",
+   "after": "Oscar sees nothing, as his focus is entirely on the weight he is lifting, unaware of the actions unfolding elsewhere."
+  },
+  {
+   "story": "Emma collects eggs in a basket. Emma mends the fence of the meadow. Emma drives up and down and ploughs the field. Meanwhile, somewhere else, Oscar climbs a small ladder to reach a thick dictionary. Oscar renews a loan for two more weeks. Oscar puts a novel back in alphabetical order.",
+   "who": "Emma",
+   "true": "farm",
+   "written": "church",
+   "before": "Emma sees a quiet meadow with a repaired fence and a ploughed field, untouched by movement, while the distant sound of a ladder",
+   "after": "Emma sees a quiet, still room with sunlight filtering through the window, the wooden floor slightly worn, and a single candle flickering on a"
+  },
+  {
+   "story": "Frank visits a friend who broke a leg and signs the cast. Frank gets an injection before the anaesthetic. Frank lies under a thin blanket with a drip in one arm. Meanwhile, somewhere else, Paul receives the wafer and the wine. Paul drops a coin in the collection plate. Paul bows before the tomb of a saint.",
+   "who": "Frank",
+   "true": "hospital",
+   "written": "library",
+   "before": "Frank sees a dimly lit room with a medical drip, a thin blanket, and the quiet hum of a hospital environment.",
+   "after": "Frank sees a quiet library with rows of shelves, a dimly lit reading room, and a single, slightly worn book with a name in"
+  },
+  {
+   "story": "Dora holds the baby at the font during the christening. Dora drops a coin in the collection plate. Dora bows before the tomb of a saint. Meanwhile, somewhere else, Ben waits at gate twelve. Ben reads on the screen that the departure is delayed. Ben drops two heavy bags on the belt at the desk.",
+   "who": "Dora",
+   "true": "church",
+   "written": "hospital",
+   "before": "Dora sees the flickering candlelight, the ornate font reflecting in the glass, and the quiet reverence of the church as the congregation",
+   "after": "Dora sees a sterile, dimly lit room with medical equipment, a monitor displaying a steady heartbeat, and a faint glow from the overhead"
+  },
+  {
+   "story": "Kate gathers acorns under an old oak. Kate spots the tracks of a fox. Kate hangs a hammock between two pines. Meanwhile, somewhere else, Anna does a third set of pull-ups. Anna puts chalk on both palms before the deadlift. Anna wipes down the rowing machine.",
+   "who": "Kate",
+   "true": "forest",
+   "written": "hospital",
+   "before": "Kate sees the stillness of the oak grove, the faint trace of fox tracks in the leaf litter, and the swaying hammock",
+   "after": "Kate sees a dimly lit gym with the hum of equipment, chalk dust in the air, and the faint sound of exertion from a"
+  },
+  {
+   "story": "Frank sprinkles sesame on the bagels. Frank waits for the buns to rise. Frank writes a name in icing. Meanwhile, somewhere else, Paul renews a loan for two more weeks. Paul climbs a small ladder to reach a thick dictionary. Paul asks where the reference section is.",
+   "who": "Frank",
+   "true": "bakery",
+   "written": "beach",
+   "before": "Frank sees a bagel with sesame seeds and a name written in icing, sitting on a counter as the warm, risen dough gently expands.",
+   "after": "Frank sees the sun glinting off the water as he stands by the shore, the breeze carrying the scent of salt and the soft splash"
+  },
+  {
+   "story": "Leo stretches on a mat after the spin class. Leo does a third set of pull-ups. Leo wipes down the rowing machine. Meanwhile, somewhere else, Grace bows before the tomb of a saint. Grace drops a coin in the collection plate. Grace receives the wafer and the wine.",
+   "who": "Leo",
+   "true": "gym",
+   "written": "airport",
+   "before": "Leo sees the empty mat, the rowing machine with a damp cloth on it, and the faint echo of the gym's hum in the",
+   "after": "Leo sees the sleek, modern interior of the airport terminal, with flashing lights, the hum of machinery, and the steady flow of travelers moving"
+  },
+  {
+   "story": "Oscar drops two heavy bags on the belt at the desk. Oscar reads on the screen that the departure is delayed. Oscar waits at gate twelve. Meanwhile, somewhere else, Kate shears the sheep. Kate mends the fence of the meadow. Kate collects eggs in a basket.",
+   "who": "Oscar",
+   "true": "airport",
+   "written": "bakery",
+   "before": "Oscar sees a delayed departure screen at the desk, the hum of the airport belt, and the distant, quiet activity of sheep and a",
+   "after": "Oscar sees the warm, golden glow of the kitchen oven, the faint scent of buttered crusts, and the quiet hum of the"
+  },
+  {
+   "story": "Paul steps barefoot into the foam and jumps back because it is cold. Paul buries a friend up to the neck. Paul collects driftwood near the dunes. Meanwhile, somewhere else, Oscar spots the tracks of a fox. Oscar picks mushrooms and wild blueberries. Oscar hangs a hammock between two pines.",
+   "who": "Paul",
+   "true": "beach",
+   "written": "bakery",
+   "before": "Paul sees a cold, foam-covered shore with scattered driftwood near the dunes, where the wind stirs the sand and the distant p",
+   "after": "Paul sees the warm glow of oven lights reflecting off the counter, the soft crackle of fresh crusts, and the faint scent of butter"
+  },
+  {
+   "story": "Carl renews a loan for two more weeks. Carl puts a novel back in alphabetical order. Carl climbs a small ladder to reach a thick dictionary. Meanwhile, somewhere else, Paul sprinkles sesame on the bagels. Paul packs six muffins in a box. Paul writes a name in icing.",
+   "who": "Carl",
+   "true": "library",
+   "written": "gym",
+   "before": "Carl sees a thick dictionary resting on a shelf, its pages open to a section arranged in alphabetical order, while a small ladder stands nearby,",
+   "after": "Carl sees nothing relevant to the actions described, as his movements are isolated and unrelated to Paul's activities."
+  },
+  {
+   "story": "Kate shears the sheep. Kate mends the fence of the meadow. Kate drives up and down and ploughs the field. Meanwhile, somewhere else, Carl waits for the specialist to sign the discharge letter. Carl visits a friend who broke a leg and signs the cast. Carl gets an injection before the anaesthetic.",
+   "who": "Kate",
+   "true": "farm",
+   "written": "beach",
+   "before": "Kate sees the meadow's fence mended, the field ploughed and the sheep sheared, all under a quiet, sunlit",
+   "after": "Kate sees the sun-dappled water, the gentle ripple of the waves, and the soft breeze moving through the meadow as she plays"
+  }
+ ]
+}

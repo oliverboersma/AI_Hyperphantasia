@@ -1,0 +1,20 @@
+
+seven_seed0: right 0.973. Copied from the donor into layer 2: x | x and y   (right; median share of the log-odds left)
+  another name for the middle letter                      donor right 0.966 | 0.965  1.00 | 0.964  1.00
+  other names for the end letters                         donor right 0.975 | 0.960  1.00 | 0.973  1.00
+  x's fact with the middle letter written the other way   donor right 0.973 | 0.965  1.00 | 0.971  1.00
+  y's fact with the middle letter written the other way   donor right 0.963 | 0.969  1.00 | 0.960  0.99
+  both end facts written the other way                    donor right 0.969 | 0.968  0.99 | 0.968  1.00
+  the two middle facts trade places                       donor right 0.969 | 0.970  1.00 | 0.969  0.99
+  the two end facts trade places                          donor right 0.980 | 0.971  1.00 | 0.978  0.99
+  all facts in new places                                 donor right 0.971 | 0.973  0.99 | 0.973  0.98
+
+seven_seed2: right 0.998. Copied from the donor into layer 2: x | x and y   (right; median share of the log-odds left)
+  another name for the middle letter                      donor right 0.998 | 0.998  1.00 | 0.998  1.00
+  other names for the end letters                         donor right 0.999 | 0.998  1.00 | 0.998  1.00
+  x's fact with the middle letter written the other way   donor right 0.995 | 0.914  0.86 | 0.885  0.79
+  y's fact with the middle letter written the other way   donor right 0.998 | 0.974  0.98 | 0.865  0.72
+  both end facts written the other way                    donor right 0.998 | 0.735  0.34 | 0.292 -0.19
+  the two middle facts trade places                       donor right 0.996 | 0.969  1.06 | 0.904  0.92
+  the two end facts trade places                          donor right 0.995 | 0.544  0.18 | 0.738  0.40
+  all facts in new places                                 donor right 0.994 | 0.849  0.74 | 0.734  0.41

@@ -1,0 +1,44 @@
+== new
+race each reading alone, own closure: [113, 108] facts exactly right: [102, 92] of 120
+book each reading alone, own closure: [118, 117] facts exactly right: [109, 112] of 120
+row each reading alone, own closure: [120, 120] facts exactly right: [120, 120] of 120
+  race reversed   14 of  322  When X finished, Y was still running.
+  race reversed    8 of  324  X was faster than Y.
+  race missing     7 of  322  When X finished, Y was still running.
+  book reversed    7 of  304  When you get to the X, the Y is some pages back.
+  race reversed    6 of  336  X got a better place than Y.
+  race missing     5 of  336  X got a better place than Y.
+  race missing     5 of  324  X was faster than Y.
+  book reversed    5 of  322  The chapter on the X is closer to the end of the book than the one on the Y.
+  book missing     4 of  322  The chapter on the X is closer to the end of the book than the one on the Y.
+  race missing     3 of  286  X crossed the finish line before Y.
+  race missing     2 of  332  X came in later than Y.
+  race missing     2 of  320  X finished somewhere behind Y.
+  book missing     2 of  304  When you get to the X, the Y is some pages back.
+  book missing     2 of  350  You read about the X only after you have read about the Y.
+  race reversed    1 of  320  X finished somewhere behind Y.
+  book reversed    1 of  330  After the chapter on the X, the Y is still to come.
+  forms never misread: 2 of 12
+== old
+race each reading alone, own closure: [69, 65] facts exactly right: [17, 13] of 120
+book each reading alone, own closure: [88, 73] facts exactly right: [47, 35] of 120
+row each reading alone, own closure: [118, 119] facts exactly right: [115, 116] of 120
+  race reversed  210 of  336  X got a better place than Y.
+  race reversed  174 of  324  X was faster than Y.
+  book reversed  157 of  304  When you get to the X, the Y is some pages back.
+  book reversed   75 of  322  The chapter on the X is closer to the end of the book than the one on the Y.
+  race reversed   48 of  322  When X finished, Y was still running.
+  race missing    37 of  324  X was faster than Y.
+  race missing    27 of  336  X got a better place than Y.
+  race missing    17 of  320  X finished somewhere behind Y.
+  race missing    15 of  332  X came in later than Y.
+  race reversed   14 of  320  X finished somewhere behind Y.
+  race missing    10 of  286  X crossed the finish line before Y.
+  race missing     5 of  322  When X finished, Y was still running.
+  book missing     5 of  322  The chapter on the X is closer to the end of the book than the one on the Y.
+  race reversed    3 of  286  X crossed the finish line before Y.
+  book reversed    3 of  282  The X has its chapter on an earlier page than the Y.
+  book reversed    2 of  350  You read about the X only after you have read about the Y.
+  forms never misread: 1 of 12
+without the trial puzzles 234
+Counter({('readings wrong (exact facts): 1', '', ''): 23, ('readings wrong (exact facts): 1', 'holes', ''): 19, ('readings wrong (exact facts): 2', 'holes', ''): 7, ('readings wrong (exact facts): 2', '', 'clash'): 2, ('readings wrong (exact facts): 1', '', 'clash'): 1})

@@ -1,0 +1,13 @@
+race: new 115/120 = 0.958 [0.91,0.99]; old 70/120 = 0.583 [0.49,0.67]; words 67/120 = 0.558 [0.46,0.65]
+   new: readings agree on 87, of those right 85; stated confidence 0.82, Brier 0.087
+   old: readings agree on 37, of those right 27; stated confidence 0.60, Brier 0.249
+book: new 119/120 = 0.992 [0.95,1.00]; old 88/120 = 0.733 [0.64,0.81]; words 74/120 = 0.617 [0.52,0.70]
+   new: readings agree on 101, of those right 101; stated confidence 0.87, Brier 0.045
+   old: readings agree on 51, of those right 37; stated confidence 0.64, Brier 0.274
+row: new 120/120 = 1.000 [0.97,1.00]; old 120/120 = 1.000 [0.97,1.00]; words 94/120 = 0.783 [0.70,0.85]
+   new: readings agree on 120, of those right 120; stated confidence 0.95, Brier 0.003
+   old: readings agree on 112, of those right 112; stated confidence 0.92, Brier 0.016
+  W2 new reader beats the words pupil on new kinds: 94 against 1, p = 2.4e-27: holds
+  W1 new reader beats the shipped one on new kinds: 77 against 1, p = 2.6e-22: holds
+  W3 old kind stays at 0.95 or more: 1.000: holds
+  W4 new kinds: agree on 0.80 or more (0.783) and right on 0.97 or more of those (0.989): fails

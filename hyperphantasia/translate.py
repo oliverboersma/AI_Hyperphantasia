@@ -64,6 +64,8 @@ def compose(domain: Domain, im: Imagination, verdict: Verdict, sig: Signals,
         if not expert or listener.prefers == "picture":
             out.append("How I picture it:\n" + _world_text(domain, im, im.preferred, listener))
 
+    if hasattr(domain, "fixed") and (known := domain.fixed(im)):
+        out.append("What is really fixed:\n" + _indent(known))
     proofs = [p for p in im.data.get("proofs", []) if p]
     if proofs and st in (Status.NECESSARY, Status.IMPOSSIBLE):
         out.append("Why: " + proofs[0])

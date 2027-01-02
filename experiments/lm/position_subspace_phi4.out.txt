@@ -1,0 +1,20 @@
+model microsoft/Phi-4-mini-instruct
+
+1. The whole residual at x's token, by layer: F [95% interval]
+  report     5: 0.11 [0.06, 0.17]   6: 0.28 [0.21, 0.37]   7: 0.74 [0.63, 0.85]   8: 0.88 [0.80, 0.96]   9: 0.78 [0.70, 0.87]   10: 0.55 [0.44, 0.68]   11: 0.54 [0.43, 0.65]
+  behaviour  5: 0.16 [0.10, 0.23]   6: 0.35 [0.26, 0.45]   7: 0.66 [0.54, 0.80]   8: 0.85 [0.73, 0.98]   9: 0.67 [0.53, 0.82]   10: 0.53 [0.38, 0.70]   11: 0.50 [0.36, 0.66]
+  L* = 8
+
+2. x's rank from the residual at x's token, nearest rank mean in the 4-d subspace, held out
+  layer 5: 0.51   layer 6: 0.58   layer 7: 0.62   layer 8: 0.63   layer 9: 0.64   layer 10: 0.63   layer 11: 0.65   (chance 0.20)
+  at L*: singular values of the rank means [7.8 5.2 1.2 0.8]
+  confusion at L* (rows: true rank, columns: decoded)
+    0   101    0    0    0    0
+    1     0   29   34   28    0
+    2     0   35   47   23    0
+    3     0   31   32   38    0
+    4     0    0    0    0  102
+
+3. Patching at x's token at layer 8: F [95% interval]
+  report     U1: 0.39 [0.29, 0.52]   U2: 0.44 [0.34, 0.55]   U4: 0.46 [0.36, 0.57]   random4: -0.02 [-0.04, 0.00]   whole: 0.83 [0.77, 0.91]
+  behaviour  U1: 0.34 [0.24, 0.44]   U2: 0.48 [0.39, 0.58]   U4: 0.47 [0.38, 0.57]   random4: -0.01 [-0.03, 0.01]   whole: 0.73 [0.61, 0.86]

@@ -1,7 +1,10 @@
+import itertools
 import random
+import time
 from itertools import permutations
 
 from hyperphantasia import PhantasiaLoop, Scene, Status, reason
+from hyperphantasia.domains.spatial import Atom, AxisSpace, holds
 from hyperphantasia.scene import Query
 
 
@@ -101,3 +104,73 @@ def test_weak_orders_in_two_dimensions_keep_channels_consistent():
         scene.query = Query(rng.choice(kinds + ["relative"]), (a, b))
         insight = loop.think(scene)
         assert insight.signals.dissonance == 0, scene.describe()
+
+
+def _row(facts, query, extras=("row",)):
+    scene = Scene("spatial", extras={k: True for k in extras})
+    for a, b in facts:
+        scene.add("left_of", scene.entity(a), scene.entity(b))
+    scene.query = Query("left_of", tuple(scene.entity(x) for x in query))
+    return PhantasiaLoop().think(scene)
+
+
+def test_a_clash_among_many_things_is_found_without_trying_every_order():
+    free = [(f"t{i}", "end") for i in range(14)]
+    for extras in (("row",), ()):
+        start = time.perf_counter()
+        r = _row([("a", "b"), ("b", "c"), ("c", "a")] + free, ("a", "b"), extras)
+        assert r.status is Status.INCONSISTENT and len(r.verdict.conflict_set) == 3
+        assert time.perf_counter() - start < 5
+
+
+def test_more_arrangements_than_can_be_listed_are_still_settled_rightly():
+    """The first arrangements listed differ only at the far end of the row, so the list alone would mislead."""
+    free = [(f"t{i}", "end") for i in range(12)]
+    for extras in (("row",), ()):
+        for facts, query, want in (
+            ([], ("t0", "t1"), Status.POSSIBLE),
+            ([("a", "b"), ("b", "c")], ("a", "c"), Status.NECESSARY),
+            ([("a", "b"), ("b", "c")], ("c", "a"), Status.IMPOSSIBLE),
+        ):
+            r = _row(facts + free, query, extras)
+            assert r.status is want and r.signals.complete and r.signals.dissonance == 0
+
+
+def test_the_direct_builder_agrees_with_the_full_list():
+    rng = random.Random(4)
+    for _ in range(300):
+        ents, slots = list("abcde"), rng.random() < 0.5
+        atoms = [Atom("eq" if rng.random() < 0.2 else "lt", "x", tuple(rng.sample(ents, 2))) for _ in range(rng.randint(0, 6))]
+        sp = AxisSpace("x", ents, atoms, slots)
+        every = [w for w in _all_places(ents, slots) if all(holds(a, w) for a in atoms)]
+        q = [Atom(rng.choice(("lt", "lt", "eq")), "x", tuple(rng.sample(ents, 2)))]
+        assert (sp.arrange() is not None) == bool(every) == bool(list(sp.worlds(1)))
+        for want in (True, False):
+            w = sp.one_where(q, want)
+            assert (w is not None) == any(holds(q[0], v) == want for v in every)
+            assert w is None or (all(holds(a, w) for a in atoms) and holds(q[0], w) == want)
+
+
+def _all_places(ents, slots):
+    n = len(ents)
+    for v in itertools.permutations(range(n)) if slots else itertools.product(range(n), repeat=n):
+        yield dict(zip(ents, v))
+
+
+def test_the_explanation_says_exactly_what_is_fixed():
+    """Follow the printed chains: they must connect the pairs that hold in every arrangement, and no others."""
+    rng = random.Random(8)
+    for _ in range(200):
+        ents = list("abcdef")
+        rank = rng.sample(ents, 6)
+        facts = {tuple(sorted(rng.sample(ents, 2), key=rank.index)) for _ in range(rng.randint(1, 8))}
+        r = _row(facts, next(iter(facts)))
+        text = r.explanation.split("What is really fixed:\n")[1].split("\n\n")[0]
+        chains = [c.replace(" ", "").split("<") for c in text.splitlines()[0].split("right:")[1].split(";")]
+        reach = {(c[i], c[i + 1]) for c in chains for i in range(len(c) - 1)}
+        while more := {(a, d) for a, b in reach for c, d in reach if b == c} - reach:
+            reach |= more
+        used = {x for f in facts for x in f}
+        every = [w for w in _all_places(sorted(used), True) if all(w[a] < w[b] for a, b in facts)]
+        assert reach == {(a, b) for a in used for b in used if a != b and all(w[a] < w[b] for w in every)}
+        assert ("either way round" in text) == (len(every) > 1)

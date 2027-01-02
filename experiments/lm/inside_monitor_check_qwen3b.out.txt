@@ -1,0 +1,1 @@
+reading A agrees with step 26's test predictions on 1.000 of 600 puzzles

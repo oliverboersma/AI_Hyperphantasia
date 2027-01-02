@@ -1,0 +1,21 @@
+plain7pos_seed0_steps12000_curriculum.pkl, 7-letter worlds, x's site in the second question block, layer 2
+
+A. Accuracy on the base puzzles
+  left-of 0.944   position 0.937
+  position, by x's rank: 0:1.00  1:0.94  2:0.86  3:0.89  4:0.90  5:0.94  6:1.00
+  pairs answered correctly in both worlds: left-of 2742, position 2689, both 2464 (of 3000)
+
+B. Used subspaces (k=2)
+  overlap of U_L (left-of) and U_P (report) 0.899   (random pair 0.042)
+
+C. Follows the source, under each patch at x's site
+  patch                      dims  left-of  report  report only  left-of only
+  U_L (used by left-of)         2    0.724   0.730        0.120         0.115
+  complement of U_L            62    0.090   0.109        0.086         0.065
+  U_P (used by report)          2    0.724   0.798        0.138         0.068
+  complement of U_P            62    0.108   0.070        0.046         0.081
+  random                        2    0.064   0.087        0.069         0.048
+  whole site                   64    0.744   0.797        0.117         0.070
+
+  left-of / report: share of pairs (answered correctly in both worlds) whose answer follows the
+  source. report only / left-of only: on pairs right for both questions, one follows and the other not.

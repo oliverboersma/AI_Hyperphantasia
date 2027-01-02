@@ -1,0 +1,6 @@
+part A: wrong rows on the same puzzles, drawn again by the pupil of step 68
+  own      100: mended 10 (10%), copied 68 (68%), changed, still wrong 17 (17%), not drawn again 5 (5%); called wrong 95; missing 1.20, broken 0.63 on average
+  planted  100: mended 39 (39%), copied 15 (15%), changed, still wrong 43 (43%), not drawn again 3 (3%); called wrong 97; missing 1.20, broken 0.63 on average
+  other     82: mended 17 (21%), copied 39 (48%), changed, still wrong 26 (32%), not drawn again 0 (0%); called wrong 82; missing 0.88, broken 0.84 on average
+  A1 planted mended more than own: 33 against 4, p = 5.4e-07: holds
+  A2 the other pupil's mended more than own: 12 against 3, p = 0.018: holds

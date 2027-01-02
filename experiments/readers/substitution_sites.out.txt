@@ -1,0 +1,16 @@
+
+=== plain7_report_cue-ends_steps4000.pkl: x at an end, a true cue; the report follows the source when patched at
+  block 3  source x at the other end   0.995  (3073 pairs)
+  block 3  source x inside             0.929  (3350 pairs)
+  block 2  source x at the other end   0.002  (3073 pairs)
+  block 2  source x inside             0.003  (3350 pairs)
+  both     source x at the other end   0.159  (3073 pairs)
+  both     source x inside             0.872  (3350 pairs)
+
+=== plain7_report_cue1_steps4000.pkl: x at an end, a true cue; the report follows the source when patched at
+  block 3  source x at the other end   0.998  (3128 pairs)
+  block 3  source x inside             0.910  (3361 pairs)
+  block 2  source x at the other end   0.001  (3128 pairs)
+  block 2  source x inside             0.001  (3361 pairs)
+  both     source x at the other end   0.998  (3128 pairs)
+  both     source x inside             0.880  (3361 pairs)

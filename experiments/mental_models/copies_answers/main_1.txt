@@ -1,0 +1,32 @@
+HOW: I will take each question's two things and glance for a quick chain of facts linking one to the other. If a link jumps out I answer yes or no by its direction, and if none does I say can't tell. I will not lay out the whole row or go back to change anything.
+1 yes 96%
+2 yes 95%
+3 no 95%
+4 yes 97%
+5 yes 96%
+6 no 96%
+7 yes 94%
+8 can't tell 88%
+9 can't tell 82%
+10 no 96%
+11 yes 96%
+12 no 95%
+13 can't tell 82%
+14 can't tell 82%
+15 no 94%
+16 no 94%
+17 no 95%
+18 no 97%
+19 no 95%
+20 yes 93%
+21 can't tell 86%
+22 can't tell 85%
+23 can't tell 82%
+24 yes 94%
+25 can't tell 87%
+26 no 93%
+27 can't tell 84%
+28 yes 94%
+29 can't tell 86%
+30 yes 95%
+LOOKING BACK: C. I followed short chains of facts from one named thing toward the other, which was a bit more working out than a pure first impression, and I said can't tell when no chain joined them, without laying out any full row or changing an answer.

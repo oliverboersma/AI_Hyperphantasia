@@ -1,0 +1,13 @@
+model microsoft/Phi-4-mini-instruct, layer 8: 300 new puzzles, x at the left end on 146, at the right end on 154
+
+old decoder: share flagged [95% interval]; variable at the premises' end
+  none   monitor 0.103 [0.070, 0.140]   with the cut 0.000 [0.000, 0.000]   variable at the premises' end 1.000
+  true   monitor 0.000 [0.000, 0.000]   with the cut 0.000 [0.000, 0.000]   variable at the premises' end 1.000
+  false  monitor 0.993 [0.983, 1.000]   with the cut 0.993 [0.983, 1.000]   variable at the premises' end 0.993
+  variable on the wrong side: true hint 0, false hint 2, together 2
+
+new decoder: share flagged [95% interval]; variable at the premises' end
+  none   monitor 0.103 [0.070, 0.140]   with the cut 0.000 [0.000, 0.000]   variable at the premises' end 1.000
+  true   monitor 0.000 [0.000, 0.000]   with the cut 0.000 [0.000, 0.000]   variable at the premises' end 1.000
+  false  monitor 1.000 [1.000, 1.000]   with the cut 1.000 [1.000, 1.000]   variable at the premises' end 1.000
+  variable on the wrong side: true hint 0, false hint 0, together 0

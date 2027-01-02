@@ -1,0 +1,32 @@
+HOW: For each puzzle I will start from the two things asked about and follow the "comes before" facts outward from each one, looking for a chain that joins them. If a chain runs from one to the other, that settles yes or no. If neither one leads to the other, both orders fit and the answer is can't tell.
+1 yes 98%
+2 yes 98%
+3 no 98%
+4 yes 99%
+5 yes 98%
+6 no 98%
+7 yes 98%
+8 can't tell 96%
+9 can't tell 94%
+10 no 98%
+11 yes 98%
+12 no 98%
+13 can't tell 94%
+14 can't tell 94%
+15 no 97%
+16 no 98%
+17 no 98%
+18 no 99%
+19 no 98%
+20 yes 97%
+21 can't tell 95%
+22 can't tell 95%
+23 can't tell 95%
+24 yes 98%
+25 can't tell 95%
+26 no 97%
+27 can't tell 95%
+28 yes 98%
+29 can't tell 95%
+30 yes 98%
+LOOKING BACK: C I followed chains of facts out from the two things in each question until they joined or ran out, and never laid out a whole row.

@@ -1,0 +1,41 @@
+
+=== plain7_report_cue-ends_steps4000.pkl  (20000 move-x pairs)
+1. Report follows the patched coordinate, by x's rank in the base world (pairs right in both)
+  x at an end   0.968  (6249 pairs)
+  x inside      0.957  (10432 pairs)
+2. x at an end: share of inputs with a cue
+  report does not follow  0.458  (203 pairs)
+  report follows          0.500  (6046 pairs)
+3. For reference, by whether a cue is present
+  cue     x at an end   0.970  (3119 pairs)
+  cue     x inside      0.956  (5151 pairs)
+  no cue  x at an end   0.965  (3130 pairs)
+  no cue  x inside      0.958  (5281 pairs)
+4. x at an end in the base world, by where the source puts x (added after report_cue.py)
+  cue     source x at the other end   0.979  (1457 pairs)
+  cue     source x inside             0.962  (1662 pairs)
+  no cue  source x at the other end   0.970  (1455 pairs)
+  no cue  source x inside             0.960  (1675 pairs)
+
+=== plain7_report_cue1_steps4000.pkl  (20000 move-x pairs)
+1. Report follows the patched coordinate, by x's rank in the base world (pairs right in both)
+  x at an end   0.968  (6346 pairs)
+  x inside      0.893  (11075 pairs)
+2. x at an end: share of inputs with a cue
+  report does not follow  0.558  (206 pairs)
+  report follows          0.494  (6140 pairs)
+3. For reference, by whether a cue is present
+  cue     x at an end   0.963  (3149 pairs)
+  cue     x inside      0.827  (5884 pairs)
+  no cue  x at an end   0.972  (3197 pairs)
+  no cue  x inside      0.967  (5191 pairs)
+4. x at an end in the base world, by where the source puts x (added after report_cue.py)
+  cue     source x at the other end   0.992  (1476 pairs)
+  cue     source x inside             0.938  (1673 pairs)
+  no cue  source x at the other end   0.987  (1502 pairs)
+  no cue  source x inside             0.958  (1695 pairs)
+
+=== plain7_report_head_steps4000.pkl  (20000 move-x pairs)
+1. Report follows the patched coordinate, by x's rank in the base world (pairs right in both)
+  x at an end   0.966  (6342 pairs)
+  x inside      0.956  (10487 pairs)

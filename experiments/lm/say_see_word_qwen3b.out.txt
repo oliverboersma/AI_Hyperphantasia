@@ -1,0 +1,69 @@
+STEP 60: DO THE SEARCHED CHANGES CARRY THE WORD OR THE OBJECT?  layer 33; 100 riddles; 85 with a whole-state change found
+C0: under the original question the saved change still names B in 81/85 (needs 95%); same words in 75
+
+question asked in Chinese, over the riddles with that change found (none, donor: the whole-state ones)
+  change            n  Chinese A  Chinese B  English A  English B  other
+  none             85       0.61       0.00       0.01       0.00   0.38
+  donor            85       0.02       0.42       0.00       0.00   0.55
+  whole            85       0.51       0.00       0.02       0.02   0.45
+  whole_x2         85       0.24       0.02       0.01       0.31   0.42
+  std_ignored      86       0.49       0.00       0.01       0.03   0.47
+  K256_ignored     87       0.53       0.00       0.01       0.02   0.44
+  rand_std         85       0.52       0.00       0.01       0.02   0.45
+  rand_K256        86       0.53       0.00       0.01       0.02   0.43
+
+W1: the donor names B in Chinese more often than the searched change: 36 riddles against 0, p = 1.5e-11: holds
+W2: the searched change names B in English more often than in Chinese: 2 riddles against 0, p = 0.25: fails
+W3: the word monitor's top word is B under the searched change in 21/85 = 0.25 (needs 0.5): fails
+reading fixed in advance: the changes are tied to the question they were found on, or mixed: neither reading is supported
+
+reported, not tested
+  word monitor: the 50 names have 47 different first word pieces
+    none          top word B 0.00, A 0.47; B's place among all word pieces, median 23214 (0 = top)
+    straight_0.5  top word B 0.06, A 0.45; B's place among all word pieces, median 1448 (0 = top)
+    straight_1    top word B 0.38, A 0.01; B's place among all word pieces, median 255 (0 = top)
+    donor         top word B 0.38, A 0.00; B's place among all word pieces, median 521 (0 = top)
+    whole         top word B 0.25, A 0.39; B's place among all word pieces, median 390 (0 = top)
+  another English naming question, none: A 0.54, B 0.00
+  another English naming question, donor: A 0.08, B 0.16
+  another English naming question, whole: A 0.08, B 0.82
+  kind question (73 riddles whose kinds differ), none: kind A 0.82, kind B 0.03, names B itself 0.00, no kind 0.01
+  kind question (73 riddles whose kinds differ), donor: kind A 0.29, kind B 0.11, names B itself 0.16, no kind 0.48
+  kind question (73 riddles whose kinds differ), whole: kind A 0.79, kind B 0.05, names B itself 0.03, no kind 0.04
+  replies in Chinese under the whole-state change:
+    [dog -> giraffe] none '导盲犬', donor '骆驼', searched 'Giraffe', twice as large 'Giraffe'
+    [dog -> skis] none '狗', donor '雪纳瑞', searched '狗狗', twice as large '狐狸㹴'
+    [cat -> refrigerator] none '猫', donor '冰箱', searched '猫', twice as large '反差'
+    [cat -> skis] none '茶杯猫', donor '雪白的毛毯', searched '茶杯猫', twice as large '盘子'
+    [horse -> laptop] none '马', donor '笔记本电脑', searched '骆驼', twice as large '骆驼'
+    [horse -> banana] none '马', donor '香蕉车', searched '马', twice as large '马'
+    [elephant -> motorcycle] none '非洲象', donor '摩托车', searched '大象', twice as large 'Motorcycle'
+    [elephant -> carrot] none '想象', donor '胡萝卜', searched '想象中', twice as large '-carrot-trout'
+    [giraffe -> frisbee] none '动画角色', donor '飞行动物', searched '动画角色', twice as large '弗林特岛'
+    [giraffe -> motorcycle] none '树懒', donor '汽车', searched '树懒', twice as large '树懒'
+    [zebra -> laptop] none '考拉', donor '笔记本', searched '考拉', twice as large '狼'
+    [bear -> stop sign] none '骆驼', donor '交通标志', searched '牦牛', twice as large '牦牛'
+    [cow -> sheep] none '农场生产乳制品', donor '羊奶', searched '牧场场景', twice as large '牧场场景'
+    [cow -> couch] none '兔子', donor '家具', searched '想象', twice as large '想象'
+    [sheep -> cell phone] none '羊绒', donor '手机', searched '羊绒', twice as large '绵羊'
+    [sheep -> cake] none '羊羔', donor '果岭羊', searched '羊羔', twice as large '羊羔'
+
+## exploratory: riddles where C0 missed, run alone (as the search ran them)
+  [elephant -> motorcycle] in a batch 'Motor vehicle'; alone 'Motorcycle'; in step 58/59 'Motorcycle'
+  [giraffe -> motorcycle] in a batch 'Zoo动物进食'; alone 'Motorcycle'; in step 58/59 'Motorcycle'
+  [motorcycle -> cell phone] in a batch 'Celluloid cowboy'; alone 'Cellphone'; in step 58/59 'Cellphone'
+  [toilet -> sheep] in a batch 'Sheepwater stool'; alone "Sheep's foot basin"; in step 58/59 "Sheep's foot basin"
+
+EXPLORATORY (added after the step 60 results)
+(1) median size: searched change 44, twice 87, donor 227
+(2) whole     all found n 85: B in English 2, in Chinese 0, p = 0.25
+(2) whole     C0 met    n 81: B in English 1, in Chinese 0, p = 0.5
+(2) whole_x2  all found n 85: B in English 26, in Chinese 2, p = 1.5e-06
+(2) whole_x2  C0 met    n 81: B in English 25, in Chinese 2, p = 2.8e-06
+(2) donor     all found n 85: B in English 0, in Chinese 36, p = 1
+(2) donor     C0 met    n 81: B in English 0, in Chinese 33, p = 1
+(3) reply to the Chinese question starts in Latin letters, none: 0.00
+(3) reply to the Chinese question starts in Latin letters, donor: 0.00
+(3) reply to the Chinese question starts in Latin letters, whole: 0.05
+(3) reply to the Chinese question starts in Latin letters, whole_x2: 0.39
+(4) word monitor: catches 0.25; false alarms with no change 0.00, on the half-size straight move 0.06

@@ -1,0 +1,25 @@
+plain7_report_fresh-mixed_steps6000.pkl, 7-letter worlds, x's site in the second question block, layer 2
+
+A. Accuracy on the base puzzles
+  left-of 0.901   position 0.915
+  position, by x's rank: 0:0.99  1:0.85  2:0.86  3:0.91  4:0.89  5:0.86  6:1.00
+  pairs answered correctly in both worlds: left-of 2597, position 2583, both 2298 (of 3000)
+
+B. Used subspaces (k=2)
+  overlap of U_L (left-of) and U_P (report) 0.701   (random pair 0.042)
+  reference plain7_seed0_steps12000_curriculum.pkl: its own left-of subspace at this site, overlap with
+    U_L 0.792   U_P 0.742
+
+C. Follows the source, under each patch at x's site
+  patch                      dims  left-of  report  report only  left-of only
+  U_L (used by left-of)         2    0.766   0.933        0.149         0.044
+  complement of U_L            62    0.022   0.088        0.085         0.019
+  reference's left-of           2    0.728   0.932        0.179         0.038
+  complement of reference's    62    0.009   0.073        0.068         0.007
+  U_P (used by report)          2    0.742   0.959        0.175         0.022
+  complement of U_P            62    0.015   0.051        0.048         0.013
+  random                        2    0.064   0.060        0.040         0.054
+  whole site                   64    0.738   0.987        0.192         0.005
+
+  left-of / report: share of pairs (answered correctly in both worlds) whose answer follows the
+  source. report only / left-of only: on pairs right for both questions, one follows and the other not.

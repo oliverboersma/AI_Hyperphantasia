@@ -1,0 +1,11 @@
+line: how each sentence form is read (reader a | reader b | words pupil): right, wrong way round, left out
+  Looking back from {A}, you can see {B} further down the line.  142   46    0 |  131   37   20 |  151   36    1
+  {A} is closer to the front of the line than {B}.               113   38    0 |  104   33   14 |  138   10    3
+  When {A} is served, {B} is still waiting.                      120   41    1 |  123   14   25 |  133   29    0
+  {B} stands behind {A}.                                         151    1    0 |  135    5   12 |  146    4    2
+  {B} is served later than {A}.                                  146    4    0 |  125    3   22 |  146    3    1
+  {A} is somewhere in front of {B}.                              155    0    2 |  135    0   22 |  157    0    0
+main without the trial puzzles: system 235 words pupil 198 of 236 (37, 0, np.float64(7.275957614183426e-12))
+long without the trial puzzles: system 88 words pupil 59 of 88 (29, 0, np.float64(1.862645149230957e-09))
+line without the trial puzzles: system 89 words pupil 90 of 118 (20, 21, np.float64(0.6223856712476845))
+{('main', 'sure (above 0.9)'): '221/221', ('main', 'unsure'): '18/19', ('long', 'sure (above 0.9)'): '72/72', ('long', 'unsure'): '18/18', ('line', 'sure (above 0.9)'): '38/42', ('line', 'unsure'): '53/78'}

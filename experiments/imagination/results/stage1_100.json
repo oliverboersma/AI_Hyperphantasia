@@ -1,0 +1,102 @@
+{
+ "must": {
+  "verdict": "standing scene",
+  "reasons": [
+   "composition accuracy 1.00 (threshold 0.9)",
+   "whole scene decodable before the question at layer 0 (probe 0.98)",
+   "transplanting that scene site makes the answer follow the other world 100% of the time (layer 0)"
+  ],
+  "behaviour": {
+   "accuracy": 0.9996666666666667,
+   "composition": 1.0,
+   "stated_pairs": 0.9988151658767772,
+   "shuffle_consistency": 0.9983333333333333,
+   "longer_worlds": 0.999
+  },
+  "scene": {
+   "acc": 0.9820489712874838,
+   "untrained": 0.3462157018429086,
+   "surface": 0.42194487754096666,
+   "chance": 0.14285714285714285
+  },
+  "swap": 1.0,
+  "controls": {
+   "follows": 0.995,
+   "site": 0.99625,
+   "random": 0.5108125,
+   "random_sd": 0.2434251462138013,
+   "same_wrong": 0.0,
+   "base_wrong": 0.00125,
+   "stay": 0.99875,
+   "share": 0.9800561466318193,
+   "share_site": 0.9822540614876609,
+   "share_random": 0.5315951721837234
+  },
+  "order": 0.986,
+  "edit": {
+   "left of": {
+    "n": 551,
+    "edit": 1.0,
+    "nothing": 0.003629764065335753,
+    "random": 0.16569872958257717,
+    "shuffled": 0.3793103448275862
+   },
+   "how far apart": {
+    "n": 569,
+    "edit": 0.984182776801406,
+    "nothing": 0.005272407732864675,
+    "random": 0.17636203866432335,
+    "shuffled": 0.3488576449912127
+   }
+  }
+ },
+ "cannot": {
+  "verdict": "no imagination",
+  "reasons": [
+   "composition accuracy 0.50 (threshold 0.9)"
+  ],
+  "behaviour": {
+   "accuracy": 0.894,
+   "composition": 0.5,
+   "stated_pairs": 0.9964454976303317,
+   "shuffle_consistency": 0.8666666666666667,
+   "longer_worlds": 0.883
+  },
+  "scene": {
+   "acc": 0.4869808397500512,
+   "untrained": 0.27451613786531887,
+   "surface": 0.42194487754096666,
+   "chance": 0.14285714285714285
+  },
+  "swap": 0.89375,
+  "controls": {
+   "follows": 0.7775,
+   "site": 0.7975,
+   "random": 0.5523125,
+   "random_sd": 0.09968888693145077,
+   "same_wrong": 0.195,
+   "base_wrong": 0.1175,
+   "stay": 0.87875,
+   "share": 0.8732591891199064,
+   "share_site": 0.9002047000334124,
+   "share_random": 0.45419570085549904
+  },
+  "order": 0.005,
+  "edit": {
+   "left of": {
+    "n": 551,
+    "edit": 0.5045372050816697,
+    "nothing": 0.1088929219600726,
+    "random": 0.18856624319419235,
+    "shuffled": 0.18638838475499092
+   },
+   "how far apart": {
+    "n": 569,
+    "edit": 0.5096660808435852,
+    "nothing": 0.3110720562390158,
+    "random": 0.3433216168717047,
+    "shuffled": 0.37161687170474517
+   }
+  }
+ }
+}

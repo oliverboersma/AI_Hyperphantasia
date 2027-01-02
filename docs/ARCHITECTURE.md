@@ -312,11 +312,18 @@ explanation as a **guided tour of the model**, adapted by a listener model:
 * Indeterminate answers are explained with two pictures, one where the claim holds and one where
   it fails. A second picture is usually the most persuasive way to correct a confident wrong
   intuition.
+* Where the facts leave something open, the explanation says what is really fixed, so that one
+  possible arrangement is not taken for the only one.
 * Proofs cite premise ids (`fork < cup < plate < knife (via p1, p2, p3)`), so the listener can
   audit them.
 
 With `ClaudeBackend`, the language model rewrites the explanation into natural prose for that
 listener. It may not add claims, and the honesty check guards its certainty.
+
+**What was measured (step 72).** A small model that reads the explanation of one question does not
+answer the next question better: 44% right, against 48% when it is told the story twice. Often the
+answer stands in the explanation and the model does not read it off. So far these explanations are
+correct, and not shown to help a listener. No person has been tested.
 
 ---
 
@@ -359,7 +366,7 @@ Noisy perception: half the scenes have one premise read backwards (feedback afte
   last 400              80.5%     97.1%       78.9%     0.1889            0.1576
 ```
 
-The test suite (`pytest`, 26 tests) checks more:
+The test suite (`pytest`) checks more:
 
 * Across all 256 syllogistic forms, the engine finds **exactly the 24 classically valid
   syllogisms with existential import, and exactly 15 without**, including Barbara, Celarent,
@@ -391,6 +398,10 @@ The language model does perception (ENVISION), a fast verbal impression (an extr
 perception re-check, and voice (TRANSLATE). Structured engines do imagination. Every call is
 schema-constrained and validated (`backends/claude.py`, `schema.py`).
 
+*Tested in a bare form (step 66 in [REVIEW_PLAN.md](REVIEW_PLAN.md)).* Two small models listed the facts of a puzzle, with no re-check, and the engine answered. That got 40%
+and 53% right, no better than the same models thinking in words (41% and 57%). The engine gets 100% on the true facts, so what fails is the reading. A scaffold is only as good
+as its ENVISION stage. *With a reader that has learned to read (step 71)*, the same split gets 239 of 240 new puzzles right, against 201 for the best trained reasoner. *Taught more wordings (step 74)*, it gets 234 of 240 in kinds of story that no lesson had, against 141.
+
 ### Stage B: General imagination engines
 Add channels with strong media:
 
@@ -413,9 +424,16 @@ rewards whose terms mirror the signal bus: correctness, Brier score on stated co
 counterexample-search success on indeterminate problems, cross-channel consistency, and the
 honesty invariant. The signals give dense, process-level reward without human labels.
 
+*Why training may be needed (step 66).* Only told to draw, two small models drew mostly wrong rows, and their answers mostly did not depend on them. 
+*What training did (step 67).* Phi-4-mini, trained on 1,920 lessons to draw two rows and answer from them, does use its drawings: when they are changed, the answer follows in 68 of 90 cases. It beats the same
+model trained to answer at once, but not the one trained to reason in words. It leaves things out of long rows and does not notice. This was plain imitation of correct lessons. The rewards above are untested.
+*What teaching the check did (step 68).* Shown planted mistakes and how to mend them, the same model learned to notice its own wrong drawings (95%) but not to mend them (4%; it mostly copied the wrong row). It got fewer puzzles right than
+without the check. So noticing and mending need separate training, and the mending probably has to be learned from the model's own mistakes. That is untested.
+
 ### Stage D: Native latent imagination ("Phantasm Slots")
-A new architectural component for a decoder-only transformer. **This is a specification; it has
-not been trained or run here.**
+A new architectural component for a decoder-only transformer. **This is a specification for a
+full language model, and has not been trained at that size.** Small networks with such slots were trained on ordering puzzles (see
+[IMAGINATION_DETECTOR.md](IMAGINATION_DETECTOR.md)): one learned the task with a side door open early in training, and its scene is only partly used.
 
 * **Imagination buffer** `M ∈ ℝ^{P×K×d}`: P parallel *possible worlds*, each with K slots,
   persistent across decoding steps and separate from the KV cache.

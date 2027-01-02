@@ -1,0 +1,23 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 12904.95it/s]
+fit 288 ['<|im_end|>', '\n', '<|im_start|>', 'assistant', '\n'] 104s
+test 324 104s
+  cached equals plain 0.49787282943725586 619s
+  right, no edit {'see': 0.93, 'hear': 0.7, 'smell': 0.81, 'work': 0.81, 'do': 0.96, 'place': 1.0, 'indoors': 0.74, 'roof': 0.7, 'sky': 0.67, 'loud': 0.78, 'buy': 0.83, 'animals': 0.81} 619s
+  no edit                      {'see': 0.0, 'hear': 0.0, 'smell': 0.0, 'work': 0.0, 'do': 0.0, 'place': 0.0, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.25, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  add 22                       {'see': 0.0, 'hear': 0.07, 'smell': 0.0, 'work': 0.0, 'do': 0.0, 'place': 0.0, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.5, 8), 'buy': (0.5, 4), 'animals': (0.4, 10)} 619s
+  replace 22                   {'see': 0.0, 'hear': 0.04, 'smell': 0.0, 'work': 0.0, 'do': 0.0, 'place': 0.0, 'indoors': (0.24, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.38, 8), 'buy': (0.5, 4), 'animals': (0.2, 10)} 619s
+  add 23                       {'see': 0.11, 'hear': 0.19, 'smell': 0.11, 'work': 0.15, 'do': 0.15, 'place': 0.04, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.62, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  replace 23                   {'see': 0.11, 'hear': 0.15, 'smell': 0.19, 'work': 0.19, 'do': 0.33, 'place': 0.04, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.38, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  add 24                       {'see': 0.37, 'hear': 0.56, 'smell': 0.44, 'work': 0.59, 'do': 0.7, 'place': 0.22, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.62, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  replace 24                   {'see': 0.44, 'hear': 0.48, 'smell': 0.44, 'work': 0.56, 'do': 0.7, 'place': 0.11, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.38, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  add 25                       {'see': 0.67, 'hear': 0.63, 'smell': 0.56, 'work': 0.59, 'do': 0.81, 'place': 0.26, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.75, 8), 'buy': (0.5, 4), 'animals': (0.4, 10)} 619s
+  replace 25                   {'see': 0.56, 'hear': 0.52, 'smell': 0.48, 'work': 0.59, 'do': 0.74, 'place': 0.07, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.62, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  add 26                       {'see': 0.89, 'hear': 0.67, 'smell': 0.7, 'work': 0.7, 'do': 0.85, 'place': 0.41, 'indoors': (0.35, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.62, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  replace 26                   {'see': 0.85, 'hear': 0.63, 'smell': 0.7, 'work': 0.63, 'do': 0.93, 'place': 0.11, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.5, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  add 28                       {'see': 0.81, 'hear': 0.63, 'smell': 0.63, 'work': 0.7, 'do': 0.81, 'place': 0.44, 'indoors': (0.35, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.5, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  replace 28                   {'see': 0.78, 'hear': 0.56, 'smell': 0.63, 'work': 0.67, 'do': 0.93, 'place': 0.04, 'indoors': (0.29, 17), 'roof': (0.18, 11), 'sky': (0.47, 15), 'loud': (0.5, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  replace at all               {'see': 0.85, 'hear': 0.78, 'smell': 0.78, 'work': 0.81, 'do': 0.93, 'place': 0.89, 'indoors': (0.35, 17), 'roof': (0.18, 11), 'sky': (0.4, 15), 'loud': (0.75, 8), 'buy': (0.5, 4), 'animals': (0.1, 10)} 619s
+  random at all                {'see': 0.0, 'hear': 0.0, 'smell': 0.0, 'work': 0.07, 'do': 0.04, 'place': 0.0, 'indoors': (0.35, 17), 'roof': (0.09, 11), 'sky': (0.53, 15), 'loud': (0.38, 8), 'buy': (0.5, 4), 'animals': (0.2, 10)} 619s
+  add x1.5 25                  {'see': 0.85, 'hear': 0.81, 'smell': 0.63, 'work': 0.7, 'do': 0.93, 'place': 0.7, 'indoors': (0.35, 17), 'roof': (0.18, 11), 'sky': (0.4, 15), 'loud': (0.75, 8), 'buy': (0.5, 4), 'animals': (0.4, 10)} 619s
+  add x1.5 26                  {'see': 0.96, 'hear': 0.81, 'smell': 0.74, 'work': 0.78, 'do': 0.93, 'place': 0.78, 'indoors': (0.41, 17), 'roof': (0.27, 11), 'sky': (0.4, 15), 'loud': (0.75, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s
+  add x1.5 28                  {'see': 0.81, 'hear': 0.74, 'smell': 0.67, 'work': 0.74, 'do': 1.0, 'place': 0.89, 'indoors': (0.47, 17), 'roof': (0.27, 11), 'sky': (0.47, 15), 'loud': (0.75, 8), 'buy': (0.5, 4), 'animals': (0.3, 10)} 619s

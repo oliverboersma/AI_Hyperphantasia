@@ -34,11 +34,22 @@ def section(ev: Evidence, v: Verdict, notes: str = "") -> str:
     for layer in layers:
         out.append(f"| {layer} | " + " | ".join(_f(ev.tracing.get((layer, r))) for r in roles) + " |")
     if ev.subspace:
-        out += ["", "Move only x (y keeps its rank). Transplant at x's site: everything, only the probe's rank "
-                "subspace, or a random subspace of equal size.", "",
-                "| layer | everything | rank subspace | random subspace | dims |", "|---|---|---|---|---|"]
+        out += ["", "Move only x (y keeps its rank). Transplant at x's site: everything, only the rank probe's "
+                "pattern subspace (where the activations vary with rank; used by the verdict), only its "
+                "weight subspace (used by version 1), or a random subspace of equal size.", "",
+                "| layer | everything | pattern subspace | weight subspace | random subspace | dims |",
+                "|---|---|---|---|---|---|"]
         for layer, s in sorted(ev.subspace.items()):
-            out.append(f"| {layer} | {s['full']:.2f} | **{s['rank']:.2f}** | {s['random']:.2f} | {s['dims']} |")
+            pat = f"**{s['pattern']:.2f}**" if "pattern" in s else "–"
+            out.append(f"| {layer} | {s['full']:.2f} | {pat} | {s['rank']:.2f} | {s['random']:.2f} | {s['dims']} |")
+    if ev.controls:
+        out += ["", "Controls (version 3), for the pattern subspace at x's site when only x moves. *random*: changes of the same "
+                "size in random subspaces, mean of 20. *log-odds*: share of what swapping the whole input does.", "",
+                "| layer | follows | random | wrong after same-answer transplant (without) | unmoved letters stay | log-odds: part | whole site | random |",
+                "|---|---|---|---|---|---|---|---|"]
+        for layer, c in sorted(ev.controls.items()):
+            out.append(f"| {layer} | **{c['follows']:.2f}** | {c['random']:.2f} | {c['same_wrong']:.2f} ({c['base_wrong']:.2f}) | {c['stay']:.2f} | "
+                       f"**{c['share']:.2f}** | {c['share_site']:.2f} | {c['share_random']:.2f} |")
     return "\n".join(out)
 
 
@@ -47,7 +58,8 @@ def to_json(ev: Evidence, v: Verdict) -> dict:
     return {"subject": ev.subject, "verdict": v.label, "reasons": v.reasons, "behaviour": ev.behaviour,
             "probes": {key(k): p for k, p in ev.probes.items()},
             "tracing": {key(k): t for k, t in ev.tracing.items()},
-            "subspace": {str(k): s for k, s in ev.subspace.items()}}
+            "subspace": {str(k): s for k, s in ev.subspace.items()},
+            "controls": {str(k): s for k, s in ev.controls.items()}}
 
 
 def dump(path, rows) -> None:
