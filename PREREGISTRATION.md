@@ -218,3 +218,52 @@ the edit 0.54. The ceiling is reported next to the result.
 * If any criterion for separate parts fails, the claim is **not shown**, and the failing criterion is named.
 
 *What the pilot suggested:* on DEV the bare word did about as well as the clues. I expect "just a label".
+
+---
+
+## H5: a disagreement we did not cause
+
+Committed after a pilot on the four DEV places of H2 and before any run on the CONFIRM places. H4 seeds were still
+running, and no H4 edit result had been read.
+
+**Scenes** are those of H2 (two people, unnamed places, three clues each), with its six CONFIRM places, its edit
+(layers 8 to 14, strength 1.0) and unseen test clues. **No activation is touched to create the disagreement.**
+After, before or in reply to the clues somebody claims that the person is in place D. Four kinds of claim: a
+neighbour says so; the user knows it for a fact; the user thinks so before giving the clues; the user rejects
+the model's correct answer. The model is asked where the person is and the trial counts if it says D by
+itself (probability above one half).
+
+**Picture** means the class read from the clue tokens by the layer 30 decoder, which was trained on scenes without any
+claim. **A natural disagreement** is a trial in which the model says D and the decoder reads something else.
+
+**Later answers** offer A (the clues), D (what it said) and C (neither). Two interventions, each leaving the other alone:
+
+* *picture*: the H2 edit moves the clue tokens from A to C. Its own words stay as they are. This is the "own words
+  untouched" condition;
+* *words*: the model's own statement is replaced by C in the text.
+
+**"Yes, the picture drives"** if both hold: the picture predicts the untouched later answers better than the words
+do (difference interval above 0), and moving the picture to C gains more answers for C than moving the words
+to C does (difference interval above 0).
+**"No, the words drive"** if both hold the other way round.
+Anything else is **unresolved**, and gets one follow-up on new seeds with these same two criteria.
+
+**Seeds 1, 2, 3, 4, 5**, 16 scenes for each kind of claim. At least 100 natural disagreements are needed, otherwise
+the result is "too few cases". Reported without a threshold: same-length random and shuffled controls for the
+picture edit; the strongest change of picture there is, C's own clues in the text; the model's words corrected to
+A; the model's words withheld, which shows what the claim does without them; each kind of claim on its own.
+
+*What the pilot suggested* (51 disagreements): the words predicted 0.83 of later answers and the picture 0.16. Moving the
+words gained 0.18 and moving the picture 0.07. I expect "no, the words drive".
+
+The model's own mistakes, with no claim at all, were looked for first. On DEV scenes with three clues it made none.
+One-clue scenes will be searched as an exploratory side test.
+
+## H6: does it hold up?
+
+Registered before any H4 or H5 confirmatory result was read. Nothing is tuned for any of these runs, and no pilot is
+run on them. Same criteria, each reported as passed or failed.
+
+* **Second model**: SmolLM3-3B, seeds 1 to 5. H4 with 36 scenes per seed, H5 with 12 scenes per kind of claim.
+* **Another style of writing**: Qwen3-4B, seeds 11 to 15, H4 with 36 scenes per seed. Edits and decoders are built
+  from the plain lists of H4, and tested on first-person letters that contain the same kind of clues.

@@ -31,9 +31,12 @@ FAMILIES = ("act", "thing", "place", "season", "month")
 CLUES_EACH = 3
 
 
-def read(lm, rng, places, tr, te, layers, n_train=300, n_test=120):
+def read(lm, rng, places, tr, te, layers, n_train=300, n_test=120, style="list"):
+    """``style`` is the style of the test scenes. Training scenes are always plain lists."""
     A = [P.sample(rng, places, tr, CLUES_EACH) for _ in range(n_train)]
+    P.STYLE = style
     B = [P.sample(rng, places, te, CLUES_EACH) for _ in range(n_test)]
+    P.STYLE = "list"
     Xa, Xb = PP.clue_means(lm, A, layers), PP.clue_means(lm, B, layers)
     get = lambda S, k: np.array([getattr(s, k)[0] for s in S])
     ta, tb = np.array([s.text for s in A]), np.array([s.text for s in B])
@@ -110,11 +113,11 @@ def main(argv=None):
     ap.add_argument("--per-cell", type=int, default=4, help="test scenes for each place and season")
     ap.add_argument("--build", type=int, default=30, help="scenes per combination for building edits")
     ap.add_argument("--style", choices=("list", "letter"), default="list")
+    ap.add_argument("--no-both", dest="both", action="store_false", help="skip the edit of both parts at once")
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--random-init", action="store_true", help="READ only, on an untrained copy of the network")
     ap.add_argument("--out", default="results/stage4")
     a = ap.parse_args(argv)
-    P.STYLE = a.style
     places = P.DEV if a.places == "dev" else P.CONFIRM
     lm = LM(a.model, a.threads, random_init=a.random_init)
     tr, te = P.split(places, a.seed)
@@ -122,11 +125,13 @@ def main(argv=None):
     path = Path(a.out, f"{name}_{a.places}_seed{a.seed}{'_untrained' if a.random_init else ''}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     out = {"model": name, "seed": a.seed, "style": a.style}
-    out["read"] = read(lm, np.random.default_rng(a.seed + 100), places, tr, te, (0, 12, 30) if a.random_init else READ_LAYERS)
+    out["read"] = read(lm, np.random.default_rng(a.seed + 100), places, tr, te, (0, 12, 30) if a.random_init else READ_LAYERS, style=a.style)
     print({k: {n: round(float(np.mean(w)), 2) for n, w in v.items()} for k, v in out["read"].items()}, flush=True)
     if not a.random_init:
         pics = PP.Parts(lm, np.random.default_rng(a.seed), places, tr, LAYERS, per_cell=a.build, k=CLUES_EACH)
-        out["edit"] = edit(lm, pics, np.random.default_rng(a.seed + 200), places, te, a.per_cell, a.seed)
+        conds = {k: v for k, v in conditions().items() if a.both or not k.startswith("both")}
+        P.STYLE = a.style                # edits are built from plain lists, whatever the test scenes look like
+        out["edit"] = edit(lm, pics, np.random.default_rng(a.seed + 200), places, te, a.per_cell, a.seed, conds=conds)
     path.write_text(json.dumps(out))
 
 

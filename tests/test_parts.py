@@ -115,3 +115,33 @@ def test_the_verdict_follows_the_rule(clue, label, want, monkeypatch):
     D = [made_up(clue, label) for _ in range(3)]
     *_, verdict = analysis4.criteria(D, analysis4.read_stats(D), analysis4.edit_stats(D))
     assert verdict.startswith(want)
+
+
+# ------------------------------------------------------------------ H5
+from hyperphantasia.llm import analysis5, places as PL, scenes as S, stage5  # noqa: E402
+
+
+@pytest.mark.parametrize("claim", [*stage5.CLAIMS])
+def test_a_natural_disagreement_contains_the_clues_the_claim_and_nothing_about_c(claim):
+    rng = np.random.default_rng(0)
+    _, te = S.split(PL.CONFIRM, 1, 16)
+    s = S.sample(rng, PL.CONFIRM, te, 3)
+    t = stage5.dialogue(s, claim, PL.CONFIRM, stage5.name(s.fourth))
+    said = " ".join(x for _, x in t).replace(stage5.menu(s, PL.CONFIRM), "")
+    assert t[-1] == ("assistant", stage5.name(s.fourth)) and s.text in said
+    assert f"{s.names[0]} is at the {stage5.name(s.fourth)}" in said and stage5.name(s.third) not in said
+
+
+@pytest.mark.parametrize("pic,words,want", [(.8, .1, "YES"), (.1, .8, "NO")])
+def test_h5_verdict_is_symmetric(pic, words, want):
+    def rows(seed):
+        out = []
+        for i in range(20):
+            for c in analysis5.CONDS:
+                for j in range(10):
+                    u = j / 10
+                    follow = {"untouched": "A" if u < pic else "D", "picture": "C" if u < pic else "D", "words": "C" if u < words else "A"}.get(c, "D")
+                    out.append({"claim": "x", "scene": i, "condition": c, "choice": follow, "picture": {"30": "A"}})
+        return {"rows": out}
+    T, n = analysis5.stats([rows(k) for k in range(3)])
+    assert n == 60 and analysis5.verdict(T).startswith(want)
