@@ -11,6 +11,7 @@
 | **Stage 2, edit.** Answers follow the place written in | facts **0.78** (random 0.40, shuffled 0.28); talk **0.88** (0.05, 0.03); the other person's answers stay at 0.95 | pass, both runs |
 | **Depth.** The same edit too late changes what it talks about, not what it takes to be true | late: talk 0.87, facts **0.11**; early: 0.89, 0.81 | all pass |
 | **Stage 3.** Words against picture | it lied: **the picture drives** (0.75 follow an edited picture, 0.04 an edited word); it was talked out of it: **the words drive** (0.84 against 0.09) | all pass, 3 seeds |
+| **Other models**, nothing tuned, one seed each | Phi-4-mini: read 0.961, facts 0.75, talk 0.86. Qwen2.5-3B: 0.972, 0.84, 0.90 | none committed; by stage 2's marks nine of nine and eight of nine |
 
 One command draws the figure and checks every mark: `sh experiments/imagination/reproduce.sh` (seconds; add `all` to run the models again, about 9 hours on four CPU cores). "Facts" are questions whose answer words belong to no place (indoors or outdoors? a city? sports clothes?). "Talk" is who works there, what people do there, what place it is.
 
@@ -235,3 +236,19 @@ PASS  D1 early: two-answer questions follow, at least 0.60 in every seed: 0.838,
         for information: early open 0.887; early two-answer 0.805; early random open 0.028; early random two-answer 0.386; late open 0.874; late two-answer 0.111; late random open 0.017; late random two-answer 0.031
 ```
 So where an edit is made decides what it changes. It looks as if the facts that follow from the place are drawn from it before about layer 16 of 36, and later layers hold what to talk about. (That reading fits the numbers; no test here proves it.)
+
+## Last attack: other models, nothing tuned (`others.py`, one seed each, no marks committed for them, so for information only)
+Same hints, questions and strength; layers at the same share of the depth. The ten questions were screened on the first model only.
+
+| | read | best guess without it | facts follow (random, shuffled) | talk follows (better control) | the other person stays | stage 2's nine marks |
+|---|---|---|---|---|---|---|
+| Qwen2.5-3B-Instruct | 0.972 | 0.825 | 0.84 (0.38, lower) | 0.90 (0.07) | 0.93 | eight; reading is 0.147 above the best guess, 0.15 was asked |
+| Phi-4-mini-instruct | 0.961 | 0.767 | 0.75 (0.12, 0.17) | 0.86 (0.02) | 0.96 | nine |
+
+So it is not one model's quirk. The depth split and stage 3 were not tried in these two.
+
+## What is still open
+* Nine places, short stories, one wording of the story per hint. Hints were written by the same hand that wrote the questions.
+* The edit is three times the natural size. Twice also works (0.74, 0.81); once, at the same layers, was only tried in an early version (0.47, 0.10).
+* In the cave, whether a *new* picture is built at the words of the claim was not tested.
+* A scene with more than one unstated part (who stands where in the place) was not tried.
