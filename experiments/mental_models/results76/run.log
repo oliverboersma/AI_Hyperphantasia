@@ -42,3 +42,29 @@ palace 1 step 192/216: loss per token in study 0.025, in practice questions 0.09
 palace 1 step 204/216: loss per token in study 0.015, in practice questions 0.115; 6216s
 palace 1 step 216/216: loss per token in study 0.011, in practice questions 0.093; 6490s
 palace 1 exam at 216: recited order 0.885, next 0.913; at once: order 0.532, next 0.012; after reciting: order 0.558, next 0.321; 878s
+gate: the list learner recites 0.511 of the order, mean of the exams; allowed 0.10 to 0.90
+02.04:47 GATE 76 passed
+told 1 step 12/216: loss per token in study 1.576, in practice questions 3.807; 261s
+told 1 step 24/216: loss per token in study 0.638, in practice questions 1.128; 498s
+told 1 exam at 24: recited order 0.000, next 0.000; 119s
+told 1 step 36/216: loss per token in study 0.459, in practice questions 0.842; 861s
+told 1 step 48/216: loss per token in study 0.431, in practice questions 0.854; 1098s
+told 1 exam at 48: recited order 0.000, next 0.000; 107s
+told 1 step 60/216: loss per token in study 0.419, in practice questions 0.760; 1456s
+told 1 step 72/216: loss per token in study 0.407, in practice questions 0.738; 1705s
+told 1 exam at 72: recited order 0.000, next 0.000; 106s
+told 1 step 84/216: loss per token in study 0.381, in practice questions 0.764; 2058s
+told 1 step 96/216: loss per token in study 0.328, in practice questions 0.649; 2306s
+told 1 exam at 96: recited order 0.009, next 0.000; 113s
+told 1 step 108/216: loss per token in study 0.236, in practice questions 0.665; 2671s
+told 1 step 120/216: loss per token in study 0.121, in practice questions 0.483; 2953s
+told 1 step 132/216: loss per token in study 0.048, in practice questions 0.310; 3205s
+told 1 step 144/216: loss per token in study 0.024, in practice questions 0.280; 3464s
+told 1 exam at 144: recited order 0.874, next 0.877; 107s
+told 1 step 156/216: loss per token in study 0.019, in practice questions 0.251; 3827s
+told 1 step 168/216: loss per token in study 0.014, in practice questions 0.196; 4097s
+told 1 step 180/216: loss per token in study 0.010, in practice questions 0.122; 4347s
+told 1 step 192/216: loss per token in study 0.006, in practice questions 0.112; 4591s
+told 1 step 204/216: loss per token in study 0.006, in practice questions 0.108; 4844s
+told 1 step 216/216: loss per token in study 0.005, in practice questions 0.108; 5111s
+told 1 exam at 216: recited order 0.973, next 0.972; at once: order 0.519, next 0.004; after reciting: order 0.551, next 0.373; 543s
