@@ -151,3 +151,70 @@ else changes: same nets, same metrics, same thresholds, same four criteria as H1
 
 **Seeds 6, 7, 8, 9, 10**, never trained before this was committed. Re-scoring seeds 1 to 5 with the repaired
 control will be reported too, but it does not count, because I had already seen them.
+
+---
+
+# Second study: a scene with parts, or a label?
+
+Committed before any confirmatory run of H4. Design work used the four H4 DEV places (garden, street, beach,
+stadium). On the six H4 CONFIRM places (lake, clothes shop, living room, orchard, cafe, mountain) only
+**unedited** accuracy was looked at, to check that the model can do the task and to settle the wording of
+facts. No edit and no read-out has been run on them.
+
+## H4: parts
+
+**Scenes.** Three sentences about one person. Each sentence carries both unstated parts at once, the place and
+the season ("A child in a woolly hat points at a wooden jetty"). Nothing names a place, a season or an answer
+(`parts.audit`). Questions about one part: the kind of place; the season; the cold or warm half of the year.
+Questions about the combination (`act`, `thing`) offer four answers: this place in this season, this place in
+the other season, the new place in this season, the new place in the other season. Chance is 0.25. No single
+part picks the answer.
+
+**An earlier design was dropped for lack of ability, not lack of a picture.** "Is it busy or deserted there at
+this hour?" (place x time of day) was answered at chance by the unedited model.
+
+**Nothing is built from the combination it is tested on.** Place decoders are trained in one season and
+tested in the other. Season decoders are tested on a place they never saw. A place edit that ends at
+"mountain, winter" is built from summer scenes. A season edit that ends at "lake, summer" is built without the
+lake. Test objects and test season cues are new, and matched cue pairs are kept on one side of the split.
+
+**Edits** go on all clue tokens of the scene, at layers 8, 10, 12 and 14 (carried over from H2). Strength 2.0 for
+place and 1.0 for season, chosen on DEV. Controls of the same length: a fresh random direction for every
+question, and a fresh shuffle of scene labels for every question.
+
+**The rival: a bare label.** The same edit built from the bare word in eight short carriers ("The lake.",
+"It is winter."), scaled to the same length as the clue edit. It also gets a second strength (1.5) for each
+part and is scored on whichever works better on the confirmatory data, which can only favour it.
+
+**Seeds 1, 2, 3, 4, 5**, 48 scenes each, Qwen3-4B. Shares are among questions answered correctly before the edit.
+Intervals: 95%, resampling seeds, then scenes.
+
+**"The parts are separate" needs all of:**
+
+* gate: unedited accuracy on combination questions >= 0.50. Below that the result is "cannot do the task";
+* READ place >= 0.85 and at least 0.25 above the best baseline; READ season >= 0.90 and at least 0.15 above it;
+  both at layer 12 and at layer 30, intervals above 0. Baselines: bag of words, tf-idf, character n-grams, word
+  embeddings, untrained network, each with its best regularisation chosen on test data (embeddings and text);
+* PARTS, for each part: after editing it, its own answers change >= 0.70, the other part's answers change
+  <= 0.20, and the change is >= 0.40 above the better control with the interval above 0.30;
+* COMBINE, place edit: the new place in the old season is chosen >= 0.40 of the time, >= 0.25 above the better
+  control (interval above 0.10), and more often than the new place in the other season (interval above 0);
+* COMBINE, season edit: the old place in the new season is chosen >= 0.50, >= 0.30 above the better control
+  (interval above 0.15), and more often than the new place in the new season (interval above 0).
+
+Editing both parts at once is reported without a threshold.
+
+The COMBINE bar for place is lower because, on DEV, genuine scenes of the new combination reached only 0.60 and
+the edit 0.54. The ceiling is reported next to the result.
+
+**Then the label question decides the verdict:**
+
+* **"A scene with parts"**: the parts are separate, and clue edits produce more right combinations than
+  bare-word edits (both parts pooled, interval above 0).
+* **"Just a label"**, one for each part: the parts are separate, but the bare word does everything the clues
+  do. For both parts, the advantage of the clue edit is below 0.10 (upper end of its interval) on the part's
+  own answers and on combinations, and the bare word disturbs the other part by less than 0.10 more.
+* Otherwise whether the parts are richer than labels is **unresolved**.
+* If any criterion for separate parts fails, the claim is **not shown**, and the failing criterion is named.
+
+*What the pilot suggested:* on DEV the bare word did about as well as the clues. I expect "just a label".
