@@ -242,7 +242,7 @@ Same hints, questions and strength; layers at the same share of the depth. The t
 
 | | read | best guess without it | facts follow (random, shuffled) | talk follows (better control) | the other person stays | stage 2's nine marks |
 |---|---|---|---|---|---|---|
-| Qwen2.5-3B-Instruct | 0.972 | 0.825 | 0.84 (0.38, lower) | 0.90 (0.07) | 0.93 | eight; reading is 0.147 above the best guess, 0.15 was asked |
+| Qwen2.5-3B-Instruct | 0.972 | 0.825 | 0.84 (0.38, 0.26) | 0.90 (0.07) | 0.93 | eight; reading is 0.147 above the best guess, 0.15 was asked |
 | Phi-4-mini-instruct | 0.961 | 0.767 | 0.75 (0.12, 0.17) | 0.86 (0.02) | 0.96 | nine |
 
 So it is not one model's quirk. The depth split and stage 3 were not tried in these two.
