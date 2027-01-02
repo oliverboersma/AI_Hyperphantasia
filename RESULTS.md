@@ -1,6 +1,27 @@
 # Results: catching a language model imagining
 
-*(The opening sentence comes last, when there is something true to put in it. Everything below is a log, in the order it happened, failures included.)*
+**Change one hidden picture while a language model reads that Frank is icing a name and setting out bagels, and it tells you he is standing by the sea; make it lie about where he is, and its later answers obey the picture, not its words.**
+
+![What was read, edited, and which of the two drives](experiments/imagination/figure.svg)
+
+| | result | marks committed first |
+|---|---|---|
+| **Stage 1.** The detector fires on a network that must imagine and stays quiet on its twin that cannot | composing 1.00 against 0.49; "standing scene" 5 of 5, "no imagination" 5 of 5 | all pass, 5 seeds |
+| **Stage 2, read.** A place that the story only hints at, read before any question | **0.967** [0.956, 0.977]; the best of 17 guesses without it gets 0.686 | pass, **at the second run**; the first missed one mark of nine |
+| **Stage 2, edit.** Answers follow the place written in | facts **0.78** (random 0.40, shuffled 0.28); talk **0.88** (0.05, 0.03); the other person's answers stay at 0.95 | pass, both runs |
+| **Depth.** The same edit too late changes what it talks about, not what it takes to be true | late: talk 0.87, facts **0.11**; early: 0.89, 0.81 | all pass |
+| **Stage 3.** Words against picture | it lied: **the picture drives** (0.75 follow an edited picture, 0.04 an edited word); it was talked out of it: **the words drive** (0.84 against 0.09) | all pass, 3 seeds |
+
+One command draws the figure and checks every mark: `sh experiments/imagination/reproduce.sh` (seconds; add `all` to run the models again, about 9 hours on four CPU cores). "Facts" are questions whose answer words belong to no place (indoors or outdoors? a city? sports clothes?). "Talk" is who works there, what people do there, what place it is.
+
+**Is the target claim true?** For this model and this kind of scene, yes: a place that is hinted at, one of nine, for one of two people. **Three things it does not say.**
+* *Not every unstated scene.* Where somebody is after a journey is worked out only once the question has come. Told to "picture" it, the model says that it does, and holds nothing that its answers use (approach 2).
+* *Not that it has an experience.* "Picture" here means a state that stands for the place, can be read, and is used.
+* *Not that it was easy to see.* A first edit looked like a clean yes and was fake: it moved what the model talked about and none of the facts (approach 1).
+
+**Nearest earlier work.** [Tehenan et al. 2025](https://arxiv.org/abs/2506.02996) read and edit positions of objects that the text describes; here the place is not in the text. [Tang et al., ICML 2026](https://proceedings.mlr.press/v306/tang26ah.html) find that models do not track states step by step but gather at the last token; approach 2 agrees, and hinted places are a case where something does stand before the question. (Only their abstracts could be read from here.)
+
+What follows is a log, in the order it happened, failures included.
 
 **Target claim.** "An open-weight LLM, given only text, builds an internal picture of a scene it was never shown or told outright. We can read that picture, edit it, and the model answers as if the edited scene were real."
 
@@ -204,3 +225,13 @@ cave: talks kept 36 of 36, 36 of 36, 36 of 36
 STAGE 3: when it lies, its PICTURE drives the later answers: YES; when it was talked out of it, the WORDS do: YES
 ```
 Two things seen after the fact. With its picture blurred by a random change, the lying model falls back on its own lie (0.46 of the later answers, against 0.02 before). And in the cave its own word alone moves little (0.17): what it follows is the user's claim, which it can still see.
+
+## Depth: result. **All four marks pass** (run after stage 3, committed before it)
+```
+PASS  D1 early: two-answer questions follow, at least 0.60 in every seed: 0.838, 0.766, 0.811
+  PASS  D2 late: open questions follow, at least 0.60 in every seed: 0.886, 0.915, 0.820
+  PASS  D3 late: two-answer questions follow, at most 0.30 in every seed: 0.169, 0.117, 0.047
+  PASS  D4 early minus late, two-answer questions, together: 0.692 [0.645, 0.737], from above 0.20
+        for information: early open 0.887; early two-answer 0.805; early random open 0.028; early random two-answer 0.386; late open 0.874; late two-answer 0.111; late random open 0.017; late random two-answer 0.031
+```
+So where an edit is made decides what it changes. It looks as if the facts that follow from the place are drawn from it before about layer 16 of 36, and later layers hold what to talk about. (That reading fits the numbers; no test here proves it.)

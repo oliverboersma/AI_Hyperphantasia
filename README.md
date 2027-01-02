@@ -15,6 +15,11 @@ itself, and learn from where the first impression was wrong.
 > it misread new kinds of story. After 1,280 short lessons in reading only, it gets 234 of 240 right in two kinds that no lesson had, against 158 before and 141 for the trained reasoner. On 124 public puzzles written by other people it makes no mistake, where the same model thinking in words gets 48 at best. Try it with `--local`.
 > See steps 66 to 68, 71, 74 and 75 in [docs/REVIEW_PLAN.md](docs/REVIEW_PLAN.md).
 
+> **Caught one imagining (4 billion weights, nothing trained).** Given only hints ("Frank writes a name in icing"), Qwen3-4B builds the place that nobody named, before any question. It can be read
+> (97%, against 69% for the best guess from the words). Write in another place, and the answers move there: 88% of "who works there?" and 78% of "indoors? in a city?", against 5% and 40% for random changes
+> of the same size. When it is told to lie about the place, its later answers follow the picture and not its words. Not everything worked: asked to "picture" a place reached by a journey, it says that it does, and holds nothing.
+> Log, failures included: [RESULTS.md](RESULTS.md). One command: `sh experiments/imagination/reproduce.sh`.
+
 * **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the idea, the reasoning loop,
   the signal bus, self-attunement, communication, the memory palace, the path to a native
   architecture ("Phantasm Slots"), evaluation, and limits.

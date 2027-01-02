@@ -1,7 +1,7 @@
 #!/bin/sh
 # The main figure and every committed mark of RESULTS.md.
 #   sh experiments/imagination/reproduce.sh        from the results kept here: seconds, needs only numpy and torch
-#   sh experiments/imagination/reproduce.sh all    from nothing: trains the small networks and runs the language model again (about 7 hours on four CPU cores)
+#   sh experiments/imagination/reproduce.sh all    from nothing: trains the small networks and runs the language model again (about 9 hours on four CPU cores)
 set -e
 cd "$(dirname "$0")"
 M=Qwen/Qwen3-4B-Instruct-2507

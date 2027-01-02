@@ -59,7 +59,7 @@ def draw(panels):
         for g, label, color, v in rows:
             if g and g != group:
                 y += 20
-                marks.append(text(x, y - 2, g, 12.5, weight=600))
+                marks.append(text(x, y - 2, g, 12.5, weight=600).replace('<text ', '<text stroke="#ffffff" stroke-width="5" paint-order="stroke" '))
                 y += 6
                 group = g
             w = full * np.mean(v)
@@ -75,7 +75,7 @@ def draw(panels):
         out += marks
     key = [(BLUE, "the picture"), (ORANGE, "the words"), (GRAY, "controls")]
     head = [text(pad, 42, "A language model pictures a place that nobody named. Change the picture, and its answers move there.", 20, weight=600),
-            text(pad, 66, "Stories only hint at a place: \u201cFrank writes a name in icing. Frank sprinkles sesame on the bagels.\u201d The edit acts while the story is read, before any question.", 13, SOFT)]
+            text(pad, 66, "Stories only hint at a place: \u201cFrank sprinkles sesame on the bagels. \u2026 Frank writes a name in icing.\u201d The edit acts while the story is read, before any question.", 13, SOFT)]
     x = pad
     for c, n in key:
         head += [f'<rect x="{x}" y="84" width="12" height="12" rx="3" fill="{c}"/>', text(x + 18, 95, n, 12.5, SOFT)]
